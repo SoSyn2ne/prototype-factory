@@ -30,7 +30,7 @@ uv pip install scrapling curl-cffi playwright browserforge patchright
 ```
 
 3. **Paste into `daily/YYYY-MM-DD/ideas.md`.** Put the output under `Hada Signals`, `GitHub Rising Repo Scan`, `Signal Roam`, or `External Signals`, then replace the TODOs with the actual complaint/desire, who feels it, why now, willingness-to-pay/shareability, and whether it is community chatter.
-4. **Synthesize candidates only after the evidence is written.** Each final idea should cite 1–2 signals, and the batch still needs the recent-7-days near-duplicate check.
+4. **Synthesize candidates only after the evidence is written.** Each final idea should cite 1–2 signals, and the batch still needs the recent-7-days near-duplicate check. Write every candidate title (`Title`), one-liner (`One-liner`), and operator summary in **plain everyday Korean (쉬운 일상어)** so anyone can understand what the tool does in 1 second—never use cryptic metaphors ("등대", "릴레이", "포켓", "재판소", "고해성사", "클로저", "감사기") or stiff translationese.
 5. **Run the anti-hallucination gate before Stitch.** The final 8 must include
    `loved_by_small_group`, `spread_trigger`, domestic/overseas classification,
    theme counts, source lane counts, and a note on any over-concentrated pattern

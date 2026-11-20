@@ -25,6 +25,15 @@ First prove the user is already hunting for an answer.
 Do not start from a clever title. Titles are allowed only after the need,
 workaround, arrival path, and output artifact are clear.
 
+## 쉬운 일상어 & 1초 직관성 규칙 (Plain Everyday Korean Rule)
+
+아이디어를 수집해 보고하거나 `Final 8` 제목(`Title`)과 한 줄 설명(`One-liner`)을 작성할 때 **어려운 말, 추상적인 비유, 번역투, 컨설팅/기획 용어를 절대 쓰지 않는다.**
+
+1. **1초 직관성 테스트:** 초·중학생이나 일반 사용자가 제목만 보고도 **"누가, 언제, 무엇을 해결하려고 쓰는 도구인지"** 1초 만에 알 수 있어야 한다.
+   - ❌ **나쁜 예 (금지):** `한상 눈치해제`, `결제 3칸 포켓`, `심야 방송 등대`, `원산지 패치 큐`, `이탈 견적 역제안 클로저`, `구독 누수 감사기`, `Artifact Closet Relay`, `Sawdust Command Relay`
+   - ✅ **좋은 예 (권장):** `축의금 얼마 낼지 계산기`, `단톡방 눈치 안 주는 1/N 더치페이 정산표`, `자취방 이사 첫날 하자 사진 기록장`, `우리 집 관리비 바가지 판독기`, `요즘 유행 밈·신조어 모의고사`, `회사 카톡 말투 순화 변환기`, `1분 알바 주휴수당 & 급여명세서 계산기`, `모임 중간 지하철역 찾기`
+2. **보고 방식:** SNS(인스타, 스레드, 더쿠, 블라인드, 당근, X, 레딧)와 뉴스(긱뉴스 등), 깃허브에서 수집한 내용을 운영자에게 보고할 때는 **"요즘 인터넷 반응(사람들이 왜 불편해하거나 무엇에 열광하는지) → 어떤 서비스인가요(아주 쉬운 한 줄 설명)"** 구조로 직관적으로 정리한다.
+
 ## Commercial pilot gate
 
 상업 후보는 "누가 반복 업무의 어느 부분을 돈 주고 맡길까?"부터 답한다.

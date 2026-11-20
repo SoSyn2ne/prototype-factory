@@ -173,7 +173,7 @@ export default function GalleryClient({ updatedAt, items }: Props) {
                   <IconChevronDown className="h-4 w-4 text-current transition group-open:rotate-180" />
                 </summary>
 
-                <div className="absolute right-0 top-full z-30 mt-3 w-full min-w-72 rounded-lg border border-zinc-200 bg-background-light p-4 shadow-lift dark:border-zinc-800 dark:bg-background-dark sm:w-80">
+                <div className="absolute right-0 top-full z-50 mt-3 w-full min-w-72 rounded-lg border border-zinc-200 bg-background-light p-4 shadow-lift dark:border-zinc-800 dark:bg-background-dark sm:w-80">
                   <div className="grid grid-cols-1 gap-3">
                     <div>
                       <label className="mb-1 block text-xs font-bold text-zinc-500 dark:text-zinc-400">Status</label>
