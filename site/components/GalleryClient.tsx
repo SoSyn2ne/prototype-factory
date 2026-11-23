@@ -4,65 +4,160 @@ import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import type { PrototypeIndexItem } from '@/lib/index';
 
-function isExternalUrl(url: string) {
-  return /^https?:\/\//i.test(url);
-}
+type SortMode = 'newest' | 'oldest' | 'az';
+type BrowseMode = 'all' | 'bookmarks' | 'with-demo';
 
-type SortMode = 'newest' | 'oldest';
-
-const PAGE_SIZE = 18;
+const PAGE_SIZE = 24;
+const BOOKMARKS_KEY = 'pf-bookmarks-v1';
 
 type Props = {
   updatedAt: string;
   items: PrototypeIndexItem[];
 };
 
+type CategoryGroup = {
+  id: string;
+  label: string;
+  match: (item: PrototypeIndexItem) => boolean;
+};
+
+const CATEGORY_GROUPS: CategoryGroup[] = [
+  {
+    id: 'all',
+    label: '전체 아이디어',
+    match: () => true,
+  },
+  {
+    id: 'practical',
+    label: '실전 · 비즈니스',
+    match: (i) =>
+      (i.tags || []).some((t) =>
+        /practical|commercial|b2b|ops|sales|margin|pricing|finance|legal|small-business|restaurant/i.test(t)
+      ),
+  },
+  {
+    id: 'ai',
+    label: 'AI · 에이전트',
+    match: (i) => (i.tags || []).some((t) => /ai|ml|llm|agent|automation|voice|prompt/i.test(t)),
+  },
+  {
+    id: 'consumer',
+    label: '일상 · 모임 · 생활',
+    match: (i) =>
+      (i.tags || []).some((t) =>
+        /consumer|social|travel|food|housing|apartment|family|health|running|shopping|payment/i.test(t)
+      ),
+  },
+  {
+    id: 'commerce',
+    label: '쇼핑몰 · 셀러',
+    match: (i) =>
+      (i.tags || []).some((t) => /ecommerce|commerce|seller|retail|returns|inventory|catalog|delivery/i.test(t)),
+  },
+  {
+    id: 'fun',
+    label: '재미 · 게임 · 실험',
+    match: (i) => (i.tags || []).some((t) => /fun|game|party|experimental|portfolio|quiz|coop|challenge/i.test(t)),
+  },
+  {
+    id: 'field',
+    label: '현장 · 오프라인',
+    match: (i) => (i.tags || []).some((t) => /field|non-web|offline|hardware|printable|qr|nfc/i.test(t)),
+  },
+];
+
 function uniq(values: string[]) {
   return Array.from(new Set(values)).sort((a, b) => a.localeCompare(b, 'en'));
 }
 
-function pickCategory(tag: string) {
-  const t = tag.toLowerCase();
-  if (t === 'ai' || t === 'ml') return 'ai';
-  if (t === 'investing' || t === 'stocks' || t === 'semiconductors') return 'investing';
-  if (t === 'productivity' || t === 'workflow') return 'productivity';
-  return 'other';
-}
-
-function IconChevronDown(props: { className?: string }) {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      className={props.className}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M6 9l6 6 6-6" />
-    </svg>
-  );
+function getCardAccent(id: string) {
+  const palettes = [
+    'from-indigo-500/20 via-zinc-900 to-zinc-950 text-indigo-300 border-indigo-500/20',
+    'from-emerald-500/20 via-zinc-900 to-zinc-950 text-emerald-300 border-emerald-500/20',
+    'from-amber-500/20 via-zinc-900 to-zinc-950 text-amber-300 border-amber-500/20',
+    'from-sky-500/20 via-zinc-900 to-zinc-950 text-sky-300 border-sky-500/20',
+    'from-rose-500/20 via-zinc-900 to-zinc-950 text-rose-300 border-rose-500/20',
+    'from-violet-500/20 via-zinc-900 to-zinc-950 text-violet-300 border-violet-500/20',
+  ];
+  let hash = 0;
+  for (let i = 0; i < id.length; i++) hash = (hash * 31 + id.charCodeAt(i)) >>> 0;
+  return palettes[hash % palettes.length];
 }
 
 export default function GalleryClient({ updatedAt, items }: Props) {
   const [query, setQuery] = useState('');
-  const [status, setStatus] = useState<string>('all');
+  const [browseMode, setBrowseMode] = useState<BrowseMode>('all');
+  const [categoryId, setCategoryId] = useState<string>('all');
   const [tag, setTag] = useState<string>('all');
+  const [status, setStatus] = useState<string>('all');
   const [sort, setSort] = useState<SortMode>('newest');
   const [page, setPage] = useState(1);
+  const [bookmarks, setBookmarks] = useState<string[]>([]);
+
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(BOOKMARKS_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) setBookmarks(parsed.filter((v): v is string => typeof v === 'string'));
+      }
+    } catch {
+      /* ignore storage errors */
+    }
+  }, []);
+
+  function toggleBookmark(id: string, e: React.MouseEvent) {
+    e.preventDefault();
+    e.stopPropagation();
+    setBookmarks((prev) => {
+      const next = prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id];
+      try {
+        window.localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(next));
+      } catch {
+        /* ignore */
+      }
+      return next;
+    });
+  }
 
   const allStatuses = useMemo(() => ['all', ...uniq(items.map((i) => i.status).filter(Boolean))], [items]);
-  const allTags = useMemo(() => ['all', ...uniq(items.flatMap((i) => i.tags || []).filter(Boolean))], [items]);
+
+  // Top contextual pill tags based on current category selection
+  const popularTags = useMemo(() => {
+    const activeCat = CATEGORY_GROUPS.find((c) => c.id === categoryId) || CATEGORY_GROUPS[0];
+    const subset = items.filter(activeCat.match);
+    const counts = new Map<string, number>();
+    for (const item of subset) {
+      for (const t of item.tags || []) {
+        if (!t) continue;
+        counts.set(t, (counts.get(t) || 0) + 1);
+      }
+    }
+    return Array.from(counts.entries())
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 12)
+      .map(([name]) => name);
+  }, [items, categoryId]);
 
   useEffect(() => {
     setPage(1);
-  }, [query, status, tag, sort]);
+  }, [query, browseMode, categoryId, tag, status, sort]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     let out = items;
+
+    if (browseMode === 'bookmarks') {
+      const set = new Set(bookmarks);
+      out = out.filter((i) => set.has(i.id));
+    } else if (browseMode === 'with-demo') {
+      out = out.filter((i) => Boolean(i.demoUrl));
+    }
+
+    const activeCat = CATEGORY_GROUPS.find((c) => c.id === categoryId);
+    if (activeCat && activeCat.id !== 'all') {
+      out = out.filter(activeCat.match);
+    }
 
     if (status !== 'all') out = out.filter((i) => i.status === status);
     if (tag !== 'all') out = out.filter((i) => (i.tags || []).includes(tag));
@@ -75,6 +170,7 @@ export default function GalleryClient({ updatedAt, items }: Props) {
     }
 
     out = [...out].sort((a, b) => {
+      if (sort === 'az') return String(a.title || '').localeCompare(String(b.title || ''), 'ko');
       const ad = String(a.createdAt || '');
       const bd = String(b.createdAt || '');
       if (ad !== bd) return sort === 'newest' ? bd.localeCompare(ad, 'en') : ad.localeCompare(bd, 'en');
@@ -82,7 +178,7 @@ export default function GalleryClient({ updatedAt, items }: Props) {
     });
 
     return out;
-  }, [items, query, status, tag, sort]);
+  }, [items, query, browseMode, bookmarks, categoryId, status, tag, sort]);
 
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const safePage = Math.min(page, pageCount);
@@ -91,271 +187,447 @@ export default function GalleryClient({ updatedAt, items }: Props) {
     return filtered.slice(start, start + PAGE_SIZE);
   }, [filtered, safePage]);
 
-  const latestDate = useMemo(
-    () => items.reduce((latest, item) => (String(item.createdAt || '') > latest ? String(item.createdAt || '') : latest), ''),
-    [items]
-  );
-  const latestCount = useMemo(() => items.filter((item) => item.createdAt === latestDate).length, [items, latestDate]);
+  const spotlightItem = useMemo(() => {
+    return filtered.find((i) => i.id === '2026-10-27-p001') || filtered.find((i) => Boolean(i.demoUrl)) || filtered[0];
+  }, [filtered]);
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-      <header className="mb-5 border-b border-zinc-200 pb-5 dark:border-zinc-800">
-        <div className="flex flex-wrap items-start justify-between gap-4">
+    <div className="mx-auto flex max-w-[1440px] gap-4 p-3 pb-28 sm:p-4 sm:pb-28">
+      {/* Persistent Left Sidebar (DesignBookmark Bento Style) */}
+      <aside className="sticky top-4 hidden h-[calc(100vh-2rem)] w-[220px] shrink-0 flex-col overflow-y-auto rounded-2xl border border-white/[0.06] bg-[#121215] p-5 lg:flex no-scrollbar">
+        {/* Brand Lockup */}
+        <Link href="/" className="group flex items-center gap-2.5 text-white hover:no-underline">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-white text-xs font-black text-zinc-950 transition-transform group-hover:scale-105">
+            PF
+          </span>
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.08em] text-primary dark:text-zinc-300">Project selection</p>
-            <h1 className="mt-2 text-2xl font-black text-zinc-950 dark:text-white sm:text-3xl">시작할 프로젝트를 고르세요</h1>
-            <p className="mt-2 max-w-3xl text-sm leading-6 text-zinc-600 dark:text-zinc-300">문제의 근거와 구현 준비도를 살펴보고, 내 실증 조건에 맞는 개발·배포 프롬프트로 이어가세요.</p>
+            <div className="text-sm font-bold tracking-tight text-white">Prototype Factory</div>
+            <div className="text-[10px] font-medium text-zinc-500">{items.length} curated ideas</div>
           </div>
-          <Link href="/clusters" className="inline-flex min-h-10 items-center justify-center rounded-lg border border-zinc-200 px-4 py-2 text-sm font-bold text-zinc-700 hover:bg-zinc-50 hover:no-underline dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-900">Cluster Board ↗</Link>
-        </div>
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs text-zinc-500 dark:text-zinc-400">
-          <ol aria-label="프로젝트 진행 순서" className="flex flex-wrap gap-x-4 gap-y-2">
-            <li className="font-bold text-primary dark:text-zinc-300">01 프로젝트 선택</li><li>02 근거·준비도 분석</li><li>03 실증 조건 결정</li><li>04 실행 프롬프트</li>
-          </ol>
-          <p>{items.length}개 프로젝트 · 최근 기록 {latestDate || '미기록'} / {latestCount}개</p>
-        </div>
-      </header>
+        </Link>
 
-      <section className="mb-6 rounded-lg border border-zinc-200 bg-white p-3 shadow-card dark:border-zinc-800 dark:bg-zinc-950 sm:mb-8 sm:p-4">
-        <div className="flex flex-col gap-4">
-          <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-            <div className="order-2 flex gap-3 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:order-1">
-              <button
-                type="button"
-                onClick={() => setTag('all')}
-                className={`flex h-10 shrink-0 items-center justify-center gap-2 rounded-lg border px-4 text-sm font-bold transition-colors ${
-                  tag === 'all'
-                    ? 'border-primary/30 bg-primary/10 text-primary dark:border-primary/40 dark:bg-primary/20 dark:text-white'
-                    : 'border-zinc-200 bg-zinc-50 text-zinc-700 hover:border-primary/30 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200'
-                }`}
-              >
-                All Ideas
-              </button>
-              <button
-                type="button"
-                onClick={() => setTag('ai')}
-                className={`flex h-10 shrink-0 items-center justify-center gap-2 rounded-lg border px-4 text-sm font-bold transition-colors ${
-                  tag === 'ai'
-                    ? 'border-primary/30 bg-primary/10 text-primary dark:border-primary/40 dark:bg-primary/20 dark:text-white'
-                    : 'border-zinc-200 bg-zinc-50 text-zinc-700 hover:border-primary/30 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200'
-                }`}
-              >
-                AI & ML
-              </button>
-              <button
-                type="button"
-                onClick={() => setTag('investing')}
-                className={`flex h-10 shrink-0 items-center justify-center gap-2 rounded-lg border px-4 text-sm font-bold transition-colors ${
-                  tag === 'investing'
-                    ? 'border-primary/30 bg-primary/10 text-primary dark:border-primary/40 dark:bg-primary/20 dark:text-white'
-                    : 'border-zinc-200 bg-zinc-50 text-zinc-700 hover:border-primary/30 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200'
-                }`}
-              >
-                Investing
-              </button>
-              <button
-                type="button"
-                onClick={() => setTag('productivity')}
-                className={`flex h-10 shrink-0 items-center justify-center gap-2 rounded-lg border px-4 text-sm font-bold transition-colors ${
-                  tag === 'productivity'
-                    ? 'border-primary/30 bg-primary/10 text-primary dark:border-primary/40 dark:bg-primary/20 dark:text-white'
-                    : 'border-zinc-200 bg-zinc-50 text-zinc-700 hover:border-primary/30 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200'
-                }`}
-              >
-                Productivity
-              </button>
-            </div>
-
-            <div className="order-1 flex flex-col gap-3 sm:flex-row sm:items-center lg:order-2 lg:ml-auto">
-              <details className="group relative order-2 w-full sm:w-auto">
-                <summary className="inline-flex h-10 w-full cursor-pointer list-none items-center justify-center gap-2 rounded-lg border border-primary/20 bg-primary/10 px-4 text-sm font-black text-primary transition hover:bg-primary/15 dark:border-primary/40 dark:bg-primary/20 dark:text-white sm:w-auto">
-                  <span className="tracking-tight">Filters</span>
-                  <IconChevronDown className="h-4 w-4 text-current transition group-open:rotate-180" />
-                </summary>
-
-                <div className="absolute right-0 top-full z-50 mt-3 w-full min-w-72 rounded-lg border border-zinc-200 bg-background-light p-4 shadow-lift dark:border-zinc-800 dark:bg-background-dark sm:w-80">
-                  <div className="grid grid-cols-1 gap-3">
-                    <div>
-                      <label className="mb-1 block text-xs font-bold text-zinc-500 dark:text-zinc-400">Status</label>
-                      <select
-                        value={status}
-                        onChange={(e) => setStatus(e.target.value)}
-                        className="h-10 w-full rounded-lg border border-zinc-200 bg-white px-3 text-sm font-bold text-zinc-900 shadow-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20 dark:border-zinc-800 dark:bg-zinc-950 dark:text-white"
-                      >
-                        {allStatuses.map((s) => (
-                          <option key={s} value={s}>
-                            {s === 'all' ? 'All status' : s}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-
-                    <div>
-                      <label className="mb-1 block text-xs font-bold text-zinc-500 dark:text-zinc-400">Tag</label>
-                      <select
-                        value={tag}
-                        onChange={(e) => setTag(e.target.value)}
-                        className="h-10 w-full rounded-lg border border-zinc-200 bg-white px-3 text-sm font-bold text-zinc-900 shadow-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20 dark:border-zinc-800 dark:bg-zinc-950 dark:text-white"
-                      >
-                        {allTags.map((t) => (
-                          <option key={t} value={t}>
-                            {t === 'all' ? 'All tags' : `#${t}`}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-
-                    <div>
-                      <label className="mb-1 block text-xs font-bold text-zinc-500 dark:text-zinc-400">Sort</label>
-                      <select
-                        value={sort}
-                        onChange={(e) => setSort(e.target.value as SortMode)}
-                        className="h-10 w-full rounded-lg border border-zinc-200 bg-white px-3 text-sm font-bold text-zinc-900 shadow-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20 dark:border-zinc-800 dark:bg-zinc-950 dark:text-white"
-                      >
-                        <option value="newest">Newest</option>
-                        <option value="oldest">Oldest</option>
-                      </select>
-                    </div>
-                  </div>
-                </div>
-              </details>
-
-              <div className="order-1 w-full sm:min-w-64 lg:w-80">
-                <div className="relative">
-                  <div className="absolute inset-y-0 left-0 grid w-10 place-items-center text-zinc-400">⌕</div>
-                  <input
-                    value={query}
-                    onChange={(e) => setQuery(e.target.value)}
-                    className="block h-10 w-full rounded-lg border border-zinc-200 bg-zinc-50 pl-10 pr-3 text-sm font-bold text-zinc-900 shadow-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20 dark:border-zinc-800 dark:bg-zinc-900 dark:text-white"
-                    aria-label="프로젝트 검색"
-                    placeholder="프로젝트 이름, 문제, 태그 검색"
-                    type="text"
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <div className="text-xs font-bold text-zinc-500 dark:text-zinc-500">
-          Showing {filtered.length ? (safePage - 1) * PAGE_SIZE + 1 : 0}-{Math.min(safePage * PAGE_SIZE, filtered.length)} of {filtered.length}
-        </div>
-        <div className="flex items-center justify-between gap-2 sm:justify-end">
-          <button
-            type="button"
-            onClick={() => setPage((p) => Math.max(1, p - 1))}
-            disabled={safePage <= 1}
-            className="rounded-lg border border-zinc-200 bg-white px-3 py-2 text-xs font-black text-zinc-700 shadow-sm transition hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-200 dark:hover:bg-zinc-900"
-          >
-            Prev
-          </button>
-          <div className="rounded-lg border border-zinc-200 bg-white px-3 py-2 text-xs font-black text-zinc-700 shadow-sm dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-200">
-            Page {safePage} / {pageCount}
-          </div>
-          <button
-            type="button"
-            onClick={() => setPage((p) => Math.min(pageCount, p + 1))}
-            disabled={filtered.length === 0 || safePage >= pageCount}
-            className="rounded-lg border border-zinc-200 bg-white px-3 py-2 text-xs font-black text-zinc-700 shadow-sm transition hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-200 dark:hover:bg-zinc-900"
-          >
-            Next
-          </button>
-        </div>
-      </div>
-
-      {filtered.length === 0 ? (
-        <section role="status" className="mb-5 rounded-lg border border-dashed border-zinc-300 p-6 text-center dark:border-zinc-700">
-          <h2 className="text-lg font-bold text-zinc-950 dark:text-white">일치하는 프로젝트가 없어요</h2>
-          <p className="mt-2 text-sm text-zinc-500">검색어를 바꾸거나 선택한 상태·태그 조건을 초기화해 보세요.</p>
-          <button type="button" className="mt-4 min-h-10 rounded-lg bg-primary px-4 py-2 text-sm font-bold text-white hover:bg-primary/90" onClick={() => { setQuery(''); setStatus('all'); setTag('all'); setSort('newest'); setPage(1); }}>검색·필터 초기화</button>
-        </section>
-      ) : null}
-
-      <div id="grid" className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 xl:grid-cols-4 xl:gap-6">
-        {paged.map((item) => {
-          const category = pickCategory((item.tags || [])[0] || '');
-          const stage = (item.status || '').toLowerCase();
-          const badge = stage === 'prototype' ? 'prototype' : stage === 'spec' ? 'spec' : stage || 'idea';
-          const badgeClass = stage === 'prototype' ? 'bg-emerald-500/90' : stage === 'spec' ? 'bg-blue-500/90' : 'bg-amber-500/90';
-
-          return (
-            <article
-              key={item.id}
-              className="group flex flex-col overflow-hidden rounded-lg border border-zinc-200 bg-white transition-all hover:-translate-y-0.5 hover:shadow-lift dark:border-zinc-800 dark:bg-zinc-950"
+        {/* Featured Tools Strip */}
+        <div className="mt-6">
+          <div className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Live Tools</div>
+          <div className="mt-2 flex flex-col gap-1.5">
+            <Link
+              href="/tools/supplier-review"
+              className="flex items-center justify-between rounded-xl bg-white/[0.04] px-3 py-2 text-xs font-medium text-zinc-200 transition hover:bg-white/[0.09] hover:text-white"
             >
-              {item.previewImage ? (
-                <div className="relative aspect-video overflow-hidden bg-zinc-900">
-                  <Link href={`/p/${encodeURIComponent(item.id)}`} className="block h-full w-full hover:no-underline">
-                    <img alt={`${item.title} preview`} src={item.previewImage} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" loading="lazy" />
-                  </Link>
-                  <span className={`${badgeClass} absolute left-3 top-3 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.08em] text-white`}>{badge}</span>
-                </div>
-              ) : (
-                <div className="flex items-center justify-between gap-2 border-b border-zinc-200 bg-zinc-50 px-4 py-3 dark:border-zinc-800 dark:bg-zinc-900">
-                  <span className={`${badgeClass} rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.08em] text-white`}>{badge}</span>
-                  <span className="text-xs text-zinc-500">미리보기 없음</span>
-                </div>
-              )}
+              <span className="truncate">공급사 변경 검수 툴</span>
+              <span className="rounded-full bg-emerald-500/20 px-1.5 py-0.5 text-[9px] font-bold text-emerald-300">LIVE</span>
+            </Link>
+            <Link
+              href="/clusters"
+              className="flex items-center justify-between rounded-xl bg-white/[0.04] px-3 py-2 text-xs font-medium text-zinc-300 transition hover:bg-white/[0.09] hover:text-white"
+            >
+              <span className="truncate">클러스터 맵 보기</span>
+              <span className="text-zinc-500">↗</span>
+            </Link>
+          </div>
+        </div>
 
-              <div className="flex flex-1 flex-col p-4 sm:p-5">
-                <div className="mb-2 flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <h3 className="line-clamp-2 text-lg font-black leading-tight text-zinc-950 dark:text-white">{item.title}</h3>
-                    <div className="mt-1 text-xs font-semibold text-zinc-500 dark:text-zinc-400">{item.createdAt} / {item.id}</div>
-                  </div>
-                  <span className="shrink-0 text-xs font-bold text-primary sm:text-sm">{category !== 'other' ? category.toUpperCase() : 'IDEA'}</span>
-                </div>
+        {/* Browse Section */}
+        <div className="mt-6">
+          <div className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Browse</div>
+          <nav className="mt-2 flex flex-col gap-0.5">
+            <button
+              type="button"
+              onClick={() => {
+                setBrowseMode('all');
+                setCategoryId('all');
+                setTag('all');
+              }}
+              className={`flex items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-[13px] transition ${
+                browseMode === 'all' && categoryId === 'all'
+                  ? 'bg-white/[0.08] font-semibold text-white'
+                  : 'text-zinc-400 hover:bg-white/[0.04] hover:text-zinc-200'
+              }`}
+            >
+              <span>Browse all</span>
+              <span className="text-[11px] text-zinc-500">{items.length}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setBrowseMode(browseMode === 'bookmarks' ? 'all' : 'bookmarks')}
+              className={`flex items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-[13px] transition ${
+                browseMode === 'bookmarks'
+                  ? 'bg-white/[0.08] font-semibold text-white'
+                  : 'text-zinc-400 hover:bg-white/[0.04] hover:text-zinc-200'
+              }`}
+            >
+              <span>Bookmarks</span>
+              <span className="text-[11px] text-zinc-500">{bookmarks.length}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setBrowseMode(browseMode === 'with-demo' ? 'all' : 'with-demo')}
+              className={`flex items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-[13px] transition ${
+                browseMode === 'with-demo'
+                  ? 'bg-white/[0.08] font-semibold text-white'
+                  : 'text-zinc-400 hover:bg-white/[0.04] hover:text-zinc-200'
+              }`}
+            >
+              <span>Interactive Demos</span>
+              <span className="text-[11px] text-zinc-500">{items.filter((i) => Boolean(i.demoUrl)).length}</span>
+            </button>
+          </nav>
+        </div>
 
-                {item.oneLiner ? <p className="mb-3 line-clamp-3 text-sm leading-6 text-zinc-600 dark:text-zinc-300 sm:mb-4">{item.oneLiner}</p> : null}
+        {/* Categories Section */}
+        <div className="mt-6">
+          <div className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Categories</div>
+          <nav className="mt-2 flex flex-col gap-0.5">
+            {CATEGORY_GROUPS.map((cat) => {
+              const active = categoryId === cat.id;
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => {
+                    setCategoryId(cat.id);
+                    setTag('all');
+                  }}
+                  className={`flex items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-[13px] transition ${
+                    active
+                      ? 'bg-white/[0.08] font-semibold text-white'
+                      : 'text-zinc-400 hover:bg-white/[0.04] hover:text-zinc-200'
+                  }`}
+                >
+                  <span className="truncate">{cat.label}</span>
+                  {cat.id === 'practical' ? (
+                    <span className="rounded-full border border-white/15 px-1.5 py-0.2 text-[9px] font-semibold text-zinc-300">
+                      hot
+                    </span>
+                  ) : null}
+                </button>
+              );
+            })}
+          </nav>
+        </div>
 
-                <div className="mb-3 flex flex-wrap gap-2">
-                  {(item.tags || []).slice(0, 4).map((t) => (
-                    <span key={t} className="inline-flex items-center rounded-md bg-primary/10 px-2.5 py-1 text-xs font-bold text-primary">#{t}</span>
-                  ))}
-                </div>
+        {/* Status Filter in Sidebar */}
+        <div className="mt-6">
+          <div className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Stage</div>
+          <div className="mt-2 flex flex-wrap gap-1">
+            {allStatuses.map((s) => (
+              <button
+                key={s}
+                type="button"
+                onClick={() => setStatus(s)}
+                className={`rounded-full px-2.5 py-1 text-[11px] font-medium transition ${
+                  status === s
+                    ? 'bg-white text-zinc-950 font-semibold'
+                    : 'bg-white/[0.05] text-zinc-400 hover:bg-white/[0.1] hover:text-zinc-200'
+                }`}
+              >
+                {s === 'all' ? 'All' : s}
+              </button>
+            ))}
+          </div>
+        </div>
 
-                <div className="mt-auto mb-4 flex flex-wrap gap-2 sm:mb-6">
-                  {item.stack?.slice(0, 2).map((s) => (
-                    <span key={s} className="inline-flex items-center rounded-md bg-zinc-100 px-2.5 py-0.5 text-xs font-semibold text-zinc-700 dark:bg-zinc-900 dark:text-zinc-300">{s}</span>
-                  ))}
-                </div>
+        {/* Bottom Links */}
+        <div className="mt-auto pt-6 border-t border-white/[0.06] space-y-2 text-xs text-zinc-500">
+          <a
+            href="https://github.com/SoSyn2ne/prototype-factory"
+            target="_blank"
+            rel="noreferrer"
+            className="flex items-center justify-between rounded-lg px-2 py-1.5 text-zinc-400 transition hover:bg-white/[0.04] hover:text-white"
+          >
+            <span>GitHub Repository</span>
+            <span>↗</span>
+          </a>
+          <div className="px-2 text-[11px] text-zinc-600">
+            Updated {updatedAt ? updatedAt.slice(0, 10) : 'today'}
+          </div>
+        </div>
+      </aside>
 
-                <div className="grid grid-cols-2 gap-2">
-                  <Link href={`/p/${encodeURIComponent(item.id)}`} className="flex min-h-10 items-center justify-center rounded-lg bg-primary px-3 py-2 text-sm font-black text-white transition-colors hover:bg-primary/90 hover:no-underline sm:px-4">분석하고 시작</Link>
-                  {item.demoUrl ? (
-                    isExternalUrl(item.demoUrl) ? (
-                      <a
-                        href={item.demoUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="flex min-h-10 items-center justify-center gap-1.5 rounded-lg border border-zinc-200 px-3 py-2 text-sm font-bold text-zinc-700 hover:bg-zinc-50 hover:no-underline dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-900"
-                      >
-                        Demo
-                      </a>
+      {/* Main Content Area */}
+      <main className="min-w-0 flex-1 space-y-6">
+        {/* Top Filter & Sort Strip (DesignBookmark style) */}
+        <div className="flex flex-col gap-3 rounded-2xl border border-white/[0.06] bg-[#121215] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+          {/* Scrollable Subcategory / Tag Pills */}
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+            <button
+              type="button"
+              onClick={() => setTag('all')}
+              className={`h-8 shrink-0 rounded-full px-3.5 text-xs font-semibold transition ${
+                tag === 'all'
+                  ? 'bg-white text-zinc-950'
+                  : 'bg-white/[0.05] text-zinc-400 hover:bg-white/[0.1] hover:text-zinc-200'
+              }`}
+            >
+              All
+            </button>
+            {popularTags.map((t) => (
+              <button
+                key={t}
+                type="button"
+                onClick={() => setTag(tag === t ? 'all' : t)}
+                className={`h-8 shrink-0 rounded-full px-3.5 text-xs font-medium transition ${
+                  tag === t
+                    ? 'bg-white text-zinc-950 font-semibold'
+                    : 'bg-white/[0.05] text-zinc-400 hover:bg-white/[0.1] hover:text-zinc-200'
+                }`}
+              >
+                {t}
+              </button>
+            ))}
+          </div>
+
+          {/* Right Sort & Reset Controls */}
+          <div className="flex shrink-0 items-center justify-between gap-2 sm:justify-end">
+            {(query || tag !== 'all' || status !== 'all' || categoryId !== 'all' || browseMode !== 'all') ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setQuery('');
+                  setBrowseMode('all');
+                  setCategoryId('all');
+                  setTag('all');
+                  setStatus('all');
+                  setSort('newest');
+                  setPage(1);
+                }}
+                className="h-8 rounded-full bg-white/[0.06] px-3 text-xs font-medium text-zinc-300 hover:bg-white/[0.12]"
+              >
+                초기화 ✕
+              </button>
+            ) : null}
+
+            <span className="text-xs text-zinc-500">
+              {filtered.length}개 아이디어
+            </span>
+
+            <select
+              aria-label="정렬 기준"
+              value={sort}
+              onChange={(e) => setSort(e.target.value as SortMode)}
+              className="h-8 rounded-full border border-white/[0.08] bg-[#18181c] px-3 text-xs font-semibold text-zinc-200 outline-none transition hover:border-white/20"
+            >
+              <option value="newest">Newest (최신순)</option>
+              <option value="oldest">Oldest (오래된순)</option>
+              <option value="az">A–Z (가나다순)</option>
+            </select>
+          </div>
+        </div>
+
+        {/* Slim Spotlight Strip (like DesignBookmark sponsor/spotlight strip) */}
+        {spotlightItem && safePage === 1 && !query ? (
+          <div className="flex flex-col justify-between gap-3 rounded-2xl border border-white/[0.07] bg-gradient-to-r from-[#16161b] via-[#141418] to-[#16161b] px-5 py-3.5 sm:flex-row sm:items-center">
+            <div className="flex items-center gap-3 min-w-0">
+              <span className="shrink-0 rounded-full bg-white text-zinc-950 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider">
+                Featured
+              </span>
+              <span className="font-semibold text-sm text-white truncate">{spotlightItem.title}</span>
+              <span className="hidden text-xs text-zinc-400 truncate md:inline">— {spotlightItem.oneLiner}</span>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <Link
+                href={`/p/${encodeURIComponent(spotlightItem.id)}`}
+                className="inline-flex h-8 items-center rounded-full bg-white/[0.08] px-3.5 text-xs font-semibold text-white transition hover:bg-white/[0.15]"
+              >
+                상세 분석 보기 →
+              </Link>
+            </div>
+          </div>
+        ) : null}
+
+        {/* Empty State */}
+        {filtered.length === 0 ? (
+          <section
+            role="status"
+            className="rounded-2xl border border-dashed border-white/10 bg-[#121215] p-12 text-center"
+          >
+            <h2 className="text-base font-bold text-white">일치하는 아이디어가 없습니다</h2>
+            <p className="mt-1.5 text-xs text-zinc-400">검색어를 지우거나 다른 카테고리를 선택해 보세요.</p>
+            <button
+              type="button"
+              className="mt-4 h-9 rounded-full bg-white px-5 text-xs font-bold text-zinc-950 transition hover:brightness-95"
+              onClick={() => {
+                setQuery('');
+                setBrowseMode('all');
+                setCategoryId('all');
+                setTag('all');
+                setStatus('all');
+                setSort('newest');
+                setPage(1);
+              }}
+            >
+              전체 보기로 돌아가기
+            </button>
+          </section>
+        ) : null}
+
+        {/* Primary 3-Column Borderless Card Grid (DesignBookmark style) */}
+        <div id="grid" className="grid grid-cols-1 gap-x-5 gap-y-8 sm:grid-cols-2 xl:grid-cols-3">
+          {paged.map((item) => {
+            const isBookmarked = bookmarks.includes(item.id);
+            const primaryTag = (item.tags || [])[0] || item.status || 'idea';
+            const accentClass = getCardAccent(item.id);
+
+            return (
+              <article key={item.id} className="group relative flex flex-col">
+                {/* 16:10 Thumbnail Container */}
+                <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl border border-white/[0.07] bg-[#151519] transition duration-300 group-hover:border-white/[0.18]">
+                  <Link
+                    href={`/p/${encodeURIComponent(item.id)}`}
+                    className="block h-full w-full hover:no-underline"
+                  >
+                    {item.previewImage ? (
+                      <img
+                        alt={`${item.title} preview`}
+                        src={item.previewImage}
+                        className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
+                        loading="lazy"
+                      />
                     ) : (
-                      <Link
-                        href={item.demoUrl}
-                        className="flex min-h-10 items-center justify-center gap-1.5 rounded-lg border border-zinc-200 px-3 py-2 text-sm font-bold text-zinc-700 hover:bg-zinc-50 hover:no-underline dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-900"
-                      >
-                        Demo
-                      </Link>
-                    )
-                  ) : (
-                    <div className="flex h-10 items-center justify-center rounded-lg bg-zinc-200 px-3 text-sm font-bold text-zinc-500 dark:bg-zinc-800 dark:text-zinc-300 sm:px-4">
-                      데모 없음
-                    </div>
-                  )}
-                </div>
-              </div>
-            </article>
-          );
-        })}
-      </div>
+                      <div className={`flex h-full w-full flex-col justify-between bg-gradient-to-br p-5 ${accentClass}`}>
+                        <div className="flex items-center justify-between">
+                          <span className="rounded-full border border-current/25 bg-black/30 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider">
+                            {primaryTag}
+                          </span>
+                          <span className="font-mono text-[11px] text-zinc-500">{item.createdAt}</span>
+                        </div>
+                        <div className="my-auto space-y-1.5">
+                          <div className="line-clamp-2 text-base font-extrabold tracking-tight text-white/95 group-hover:text-white">
+                            {item.title}
+                          </div>
+                          <div className="line-clamp-2 text-xs leading-relaxed text-zinc-400">
+                            {item.oneLiner}
+                          </div>
+                        </div>
+                        <div className="flex items-center justify-between text-[11px] text-zinc-500">
+                          <span className="font-mono">{item.id}</span>
+                          <span className="text-zinc-300 opacity-0 transition-opacity group-hover:opacity-100">
+                            자세히 보기 ↗
+                          </span>
+                        </div>
+                      </div>
+                    )}
+                  </Link>
 
-      <div className="mt-10 text-xs font-semibold text-zinc-500">
-        Updated: {new Date(updatedAt).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' })} / Total: {items.length} / Matched: {filtered.length}
+                  {/* Top-left subtle pill badge if live demo exists */}
+                  {item.demoUrl ? (
+                    <Link
+                      href={item.demoUrl}
+                      target={/^https?:\/\//i.test(item.demoUrl) ? '_blank' : undefined}
+                      rel={/^https?:\/\//i.test(item.demoUrl) ? 'noreferrer' : undefined}
+                      className="absolute left-3 top-3 z-10 rounded-full border border-white/15 bg-black/65 px-2.5 py-1 text-[10px] font-semibold text-white backdrop-blur-md transition hover:bg-white hover:text-zinc-950"
+                    >
+                      Demo ↗
+                    </Link>
+                  ) : null}
+
+                  {/* Top-right Bookmark icon button */}
+                  <button
+                    type="button"
+                    aria-label={`${item.title} 북마크`}
+                    onClick={(e) => toggleBookmark(item.id, e)}
+                    className={`absolute right-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-full border backdrop-blur-md transition ${
+                      isBookmarked
+                        ? 'border-amber-400/50 bg-amber-400/20 text-amber-300 opacity-100'
+                        : 'border-white/15 bg-black/60 text-zinc-300 opacity-0 group-hover:opacity-100 hover:bg-white hover:text-zinc-950'
+                    }`}
+                  >
+                    ★
+                  </button>
+                </div>
+
+                {/* Minimal Title + 2-Line Clamped Description (No border/box clutter) */}
+                <Link
+                  href={`/p/${encodeURIComponent(item.id)}`}
+                  className="mt-3 block hover:no-underline"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex min-w-0 items-center gap-1.5">
+                      <h3 className="truncate text-[14px] font-semibold text-zinc-100 transition-colors group-hover:text-white">
+                        {item.title}
+                      </h3>
+                      {item.demoUrl ? (
+                        <span
+                          title="Interactive Demo Available"
+                          className="inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full bg-sky-500/20 text-[9px] font-bold text-sky-400"
+                        >
+                          ✓
+                        </span>
+                      ) : null}
+                    </div>
+                    <span className="shrink-0 text-[11px] font-medium text-zinc-500">
+                      {primaryTag}
+                    </span>
+                  </div>
+
+                  <p className="mt-1 line-clamp-2 text-[13px] leading-relaxed text-zinc-400">
+                    {item.oneLiner || '상세 페이지에서 문제 정의와 기획 노트를 확인하세요.'}
+                  </p>
+                </Link>
+              </article>
+            );
+          })}
+        </div>
+
+        {/* Pagination Footer (DesignBookmark Pill Buttons) */}
+        <footer className="mt-10 flex flex-col items-center justify-between gap-4 border-t border-white/[0.06] pt-6 sm:flex-row">
+          <div className="text-xs text-zinc-500">
+            Showing {filtered.length ? (safePage - 1) * PAGE_SIZE + 1 : 0}–
+            {Math.min(safePage * PAGE_SIZE, filtered.length)} of {filtered.length}
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              disabled={safePage <= 1}
+              className="h-9 rounded-full border border-white/[0.08] bg-[#141418] px-4 text-xs font-semibold text-zinc-200 transition hover:bg-white/[0.08] disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              ← Previous
+            </button>
+            <span className="px-3 text-xs font-medium text-zinc-400">
+              {safePage} / {pageCount}
+            </span>
+            <button
+              type="button"
+              onClick={() => setPage((p) => Math.min(pageCount, p + 1))}
+              disabled={filtered.length === 0 || safePage >= pageCount}
+              className="h-9 rounded-full border border-white/[0.08] bg-[#141418] px-4 text-xs font-semibold text-zinc-200 transition hover:bg-white/[0.08] disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              Next →
+            </button>
+          </div>
+        </footer>
+      </main>
+
+      {/* Floating Bottom Glassmorphic Search Pill (DesignBookmark Signature UX) */}
+      <div className="fixed bottom-5 left-1/2 z-50 w-[min(92vw,480px)] -translate-x-1/2">
+        <div className="flex h-12 items-center gap-2.5 rounded-full border border-white/15 bg-[#18181d]/85 px-4 shadow-2xl backdrop-blur-xl transition focus-within:border-white/35 focus-within:bg-[#1c1c22]/95">
+          <span className="text-sm text-zinc-400" aria-hidden="true">
+            ⌕
+          </span>
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            aria-label="프로젝트 검색"
+            placeholder="어떤 아이디어나 문제를 찾으시나요? (예: 정산, 계산기, 카페)"
+            type="text"
+            className="h-full flex-1 bg-transparent text-xs font-medium text-white placeholder:text-zinc-400 focus:outline-none sm:text-sm"
+          />
+          {query ? (
+            <button
+              type="button"
+              onClick={() => setQuery('')}
+              className="rounded-full bg-white/10 px-2 py-0.5 text-[11px] font-semibold text-zinc-300 hover:bg-white/20 hover:text-white"
+            >
+              지우기
+            </button>
+          ) : (
+            <span className="hidden rounded-full bg-white/[0.06] px-2.5 py-1 text-[10px] font-semibold text-zinc-400 sm:inline">
+              {filtered.length}개
+            </span>
+          )}
+        </div>
       </div>
     </div>
   );
