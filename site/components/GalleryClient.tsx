@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
+import { ProjectThumbnail } from '@/components/ProjectMedia';
 import type { PrototypeIndexItem } from '@/lib/index';
 
 type SortMode = 'newest' | 'oldest' | 'az';
@@ -85,7 +86,7 @@ function getCardAccent(id: string) {
 }
 
 export default function GalleryClient({ updatedAt, items }: Props) {
-  const [query, setQuery] = useState('');
+  const [query, setQueryValue] = useState('');
   const [browseMode, setBrowseMode] = useState<BrowseMode>('all');
   const [categoryId, setCategoryId] = useState<string>('all');
   const [tag, setTag] = useState<string>('all');
@@ -95,6 +96,7 @@ export default function GalleryClient({ updatedAt, items }: Props) {
   const [bookmarks, setBookmarks] = useState<string[]>([]);
 
   useEffect(() => {
+    setQueryValue(new URLSearchParams(window.location.search).get('q') ?? '');
     try {
       const raw = window.localStorage.getItem(BOOKMARKS_KEY);
       if (raw) {
@@ -105,6 +107,14 @@ export default function GalleryClient({ updatedAt, items }: Props) {
       /* ignore storage errors */
     }
   }, []);
+
+  function setQuery(value: string) {
+    setQueryValue(value);
+    const url = new URL(window.location.href);
+    if (value) url.searchParams.set('q', value);
+    else url.searchParams.delete('q');
+    window.history.replaceState(null, '', url);
+  }
 
   function toggleBookmark(id: string, e: React.MouseEvent) {
     e.preventDefault();
@@ -164,7 +174,8 @@ export default function GalleryClient({ updatedAt, items }: Props) {
 
     if (q) {
       out = out.filter((i) => {
-        const hay = `${i.title} ${i.oneLiner} ${i.id} ${(i.tags || []).join(' ')} ${(i.stack || []).join(' ')}`.toLowerCase();
+        const slug = i.repoPath.split('/').pop()?.replaceAll('-', ' ') ?? '';
+        const hay = `${i.title} ${i.oneLiner} ${i.id} ${slug} ${(i.tags || []).join(' ')} ${(i.stack || []).join(' ')}`.toLowerCase();
         return hay.includes(q);
       });
     }
@@ -477,12 +488,7 @@ export default function GalleryClient({ updatedAt, items }: Props) {
                     className="block h-full w-full hover:no-underline"
                   >
                     {item.previewImage ? (
-                      <img
-                        alt={`${item.title} preview`}
-                        src={item.previewImage}
-                        className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
-                        loading="lazy"
-                      />
+                      <ProjectThumbnail item={item} />
                     ) : (
                       <div className={`flex h-full w-full flex-col justify-between bg-gradient-to-br p-5 ${accentClass}`}>
                         <div className="flex items-center justify-between">

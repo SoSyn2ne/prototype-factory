@@ -83,6 +83,9 @@ function normalizeMeta(folderName, meta, hasDemoEntry) {
   const rootScreenshotPath = path.join(ROOT, repoPath, 'screenshot.png');
   const rootScreenPath = path.join(ROOT, repoPath, 'screen.png');
   const previewImagePath = path.join(PREVIEWS_DIR, `${id}.png`);
+  const mediaFile = (file) => fs.existsSync(path.join(PREVIEWS_DIR, id, file))
+    ? `/previews/${id}/${file}`
+    : undefined;
   const previewImage = fs.existsSync(stitchImagePath)
     ? `/demos/${id}/assets/stitch-screen.png`
     : fs.existsSync(demoScreenshotPath)
@@ -105,7 +108,9 @@ function normalizeMeta(folderName, meta, hasDemoEntry) {
     repoPath,
     previewUrl: typeof meta.previewUrl === "string" ? meta.previewUrl : "",
     demoUrl: resolveDemoUrl(meta, id, hasDemoEntry),
-    previewImage,
+    previewImage: mediaFile('poster.webp') ?? previewImage,
+    previewVideo: mediaFile('preview.mp4'),
+    introVideo: mediaFile('motion.mp4'),
     createdAt: typeof meta.createdAt === "string" && meta.createdAt ? meta.createdAt : fallbackDate,
     pages: Array.isArray(meta.pages) ? meta.pages : undefined,
   };

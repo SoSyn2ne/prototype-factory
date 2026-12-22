@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import CommercialPilotPanel from '@/components/CommercialPilotPanel';
+import { ProjectFilm, ProjectThumbnail } from '@/components/ProjectMedia';
 import type { PrototypeIndexItem } from '@/lib/index';
 import {
   createDefaultLaunchOptions,
@@ -315,40 +316,42 @@ export default function ProjectLaunchWorkspace({ analysis, relatedItems = [], pr
         </nav>
 
         {/* 2. Hero Media Container (16:10 Borderless Showcase) */}
-        <div className="overflow-hidden rounded-2xl border border-white/[0.08] bg-[#141418]">
-          {project.previewImage ? (
-            <div className="aspect-[16/10] max-h-[480px] w-full overflow-hidden bg-[#101014]">
-              <img
-                alt={`${project.title} 기존 화면`}
-                src={project.previewImage}
-                className="h-full w-full object-cover object-top"
-              />
-            </div>
-          ) : (
-            <div className="flex aspect-[16/9] max-h-[340px] w-full flex-col justify-between bg-gradient-to-br from-indigo-500/15 via-[#141418] to-[#0e0e12] p-8 sm:p-10">
-              <div className="flex items-center justify-between">
-                <span className="rounded-full border border-white/15 bg-white/[0.06] px-3 py-1 text-xs font-semibold uppercase tracking-wider text-zinc-200">
-                  {primaryCategory}
-                </span>
-                <span className="font-mono text-xs text-zinc-500">{project.id}</span>
+        {!project.introVideo && (
+          <div className="overflow-hidden rounded-2xl border border-white/[0.08] bg-[#141418]">
+            {project.previewImage ? (
+              <div className="aspect-[16/10] max-h-[480px] w-full overflow-hidden bg-[#101014]">
+                <img
+                  alt={`${project.title} 기존 화면`}
+                  src={project.previewImage}
+                  className="h-full w-full object-cover object-top"
+                />
               </div>
-              <div className="my-auto max-w-3xl space-y-3">
-                <div className="text-2xl font-black tracking-tight text-white sm:text-3xl">{project.title}</div>
-                <p className="text-sm leading-relaxed text-zinc-300 sm:text-base">{project.oneLiner}</p>
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                {(project.tags || []).map((t) => (
-                  <span
-                    key={t}
-                    className="rounded-full bg-white/[0.06] px-2.5 py-0.5 text-[11px] font-medium text-zinc-300"
-                  >
-                    #{t}
+            ) : (
+              <div className="flex aspect-[16/9] max-h-[340px] w-full flex-col justify-between bg-gradient-to-br from-indigo-500/15 via-[#141418] to-[#0e0e12] p-8 sm:p-10">
+                <div className="flex items-center justify-between">
+                  <span className="rounded-full border border-white/15 bg-white/[0.06] px-3 py-1 text-xs font-semibold uppercase tracking-wider text-zinc-200">
+                    {primaryCategory}
                   </span>
-                ))}
+                  <span className="font-mono text-xs text-zinc-500">{project.id}</span>
+                </div>
+                <div className="my-auto max-w-3xl space-y-3">
+                  <div className="text-2xl font-black tracking-tight text-white sm:text-3xl">{project.title}</div>
+                  <p className="text-sm leading-relaxed text-zinc-300 sm:text-base">{project.oneLiner}</p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  {(project.tags || []).map((t) => (
+                    <span
+                      key={t}
+                      className="rounded-full bg-white/[0.06] px-2.5 py-0.5 text-[11px] font-medium text-zinc-300"
+                    >
+                      #{t}
+                    </span>
+                  ))}
+                </div>
               </div>
-            </div>
-          )}
-        </div>
+            )}
+          </div>
+        )}
 
         {/* 3. Identity & Primary Action Header (icon-inspo style) */}
         <header className="flex flex-col justify-between gap-5 border-b border-white/[0.07] pb-7 sm:flex-row sm:items-center">
@@ -416,6 +419,10 @@ export default function ProjectLaunchWorkspace({ analysis, relatedItems = [], pr
             </button>
           </div>
         </header>
+
+        {project.introVideo && (
+          <ProjectFilm src={project.introVideo} poster={project.previewImage} title={project.title} />
+        )}
 
         {/* 4. Asymmetric 2-Column Editorial & Sticky Metadata Body (1.6fr : 1fr) */}
         <section id="about-section" className="grid items-start gap-8 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
@@ -928,12 +935,7 @@ export default function ProjectLaunchWorkspace({ analysis, relatedItems = [], pr
                 >
                   <div className="aspect-[16/10] w-full overflow-hidden rounded-2xl border border-white/[0.07] bg-[#151519] transition group-hover:border-white/20">
                     {rel.previewImage ? (
-                      <img
-                        alt={`${rel.title} preview`}
-                        src={rel.previewImage}
-                        className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
-                        loading="lazy"
-                      />
+                      <ProjectThumbnail item={rel} />
                     ) : (
                       <div className="flex h-full w-full flex-col justify-between bg-gradient-to-br from-white/[0.06] via-[#151519] to-[#0f0f13] p-4">
                         <span className="w-fit rounded-full bg-white/[0.08] px-2 py-0.5 text-[10px] font-semibold text-zinc-300">

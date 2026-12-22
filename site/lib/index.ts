@@ -12,6 +12,8 @@ export type PrototypeIndexItem = {
   previewUrl: string;
   demoUrl: string;
   previewImage: string;
+  previewVideo?: string;
+  introVideo?: string;
   createdAt: string;
   pages?: string[];
 };
@@ -43,6 +45,8 @@ function normalizeItem(value: unknown): PrototypeIndexItem | null {
     previewUrl: typeof item.previewUrl === 'string' ? item.previewUrl : '',
     demoUrl: typeof item.demoUrl === 'string' ? item.demoUrl : '',
     previewImage: typeof item.previewImage === 'string' ? item.previewImage : '',
+    previewVideo: typeof item.previewVideo === 'string' ? item.previewVideo : undefined,
+    introVideo: typeof item.introVideo === 'string' ? item.introVideo : undefined,
     createdAt: typeof item.createdAt === 'string' ? item.createdAt : '',
     pages: Array.isArray(item.pages) ? toStringArray(item.pages) : undefined,
   };
