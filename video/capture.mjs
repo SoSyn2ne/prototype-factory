@@ -1,0 +1,114 @@
+import { chromium } from '../site/node_modules/playwright/index.mjs';
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { join, resolve } from 'node:path';
+import { setTimeout as wait } from 'node:timers/promises';
+import { pathToFileURL } from 'node:url';
+
+// Chrome omits the system cursor from a tab recording. Follow the actual mouse events.
+function showPointer() {
+  const pointer = document.createElement('div');
+  pointer.style.cssText = 'position:fixed;left:0;top:0;pointer-events:none;z-index:2147483647;filter:drop-shadow(0 2px 2px #0005)';
+  pointer.innerHTML = '<svg width="22" height="28" viewBox="0 0 22 28"><path d="M2 2 L2 22 L8 17 L12 26 L17 24 L13 15 L21 15 Z" fill="#101525" stroke="white" stroke-linejoin="round" stroke-width="2"/></svg>';
+  document.body.append(pointer);
+  addEventListener('mousemove', e => { pointer.style.transform = `translate(${e.clientX - 2}px,${e.clientY - 2}px)`; });
+  addEventListener('mousedown', () => pointer.firstElementChild.animate({ scale: [1, 0.74, 1] }, 240));
+}
+
+// Sample Chrome's latest tab frame at wall-clock deadlines, including idle holds.
+async function record(page, dir, config, rects, verify) {
+  const { fps, duration, action, viewport: [w, h] } = config;
+  const point = ({ x, y, width, height }, at = 0.5) => [x + width * at, y + height / 2];
+  let pos = [w * 0.19, h * 0.32];
+  await page.evaluate(showPointer);
+  await page.mouse.move(...pos);
+  let frame = await page.screenshot();
+  const session = await page.context().newCDPSession(page);
+  session.on('Page.screencastFrame', ({ data, sessionId }) => {
+    frame = Buffer.from(data, 'base64');
+    session.send('Page.screencastFrameAck', { sessionId }).catch(() => {});
+  });
+  await session.send('Page.startScreencast', { format: 'png' });
+  const ff = spawn('ffmpeg', [
+    '-loglevel', 'error', '-y', '-f', 'image2pipe', '-framerate', String(fps), '-vcodec', 'png',
+    '-i', 'pipe:0', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '14', '-pix_fmt', 'yuv420p', join(dir, 'raw.mp4'),
+  ], { windowsHide: true, stdio: ['pipe', 'ignore', 'inherit'] });
+  const done = once(ff, 'close');
+  const start = performance.now();
+  const until = seconds => wait(Math.max(0, start + seconds * 1000 - performance.now()));
+  async function move(target, from, to) {
+    const steps = Math.ceil((to - from) * fps);
+    for (let i = 1; i <= steps; i++) {
+      const t = i / steps;
+      const p = t * t * (3 - 2 * t);
+      await until(from + (to - from) * t);
+      await page.mouse.move(...pos.map((v, j) => v + p * (target[j] - v)));
+    }
+    pos = target;
+  }
+  async function perform() {
+    const t = action.clickAt;
+    await move(point(rects.input), t * 0.28, t - 1.38);
+    await page.mouse.click(...pos, { clickCount: 3 });
+    await page.keyboard.type(action.value, { delay: 120 });
+    await move(point(rects.button, 0.72), t * 0.77, t * 0.92);
+    await until(t);
+    await page.mouse.click(...pos);
+    await verify();
+    const box = await page.locator(action.result).boundingBox();
+    await move([box.x + box.width * 0.8, box.y + box.height * 0.55], t + 0.5, t + 1.3);
+    await move([w * 0.6, h * 0.74], t + 3, t + 4);
+  }
+  async function sample() {
+    for (let i = 0; i < Math.round(duration * fps); i++) {
+      await until(i / fps);
+      if (!ff.stdin.write(frame)) await once(ff.stdin, 'drain');
+    }
+    await until(duration);
+  }
+  try {
+    const results = await Promise.allSettled([perform(), sample()]);
+    for (const result of results) if (result.status === 'rejected') throw result.reason;
+  } finally {
+    ff.stdin.end();
+    await session.send('Page.stopScreencast');
+    if ((await done)[0] !== 0) throw new Error('Screen recording encode failed');
+  }
+}
+
+export async function capture(config, dir, mode) {
+  const { action, viewport: [width, height], demo, captureCss } = config;
+  await mkdir(dir, { recursive: true });
+  const browser = await chromium.launch({ channel: 'chrome' });
+  try {
+    const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: mode === 'stills' ? 2 : 1 });
+    await page.goto(pathToFileURL(resolve(import.meta.dirname, demo)).href);
+    if (captureCss) await page.addStyleTag({ content: captureCss });
+    await page.evaluate(() => document.fonts.ready);
+    const input = page.locator(action.input);
+    const button = page.locator(action.button);
+    const result = page.locator(action.result);
+    await input.fill('');
+    await input.blur();
+    const rects = { input: await input.boundingBox(), button: await button.boundingBox() };
+    const verify = () => result.filter({ hasText: action.expect }).waitFor({ state: 'visible', timeout: 5000 });
+    if (mode === 'stills') {
+      await page.screenshot({ path: join(dir, 'before.png') });
+      await input.fill(action.value.slice(0, 1));
+      await page.screenshot({ path: join(dir, 'typing.png') });
+      await input.fill(action.value);
+      await input.blur();
+      await page.screenshot({ path: join(dir, 'filled.png') });
+      await button.click();
+      await verify();
+      rects.result = await result.boundingBox();
+      await page.screenshot({ path: join(dir, 'after.png') });
+      await writeFile(join(dir, 'rects.json'), JSON.stringify(rects, null, 2));
+    } else if (mode === 'record') {
+      await record(page, dir, config, rects, verify);
+    } else throw new Error(`Unknown capture mode: ${mode}`);
+  } finally {
+    await browser.close();
+  }
+}
