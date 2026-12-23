@@ -9,6 +9,24 @@ node video/produce.mjs --check 2026-07-31-p006
 
 여러 ID는 공백으로 나열한다. 하루 8편은 `node video/produce.mjs --date YYYY-MM-DD`로 만들고 `node video/produce.mjs --check --date YYYY-MM-DD`로 모두 재검사한다. 명령은 저장소 루트에서 Node.js 22, 기존 Playwright와 Chrome, FFmpeg, ffprobe로 실행한다. [브라우저에서 확인할 항목](../docs/HARNESS.md#demo-video)도 함께 검수한다.
 
+## 영상과 상세 페이지 함께 검수하기
+
+1. `site/lib/idea-captions.json`에서 대상 ID에 맞춰 `[쉬운 제목, 한 줄 설명, 첫 동작, 다음 동작, 결과]`를 한국어로 적는다. 시안 단계에서는 제안하는 사용 순서를 적고 영상 출고 시 실제 데모와 맞춘다.
+2. `site/lib/idea.ts`의 제작 프롬프트에 같은 입력과 기대 결과를 넣는다. `site/components/IdeaExample.tsx`의 예시는 시간표, 그래프, 도식, 실제 출력 중 쓰임새가 가장 잘 드러나는 것으로 고른다. 수치는 직접 재현한 예시와 외부 자료를 구분한다. 통계를 인용하면 원문 링크와 조사 범위, 시점을 함께 적는다.
+3. `/p/<id>`에서 영상, 도식, 복사한 프롬프트와 데모의 결과를 대조한다. 기획 원문과 저장한 검토 기록은 `/p/<id>/plan`에서 확인한다.
+
+## 슬라이더와 버튼으로 시연한 다섯 편
+
+| 설정 | 시연 내용 |
+| --- | --- |
+| [thermal](thermal.json) | GPU 온도 그래프를 2분 40초로 옮기면 최고 온도 91°C와 그때의 전력, 팬 속도가 나타난다. |
+| [peel](peel.json) | 커피 머신의 덮개를 올려 그 아래에 있는 컵 받침을 확인한다. |
+| [nudge](nudge.json) | 결혼식 참석 여부를 묻는 문구 세 가지를 친구에게 맞춰 만든다. |
+| [radar](radar.json) | 예시 기업 보고서에서 주의해서 읽을 표현을 색으로 표시한다. |
+| [queue](queue.json) | GPU 작업 세 개 중 두 개를 동시에 돌리면 총 130분 걸리는 예시다. |
+
+슬라이더는 `action.input`에 해당 요소를, `action.value`에 도착할 값의 문자열을 쓴다. 중간 값도 실제 데모에 입력해 캡처한다. 버튼은 `action.input`에 첫 버튼을, `action.value`에 빈 문자열을 쓴다. 두 방식 모두 추가 클릭이 필요할 때만 `action.button`에 다음 버튼을 지정하고, 나머지는 `null`로 둔다. 그림은 [instruments.js](instruments.js), [peel.js](peel.js), [paperwork.js](paperwork.js)에서 수정한다.
+
 ## 즐겨찾기에 담긴 다섯 편
 
 | 설정 | 시연 내용 |
@@ -63,7 +81,7 @@ node video/render.mjs wedding record --end-only
 
 ## 다른 데모에 적용
 
-1. 위 다섯 설정 중 조작 방식이 비슷한 파일을 `video/<id>.json`으로 복사한다. `demo`는 이 폴더 기준 `../prototypes/<폴더>/demo/index.html`로 지정한다. 데모 하나에 설정 하나만 유지한다. 촬영 전용 `captureCss`는 비우거나 새 화면에 맞춘다.
+1. 위 설정 중 조작 방식이 비슷한 파일을 `video/<id>.json`으로 복사한다. `demo`는 이 폴더 기준 `../prototypes/<폴더>/demo/index.html`로 지정한다. 데모 하나에 설정 하나만 유지한다. 촬영 전용 `captureCss`는 비우거나 새 화면에 맞춘다.
 2. 입력칸, 실행 버튼, 결과 영역의 CSS 선택자를 `action.input`, `action.button`, `action.result`에 적는다. 입력은 `action.value`에 문자열로, 실행 후 표시될 결과는 `action.expect`에 적는다. 여러 화면을 오가면 [capture.mjs](capture.mjs)의 조작 순서와 [series.js](series.js)의 카메라도 조정한다.
 3. `palette`, `art`, `scenes`를 제품에 맞춘다. 새 그림은 `window[art]`로 접근할 수 있는 그림 함수로 만들고 [render.mjs](render.mjs)의 `stage`에서 해당 스크립트를 불러온다. 질문은 물음표로 끝낸다. 설명과 계산 수치는 실제 결과와 대조한다.
 4. `node video/render.mjs <id> preview`로 장면을 살핀 뒤 위의 제작 명령을 실행한다. 별도의 결혼식 일정 템플릿은 [wedding.json](wedding.json), [motion.js](motion.js), [illustration.js](illustration.js)를 쓴다.

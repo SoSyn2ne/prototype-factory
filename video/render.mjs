@@ -31,13 +31,21 @@ async function stage(browser,cfg,base,record=false,scene=1) {
   const scripts = cfg.art ? ['series.js'] : ['illustration.js','motion.js']
   if (['dice','guestbook'].includes(cfg.art)) scripts.push('keepsakes.js')
   if (['margin','gpu'].includes(cfg.art)) scripts.push('objects.js')
+  if (['thermal','queue'].includes(cfg.art)) scripts.push('instruments.js')
+  if (['radar','nudge'].includes(cfg.art)) scripts.push('paperwork.js')
+  if (cfg.art==='peel') scripts.push('peel.js')
   for (const file of scripts) await page.addScriptTag({path:join(root,file)})
   const shots=record ? null : {}
   if (shots && scene<=1) {
     shots.before=readPng(join(base,'before.png'))
     if (scene===1) {
-      for (const key of ['typing','filled','after']) shots[key]=readPng(join(base,key+'.png'))
       shots.rects=load(join(base,'rects.json'))
+      const {click,stops}=shots.rects.input
+      const keys=['after']
+      if (!click && !stops) keys.push('typing')
+      if (cfg.action.button || (!click && !stops)) keys.push('filled')
+      if (stops) for(let i=1;i<stops.length-1;i++) keys.push('stop-'+i)
+      for (const key of keys) shots[key]=readPng(join(base,key+'.png'))
     }
   }
   if (cfg.art && shots && scene===2) {

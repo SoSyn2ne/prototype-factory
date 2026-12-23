@@ -56,16 +56,33 @@ test("gallery renders the indexed prototype links", async () => {
   assert.ok((await response.text()).includes(`/p/${exampleId}`));
 });
 
-test("prototype details resolve promised route params", async () => {
+test("details show the idea and prompt before the separate planning workspace", async () => {
   const response = await fetch(`${baseUrl}/p/${encodeURIComponent(exampleId)}`);
   assert.equal(response.status, 200);
   const html = await response.text();
   assert.ok(html.includes(exampleId));
-  assert.ok(html.includes("Spec Notes"));
+  assert.ok(html.includes("프롬프트 복사"));
+  assert.ok(html.includes(`href="/p/${exampleId}/plan"`));
+  assert.ok(!html.includes("Spec Notes"));
+  const plan = await fetch(`${baseUrl}/p/${exampleId}/plan`);
+  assert.equal(plan.status, 200);
+  assert.ok((await plan.text()).includes("Spec Notes"));
+});
+
+test("published idea captions have a title, description and three distinct steps", async () => {
+  const captions = JSON.parse(await readFile(path.join(sitePath, "lib/idea-captions.json"), "utf8"));
+  const ids = new Set(index.items.map((item) => item.id));
+  for (const [id, fields] of Object.entries(captions)) {
+    assert.ok(ids.has(id), id);
+    assert.equal(fields.length, 5, id);
+    assert.ok(fields.every(value => typeof value === "string" && /[가-힣]/.test(value)), id);
+    assert.equal(new Set(fields.slice(2)).size, 3, id);
+  }
 });
 
 const videoFavorites = JSON.parse(await readFile(path.join(sitePath, "lib/video-favorites.json"), "utf8"));
-for (const projectId of ["2026-03-14-p002", ...videoFavorites]) {
+const additionalFilms = ["2026-03-08-p003", "2026-10-14-p006", "2026-03-13-p002", "2026-03-14-p001", "2026-03-13-p003"];
+for (const projectId of ["2026-03-14-p002", ...videoFavorites, ...additionalFilms]) {
   test(`preview, full video and live demo remain available for ${projectId}`, async () => {
     const item = index.items.find(({ id }) => id === projectId);
     assert.ok(item?.previewImage && item.previewVideo && item.introVideo);
@@ -73,6 +90,9 @@ for (const projectId of ["2026-03-14-p002", ...videoFavorites]) {
     const page = await fetch(`${baseUrl}/p/${item.id}`);
     assert.equal(page.status, 200);
     const html = await page.text();
+    assert.ok(html.includes("프롬프트 복사"));
+    assert.ok(html.includes("데모 예시"));
+    assert.ok(html.includes("사용 순서"));
     assert.ok(html.includes(`poster="${item.previewImage}"`));
     assert.ok(html.includes(`src="${item.introVideo}"`));
     assert.ok(html.includes(`href="/d/${item.id}"`));

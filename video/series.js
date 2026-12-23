@@ -16,7 +16,7 @@ async function studio(config, shots) {
   const clamp=v=>Math.max(0,Math.min(1,v))
   const mix=(a,b,u)=>a+(b-a)*u
   const progress=(t,a,b)=>.5-.5*Math.cos(Math.PI*clamp((t-a)/(b-a)))
-  const serif=art==='guestbook'||art==='planet'
+  const serif=['guestbook','planet','nudge'].includes(art)
   function group(x,y,s,draw,alpha=1,angle=0) {
     c.save()
     c.globalAlpha*=alpha
@@ -49,7 +49,7 @@ async function studio(config, shots) {
       c.fill(new Path2D('M0 -1 Q.1 -.08 .8 0 Q.1 .08 0 1 Q-.1 .08 -.8 0 Q-.1 -.08 0 -1'))
     })
   }
-  const dark=art==='gpu'||art==='planet'
+  const dark=['gpu','planet','thermal','queue','radar'].includes(art)
   function background(t,center=1390) {
     c.fillStyle=paper; c.fillRect(0,0,W,H)
     const aura=c.createRadialGradient(center,480,55,center,480,790)
@@ -138,13 +138,18 @@ async function studio(config, shots) {
     const onResult=progress(t,hit+.06,hit+.79)
     const center=(b,k)=>k==='x'?b.x+b.width/2:b.y+b.height/2
     const follow=k=>mix(mix(center(input,k),center(button,k),onButton),center(target,k),onResult)
-    const zoom=mix(W/w,mix(Math.min(3.45,1480/Math.max(input.width,button.width)),
+    const zoom=mix(W/w,mix(Math.min(art==='peel'?2:3.45,1480/Math.max(input.width,button.width)),
       Math.min(4.5,1510/target.width,878/target.height),onResult),onInput)
     const offset=art==='margin'?105*onInput*(1-onButton):0
-    const focusY=art==='guestbook'?575:452
+    const focusY=art==='thermal'?790:art==='guestbook'?575:452
     const tx=Math.max(W-w*zoom,Math.min(0,W/2-(follow('x')-offset)*zoom))
     const ty=Math.max(H-h*zoom,Math.min(0,mix((H-h*zoom)/2,mix(focusY,535,onResult)-follow('y')*zoom,onInput)))
-    const state=t<hit-1.53?'before':t<hit-1.16?'typing':t<hit?'filled':'after'
+    const {click,stops}=input
+    const firstHit=action.button?hit-1.45:hit
+    const step=stops && Math.round(progress(t,hit-1.5,action.button?hit-1:hit)*(stops.length-1))
+    let state=t<hit-1.53?'before':t<hit-1.16?'typing':t<hit?'filled':'after'
+    if(click) state=t<firstHit?'before':t<hit?'filled':'after'
+    if(stops) state=!step?'before':step<stops.length-1?'stop-'+step:t<hit&&action.button?'filled':'after'
     group(tx,ty,zoom,()=>{
       c.drawImage(images[state],0,0,w,h)
       const area=onResult>.5?target:onButton>.5?button:input
@@ -152,18 +157,21 @@ async function studio(config, shots) {
       group(0,0,1,()=>{
         c.beginPath(); c.rect(0,0,w,h)
         c.roundRect(area.x-5,area.y-5,area.width+10,area.height+10,14)
-        c.fillStyle='#0b071535'; c.fill('evenodd')
+        c.fillStyle=stops&&area===input?'#0b071514':'#0b071535'; c.fill('evenodd')
         c.beginPath(); c.roundRect(area.x-5,area.y-5,area.width+10,area.height+10,14)
         c.strokeStyle=accent; c.lineWidth=2; c.stroke()
       },reveal)
-    const px=mix(w*.25,follow('x')+mix(input.width*.25,button.width*.25,onButton),onInput)
-      const py=mix(h*.3,follow('y')+6,onInput)
-      const wave=progress(t,hit,hit+.55)
-      if(action.button && wave>0 && wave<1) {
+      const offsetX=stops?(stops[step].ratio-.5)*(input.width-16):click?0:input.width*.25
+      const pointer=k=>click||stops?mix(center(input,k),center(button,k),onButton):follow(k)
+      const px=mix(w*.25,pointer('x')+mix(offsetX,button.width*.25,onButton),onInput)
+      const py=mix(h*.3,pointer('y')+6,onInput)
+      const tap=click && t<hit?firstHit:hit
+      const wave=progress(t,tap,tap+.55)
+      if((action.button||click) && wave>0 && wave<1) {
         c.beginPath(); c.arc(px,py,5+30*wave,0,Math.PI*2)
         c.lineWidth=3; c.strokeStyle='#fff'; c.stroke()
       }
-      group(px,py,.91-.22*Math.exp(-(((t-hit)/.09)**2)),()=>{
+      group(px,py,.91-.22*Math.exp(-(((t-tap)/.09)**2)),()=>{
         const pointer=new Path2D('M0 0 L0 27 L8 20 L14 32 L20 29 L14 17 L25 17 Z')
         c.strokeStyle='white'; c.lineWidth=2.2; c.lineJoin='round'; c.stroke(pointer)
         c.fillStyle='#151925'; c.fill(pointer)

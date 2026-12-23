@@ -284,7 +284,7 @@ export default function ProjectLaunchWorkspace({ analysis, relatedItems = [], pr
           <span aria-hidden="true">/</span>
           <span className="text-zinc-400">{primaryCategory}</span>
           <span aria-hidden="true">/</span>
-          <span className="text-zinc-300 font-medium">{project.title}</span>
+          <Link className="text-zinc-300 font-medium hover:text-white" href={`/p/${project.id}`}>{project.title} 소개로 돌아가기</Link>
           <span className="font-mono text-[11px] text-zinc-600">({project.id})</span>
           <Link href="/?favorites=1" className="ml-auto shrink-0 font-medium text-zinc-300 hover:text-white">
             <span aria-hidden="true" className="text-amber-300">★</span> 즐겨찾기 보기
