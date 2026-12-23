@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import CommercialPilotPanel from '@/components/CommercialPilotPanel';
+import { FavoriteButton, useFavorites } from '@/components/Favorites';
 import { ProjectFilm, ProjectThumbnail } from '@/components/ProjectMedia';
 import type { PrototypeIndexItem } from '@/lib/index';
 import {
@@ -14,8 +15,6 @@ import {
   type ProjectAnalysis,
   type PromptMode,
 } from '@/lib/project-analysis';
-
-const BOOKMARKS_KEY = 'pf-bookmarks-v1';
 
 const fieldClass =
   'mt-2 w-full rounded-xl border border-white/10 bg-[#0e0e11] px-3.5 py-2.5 text-sm leading-6 text-white outline-none transition focus:border-white/35';
@@ -101,7 +100,7 @@ export default function ProjectLaunchWorkspace({ analysis, relatedItems = [], pr
   const [mode, setMode] = useState<PromptMode>('validation');
   const [copyState, setCopyState] = useState<'idle' | 'copying' | 'copied' | 'error'>('idle');
   const [downloadState, setDownloadState] = useState<'idle' | 'requested' | 'unavailable'>('idle');
-  const [isBookmarked, setIsBookmarked] = useState(false);
+  const favorites = useFavorites();
 
   const promptRef = useRef<HTMLTextAreaElement>(null);
   const formRef = useRef<HTMLDivElement>(null);
@@ -117,32 +116,6 @@ export default function ProjectLaunchWorkspace({ analysis, relatedItems = [], pr
   const demoUrl =
     /^https?:\/\//i.test(project.demoUrl) || /^\/d\/[a-zA-Z0-9-]+$/.test(project.demoUrl) ? project.demoUrl : '';
   const primaryCategory = (project.tags || [])[0] || project.status || 'Prototype';
-
-  useEffect(() => {
-    try {
-      const raw = window.localStorage.getItem(BOOKMARKS_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) setIsBookmarked(parsed.includes(project.id));
-      }
-    } catch {
-      /* ignore */
-    }
-  }, [project.id]);
-
-  function toggleBookmark() {
-    try {
-      const raw = window.localStorage.getItem(BOOKMARKS_KEY);
-      const current: string[] = raw ? JSON.parse(raw) : [];
-      const next = current.includes(project.id)
-        ? current.filter((item) => item !== project.id)
-        : [...current, project.id];
-      window.localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(next));
-      setIsBookmarked(next.includes(project.id));
-    } catch {
-      setIsBookmarked((v) => !v);
-    }
-  }
 
   useEffect(() => {
     let restored = defaults;
@@ -313,6 +286,9 @@ export default function ProjectLaunchWorkspace({ analysis, relatedItems = [], pr
           <span aria-hidden="true">/</span>
           <span className="text-zinc-300 font-medium">{project.title}</span>
           <span className="font-mono text-[11px] text-zinc-600">({project.id})</span>
+          <Link href="/?favorites=1" className="ml-auto shrink-0 font-medium text-zinc-300 hover:text-white">
+            <span aria-hidden="true" className="text-amber-300">★</span> 즐겨찾기 보기
+          </Link>
         </nav>
 
         {/* 2. Hero Media Container (16:10 Borderless Showcase) */}
@@ -405,18 +381,14 @@ export default function ProjectLaunchWorkspace({ analysis, relatedItems = [], pr
               원문 자료
             </a>
 
-            <button
-              type="button"
-              onClick={toggleBookmark}
-              aria-label="북마크 토글"
-              className={`flex h-11 w-11 items-center justify-center rounded-full border text-sm transition ${
-                isBookmarked
-                  ? 'border-amber-400/50 bg-amber-400/20 text-amber-300'
-                  : 'border-white/15 bg-white/[0.05] text-zinc-300 hover:bg-white/[0.12] hover:text-white'
-              }`}
-            >
-              ★
-            </button>
+            <FavoriteButton
+              title={project.title}
+              active={favorites.ids.includes(project.id)}
+              onClick={() => favorites.toggle(project.id)}
+            />
+            {favorites.temporary && (
+              <p role="status" className="w-full text-xs text-amber-300">저장할 수 없어 새로고침하면 즐겨찾기 변경 사항이 사라져요.</p>
+            )}
           </div>
         </header>
 

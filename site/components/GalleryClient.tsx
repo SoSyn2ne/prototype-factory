@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
+import { FavoriteButton, useFavorites } from '@/components/Favorites';
 import { ProjectThumbnail } from '@/components/ProjectMedia';
 import type { PrototypeIndexItem } from '@/lib/index';
 
@@ -9,7 +10,6 @@ type SortMode = 'newest' | 'oldest' | 'az';
 type BrowseMode = 'all' | 'bookmarks' | 'with-demo';
 
 const PAGE_SIZE = 24;
-const BOOKMARKS_KEY = 'pf-bookmarks-v1';
 
 type Props = {
   updatedAt: string;
@@ -93,41 +93,45 @@ export default function GalleryClient({ updatedAt, items }: Props) {
   const [status, setStatus] = useState<string>('all');
   const [sort, setSort] = useState<SortMode>('newest');
   const [page, setPage] = useState(1);
-  const [bookmarks, setBookmarks] = useState<string[]>([]);
+  const favorites = useFavorites();
+  const favoritesOnly = browseMode === 'bookmarks';
+  const saved = useMemo(() => {
+    const ids = new Set(favorites.ids);
+    return items.filter((item) => ids.has(item.id));
+  }, [items, favorites.ids]);
 
   useEffect(() => {
-    setQueryValue(new URLSearchParams(window.location.search).get('q') ?? '');
-    try {
-      const raw = window.localStorage.getItem(BOOKMARKS_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) setBookmarks(parsed.filter((v): v is string => typeof v === 'string'));
-      }
-    } catch {
-      /* ignore storage errors */
+    function syncView() {
+      const params = new URLSearchParams(window.location.search);
+      setQueryValue(params.get('q') ?? '');
+      setBrowseMode(params.get('favorites') === '1' ? 'bookmarks' : 'all');
     }
+    syncView();
+    window.addEventListener('popstate', syncView);
+    return () => window.removeEventListener('popstate', syncView);
   }, []);
 
-  function setQuery(value: string) {
+  function setQuery(value: string, mode = browseMode) {
     setQueryValue(value);
+    setBrowseMode(mode);
     const url = new URL(window.location.href);
     if (value) url.searchParams.set('q', value);
     else url.searchParams.delete('q');
+    if (mode === 'bookmarks') url.searchParams.set('favorites', '1');
+    else url.searchParams.delete('favorites');
     window.history.replaceState(null, '', url);
   }
 
-  function toggleBookmark(id: string, e: React.MouseEvent) {
-    e.preventDefault();
-    e.stopPropagation();
-    setBookmarks((prev) => {
-      const next = prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id];
-      try {
-        window.localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(next));
-      } catch {
-        /* ignore */
-      }
-      return next;
-    });
+  function showCollection(mode: BrowseMode) {
+    setQuery('', mode);
+    setCategoryId('all');
+    setTag('all');
+    setStatus('all');
+    setPage(1);
+  }
+
+  function toggleFavorites() {
+    showCollection(favoritesOnly ? 'all' : 'bookmarks');
   }
 
   const allStatuses = useMemo(() => ['all', ...uniq(items.map((i) => i.status).filter(Boolean))], [items]);
@@ -135,7 +139,7 @@ export default function GalleryClient({ updatedAt, items }: Props) {
   // Top contextual pill tags based on current category selection
   const popularTags = useMemo(() => {
     const activeCat = CATEGORY_GROUPS.find((c) => c.id === categoryId) || CATEGORY_GROUPS[0];
-    const subset = items.filter(activeCat.match);
+    const subset = (favoritesOnly ? saved : items).filter(activeCat.match);
     const counts = new Map<string, number>();
     for (const item of subset) {
       for (const t of item.tags || []) {
@@ -147,7 +151,7 @@ export default function GalleryClient({ updatedAt, items }: Props) {
       .sort((a, b) => b[1] - a[1])
       .slice(0, 12)
       .map(([name]) => name);
-  }, [items, categoryId]);
+  }, [items, categoryId, favoritesOnly, saved]);
 
   useEffect(() => {
     setPage(1);
@@ -158,8 +162,7 @@ export default function GalleryClient({ updatedAt, items }: Props) {
     let out = items;
 
     if (browseMode === 'bookmarks') {
-      const set = new Set(bookmarks);
-      out = out.filter((i) => set.has(i.id));
+      out = saved;
     } else if (browseMode === 'with-demo') {
       out = out.filter((i) => Boolean(i.demoUrl));
     }
@@ -189,7 +192,7 @@ export default function GalleryClient({ updatedAt, items }: Props) {
     });
 
     return out;
-  }, [items, query, browseMode, bookmarks, categoryId, status, tag, sort]);
+  }, [items, query, browseMode, saved, categoryId, status, tag, sort]);
 
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const safePage = Math.min(page, pageCount);
@@ -244,11 +247,7 @@ export default function GalleryClient({ updatedAt, items }: Props) {
           <nav className="mt-2 flex flex-col gap-0.5">
             <button
               type="button"
-              onClick={() => {
-                setBrowseMode('all');
-                setCategoryId('all');
-                setTag('all');
-              }}
+              onClick={() => showCollection('all')}
               className={`flex items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-[13px] transition ${
                 browseMode === 'all' && categoryId === 'all'
                   ? 'bg-white/[0.08] font-semibold text-white'
@@ -260,19 +259,20 @@ export default function GalleryClient({ updatedAt, items }: Props) {
             </button>
             <button
               type="button"
-              onClick={() => setBrowseMode(browseMode === 'bookmarks' ? 'all' : 'bookmarks')}
+              onClick={toggleFavorites}
+              aria-pressed={favoritesOnly}
               className={`flex items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-[13px] transition ${
-                browseMode === 'bookmarks'
-                  ? 'bg-white/[0.08] font-semibold text-white'
+                favoritesOnly
+                  ? 'bg-amber-400/10 font-semibold text-amber-300'
                   : 'text-zinc-400 hover:bg-white/[0.04] hover:text-zinc-200'
               }`}
             >
-              <span>Bookmarks</span>
-              <span className="text-[11px] text-zinc-500">{bookmarks.length}</span>
+              <span><span aria-hidden="true" className="mr-1 text-amber-300">★</span> 즐겨찾기</span>
+              <span className="text-xs tabular-nums">{saved.length}</span>
             </button>
             <button
               type="button"
-              onClick={() => setBrowseMode(browseMode === 'with-demo' ? 'all' : 'with-demo')}
+              onClick={() => setQuery(query, browseMode === 'with-demo' ? 'all' : 'with-demo')}
               className={`flex items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-[13px] transition ${
                 browseMode === 'with-demo'
                   ? 'bg-white/[0.08] font-semibold text-white'
@@ -360,47 +360,54 @@ export default function GalleryClient({ updatedAt, items }: Props) {
         {/* Top Filter & Sort Strip (DesignBookmark style) */}
         <div className="flex flex-col gap-3 rounded-2xl border border-white/[0.06] bg-[#121215] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
           {/* Scrollable Subcategory / Tag Pills */}
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          <div className="flex min-w-0 items-center gap-1.5">
             <button
               type="button"
-              onClick={() => setTag('all')}
-              className={`h-8 shrink-0 rounded-full px-3.5 text-xs font-semibold transition ${
-                tag === 'all'
-                  ? 'bg-white text-zinc-950'
-                  : 'bg-white/[0.05] text-zinc-400 hover:bg-white/[0.1] hover:text-zinc-200'
+              onClick={toggleFavorites}
+              aria-pressed={favoritesOnly}
+              className={`h-9 shrink-0 rounded-full px-3 text-xs font-semibold lg:hidden ${
+                favoritesOnly ? 'bg-amber-300 text-zinc-950' : 'bg-white/[0.06] text-zinc-200'
               }`}
             >
-              All
+              <span aria-hidden="true" className={favoritesOnly ? '' : 'text-amber-300'}>★</span> 즐겨찾기 {saved.length}
             </button>
-            {popularTags.map((t) => (
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
               <button
-                key={t}
                 type="button"
-                onClick={() => setTag(tag === t ? 'all' : t)}
-                className={`h-8 shrink-0 rounded-full px-3.5 text-xs font-medium transition ${
-                  tag === t
-                    ? 'bg-white text-zinc-950 font-semibold'
+                onClick={() => setTag('all')}
+                className={`h-8 shrink-0 rounded-full px-3.5 text-xs font-semibold transition ${
+                  tag === 'all'
+                    ? 'bg-white text-zinc-950'
                     : 'bg-white/[0.05] text-zinc-400 hover:bg-white/[0.1] hover:text-zinc-200'
                 }`}
               >
-                {t}
+                All
               </button>
-            ))}
+              {popularTags.map((t) => (
+                <button
+                  key={t}
+                  type="button"
+                  onClick={() => setTag(tag === t ? 'all' : t)}
+                  className={`h-8 shrink-0 rounded-full px-3.5 text-xs font-medium transition ${
+                    tag === t
+                      ? 'bg-white text-zinc-950 font-semibold'
+                      : 'bg-white/[0.05] text-zinc-400 hover:bg-white/[0.1] hover:text-zinc-200'
+                  }`}
+                >
+                  {t}
+                </button>
+              ))}
+            </div>
           </div>
 
           {/* Right Sort & Reset Controls */}
-          <div className="flex shrink-0 items-center justify-between gap-2 sm:justify-end">
-            {(query || tag !== 'all' || status !== 'all' || categoryId !== 'all' || browseMode !== 'all') ? (
+          <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 sm:justify-end">
+            {(query || tag !== 'all' || status !== 'all' || categoryId !== 'all' || browseMode === 'with-demo') ? (
               <button
                 type="button"
                 onClick={() => {
-                  setQuery('');
-                  setBrowseMode('all');
-                  setCategoryId('all');
-                  setTag('all');
-                  setStatus('all');
+                  showCollection(favoritesOnly ? 'bookmarks' : 'all');
                   setSort('newest');
-                  setPage(1);
                 }}
                 className="h-8 rounded-full bg-white/[0.06] px-3 text-xs font-medium text-zinc-300 hover:bg-white/[0.12]"
               >
@@ -426,7 +433,10 @@ export default function GalleryClient({ updatedAt, items }: Props) {
         </div>
 
         {/* Slim Spotlight Strip (like DesignBookmark sponsor/spotlight strip) */}
-        {spotlightItem && safePage === 1 && !query ? (
+        {favorites.temporary && (
+          <p role="status" className="text-xs text-amber-300">저장할 수 없어 새로고침하면 즐겨찾기 변경 사항이 사라져요.</p>
+        )}
+        {spotlightItem && safePage === 1 && !query && !favoritesOnly ? (
           <div className="flex flex-col justify-between gap-3 rounded-2xl border border-white/[0.07] bg-gradient-to-r from-[#16161b] via-[#141418] to-[#16161b] px-5 py-3.5 sm:flex-row sm:items-center">
             <div className="flex items-center gap-3 min-w-0">
               <span className="shrink-0 rounded-full bg-white text-zinc-950 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider">
@@ -452,19 +462,23 @@ export default function GalleryClient({ updatedAt, items }: Props) {
             role="status"
             className="rounded-2xl border border-dashed border-white/10 bg-[#121215] p-12 text-center"
           >
-            <h2 className="text-base font-bold text-white">일치하는 아이디어가 없습니다</h2>
-            <p className="mt-1.5 text-xs text-zinc-400">검색어를 지우거나 다른 카테고리를 선택해 보세요.</p>
+            {favoritesOnly && saved.length === 0 ? (
+              <>
+                <h2 className="text-base font-bold text-white">즐겨찾기가 비어 있어요</h2>
+                <p className="mt-1.5 text-xs text-zinc-400">아이디어의 별표를 누르면 여기에서 다시 볼 수 있어요.</p>
+              </>
+            ) : (
+              <>
+                <h2 className="text-base font-bold text-white">일치하는 아이디어가 없습니다</h2>
+                <p className="mt-1.5 text-xs text-zinc-400">검색어를 지우거나 다른 카테고리를 선택해 보세요.</p>
+              </>
+            )}
             <button
               type="button"
               className="mt-4 h-9 rounded-full bg-white px-5 text-xs font-bold text-zinc-950 transition hover:brightness-95"
               onClick={() => {
-                setQuery('');
-                setBrowseMode('all');
-                setCategoryId('all');
-                setTag('all');
-                setStatus('all');
+                showCollection('all');
                 setSort('newest');
-                setPage(1);
               }}
             >
               전체 보기로 돌아가기
@@ -475,7 +489,6 @@ export default function GalleryClient({ updatedAt, items }: Props) {
         {/* Primary 3-Column Borderless Card Grid (DesignBookmark style) */}
         <div id="grid" className="grid grid-cols-1 gap-x-5 gap-y-8 sm:grid-cols-2 xl:grid-cols-3">
           {paged.map((item) => {
-            const isBookmarked = bookmarks.includes(item.id);
             const primaryTag = (item.tags || [])[0] || item.status || 'idea';
             const accentClass = getCardAccent(item.id);
 
@@ -495,7 +508,7 @@ export default function GalleryClient({ updatedAt, items }: Props) {
                           <span className="rounded-full border border-current/25 bg-black/30 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider">
                             {primaryTag}
                           </span>
-                          <span className="font-mono text-[11px] text-zinc-500">{item.createdAt}</span>
+                          <span className="mr-10 font-mono text-[11px] text-zinc-500">{item.createdAt}</span>
                         </div>
                         <div className="my-auto space-y-1.5">
                           <div className="line-clamp-2 text-base font-extrabold tracking-tight text-white/95 group-hover:text-white">
@@ -527,19 +540,12 @@ export default function GalleryClient({ updatedAt, items }: Props) {
                     </Link>
                   ) : null}
 
-                  {/* Top-right Bookmark icon button */}
-                  <button
-                    type="button"
-                    aria-label={`${item.title} 북마크`}
-                    onClick={(e) => toggleBookmark(item.id, e)}
-                    className={`absolute right-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-full border backdrop-blur-md transition ${
-                      isBookmarked
-                        ? 'border-amber-400/50 bg-amber-400/20 text-amber-300 opacity-100'
-                        : 'border-white/15 bg-black/60 text-zinc-300 opacity-0 group-hover:opacity-100 hover:bg-white hover:text-zinc-950'
-                    }`}
-                  >
-                    ★
-                  </button>
+                  <FavoriteButton
+                    overlay
+                    title={item.title}
+                    active={favorites.ids.includes(item.id)}
+                    onClick={() => favorites.toggle(item.id)}
+                  />
                 </div>
 
                 {/* Minimal Title + 2-Line Clamped Description (No border/box clutter) */}
@@ -616,7 +622,7 @@ export default function GalleryClient({ updatedAt, items }: Props) {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             aria-label="프로젝트 검색"
-            placeholder="어떤 아이디어나 문제를 찾으시나요? (예: 정산, 계산기, 카페)"
+            placeholder={favoritesOnly ? '즐겨찾기에서 검색' : '어떤 아이디어나 문제를 찾으시나요? (예: 정산, 계산기, 카페)'}
             type="text"
             className="h-full flex-1 bg-transparent text-xs font-medium text-white placeholder:text-zinc-400 focus:outline-none sm:text-sm"
           />

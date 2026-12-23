@@ -28,7 +28,10 @@ const readPng=path=>'data:image/png;base64,'+readFileSync(path).toString('base64
 
 async function stage(browser,cfg,base,record=false,scene=1) {
   const page=await browser.newPage()
-  for (const file of ['illustration.js','motion.js']) await page.addScriptTag({path:join(root,file)})
+  const scripts = cfg.art ? ['series.js'] : ['illustration.js','motion.js']
+  if (['dice','guestbook'].includes(cfg.art)) scripts.push('keepsakes.js')
+  if (['margin','gpu'].includes(cfg.art)) scripts.push('objects.js')
+  for (const file of scripts) await page.addScriptTag({path:join(root,file)})
   const shots=record ? null : {}
   if (shots && scene<=1) {
     shots.before=readPng(join(base,'before.png'))
@@ -36,6 +39,10 @@ async function stage(browser,cfg,base,record=false,scene=1) {
       for (const key of ['typing','filled','after']) shots[key]=readPng(join(base,key+'.png'))
       shots.rects=load(join(base,'rects.json'))
     }
+  }
+  if (cfg.art && shots && scene===2) {
+    shots.after=readPng(join(base,'after.png'))
+    shots.rects=load(join(base,'rects.json'))
   }
   await page.evaluate(([cfg,shots])=>studio(cfg,shots),[cfg,shots])
   return page

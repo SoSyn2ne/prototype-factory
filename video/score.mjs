@@ -29,7 +29,7 @@ export function writeScore(path, config) {
 
   // Slightly detuned strings and faster upper-partial decay soften the hammer.
   function key(time, midi, amp, decay, pan) {
-    const omega = 2 * Math.PI * 440 * 2 ** ((midi - 69) / 12);
+    const omega = 2 * Math.PI * 440 * 2 ** ((midi + (config.semitones ?? 0) - 69) / 12);
     play(time, decay * 5, pan, t => {
       const p = omega * t, e = Math.exp(-t / decay);
       const body = 0.66 * Math.sin(p) + 0.34 * Math.sin(p * 1.0016);

@@ -1,4 +1,29 @@
-# 결혼식 일정 시뮬레이터 · 15초 데모
+# PF 15초 데모 영상
+
+## 즐겨찾기에 담긴 다섯 편
+
+| 설정 | 시연 내용 |
+| --- | --- |
+| [dice](dice.json) | 두 사람의 예산 2만 원으로 빵과 음료를 사서 공원에 가는 코스를 뽑는다. |
+| [margin](margin.json) | 판매가 15,000원에서 재료·포장비 6,000원, 배달비 3,000원, 앱 수수료 3,000원을 뺀다. 인건비와 임대료는 제외한 예시다. |
+| [planet](planet.json) | 한 줄 편지를 넣어 이미지로 저장할 수 있는 행성 엽서를 만든다. |
+| [guestbook](guestbook.json) | 하객 이름과 관계를 미리 입력하고 축하 글을 같은 브라우저의 방명록에 남긴다. |
+| [gpu](gpu.json) | 평균 320W로 24시간 사용하고 kWh당 200원을 적용한다. 계산한 전기료 1,536원에는 시간 비용이 포함되지 않는다. |
+
+아래 명령은 저장소 루트에서 실행한다. 한 편을 고쳐서 다시 만들 때는 이름만 바꾸면 된다.
+
+```powershell
+node video/render.mjs dice preview
+node video/render.mjs dice motion
+node video/cards.mjs dice
+node scripts/build-index.mjs
+```
+
+`preview`로 먼저 `video/out/dice/preview/`의 장면을 확인한다. `motion`은 데모를 직접 조작해서 입력과 결과를 캡처하고 1920×1080, 30fps, 15초 본편을 만든다. `cards.mjs`는 2.1초의 질문 표지와 무음 4초 영상을 만들고 본편과 함께 `site/public/previews/<id>/`의 파일 세 개를 교체한다. 여러 편을 묶어서 처리하려면 `node video/cards.mjs dice margin planet guestbook gpu`를 쓴다.
+
+문구와 색은 각 JSON, 카메라와 장면 구성은 [series.js](series.js), 그림은 [keepsakes.js](keepsakes.js)와 [objects.js](objects.js), 행성은 [series.js](series.js)의 planet 함수에서 바꾼다. 데모 선택자와 결과 문구를 [capture.mjs](capture.mjs)가 확인한다. 입력 즉시 계산되는 경우 `action.button`을 null로 두고, 미리 입력할 값은 `action.setup`에서 지정한다. 아래 화면 녹화와 비교 실험은 기존 결혼식 일정 영상용이다.
+
+## 결혼식 일정 시뮬레이터
 
 [모션 영상](../site/public/previews/2026-03-14-p002/motion.mp4) · [4초 미리보기](../site/public/previews/2026-03-14-p002/preview.mp4) · [질문형 표지](../site/public/previews/2026-03-14-p002/poster.webp) · [측정 기록](benchmark.md)
 

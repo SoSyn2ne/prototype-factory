@@ -86,23 +86,38 @@ export async function capture(config, dir, mode) {
     await page.goto(pathToFileURL(resolve(import.meta.dirname, demo)).href);
     if (captureCss) await page.addStyleTag({ content: captureCss });
     await page.evaluate(() => document.fonts.ready);
+    for (const [selector, value] of Object.entries(action.setup ?? {})) {
+      const field = page.locator(selector);
+      if (await field.evaluate(el => el.tagName === 'SELECT')) await field.selectOption(value);
+      else await field.fill(value);
+    }
     const input = page.locator(action.input);
-    const button = page.locator(action.button);
+    const button = action.button ? page.locator(action.button) : input;
     const result = page.locator(action.result);
-    await input.fill('');
-    await input.blur();
+    if (!config.art || await input.inputValue() === action.value) {
+      await input.fill('');
+      await input.blur();
+    }
+    if (config.art) {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.addStyleTag({ content: '*,*::before,*::after{transition:none!important;animation:none!important;caret-color:transparent!important}' });
+    }
     const rects = { input: await input.boundingBox(), button: await button.boundingBox() };
     const verify = () => result.filter({ hasText: action.expect }).waitFor({ state: 'visible', timeout: 5000 });
     if (mode === 'stills') {
       await page.screenshot({ path: join(dir, 'before.png') });
-      await input.fill(action.value.slice(0, 1));
+      await input.fill(action.value.slice(0, Math.ceil(action.value.length / 2)));
       await page.screenshot({ path: join(dir, 'typing.png') });
       await input.fill(action.value);
       await input.blur();
       await page.screenshot({ path: join(dir, 'filled.png') });
-      await button.click();
+      if (action.button) await button.click();
       await verify();
       rects.result = await result.boundingBox();
+      for (const [name, box] of Object.entries(rects)) {
+        if (!box || box.x < -1 || box.y < -1 || box.x + box.width > width + 1 || box.y + box.height > height + 1)
+          throw Error(name + ' outside capture viewport: ' + JSON.stringify(box));
+      }
       await page.screenshot({ path: join(dir, 'after.png') });
       await writeFile(join(dir, 'rects.json'), JSON.stringify(rects, null, 2));
     } else if (mode === 'record') {

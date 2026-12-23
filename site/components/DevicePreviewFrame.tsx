@@ -35,12 +35,13 @@ export default function DevicePreviewFrame(props: {
   return (
     <section className="overflow-hidden rounded-lg border border-zinc-200 bg-white shadow-card dark:border-zinc-800 dark:bg-zinc-950">
       <header className="flex flex-col gap-3 border-b border-zinc-200 bg-zinc-50 px-4 py-3 dark:border-zinc-800 dark:bg-zinc-900 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <div className="inline-flex overflow-x-auto rounded-lg border border-zinc-200 bg-white p-1 shadow-sm dark:border-zinc-800 dark:bg-zinc-950">
             {PRESETS.map((p) => (
               <button
                 key={p.id}
                 type="button"
+                aria-pressed={presetId === p.id}
                 onClick={() => setPresetId(p.id)}
                 className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-black transition ${
                   presetId === p.id
@@ -72,7 +73,7 @@ export default function DevicePreviewFrame(props: {
         ) : null}
       </header>
 
-      <div className="p-4">
+      <div className="p-1 sm:p-4">
         <div className="flex w-full justify-center">
           <div
             className={`overflow-hidden rounded-lg border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-950 ${

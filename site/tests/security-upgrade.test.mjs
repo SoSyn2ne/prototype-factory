@@ -64,22 +64,26 @@ test("prototype details resolve promised route params", async () => {
   assert.ok(html.includes("Spec Notes"));
 });
 
-test("wedding preview, full video and live demo remain available together", async () => {
-  const item = index.items.find(({ id }) => id === "2026-03-14-p002");
-  assert.ok(item?.previewImage && item.previewVideo && item.introVideo);
-  assert.notEqual(item.previewVideo, item.introVideo);
-  const page = await fetch(`${baseUrl}/p/${item.id}`);
-  assert.equal(page.status, 200);
-  const html = await page.text();
-  assert.ok(html.includes(`poster="${item.previewImage}"`));
-  assert.ok(html.includes(`src="${item.introVideo}"`));
-  assert.ok(html.includes(`href="/d/${item.id}"`));
-  for (const path of [item.previewImage, item.previewVideo, item.introVideo]) {
-    const response = await fetch(baseUrl + path, { method: "HEAD" });
-    assert.equal(response.status, 200, path);
-    assert.equal(response.headers.get("content-type"), path === item.previewImage ? "image/webp" : "video/mp4");
-  }
-});
+const videoFavorites = JSON.parse(await readFile(path.join(sitePath, "lib/video-favorites.json"), "utf8"));
+for (const projectId of ["2026-03-14-p002", ...videoFavorites]) {
+  test(`preview, full video and live demo remain available for ${projectId}`, async () => {
+    const item = index.items.find(({ id }) => id === projectId);
+    assert.ok(item?.previewImage && item.previewVideo && item.introVideo);
+    assert.notEqual(item.previewVideo, item.introVideo);
+    const page = await fetch(`${baseUrl}/p/${item.id}`);
+    assert.equal(page.status, 200);
+    const html = await page.text();
+    assert.ok(html.includes(`poster="${item.previewImage}"`));
+    assert.ok(html.includes(`src="${item.introVideo}"`));
+    assert.ok(html.includes(`href="/d/${item.id}"`));
+    assert.equal((await fetch(baseUrl + "/demos/" + item.id + "/index.html")).status, 200);
+    for (const path of [item.previewImage, item.previewVideo, item.introVideo]) {
+      const response = await fetch(baseUrl + path, { method: "HEAD" });
+      assert.equal(response.status, 200, path);
+      assert.equal(response.headers.get("content-type"), path === item.previewImage ? "image/webp" : "video/mp4");
+    }
+  });
+}
 
 test("demo wrapper resolves promised route params and its copied demo", async () => {
   const response = await fetch(`${baseUrl}/d/${encodeURIComponent(demoExampleId)}`);
