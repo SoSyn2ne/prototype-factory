@@ -203,9 +203,16 @@ function main() {
     `# Falsification checklist (5–7)\n\n1. \n2. \n3. \n4. \n5. \n6. \n7. \n`
   );
 
+  const videoQA = noDemo ? "" : `
+## PF 데모 영상 (실제 데모 구현 후)
+- [ ] [검수 기준](../../../docs/HARNESS.md)에 따라 실제 조작과 결과를 담은 15초 영상에 소리를 넣고 편집 가능한 원본을 남긴다.
+- [ ] 저장소 루트에서 \`node video/produce.mjs ${id}\`로 제작하고 \`node video/produce.mjs --check ${id}\`로 검사한다.
+- [ ] 갤러리의 질문형 썸네일에 마우스를 올려 4초 무음 미리보기를 확인한다.
+- [ ] 상세 페이지에서 15초 영상을 재생하고 데모를 바로 열어 같은 결과를 확인한다.
+`;
   writeFile(
     path.join(outDir, "spec", "qa-checklist.md"),
-    `# QA checklist\n\n## Happy path\n- \n\n## Edge cases\n- \n\n## Acceptance verification\n- \n`
+    `# QA checklist\n\n## Happy path\n- \n\n## Edge cases\n- \n\n## Acceptance verification\n- \n${videoQA}`
   );
 
   if (template !== "none") {

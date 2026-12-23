@@ -12,7 +12,7 @@
   - scaffold 범위 정의
 - **PF Generator**
   - scaffold 생성
-  - ingest/build/index/preview 실행
+  - 데모 반영 후 [영상 제작 스킬](../skills/pf-demo-video/SKILL.md)로 각 제품을 촬영하고 표지·미리보기·본편과 인덱스를 생성
 - **PF Reviewer**
   - preview / build / index / 산출물 상태 검수
 - **PF Finalizer**
@@ -21,17 +21,27 @@
 ## Default flow
 1. Phase A: idea + prompt + scaffold (`p001~p008` 전부 생성)
 2. Human: Stitch 디자인 개입
-3. PF Generator: ingest/build/index/preview (`p001~p008` 전부 반영)
+3. PF Generator가 `p001~p008`의 실제 조작을 구현하고 각각 영상 제작 후 사이트 빌드
 4. PF Reviewer: pass/fail 판단
 5. PF Finalizer: push/report
 
 ## Review requirements
 - build 통과
 - index 재생성 완료
-- preview 산출 가능
+- 신규 데모별 영상 제작과 아래 검수 통과
 - report 대상 라우팅 확인
 - 당일 기본 배치는 `p001~p008` 8개가 모두 존재해야 함
 - `/pf sti`는 당일 8개 demo가 모두 ingest되고 review gate를 통과해야 완료
+
+## Demo video
+
+새 PF 데모는 별도 요청 없이 매번 영상까지 만든다. 아이디어만 적는 단계와 `--no-demo`에서는 실제 데모 구현 시점으로 미룬다. 기존 갤러리 전체에 소급하지 않는다.
+
+1. 구현 담당자는 [pf-demo-video](../skills/pf-demo-video/SKILL.md)를 읽고 실제 입력과 결과를 검증한다. 프로젝트마다 편집 가능한 설정과 그림·모션 소스를 `video/`에 남긴다.
+2. 단건은 `node video/produce.mjs YYYY-MM-DD-p001`, 당일 8개는 `node video/produce.mjs --date YYYY-MM-DD`로 제작한다. 실제 ID와 날짜를 사용한다.
+3. 검수자는 `node video/produce.mjs --check YYYY-MM-DD-p001` 또는 `node video/produce.mjs --check --date YYYY-MM-DD`로 결과를 재검사한다. 배치에서 한 편이라도 누락되면 해당 ID와 이유를 보고하고 수정 후 다시 검사한다.
+4. 저장소 루트에서 `npm --prefix site run build`를 마친 뒤 `npm --prefix site test`를 실행한다. 빌드한 갤러리에서 질문형 썸네일과 4초 무음 호버, 모바일 탭, `/p/<id>`에서 15초 영상 재생과 데모 바로 열기, `/d/<id>`에서 영상과 같은 결과까지 확인한다. 기존 즐겨찾기 목록은 유지한다.
+5. 완료 보고에 대상 수와 통과 수, 상세 페이지 링크와 편집 소스 위치를 남긴다. 배포가 포함된 작업은 운영 주소에서도 확인한다.
 
 ## /pf sti hard gate
 - `build 성공`만으로 review pass 처리하면 안 된다.
@@ -43,6 +53,7 @@
   - Stitch ingest 배치라면 `demo/original/code.html` 또는 이에 준하는 원본 보존 artifact 존재 확인
   - Stitch ingest 배치라면 `assets/stitch-screen.png` 또는 동등한 preview artifact 존재 확인
   - `/d/<id>`와 `/p/<id>`에서 실제로 기대한 데모가 뜨는지 확인
+  - 위 영상 검수 통과 및 프로젝트별 `site/public/previews/<id>/{poster.webp,preview.mp4,motion.mp4}`와 편집 소스가 커밋 대상에 포함됐는지 확인
 - 아래 문자열/패턴이 보이면 무조건 fail로 본다.
   - `Realtime Snapshot`
   - `Active users`

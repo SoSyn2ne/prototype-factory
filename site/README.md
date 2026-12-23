@@ -6,7 +6,7 @@ Next.js App Router + TypeScript + Tailwind gallery app for prototype index brows
 - `site/public/prototypes-index.json`
 - Generated from root script: `node scripts/build-index.mjs`
 - Demo assets are copied from `prototypes/*/demo/**` to `site/public/demos/<id>/**` by the same script
-- For a video demo, place `poster.webp` (16:10), `preview.mp4` (4 seconds, silent) and `motion.mp4` (15 seconds, 16:9) in `site/public/previews/<id>/` before indexing. The poster takes priority over screenshots. Each video is optional.
+- Each new runnable demo ships with a question poster, 4-second silent preview, 15-second film with audio and editable sources. Follow [pf-demo-video](../skills/pf-demo-video/SKILL.md) and run `node video/produce.mjs <id>` at the repository root. This writes `poster.webp`, `preview.mp4` and `motion.mp4` to `site/public/previews/<id>/` and rebuilds the index. Older projects without films still use screenshots.
 
 ## Routes
 - `/` list/grid of prototypes

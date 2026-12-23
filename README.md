@@ -40,7 +40,8 @@ Core expectations:
 - Phase A 완료 전에는 `node scripts/verify-phase-a-sources.mjs --date YYYY-MM-DD`를 실행해 source gate를 통과해야 한다.
 - 일일 기본 배치는 항상 `p001`부터 `p008`까지 8개를 만든다.
 - 일일 배치는 아이디어 문서의 후보 수, 실제 `prototypes/YYYY-MM-DD-p001~p008-*` 폴더 수, publish된 항목 수가 일치해야 완료로 인정한다.
-- `/pf sti` 완료 기준도 기본적으로 당일 8개 전체 ingest, review gate, build, commit, push까지 포함한다.
+- 새 데모마다 [영상 제작 스킬](skills/pf-demo-video/SKILL.md)을 적용해 질문형 썸네일, 4초 무음 미리보기, 15초 소개 영상과 편집 소스를 함께 남긴다.
+- `/pf sti`는 당일 8개 모두를 반영하고 [영상 검수](docs/HARNESS.md#demo-video)와 기존 검수, 빌드, 커밋, 푸시까지 마쳐야 완료된다.
 
 ## 1) 레포 구조(권장)
 ```
@@ -121,7 +122,7 @@ node scripts/new-proto.mjs --title "No demo example" --no-demo
 4) 선별 게이트: 12~16개 후보를 만들고 국내/해외, `reference_pattern`, `twist`, `small_group_fit`, `spread_trigger`, 중복/쏠림을 검사
 4-1) source gate: `node scripts/verify-phase-a-sources.mjs --date YYYY-MM-DD`로 Hada/GitHub/커뮤니티/현장 신호 증거를 검증
 5) LLM: 통과한 8개 전부의 Stitch 프롬프트를 작성하고, `p001~p008` 스캐폴드/스펙을 모두 생성
-6) Stitch 결과도 기본적으로 8개 전부 ingest하여 `/d/2026-..-p001~p008`까지 출고
+6) Stitch 결과 8개를 전부 반영하고 실제 조작이 가능한 데모마다 영상 설정을 작성해 `node video/produce.mjs --date YYYY-MM-DD`로 제작·검증
 7) Fast-Prototype 실행(필요 시 선택된 후보를 코드 프로토타입으로 승격)
 8) worktree 안에서 `scripts/worktree-merge-squash feat "<summary>" main`으로 로컬 squash merge
 9) GitHub 푸시 / Vercel Preview/Deploy (site는 자동으로 prototypes index 읽음)

@@ -1,5 +1,14 @@
 # PF 15초 데모 영상
 
+새 데모는 [영상 제작 스킬](../skills/pf-demo-video/SKILL.md)에 따라 실제 동작을 확인한 뒤 아래 명령으로 제작한다. ID는 영상 설정의 파일명과 다를 수 있다. 제작 명령은 선택된 데모의 본편과 카드 두 종을 교체하고 사이트 인덱스를 한 번 갱신한다. `--check`는 렌더링과 파일 변경 없이 기존 산출물을 검사한다.
+
+```sh
+node video/produce.mjs 2026-07-31-p006
+node video/produce.mjs --check 2026-07-31-p006
+```
+
+여러 ID는 공백으로 나열한다. 하루 8편은 `node video/produce.mjs --date YYYY-MM-DD`로 만들고 `node video/produce.mjs --check --date YYYY-MM-DD`로 모두 재검사한다. 명령은 저장소 루트에서 Node.js 22, 기존 Playwright와 Chrome, FFmpeg, ffprobe로 실행한다. [브라우저에서 확인할 항목](../docs/HARNESS.md#demo-video)도 함께 검수한다.
+
 ## 즐겨찾기에 담긴 다섯 편
 
 | 설정 | 시연 내용 |
@@ -54,12 +63,10 @@ node video/render.mjs wedding record --end-only
 
 ## 다른 데모에 적용
 
-1. `wedding.json`을 `my-demo.json`으로 복사한다. `demo`에 이 폴더 기준 HTML 경로를 넣고 촬영 전용 `captureCss`는 비우거나 새 화면에 맞춘다. 원래 앱 파일에는 적용하지 않는다.
-2. 입력칸, 실행 버튼, 결과 영역의 CSS 선택자를 `action.input`, `button`, `result`에 각각 적는다. `value`는 문자열로 쓰고, 실행 후 화면에 있어야 하는 결과 일부를 `expect`에 적는다. 결과가 다르면 촬영이 중단된다.
-3. `scenes`에서 질문 세 줄, 강조할 첫 단어, 두 시각(자정부터의 분), 설명과 세 지점, 마지막 제품 이름과 문구를 바꾼다. 설명과 지점은 직접 작성한 값이므로 앱의 실제 결과와 대조한다.
-4. `node video/render.mjs my-demo preview`로 읽기 쉬운지 살핀 뒤 `node video/render.mjs my-demo motion`으로 출력한다.
-
-이 구성은 한 화면에서 짧은 값을 입력하고 한 번 눌러 결과를 얻는 데모에 맞는다. 여러 화면을 오가는 흐름은 [capture.mjs](capture.mjs)의 조작 순서와 [motion.js](motion.js)의 카메라 이동도 바꿔야 한다. 결혼식 그림은 [illustration.js](illustration.js), 음악과 효과음은 [score.mjs](score.mjs)에 분리했다.
+1. 위 다섯 설정 중 조작 방식이 비슷한 파일을 `video/<id>.json`으로 복사한다. `demo`는 이 폴더 기준 `../prototypes/<폴더>/demo/index.html`로 지정한다. 데모 하나에 설정 하나만 유지한다. 촬영 전용 `captureCss`는 비우거나 새 화면에 맞춘다.
+2. 입력칸, 실행 버튼, 결과 영역의 CSS 선택자를 `action.input`, `action.button`, `action.result`에 적는다. 입력은 `action.value`에 문자열로, 실행 후 표시될 결과는 `action.expect`에 적는다. 여러 화면을 오가면 [capture.mjs](capture.mjs)의 조작 순서와 [series.js](series.js)의 카메라도 조정한다.
+3. `palette`, `art`, `scenes`를 제품에 맞춘다. 새 그림은 `window[art]`로 접근할 수 있는 그림 함수로 만들고 [render.mjs](render.mjs)의 `stage`에서 해당 스크립트를 불러온다. 질문은 물음표로 끝낸다. 설명과 계산 수치는 실제 결과와 대조한다.
+4. `node video/render.mjs <id> preview`로 장면을 살핀 뒤 위의 제작 명령을 실행한다. 별도의 결혼식 일정 템플릿은 [wedding.json](wedding.json), [motion.js](motion.js), [illustration.js](illustration.js)를 쓴다.
 
 ## 측정과 검사
 

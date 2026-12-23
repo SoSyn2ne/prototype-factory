@@ -63,6 +63,10 @@ Required:
 Optional (recommended for UI):
 - `screenshot.png`
 
+### New PF demos
+
+For every new runnable demo, including every `/pf sti` slot, follow [pf-demo-video](skills/pf-demo-video/SKILL.md) even when the request omits video. Ship a Korean question poster, a silent 4-second hover preview, a 15-second film of the actual interaction with audio, and editable sources. Run [the video checks](docs/HARNESS.md#demo-video) before marking the demo complete. Idea-only scaffolds defer this until implementation. Preserve existing favorites and legacy entries.
+
 ---
 
 ## 3) Design-first workflow (recommended)
@@ -97,7 +101,7 @@ When the task is “idea + design”:
 - Default daily mix for 8 ideas: 5-6 practical/commercial ideas + 2-3 fun/experimental/portfolio or non-web/field ideas, unless the operator explicitly asks for all-commercial.
 - Default reporting contract for daily PF ideation: deliver all 8 ideas and all 8 Stitch prompts, not a reduced shortlist.
 - Default execution contract for daily PF runs: scaffold and publish all 8 slots `p001~p008`; missing `p008` means the batch is incomplete unless the operator explicitly says otherwise.
-- Default `/pf sti` contract: ingest, review, build, commit, and push all same-day `p001~p008` Stitch demos when matching exports exist.
+- Default `/pf sti` contract: ingest, make a film for each demo, review, build, commit, and push all same-day `p001~p008` Stitch demos when matching exports exist.
 
 ### Commercial candidate gate
 
