@@ -55,6 +55,8 @@ npm --prefix site test
 npm --prefix site run start -- --hostname 127.0.0.1 --port 3100
 ```
 
+메인의 [최근 업데이트순](https://prototype-factory-ten.vercel.app/?sort=updated)은 `site/public/prototypes-index.json`의 이전 목록과 비교해 새 아이디어, 데모 추가, 영상 추가를 기록한다. 기존 목록을 지우지 말고 새로 만든 목록을 함께 커밋한다. 같은 날(한국 시간) 여러 번 작업한 아이디어는 한 번만 센다. 배포 후 `/?sort=updated`에서 해당 카드의 순서와 변경 종류를 확인한다.
+
 서버를 켜 둔 채 다른 터미널에서 실제 날짜나 ID로 바꿔 한 가지를 실행한다.
 
 ```sh

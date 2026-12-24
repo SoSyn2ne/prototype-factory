@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { trackUpdates } from "./gallery-updates.mjs";
 
 function resolveRoot() {
   const scriptDir = path.dirname(fileURLToPath(import.meta.url));
@@ -206,11 +207,10 @@ function buildItems() {
 
 function main() {
   try {
-    const items = buildItems();
-    const payload = {
-      updatedAt: new Date().toISOString(),
-      items,
-    };
+    const previous = fs.existsSync(OUTPUT_PATH) ? readJson(OUTPUT_PATH).items : [];
+    const updatedAt = new Date().toISOString();
+    const items = trackUpdates(buildItems(), previous, updatedAt);
+    const payload = { updatedAt, items };
 
     fs.mkdirSync(path.dirname(OUTPUT_PATH), { recursive: true });
     fs.writeFileSync(OUTPUT_PATH, `${JSON.stringify(payload, null, 2)}\n`, "utf8");

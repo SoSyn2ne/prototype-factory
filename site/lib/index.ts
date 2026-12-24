@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { updateLabels, type UpdateKind } from './gallery-updates';
 
 export type PrototypeIndexItem = {
   id: string;
@@ -15,6 +16,8 @@ export type PrototypeIndexItem = {
   previewVideo?: string;
   introVideo?: string;
   createdAt: string;
+  updatedAt?: string;
+  updateKind?: UpdateKind;
   pages?: string[];
 };
 
@@ -48,6 +51,10 @@ function normalizeItem(value: unknown): PrototypeIndexItem | null {
     previewVideo: typeof item.previewVideo === 'string' ? item.previewVideo : undefined,
     introVideo: typeof item.introVideo === 'string' ? item.introVideo : undefined,
     createdAt: typeof item.createdAt === 'string' ? item.createdAt : '',
+    updatedAt: typeof item.updatedAt === 'string' && Number.isFinite(Date.parse(item.updatedAt))
+      ? item.updatedAt : undefined,
+    updateKind: typeof item.updateKind === 'string' && Object.hasOwn(updateLabels, item.updateKind)
+      ? item.updateKind as UpdateKind : undefined,
     pages: Array.isArray(item.pages) ? toStringArray(item.pages) : undefined,
   };
 }

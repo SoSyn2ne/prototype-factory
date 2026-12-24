@@ -6,9 +6,9 @@ import { FavoriteButton, useFavorites } from '@/components/Favorites';
 import { ProjectThumbnail } from '@/components/ProjectMedia';
 import { IdeaFlow } from '@/components/IdeaFlow';
 import type { PrototypeIndexItem } from '@/lib/index';
+import { compareItems, daySummary, seoulTime, sortMode, updateLabels, updateTime, type SortMode, type UpdateKind } from '@/lib/gallery-updates';
 import tagNames from '@/lib/gallery-tags.json';
 
-type SortMode = 'newest' | 'oldest' | 'az';
 type BrowseMode = 'all' | 'bookmarks' | 'with-demo';
 
 const PAGE_SIZE = 24;
@@ -135,6 +135,7 @@ export default function GalleryClient({ updatedAt, items }: Props) {
   const [tag, setTag] = useState<string>('all');
   const [status, setStatus] = useState<string>('all');
   const [sort, setSort] = useState<SortMode>('newest');
+  const [today, setToday] = useState('');
   const [page, setPage] = useState(1);
   const favorites = useFavorites();
   const favoritesOnly = browseMode === 'bookmarks';
@@ -149,11 +150,26 @@ export default function GalleryClient({ updatedAt, items }: Props) {
       setQueryValue(params.get('q') ?? '');
       setBrowseMode(params.get('favorites') === '1' ? 'bookmarks' : params.get('demo') === '1' ? 'with-demo' : 'all');
       setVideoOnly(params.get('video') === '1');
+      setSort(sortMode(params.get('sort')));
     }
+    const refreshDay = () => setToday(seoulTime(new Date()).slice(0, 10));
+    refreshDay();
+    const timer = window.setInterval(refreshDay, 60000);
     syncView();
     window.addEventListener('popstate', syncView);
-    return () => window.removeEventListener('popstate', syncView);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener('popstate', syncView);
+    };
   }, []);
+
+  function changeSort(mode: SortMode) {
+    setSort(mode);
+    const url = new URL(window.location.href);
+    if (mode === 'newest') url.searchParams.delete('sort');
+    else url.searchParams.set('sort', mode);
+    window.history.replaceState(null, '', url);
+  }
 
   function setQuery(value: string, mode = browseMode, video = videoOnly) {
     setQueryValue(value);
@@ -231,15 +247,7 @@ export default function GalleryClient({ updatedAt, items }: Props) {
       });
     }
 
-    out = [...out].sort((a, b) => {
-      if (sort === 'az') return String(a.title || '').localeCompare(String(b.title || ''), 'ko');
-      const ad = String(a.createdAt || '');
-      const bd = String(b.createdAt || '');
-      if (ad !== bd) return sort === 'newest' ? bd.localeCompare(ad, 'en') : ad.localeCompare(bd, 'en');
-      return sort === 'newest' ? String(b.id).localeCompare(String(a.id), 'en') : String(a.id).localeCompare(String(b.id), 'en');
-    });
-
-    return out;
+    return [...out].sort((a, b) => compareItems(a, b, sort));
   }, [visibleCollection, query, categoryId, status, tag, sort]);
 
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
@@ -252,6 +260,12 @@ export default function GalleryClient({ updatedAt, items }: Props) {
   const spotlightItem = useMemo(() => {
     return filtered.find((i) => i.id === '2026-10-27-p001') || filtered.find((i) => Boolean(i.demoUrl)) || filtered[0];
   }, [filtered]);
+
+  const recent = sort === 'updated';
+  const summaryDay = recent && filtered.length ? updateTime(filtered[0]).slice(0, 10) : today;
+  const summary = useMemo(() => daySummary(filtered, summaryDay), [filtered, summaryDay]);
+  const hasFilters = query || videoOnly || tag !== 'all' || status !== 'all' || categoryId !== 'all' || browseMode === 'with-demo';
+  const showUpdates = !hasFilters && !favoritesOnly && sort === 'newest' && summary.total > 0;
 
   return (
     <div lang="ko" className="mx-auto flex max-w-[1440px] gap-4 p-3 pb-28 sm:p-4 sm:pb-28">
@@ -394,7 +408,7 @@ export default function GalleryClient({ updatedAt, items }: Props) {
             <span>↗</span>
           </a>
           <div className="px-2 text-[11px] text-zinc-600">
-            최근 업데이트 {updatedAt ? updatedAt.slice(0, 10) : '오늘'}
+            최근 업데이트 {seoulTime(new Date(updatedAt)).slice(0, 10)}
           </div>
         </div>
       </aside>
@@ -463,12 +477,22 @@ export default function GalleryClient({ updatedAt, items }: Props) {
 
           {/* Right Sort & Reset Controls */}
           <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 sm:justify-end">
-            {(query || videoOnly || tag !== 'all' || status !== 'all' || categoryId !== 'all' || browseMode === 'with-demo') ? (
+            {showUpdates && (
+              <button
+                type="button"
+                onClick={() => changeSort('updated')}
+                className="inline-flex h-8 items-center gap-1.5 rounded-full bg-sky-400/10 px-3 text-xs font-semibold text-sky-300 hover:bg-sky-400/20"
+              >
+                오늘 업데이트 {summary.total}개
+                <span aria-hidden="true">→</span>
+              </button>
+            )}
+            {hasFilters || sort !== 'newest' ? (
               <button
                 type="button"
                 onClick={() => {
                   showCollection(favoritesOnly ? 'bookmarks' : 'all');
-                  setSort('newest');
+                  changeSort('newest');
                 }}
                 className="h-8 rounded-full bg-white/[0.06] px-3 text-xs font-medium text-zinc-300 hover:bg-white/[0.12]"
               >
@@ -476,17 +500,18 @@ export default function GalleryClient({ updatedAt, items }: Props) {
               </button>
             ) : null}
 
-            <span aria-live="polite" className="text-xs tabular-nums text-zinc-400">
+            <span aria-live="polite" className={`text-xs tabular-nums text-zinc-400 ${showUpdates ? 'max-[360px]:hidden' : ''}`}>
               {filtered.length}개
             </span>
 
             <select
               aria-label="정렬 기준"
               value={sort}
-              onChange={(e) => setSort(e.target.value as SortMode)}
-              className="h-8 rounded-full border border-white/[0.08] bg-[#18181c] px-3 text-xs font-semibold text-zinc-200 outline-none transition hover:border-white/20"
+              onChange={(e) => changeSort(sortMode(e.target.value))}
+              className="h-8 rounded-full border border-white/[0.08] bg-[#18181c] px-3 text-xs font-semibold text-zinc-200 transition hover:border-white/20 focus-visible:outline-sky-300"
             >
               <option value="newest">최신순</option>
+              <option value="updated">최근 업데이트순</option>
               <option value="oldest">오래된순</option>
               <option value="az">가나다순</option>
             </select>
@@ -497,7 +522,20 @@ export default function GalleryClient({ updatedAt, items }: Props) {
         {favorites.temporary && (
           <p role="status" className="text-xs text-amber-300">저장할 수 없어 새로고침하면 즐겨찾기 변경 사항이 사라져요.</p>
         )}
-        {spotlightItem && safePage === 1 && !query && !favoritesOnly && !videoOnly ? (
+        {recent && safePage === 1 && summary.total > 0 ? (
+          <section aria-label="업데이트 요약" className="flex flex-wrap items-center gap-x-6 gap-y-2 px-1">
+            <h2 className="text-base font-bold text-white">
+              {summaryDay === today ? '오늘' : summaryDay} 업데이트 {summary.total}개
+            </h2>
+            <ul className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-zinc-400">
+              {(Object.keys(updateLabels) as UpdateKind[]).map(kind => summary.counts[kind] > 0 && (
+                <li key={kind}>
+                  {updateLabels[kind]} <strong className="font-semibold tabular-nums text-zinc-100">{summary.counts[kind]}개</strong>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : !recent && spotlightItem && safePage === 1 && !query && !favoritesOnly && !videoOnly ? (
           <div className="flex flex-col justify-between gap-3 rounded-2xl border border-white/[0.07] bg-gradient-to-r from-[#16161b] via-[#141418] to-[#16161b] px-5 py-3.5 sm:flex-row sm:items-center">
             <div className="flex items-center gap-3 min-w-0">
               <span className="shrink-0 rounded-full bg-white text-zinc-950 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider">
@@ -544,7 +582,7 @@ export default function GalleryClient({ updatedAt, items }: Props) {
               className="mt-4 h-9 rounded-full bg-white px-5 text-xs font-bold text-zinc-950 transition hover:brightness-95"
               onClick={() => {
                 showCollection('all');
-                setSort('newest');
+                changeSort('newest');
               }}
             >
               전체 보기로 돌아가기
@@ -559,6 +597,7 @@ export default function GalleryClient({ updatedAt, items }: Props) {
             const accentClass = getCardAccent(item.id);
             const flow = item.steps?.length ? <IdeaFlow steps={item.steps} compact /> : null;
             const chart = item.comparison ? <CardChart id={item.id} {...item.comparison} /> : null;
+            const stamp = recent ? updateTime(item) : '';
 
             return (
               <article key={item.id} className="group relative flex flex-col">
@@ -580,7 +619,7 @@ export default function GalleryClient({ updatedAt, items }: Props) {
                               {primaryTag}
                             </span>
                           )}
-                          <span className="ml-auto mr-10 shrink-0 font-mono text-[11px] text-zinc-500">{item.createdAt}</span>
+                          {!recent && <span className="ml-auto mr-10 shrink-0 font-mono text-[11px] text-zinc-500">{item.createdAt}</span>}
                         </div>
                         {flow ?? (
                           <div className="my-auto break-keep text-base font-bold text-white">{item.title}</div>
@@ -622,6 +661,14 @@ export default function GalleryClient({ updatedAt, items }: Props) {
                   href={`/p/${encodeURIComponent(item.id)}`}
                   className="mt-3 block hover:no-underline"
                 >
+                  {recent && (
+                    <div className="mb-1 flex items-center gap-2 text-xs">
+                      <span className="font-semibold text-sky-300">{updateLabels[item.updateKind ?? 'idea']}</span>
+                      <time dateTime={item.updatedAt ?? item.createdAt} className="tabular-nums text-zinc-400">
+                        {today && stamp.startsWith(today) ? '오늘' + stamp.slice(10) : stamp}
+                      </time>
+                    </div>
+                  )}
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex min-w-0 items-center gap-1.5">
                       <h3 className="break-keep text-[15px] font-semibold text-zinc-100 transition-colors group-hover:text-white">

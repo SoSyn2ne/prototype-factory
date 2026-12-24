@@ -32,9 +32,12 @@ export default function Page() {
     };
   });
 
+  const lastUpdate = items.reduce((latest, item) =>
+    item.updatedAt && item.updatedAt > latest ? item.updatedAt : latest, '');
+
   return (
     <SiteShell>
-      <GalleryClient updatedAt={index.updatedAt} items={items} />
+      <GalleryClient updatedAt={lastUpdate || index.updatedAt} items={items} />
     </SiteShell>
   );
 }
