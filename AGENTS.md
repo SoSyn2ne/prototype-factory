@@ -105,6 +105,7 @@ When the task is “idea + design”:
 - Default daily mix for 8 ideas: 5-6 practical/commercial ideas + 2-3 fun/experimental/portfolio or non-web/field ideas, unless the operator explicitly asks for all-commercial.
 - Default reporting contract for daily PF ideation: deliver all 8 ideas and all 8 Stitch prompts, not a reduced shortlist.
 - Default execution contract for daily PF runs: scaffold and publish all 8 slots `p001~p008`; missing `p008` means the batch is incomplete unless the operator explicitly says otherwise.
+- Before a manual or scheduled daily run, check the Korean date (`Asia/Seoul`) against the latest `origin/main`, the working tree and the live index. If all eight slots are published, skip the run. Resume missing slots or pending publication in place, including work started in another checkout. Use `--status phase-a --no-demo` for new daily ideas. Reserve `--extra` for an explicitly requested independent project. Do not create another schedule or change the separate video batch.
 - Default `/pf sti` contract: ingest, make a film for each demo, review, build, commit, and push all same-day `p001~p008` Stitch demos when matching exports exist.
 
 ### Commercial candidate gate

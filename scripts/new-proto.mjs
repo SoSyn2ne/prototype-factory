@@ -9,6 +9,7 @@
  *   node scripts/new-proto.mjs --title "..." --template auth
  *   node scripts/new-proto.mjs --title "..." --demo-template landing
  *   node scripts/new-proto.mjs --title "..." --no-demo
+ *   node scripts/new-proto.mjs --title "..." --extra  # independent project after daily slots
  *
  * Notes:
  * - Does not call any external APIs.
@@ -58,12 +59,7 @@ function pad(n, width) {
 }
 
 function todayKST() {
-  // server timezone is Asia/Seoul; use local time
-  const d = new Date();
-  const yyyy = d.getFullYear();
-  const mm = pad(d.getMonth() + 1, 2);
-  const dd = pad(d.getDate(), 2);
-  return `${yyyy}-${mm}-${dd}`;
+  return new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Seoul" }).format(new Date());
 }
 
 function readJson(p) {
@@ -98,18 +94,37 @@ function replaceDemoPlaceholders(html, values) {
     .replaceAll("{{ID}}", values.id);
 }
 
-function ensureUniqueId(dateStr) {
+function ensureUniqueId(dateStr, { title, slug, status, extra }) {
   // Find next available pNNN for the date.
   const baseDir = path.join(process.cwd(), "prototypes");
   if (!fs.existsSync(baseDir)) fs.mkdirSync(baseDir, { recursive: true });
   const entries = fs.readdirSync(baseDir, { withFileTypes: true });
   const used = new Set();
+  const daily = new Set();
+  const dailyStatuses = ["phase-a", "phase-a-spec"];
   for (const e of entries) {
     if (!e.isDirectory()) continue;
-    const m = e.name.match(new RegExp(`^${dateStr}-p(\\d{3})-`));
-    if (m) used.add(Number.parseInt(m[1], 10));
+    const m = e.name.match(/^([0-9]{4}-[0-9]{2}-[0-9]{2})-p(\d{3})-(.+)$/);
+    if (!m || m[1] !== dateStr) continue;
+    const slot = Number(m[2]);
+    used.add(slot);
+    if (extra || slot < 1 || slot > 8) continue;
+    const file = path.join(baseDir, e.name, "meta.json");
+    if (!fs.existsSync(file)) continue;
+    const meta = readJson(file);
+    if (!dailyStatuses.includes(meta.status)) continue;
+    daily.add(slot);
+    if (m[3] === slug || meta.title === title) {
+      console.log(`Skipped: ${e.name} already has this daily slug or title.`);
+      return null;
+    }
   }
-  for (let i = 1; i <= 999; i++) {
+  if (daily.size === 8) {
+    console.log(`Skipped: ${dateStr} daily slots p001 through p008 already exist.`);
+    return null;
+  }
+  const limit = !extra && dailyStatuses.includes(status) ? 8 : 999;
+  for (let i = 1; i <= limit; i++) {
     if (!used.has(i)) return pad(i, 3);
   }
   die(`No available pNNN slot for ${dateStr}`);
@@ -147,7 +162,8 @@ function main() {
   const slug = toSlug(slugIn || title);
   if (!slug) die("Could not derive slug");
 
-  const pNNN = ensureUniqueId(dateStr);
+  const pNNN = ensureUniqueId(dateStr, { title, slug, status, extra: argFlag(args, "--extra") });
+  if (!pNNN) return;
   const id = `${dateStr}-p${pNNN}`;
   const folderName = `${id}-${slug}`;
   const repoPath = `prototypes/${folderName}`;

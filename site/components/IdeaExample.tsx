@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, type ReactNode } from 'react';
+import { ideaComparison } from '@/lib/idea-comparisons';
 
 const weddingSource = {
   context: '2025년 국내 혼인 신고는 약 24만 건으로, 1년 전보다 8.1% 늘었어요.',
@@ -23,15 +24,17 @@ const sources: Record<string, typeof weddingSource> = {
   },
 };
 
-function Exhibit({ id, headline, note, children }: { id: string; headline: string; note: string; children: ReactNode }) {
+function Exhibit({ id, headline, note, children, label = '데모 예시' }: {
+  id: string; headline: string; note: string; children: ReactNode; label?: string;
+}) {
   const source = sources[id];
   return (
     <section className="exhibit-example" aria-label="사용 예시">
       <div className="exhibit-comparison">
         <div>
-          <p className="exhibit-label">데모 예시</p>
+          <p className="exhibit-label">{label}</p>
           <h2 aria-live="polite">{headline}</h2>
-          <p className="exhibit-note">{note}</p>
+          <p className="exhibit-note whitespace-pre-line">{note}</p>
         </div>
         <div className="min-w-0">{children}</div>
       </div>
@@ -62,13 +65,13 @@ function Bars({ rows, unit, max }: { rows: [string, number][]; unit: string; max
   );
 }
 
-function Control({ label, value, max, display, onChange }: {
-  label: string; value: number; max: number; display: string; onChange: (n: number) => void;
+function Control({ label, value, min = 0, max, display, onChange }: {
+  label: string; value: number; min?: number; max: number; display: string; onChange: (n: number) => void;
 }) {
   return (
     <label className="exhibit-control">
       <span>{label}</span>
-      <input type="range" min={0} max={max} value={value} aria-valuetext={display}
+      <input type="range" min={min} max={max} value={value} aria-valuetext={display}
         onChange={event => onChange(Number(event.target.value))} />
       <b>{display}</b>
     </label>
@@ -169,6 +172,21 @@ function Power({ id }: { id: string }) {
   );
 }
 
+function ComparisonExample({ id }: { id: string }) {
+  const [input, setInput] = useState<number>();
+  const example = ideaComparison(id, input);
+  if (!example) return null;
+  const { rows, unit, headline, note, control } = example;
+  const value = input ?? control.initial;
+  return (
+    <Exhibit id={id} headline={headline} note={note} label="값을 바꿔 보는 예시">
+      <Bars rows={rows} unit={unit} />
+      <Control label={control.label} min={control.min} max={control.max} value={value}
+        display={value + control.unit} onChange={setInput} />
+    </Exhibit>
+  );
+}
+
 export function IdeaExample({ id }: { id: string }) {
   switch (id) {
     case '2026-03-08-p003': return <Thermal id={id} />;
@@ -217,6 +235,6 @@ export function IdeaExample({ id }: { id: string }) {
         <blockquote>보고 싶어, 지구만큼</blockquote>
       </Exhibit>
     );
-    default: return null;
+    default: return <ComparisonExample key={id} id={id} />;
   }
 }

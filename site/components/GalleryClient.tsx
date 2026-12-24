@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { FavoriteButton, useFavorites } from '@/components/Favorites';
 import { ProjectThumbnail } from '@/components/ProjectMedia';
 import { IdeaFlow } from '@/components/IdeaFlow';
+import { ideaComparison } from '@/lib/idea-comparisons';
 import type { PrototypeIndexItem } from '@/lib/index';
 import tagNames from '@/lib/gallery-tags.json';
 
@@ -32,6 +33,28 @@ function tagLabel(tag: string) {
 
 function hasVideo(item: PrototypeIndexItem) {
   return Boolean(item.introVideo?.trim());
+}
+
+function CardChart({ id, rows, unit }: { id: string; rows: [string, number][]; unit: string }) {
+  const max = Math.max(1, ...rows.map(([, value]) => value));
+  return (
+    <div id={`chart-${id}`} data-idea-chart className="flex items-center gap-3 border-t border-white/10 pt-2 text-xs">
+      <span className="shrink-0 font-semibold">예시</span>
+      <dl className="grid flex-1 grid-cols-[max-content_1fr_max-content] gap-x-2 gap-y-1">
+        {rows.map(([label, value]) => (
+          <div key={label} className="col-span-full grid grid-cols-subgrid items-center">
+            <dt className="text-zinc-300">{label}</dt>
+            <dd className="col-span-2 grid grid-cols-subgrid items-center">
+              <span aria-hidden="true" className="rounded-full bg-white/10">
+                <i className="block h-1.5 rounded-full bg-current" style={{ width: `${value / max * 100}%` }} />
+              </span>
+              <b className="text-right font-semibold text-zinc-100">{value.toLocaleString('ko-KR')}{unit}</b>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
 }
 
 type CategoryGroup = {
@@ -533,6 +556,7 @@ export default function GalleryClient({ updatedAt, items }: Props) {
           {paged.map((item) => {
             const primaryTag = item.tags[0] ? tagLabel(item.tags[0]) : stageLabels[item.status] ?? '아이디어';
             const accentClass = getCardAccent(item.id);
+            const comparison = !item.previewImage && ideaComparison(item.id);
 
             return (
               <article key={item.id} className="group relative flex flex-col">
@@ -541,12 +565,13 @@ export default function GalleryClient({ updatedAt, items }: Props) {
                   <Link
                     href={`/p/${encodeURIComponent(item.id)}`}
                     aria-label={`${item.title} 상세 보기`}
+                    aria-describedby={comparison ? `chart-${item.id}` : undefined}
                     className="block h-full w-full hover:no-underline"
                   >
                     {item.previewImage ? (
                       <ProjectThumbnail item={item} />
                     ) : (
-                      <div className={`flex h-full w-full flex-col justify-between bg-gradient-to-br p-5 ${accentClass}`}>
+                      <div className={`flex h-full w-full flex-col justify-between bg-gradient-to-br ${comparison ? 'gallery-comparison p-4' : 'p-5'} ${accentClass}`}>
                         <div className="flex min-h-5 items-center gap-2">
                           {!item.demoUrl && (
                             <span className="truncate rounded-full border border-current/25 bg-black/30 px-2.5 py-0.5 text-[10px] font-semibold">
@@ -560,12 +585,16 @@ export default function GalleryClient({ updatedAt, items }: Props) {
                         ) : (
                           <div className="my-auto break-keep text-base font-bold text-white">{item.title}</div>
                         )}
-                        <div className="flex items-center justify-between text-[11px] text-zinc-500">
-                          <span className="font-mono">{item.id}</span>
-                          <span className="text-zinc-300 opacity-0 transition-opacity group-hover:opacity-100">
-                            자세히 보기 ↗
-                          </span>
-                        </div>
+                        {comparison ? (
+                          <CardChart id={item.id} rows={comparison.rows} unit={comparison.unit} />
+                        ) : (
+                          <div className="flex items-center justify-between text-[11px] text-zinc-500">
+                            <span className="font-mono">{item.id}</span>
+                            <span className="text-zinc-300 opacity-0 transition-opacity group-hover:opacity-100">
+                              자세히 보기 ↗
+                            </span>
+                          </div>
+                        )}
                       </div>
                     )}
                   </Link>

@@ -1,12 +1,39 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
+
+test("daily reruns reuse their Korea date, skip repeats and never spill into a ninth slot", (t) => {
+  const cwd = mkdtempSync(join(tmpdir(), "pf-daily-"));
+  t.after(() => rmSync(cwd, { recursive: true, force: true }));
+  const now = new Date(Date.now() + 9 * 3600000);
+  const date = now.toISOString().slice(0, 10);
+  // Make the host's local date different from Korea's throughout the day.
+  const env = { ...process.env, TZ: now.getUTCHours() < 21 ? "Etc/GMT+12" : "Pacific/Kiritimati" };
+  function create(n, ...args) {
+    return execFileSync(process.execPath, [
+      join(root, "scripts/new-proto.mjs"), "--title", `아이디어 ${n}`, "--template", "none",
+      "--no-demo", ...args,
+    ], { cwd, env, encoding: "utf8" });
+  }
+
+  assert.ok(create(1, "--slug", "idea-1", "--status", "phase-a").includes(`${date}-p001`));
+  assert.match(create(1, "--slug", "other-name"), /Skipped/);
+  assert.match(create(2, "--slug", "idea-1"), /Skipped/);
+  for (let n = 2; n <= 8; n++) {
+    assert.ok(create(n, "--status", n % 2 ? "phase-a" : "phase-a-spec").includes(`${date}-p00${n}`));
+  }
+  assert.match(create(9), /Skipped.*p001.*p008/);
+  assert.match(create(10, "--status", "phase-a"), /Skipped.*p001.*p008/);
+  assert.equal(readdirSync(join(cwd, "prototypes")).length, 8);
+  assert.ok(create(9, "--extra").includes(`${date}-p009`));
+  assert.ok(create(1, "--date", "2030-03-08", "--status", "phase-a").includes("2030-03-08-p001"));
+});
 
 test("all scaffolds review Korean copy and visuals, but only runnable demos request video", (t) => {
   const cwd = mkdtempSync(join(tmpdir(), "pf-scaffold-"));

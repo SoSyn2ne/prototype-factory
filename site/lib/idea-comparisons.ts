@@ -1,0 +1,98 @@
+// The gallery and the detail page start with the same worked example.
+type Comparison = {
+  rows: [string, number][];
+  unit: string;
+  headline: string;
+  note: string;
+  control: { label: string; min: number; max: number; initial: number; unit: string };
+};
+
+export function ideaComparison(id: string, input?: number): Comparison | undefined {
+  switch (id) {
+    case '2026-12-24-p001': {
+      const control = { label: '밤 산책에 투표', min: 0, max: 6, initial: 4, unit: '표' };
+      const votes = input ?? control.initial;
+      return {
+        control, rows: [['밤 산책', votes], ['달의 정원', 6 - votes]], unit: '표',
+        headline: votes === 3 ? '동점이에요. 한 번 더 투표해요' : '다음 책은 《' + (votes > 3 ? '밤 산책' : '달의 정원') + '》이에요',
+        note: '여섯 명이 한 표씩 던지는 예시예요. 한쪽에 표를 더하면 다른 책의 표가 그만큼 줄어요.',
+      };
+    }
+    case '2026-12-24-p002': {
+      const control = { label: '바꿀 특별 도장', min: 0, max: 2, initial: 1, unit: '개' };
+      const swaps = input ?? control.initial;
+      return {
+        control, rows: [['내 일반 도장', 6 + 2 * swaps], ['친구 일반 도장', 14 - 2 * swaps]], unit: '개',
+        headline: swaps === 2 ? '두 사람 모두 도장을 다 모았어요' : '특별 도장 ' + (2 - swaps) + '개를 더 건네면 돼요',
+        note: '목표는 각자 일반 10개와 특별 2개예요. 내 특별 도장 1개를 친구의 일반 도장 2개와 바꿔요. 지금 특별 도장은 나 ' + (4 - swaps) + '개, 친구 ' + swaps + '개예요.',
+      };
+    }
+    case '2026-12-24-p003': {
+      const control = { label: '완성 지름', min: 9, max: 36, initial: 18, unit: 'cm' };
+      const size = input ?? control.initial;
+      const wet = Number((size / 0.9).toFixed(1));
+      return {
+        control, rows: [['빚을 때', wet], ['구운 뒤', size]], unit: 'cm',
+        headline: '처음엔 지름 ' + wet + 'cm로 빚어요',
+        note: '시험 조각이 10cm에서 9cm로 줄었어요. 접시도 같은 비율로 줄어든다고 보고 원하는 지름을 0.9로 나눴어요. 실제 크기는 흙과 굽는 방법에 따라 달라져요.',
+      };
+    }
+    case '2026-12-24-p004': {
+      const control = { label: '한 줄에 넣을 단어', min: 1, max: 6, initial: 3, unit: '개' };
+      const count = input ?? control.initial;
+      const words = '오늘은 우리 같이 골목을 걸어 볼까'.split(' ');
+      const lines = Array.from({ length: Math.ceil(words.length / count) }, (_, i) => words.slice(i * count, i * count + count).join(' '));
+      return {
+        control, rows: [['원래 자막', 1], ['바꾼 자막', lines.length]], unit: '줄',
+        headline: '여섯 단어가 ' + lines.length + '줄로 보여요',
+        note: '띄어쓰기를 기준으로 나눈 예시예요.\n' + lines.join('\n'),
+      };
+    }
+    case '2026-12-24-p005': {
+      const control = { label: '10cm 안의 코 수', min: 15, max: 30, initial: 25, unit: '코' };
+      const stitches = input ?? control.initial;
+      const width = Number((200 * 10 / stitches).toFixed(1));
+      const diff = Number(Math.abs(100 - width).toFixed(1));
+      return {
+        control, rows: [['도안', 100], ['내가 뜬 옷', width]], unit: 'cm',
+        headline: width === 100 ? '도안과 둘레가 같아요' : '둘레가 ' + diff + 'cm ' + (width < 100 ? '작아져요' : '커져요'),
+        note: '몸통은 똑같이 200코예요. 도안은 10cm에 20코가 들어가요. 세탁한 조각을 같은 방법으로 쟀을 때 코가 촘촘할수록 옷은 작아져요.',
+      };
+    }
+    case '2026-12-24-p006': {
+      const control = { label: '옆 부스까지 걷기', min: 0, max: 15, initial: 4, unit: '분' };
+      const walk = input ?? control.initial;
+      const here = (8 + 1) * 3;
+      const there = Math.ceil((10 + 1) / 2) * 3 + walk;
+      return {
+        control, rows: [['지금 줄', here], ['옆 부스', there]], unit: '분',
+        headline: here === there ? '어느 쪽이든 똑같이 끝나요' : (here > there ? '옆 부스가 ' : '지금 줄이 ') + Math.abs(here - there) + '분 빨라요',
+        note: '지금은 기계 1대에 앞에 8팀, 옆은 2대에 10팀이 있어요. 한 팀당 3분씩 우리 팀까지 계산했어요. 기계가 동시에 시작하고 걷는 동안 줄이 그대로인 예시예요.',
+      };
+    }
+    case '2026-12-24-p007': {
+      const control = { label: '스티커 한 칸의 폭', min: 40, max: 90, initial: 60, unit: 'mm' };
+      const width = input ?? control.initial;
+      const normal = Math.floor(180 / width) * Math.floor(250 / 40);
+      const rotated = Math.floor(180 / 40) * Math.floor(250 / width);
+      const sheets = Math.ceil(100 / normal);
+      const turned = Math.ceil(100 / rotated);
+      return {
+        control, rows: [['그대로', normal], ['90도 회전', rotated]], unit: '개',
+        headline: '100개 인쇄에 종이 ' + Math.min(sheets, turned) + '장이면 돼요',
+        note: '종이 한 장에서 180×250mm를 써요. 간격까지 한 칸이 ' + width + '×40mm일 때 그대로 놓으면 ' + sheets + '장, 전부 돌리면 ' + turned + '장이 필요해요. 두 방향을 섞지 않은 예시예요.',
+      };
+    }
+    case '2026-12-24-p008': {
+      const control = { label: '3시 반으로 옮길 팀', min: 0, max: 4, initial: 0, unit: '팀' };
+      const moved = input ?? control.initial;
+      const early = 8 - moved;
+      const late = 4 + moved;
+      return {
+        control, rows: [['오후 3시', early], ['오후 3시 반', late]], unit: '팀',
+        headline: early === late ? '두 시간대 모두 6팀씩 딱 맞아요' : (early > late ? '3시' : '3시 반') + ' 예약이 한도보다 ' + Math.abs(2 - moved) + '팀 많아요',
+        note: '30분에 최대 6팀을 받을 수 있어요. 오후 3시에 예약한 8팀 중 2팀이 3시 반으로 옮기면 돼요. 이 예시에서 시간을 바꿔도 실제 예약은 그대로예요.',
+      };
+    }
+  }
+}
