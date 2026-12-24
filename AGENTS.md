@@ -1,6 +1,6 @@
 # Prototype Factory — AGENTS.md
 
-This repository is a **daily idea → design → (optional) code** factory.
+This repository is a **daily idea → design → working demo → film → verified release** factory.
 
 The north star: **high-quality decisions and designs**, not perfect software.
 
@@ -104,8 +104,8 @@ When the task is “idea + design”:
 - Do not optimize only for immediate monetization. A strong PF batch can mix sellable operator tools with one idea that is simply fun, portfolio-worthy, or surprising to make.
 - Default daily mix for 8 ideas: 5-6 practical/commercial ideas + 2-3 fun/experimental/portfolio or non-web/field ideas, unless the operator explicitly asks for all-commercial.
 - Default reporting contract for daily PF ideation: deliver all 8 ideas and all 8 Stitch prompts, not a reduced shortlist.
-- Default execution contract for daily PF runs: scaffold and publish all 8 slots `p001~p008`; missing `p008` means the batch is incomplete unless the operator explicitly says otherwise.
-- Before a manual or scheduled daily run, check the Korean date (`Asia/Seoul`) against the latest `origin/main`, the working tree and the live index. If all eight slots are published, skip the run. Resume missing slots or pending publication in place, including work started in another checkout. Use `--status phase-a --no-demo` for new daily ideas. Reserve `--extra` for an explicitly requested independent project. Do not create another schedule or change the separate video batch.
+- For a scheduled or manual daily batch, implement all eight real interactions in `demo/index.html`, film them, and verify the production release in the same run. Use matching Stitch exports if available. Otherwise build directly from the design. A request for ideas only can stop at the proposal.
+- Check the Korean date (`Asia/Seoul`), latest `origin/main`, working tree, daily history and live index first. Reuse `p001~p008` and resume only unfinished work. Skip a completed date after all eight live demos and videos have passed [release checks](docs/HARNESS.md#demo-video). Never duplicate a running batch, a pending deployment, or the separate five-video backfill. Reserve `--extra` for an explicitly requested independent project.
 - Default `/pf sti` contract: ingest, make a film for each demo, review, build, commit, and push all same-day `p001~p008` Stitch demos when matching exports exist.
 
 ### Commercial candidate gate

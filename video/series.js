@@ -49,7 +49,7 @@ async function studio(config, shots) {
       c.fill(new Path2D('M0 -1 Q.1 -.08 .8 0 Q.1 .08 0 1 Q-.1 .08 -.8 0 Q-.1 -.08 0 -1'))
     })
   }
-  const dark=['gpu','planet','thermal','queue','radar'].includes(art)
+  const dark=['gpu','planet','thermal','queue','radar','captions','booth'].includes(art)
   function background(t,center=1390) {
     c.fillStyle=paper; c.fillRect(0,0,W,H)
     const aura=c.createRadialGradient(center,480,55,center,480,790)

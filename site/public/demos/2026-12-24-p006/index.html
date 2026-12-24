@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>네컷사진, 어느 줄이 더 빠를까?</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --ink:#13142f; --panel:#232445; --dim:#bfbfdf; --mint:#7ef5cf;
+    --muted:#343659; --bright:#faf9ff;
+  }
+  * { box-sizing:border-box }
+  body {
+    margin:0; padding:clamp(16px, 4vh, 38px) 4vw; min-height:100vh;
+    background:var(--ink); color:var(--bright);
+    font:16px/1.45 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    font-variant-numeric:tabular-nums; letter-spacing:-.035em; word-break:keep-all;
+  }
+  main { width:min(100%,1060px); margin:auto }
+  h1,h2,p,figure { margin:0 }
+  button,input { color:inherit; font:inherit; letter-spacing:inherit; cursor:pointer }
+  button { background:none; border:0; padding:0; display:grid; place-items:center }
+  :focus-visible { outline:3px solid var(--mint); outline-offset:3px }
+  button:disabled { opacity:.28; cursor:default }
+  .row,header,.route,.stats,.field,.stepper,.setting,.time-bar,.routes h2 { display:flex; align-items:center }
+  header,.field,.stats,.setting,.routes h2 { justify-content:space-between }
+  header { gap:10px; margin-bottom:22px }
+  h1 { font-size:clamp(23px,3vw,32px); line-height:1.25; font-weight:900; letter-spacing:-.055em }
+  .symbol { width:1.35em; height:1.35em; flex:none; fill:none; stroke:currentColor; stroke-linecap:round; stroke-linejoin:round; stroke-width:1.9 }
+  .camera { width:45px; height:45px; color:var(--mint); margin-right:14px; flex:none; transform:rotate(-8deg) }
+  #reset { display:flex; gap:6px; padding:8px 0 8px 8px; font-size:14px; color:var(--dim); flex:none }
+  #reset:hover { color:var(--mint) }
+  #result {
+    display:grid; grid-template-columns:1.12fr 1fr; background:var(--mint); color:var(--ink); border-radius:18px;
+    position:relative; overflow:hidden;
+  }
+  .summary { padding:26px 32px; align-self:center }
+  .summary p { font-size:14px; font-weight:700; display:flex; gap:7px; align-items:center }
+  #winner { font-size:clamp(27px,3.1vw,39px); margin:7px 0 4px; line-height:1.22; font-weight:900; letter-spacing:-.065em }
+  #reason { font-size:15px; font-weight:600 }
+  .ticket { position:relative; padding:27px 34px; border-left:2px dashed #15163045; display:grid; align-content:center; gap:13px }
+  .ticket::before,.ticket::after { content:""; position:absolute; width:24px; height:24px; background:var(--ink); left:-13px; border-radius:50% }
+  .ticket::before { top:-12px }
+  .ticket::after { bottom:-12px }
+  .route { display:grid; grid-template-columns:4em 1fr minmax(3.2em,max-content); gap:14px; font-weight:800; white-space:nowrap }
+  .route b { text-align:right; font-weight:900; font-size:21px; letter-spacing:-.05em }
+  .time-bar { width:100%; height:14px; background:#16173518; overflow:hidden; border-radius:5px }
+  .time-bar i { height:100%; background:var(--ink); transition:width .13s linear }
+  .time-bar .walk { background:repeating-linear-gradient(125deg,#465574 0 3px,#dffdf4 3px 6px) }
+  .settings { display:grid; grid-template-columns:1fr 1.75fr; align-items:center; padding:23px 4px; gap:4% }
+  .setting { gap:14px; font-weight:700 }
+  .setting label { white-space:nowrap; gap:7px }
+  .setting .symbol { color:var(--mint) }
+  #walk {
+    width:100%; min-width:40px; margin:0; height:36px; appearance:none; background:none;
+    --rail:linear-gradient(90deg,var(--mint) 0 var(--pos),var(--muted) var(--pos) 100%);
+    accent-color:var(--mint);
+  }
+  #walk::-webkit-slider-runnable-track { height:7px; background:var(--rail); border-radius:6px }
+  #walk::-moz-range-track { height:7px; background:var(--rail); border-radius:6px }
+  #walk::-webkit-slider-thumb { appearance:none; background:var(--mint); border:3px solid var(--ink); box-shadow:0 0 0 2px var(--mint); width:20px; height:20px; border-radius:50%; margin-top:-6.5px }
+  #walk::-moz-range-thumb { background:var(--mint); border:3px solid var(--ink); box-shadow:0 0 0 2px var(--mint); width:16px; height:16px; border-radius:50% }
+  output { font-size:23px; color:var(--mint); min-width:2.5em; text-align:right }
+  .routes { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px }
+  .lane { min-width:0; border-radius:18px; background:var(--panel); overflow:hidden; border:2px solid var(--muted) }
+  .faster { border-color:var(--mint) }
+  .routes h2 { font-size:21px; padding:16px 21px 0; gap:10px }
+  .routes h2 .row { gap:10px }
+  .routes h2 b { font-size:26px; line-height:1.2; letter-spacing:-.05em }
+  .routes h2 span { color:var(--dim); font-weight:600; font-size:14px }
+  .faster h2 b { color:var(--mint) }
+  .scene { display:block; width:100%; height:auto }
+  .stats { gap:12px; padding:18px }
+  .field { width:48%; gap:6px; font-size:15px; font-weight:700 }
+  .stepper { background:var(--ink); border:1px solid var(--muted); border-radius:11px; font-size:17px; font-weight:800; white-space:nowrap }
+  .stepper button { height:40px; width:37px; font-size:22px; line-height:1; font-weight:500; border-radius:10px }
+  .stepper button:not(:disabled):hover { color:var(--mint); background:var(--muted) }
+  .stepper input { cursor:text; appearance:textfield; font-weight:800; text-align:center; border:none; background:none; padding:0; width:1.7em; height:34px }
+  .stepper input:invalid { color:#ffab9b }
+  input::-webkit-inner-spin-button,input::-webkit-outer-spin-button { appearance:none }
+  .stepper label { margin-right:4px }
+  .lane.unavailable .scene { opacity:.48 }
+  footer { color:var(--dim); display:flex; flex-wrap:wrap; gap:4px 13px; margin-top:18px; font-size:13px; justify-content:center; text-align:center }
+  footer .row { gap:5px }
+  @media(max-width:990px) {
+    body { padding-inline:2.8vw }
+    .summary,.ticket { padding:20px }
+    .field { flex-direction:column; align-items:flex-start; gap:7px }
+    .stepper { justify-content:space-between }
+    .field .stepper { width:100% }
+    .settings { grid-template-columns:auto 1fr; gap:3% }
+    .setting { gap:10px; font-size:15px }
+    .stats { padding:14px }
+    .routes h2 { padding:12px 15px 0; font-size:18px }
+    .routes h2 .row { gap:8px }
+    .routes h2 b { font-size:22px }
+    .routes h2 span { font-size:13px }
+  }
+  @media(max-width:760px) {
+    body { padding:16px max(12px,3vw) 20px }
+    header { margin-bottom:15px; gap:6px }
+    .camera { width:32px; height:32px; margin-right:8px }
+    h1 { font-size:clamp(18px,5vw,23px) }
+    #reset { font-size:13px; padding:7px }
+    #reset span { display:none }
+    #result { grid-template-columns:1fr; border-radius:14px }
+    .summary { padding:15px 18px 13px }
+    .summary p { font-size:12px }
+    #winner { margin:5px 0; font-size:clamp(23px,6.7vw,30px) }
+    #reason { font-size:13px }
+    .ticket { border-left:0; padding:10px 18px; border-top:2px dashed #15163045; gap:3px }
+    .ticket::before,.ticket::after { width:16px; height:16px; top:-9px; left:-8px }
+    .ticket::after { left:auto; right:-8px }
+    .route { font-size:14px; gap:8px }
+    .route b { font-size:17px }
+    .time-bar { height:10px }
+    .settings { grid-template-columns:1fr; padding:14px 2px; gap:7px }
+    .setting { gap:10px; font-size:14px }
+    .setting output { font-size:18px }
+    .routes { grid-template-columns:1fr; gap:12px }
+    .lane { border-radius:14px }
+    .routes h2 { font-size:17px }
+    .scene { max-height:136px }
+    .stats { padding:10px 12px; font-size:14px }
+    .stepper { font-size:16px }
+    .stepper button { width:36px; height:36px }
+    .stepper input { height:32px }
+    .field { font-size:13px; gap:5px }
+    footer { margin-top:12px; font-size:12px }
+  }
+  @media(min-width:400px) and (max-width:760px) {
+    .field { flex-direction:row; align-items:center }
+    .field .stepper { width:auto }
+  }
+  @media(prefers-reduced-motion:reduce) { * { transition:none !important } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <symbol id="flash" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 10-12h-8Z"/></symbol>
+    <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8.5"/><path d="M12 8v5l3.5 2M9 1.5h6M12 2v2"/></symbol>
+    <symbol id="feet" viewBox="0 0 24 24"><path d="M4 13C3 10 2 4 5 3c4-1 5 5 4 9l-5 1Zm1 3 4-1 .5 2c0 3-4 3-4.5-1Zm10-1c-1-3 0-10 4-9 3 1 2 7 1 10l-5-1Zm0 3 4 1c-.5 4-4 4-4.5 1Z"/></symbol>
+    <symbol id="booth" viewBox="0 0 100 124">
+      <path d="M12 20h78l8 6v90l-8 6H12Z" fill="#6b70a8" stroke="#161735" stroke-width="2"/>
+      <rect x="4" y="19" width="86" height="103" rx="5" fill="currentColor" stroke="#151532" stroke-width="2.5"/>
+      <rect x="10" y="25" width="74" height="18" rx="4" fill="#20203f"/>
+      <g fill="currentColor"><circle cx="16" cy="34" r="2"/><circle cx="78" cy="34" r="2"/></g>
+      <text x="47" y="38" fill="#fff" text-anchor="middle" font-size="12" letter-spacing="0" font-weight="bold">네 컷 사 진</text>
+      <rect x="12" y="50" width="47" height="66" rx="2" fill="#171830" stroke="#171830" stroke-width="3"/>
+      <path d="M12 50h47v53l-8-3-9 3-8-3-8 3-7-3-7 3Z" fill="#f77e9c"/>
+      <path d="M17 50v50l6 2V50zm15 0v50l7 2V50zm14 0v52l7-2V50Z" fill="#bf4f80"/>
+      <path d="M11 50h48" stroke="#fff0ca" stroke-width="3"/>
+      <rect x="65" y="51" width="19" height="32" fill="#171830" rx="3"/>
+      <circle cx="74.5" cy="61" r="6" fill="#848ec5"/><circle cx="75" cy="61" r="4" fill="#1a2044"/><circle cx="73" cy="59.5" r="1.4" fill="white"/>
+      <path d="M69 73h11" stroke="#7ef5cf" stroke-width="4"/>
+      <path d="M65 92h19" stroke="#171830" stroke-width="4"/>
+      <g transform="translate(72 92) rotate(9)">
+        <rect width="10" height="23" fill="white"/><path d="M2 5h6m-6 6h6m-6 6h6" stroke="#636291" stroke-width="4"/>
+      </g>
+      <g transform="translate(12 3)">
+        <path d="M7 0 9 5l5 2-5 2-2 5-2-5-5-2 5-2Z" fill="#fff5b1"/>
+      </g>
+    </symbol>
+    <g id="guest">
+      <path d="m10 40-1 17M17 40l4 17" stroke="#14152e" stroke-width="7" stroke-linecap="round"/>
+      <path d="M5 58h6m6 0h6" stroke="#ece4ff" stroke-width="4" stroke-linecap="round"/>
+      <path d="M4 43 6 27q6-11 15 0l3 16Z" fill="currentColor" stroke="#14152e" stroke-width="1.6"/>
+      <path d="m16 28-3 9-9-2" stroke="#161832" stroke-opacity=".25" stroke-width="4" fill="none"/>
+      <path d="M8 19h9v6H8Z" fill="#e5a98a"/>
+      <circle cx="12" cy="13" r="10" fill="#ffd2af"/>
+      <path d="M2 11Q-1 2 10 1q17-2 13 19l-7 3v-9q-3 0-5-6L2 11" fill="#14152e"/>
+      <circle cx="5" cy="14" r="1.25" fill="#151532"/>
+      <path d="M13 14q4-4 4 1t-4 1" fill="#ffc49c"/>
+    </g>
+  </defs>
+</svg>
+<main>
+  <header>
+    <div class="row">
+      <svg class="camera" viewBox="0 0 48 48" aria-hidden="true">
+        <path fill="currentColor" d="M4 13Q2 13 2 18v20q0 5 5 5h34q5 0 5-5V18q0-5-5-5H32L28 7H16l-4 6Z"/>
+        <circle cx="23" cy="27" r="11" fill="var(--ink)"/><circle cx="23" cy="27" r="7" fill="#6f70aa"/><circle cx="20" cy="24" r="2.4" fill="white"/>
+        <path d="M38 0l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z" fill="white"/>
+      </svg>
+      <h1>네컷사진, 어느 줄이 더 빠를까?</h1>
+    </div>
+    <button type="button" id="reset" aria-label="예시로 초기화">
+      <svg class="symbol" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5v6h6M3.5 10a8.5 8.5 0 1 1 2 8"/></svg>
+      <span>예시로 초기화</span>
+    </button>
+  </header>
+  <form id="compare">
+    <section id="result" aria-live="polite" aria-atomic="true">
+      <div class="summary">
+        <p><svg class="symbol" aria-hidden="true"><use href="#flash"/></svg>우리 팀 촬영이 끝날 때까지</p>
+        <h2 id="winner"></h2>
+        <p id="reason"></p>
+      </div>
+      <div class="ticket">
+        <div class="route">지금 줄<span class="time-bar" aria-hidden="true"><i></i></span><b></b></div>
+        <div class="route">옆 부스<span class="time-bar" aria-hidden="true"><i class="walk"></i><i></i></span><b></b></div>
+      </div>
+    </section>
+    <div class="settings">
+      <div class="setting" id="duration">
+        <label class="row" for="minutes"><svg class="symbol" aria-hidden="true"><use href="#clock"/></svg>한 팀 촬영 시간</label>
+      </div>
+      <div class="setting">
+        <label class="row" for="walk"><svg class="symbol" aria-hidden="true"><use href="#feet"/></svg>옆 부스까지 걷기</label>
+        <input id="walk" type="range" min="0" max="20" value="10">
+        <output for="walk" id="walkValue"></output>
+      </div>
+    </div>
+    <div class="routes"></div>
+  </form>
+  <footer>
+    <span class="row"><svg class="symbol" aria-hidden="true"><use href="#clock"/></svg>직접 입력한 수로 계산한 예상 시간이에요.</span>
+    <span>각 부스의 기계가 동시에 시작하고, 걸어가는 동안 옆 줄은 그대로라고 봐요.</span>
+  </footer>
+</main>
+<script>
+  const $ = id => document.getElementById(id);
+  const names = ['지금 줄', '옆 부스'];
+  const routes = document.querySelectorAll('.route');
+  const fields = [];
+  function stepper(id, label, value, min, max, unit) {
+    fields.push(id);
+    return `<div class="stepper">
+      <button type="button" data-step="-1" aria-label="${label} 줄이기">−</button>
+      <input type="number" id="${id}" aria-label="${label}" min="${min}" max="${max}" value="${value}" required inputmode="numeric">
+      <label for="${id}">${unit}</label>
+      <button type="button" data-step="1" aria-label="${label} 늘리기">+</button>
+    </div>`;
+  }
+  $('duration').insertAdjacentHTML('beforeend',stepper('minutes','한 팀 촬영 시간',3,1,30,'분'));
+  document.querySelector('.routes').innerHTML = names.map((name,i) => `
+    <section class="lane" id="lane${i}" aria-label="${name}">
+      <h2>${name}<span class="row"><span id="math${i}"></span><b id="total${i}"></b></span></h2>
+      <svg viewBox="0 0 500 164" class="scene" aria-hidden="true"></svg>
+      <div class="stats">
+        <div class="field"><label for="teams${i}">앞 팀 수</label>${stepper('teams'+i,name+' 앞 팀 수',i?10:8,0,99,'팀')}</div>
+        <div class="field"><label for="machines${i}">기계 수</label>${stepper('machines'+i,name+' 기계 수',i?2:1,0,6,'대')}</div>
+      </div>
+    </section>`).join('');
+
+  function drawLine(i, teams, machines) {
+    const svg = $('lane'+i).querySelector('svg');
+    const key = teams+'-'+machines;
+    if (svg.dataset.line === key) return;
+    svg.dataset.line = key;
+    const colors=['#ffab8b','#a2a7ff','#ffda8a','#c0d8fd','#e791ba'];
+    const illustrated = Math.min(teams,10);
+    const start = machines > 1 ? 181 : 127;
+    const step = Math.min(34,(432-start)/Math.max(illustrated,1));
+    const end = start+step*illustrated;
+    let picture = `<path d="M20 137H480" stroke="#686c9e" stroke-width="2"/>
+      <path d="M24 147H476" stroke="#b4b4ed" opacity=".45" stroke-width="2" stroke-dasharray="6 8"/>
+      <g fill="#a7afe0" opacity=".7"><circle cx="205" cy="45" r="2"/><circle cx="256" cy="64" r="2"/><circle cx="357" cy="40" r="2"/>
+      <path d="m302 33 3 7 7 3-7 3-3 7-3-7-7-3 7-3Z"/></g>`;
+    if (machines > 1) picture += '<use href="#booth" x="74" y="23" width="91" height="114" color="#c1baf7"/>';
+    picture += `<use href="#booth" x="15" y="4" width="107" height="134" color="${i?'#ffe1a7':'#c1baf7'}"/>`;
+    if (!machines || machines > 2) {
+      picture += `<rect x="53" y="70" width="70" height="30" rx="7" fill="#14152e"/>
+        <text x="88" y="90" font-weight="bold" text-anchor="middle" fill="white">${machines ? machines+'대' : '휴무'}</text>`;
+    }
+    if (machines) {
+      for(let j=0;j<illustrated;j++){
+        const x = start + j*step;
+        const y = [78,83,73,79,76][j%5];
+        picture += `<g transform="translate(${x} ${y}) scale(1 ${(136-y)/60})">
+          <use href="#guest" color="${colors[(j+i)%5]}"/>
+          ${j%3===1?'<path d="M-2 9h25Q21-2 12-1 4-2 2 5Z" fill="#e6a9c8"/>':j%3===2?'<circle cx="23" cy="7" r="6" fill="#15152e"/>':''}
+        </g>`;
+      }
+      picture += `<use href="#guest" x="${end+4}" y="76" color="#7ef5cf"/>
+        <rect x="${end-16}" y="28" width="68" height="32" rx="12" fill="#7ef5cf"/>
+        <path fill="#7ef5cf" d="M${end+10} 59h14l-7 8Z"/>
+        <text x="${end+18}" y="50" fill="#161735" text-anchor="middle" font-size="17" font-weight="800">우리 팀</text>`;
+      if (teams>illustrated) picture += `<text x="230" y="52" fill="white" font-weight="bold">외 ${teams-illustrated}팀</text>`;
+    } else {
+      picture += '<text x="300" y="99" fill="white" font-size="20" text-anchor="middle">운영 중인 기계가 없어요</text>';
+    }
+    svg.innerHTML = picture;
+  }
+
+  function update() {
+    const walk = Number($('walk').value);
+    $('walkValue').textContent = walk+'분';
+    $('walk').style.setProperty('--pos', walk/20*100+'%');
+    $('walk').setAttribute('aria-valuetext',walk+'분');
+    const invalid = fields.map($).find(field => !field.validity.valid);
+    for (const id of fields) {
+      const input = $(id);
+      input.previousElementSibling.disabled = +input.value <= +input.min;
+      input.parentElement.lastElementChild.disabled = +input.value >= +input.max;
+    }
+    const minutes = Number($('minutes').value);
+    const times = names.map((name,i) => {
+      const teams = +$('teams'+i).value;
+      const machines = +$('machines'+i).value;
+      const valid = $('teams'+i).validity.valid && $('machines'+i).validity.valid;
+      const moving = i ? walk : 0;
+      const shooting = valid && machines && $('minutes').validity.valid
+        ? Math.ceil((teams+1)/machines)*minutes : null;
+      const total = shooting === null ? null : shooting+moving;
+      $('math'+i).textContent = total===null ? '' : i
+        ? '걷기 '+walk+'분 + 대기·촬영 '+shooting+'분'
+        : '대기 '+(shooting-minutes)+'분 + 촬영 '+minutes+'분';
+      $('total'+i).textContent = routes[i].querySelector('b').textContent =
+        total!==null ? total+'분' : !valid || !$('minutes').validity.valid ? '—' : '휴무';
+      $('lane'+i).classList.toggle('unavailable',total===null);
+      $('lane'+i).querySelector('svg').style.visibility=valid?'':'hidden';
+      if(valid) drawLine(i,teams,machines);
+      return total;
+    });
+    const [a,b] = times;
+    const faster = invalid || a===b ? -1 : a===null ? 1 : b===null || a<b ? 0 : 1;
+    const longest = Math.max(a,b,1);
+    times.forEach((time,i) => {
+      const moving = i && time ? walk : 0;
+      $('lane'+i).classList.toggle('faster',faster===i);
+      routes[i].querySelector('i:last-child').style.width = (time-moving)/longest*100+'%';
+      if(i) routes[i].querySelector('.walk').style.width = moving/longest*100+'%';
+    });
+    let title, reason;
+    if(invalid) {
+      title = '입력한 숫자를 확인해 주세요';
+      reason = invalid.getAttribute('aria-label')+' 항목에 '+invalid.min+'부터 '+invalid.max+'까지 정수를 넣어 주세요.';
+    } else if(a===null || b===null) {
+      title = faster<0 ? '두 곳 모두 쉬는 중이에요' : names[faster]+'만 이용할 수 있어요';
+      reason = '기계가 0대인 곳은 비교에서 뺐어요.';
+    } else if(a===b) {
+      title = '두 곳 모두 '+a+'분 걸려요';
+      reason = '같은 시간에 끝나니 지금 줄에 그대로 있어도 돼요.';
+    } else {
+      title = (faster===0?'지금 줄이 ':'옆 부스가 ')+Math.abs(a-b)+'분 빨라요';
+      reason = '옆 부스는 걷기 '+walk+'분과 대기·촬영 '+(b-walk)+'분을 더했어요.';
+    }
+    $('winner').textContent = title;
+    $('reason').textContent = reason;
+  }
+  $('compare').addEventListener('input',update);
+  $('compare').addEventListener('submit',event=>event.preventDefault());
+  $('compare').addEventListener('click',event=>{
+    const step = event.target.closest('[data-step]');
+    if(!step) return;
+    step.parentElement.querySelector('input').stepUp(Number(step.dataset.step));
+    update();
+  });
+  $('reset').addEventListener('click',() => { $('compare').reset(); update(); });
+  update();
+</script>
+</body>
+</html>

@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>카페 도장, 친구와 몇 개 바꿀까?</title>
+<style>
+  :root {
+    --ink:#392318; --paper:#fffbf0; --ground:#f4e8d2; --tan:#ddccae; --muted:#785f4d;
+    --coffee:#733b26; --honey:#efaa42; --amber:#ae590f; --cream:#fff3d9;
+    font:16px/1.5 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    color:var(--ink); background:var(--ground); letter-spacing:-.035em;
+  }
+  * { box-sizing:border-box }
+  body { margin:0; min-height:100vh; background:radial-gradient(ellipse at 50% 8%,#fff8e8,transparent 80%); word-break:keep-all }
+  body::before { content:""; position:fixed; inset:0; pointer-events:none; background-image:radial-gradient(#7c49191a .7px,transparent .9px); background-size:5px 5px }
+  h1,h2,p { margin:0 }
+  button,input { font:inherit; color:inherit; letter-spacing:inherit }
+  button { display:inline-flex; align-items:center; justify-content:center; gap:7px; font-size:14px; font-weight:700; background:transparent; border:0; border-radius:30px; cursor:pointer; padding:10px 14px }
+  button:hover { background:#7042240e }
+  :focus-visible { outline:3px solid var(--amber); outline-offset:4px }
+  .primary { background:var(--ink); color:var(--paper); padding-inline:19px }
+  .primary:hover { background:var(--coffee) }
+  svg { display:block; flex:none }
+  .icon { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round }
+  main { position:relative; width:min(950px,93%); margin:auto; padding:26px 0 20px }
+  header,.logo,.tools,.card-head,.totals,.slider-head,.ticks,.dialog-head,.actions { display:flex; align-items:center; justify-content:space-between; gap:10px }
+  .logo { font-weight:900; font-size:21px; letter-spacing:-.055em }
+  .logo svg { width:46px; height:46px; color:var(--ink) }
+  .tools { gap:3px }
+  .intro { text-align:center; margin:22px 0 25px }
+  h1 { font-size:clamp(26px,3.5vw,42px); line-height:1.25; letter-spacing:-.065em; font-weight:900 }
+  .intro p { color:var(--muted); margin-top:9px; font-size:17px }
+  .intro strong { color:var(--coffee) }
+  .pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:32px; position:relative }
+  .pair::after { content:"⇄"; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); background:var(--ink); color:var(--cream); width:52px; height:52px; text-align:center; font:32px/50px system-ui; border-radius:50%; border:5px solid var(--ground) }
+  .card { --cup:var(--coffee); background:var(--paper); border-radius:21px; border:1px solid var(--tan); box-shadow:0 3px 0 #dfcaab,0 10px 22px #65401c09; padding:21px 30px 17px }
+  .card-head h2 { display:flex; align-items:center; gap:9px; font-size:21px; letter-spacing:-.055em }
+  .card-head h2::before { content:""; display:block; background:var(--coffee); width:8px; height:8px; border-radius:50% }
+  .short { font-size:14px; line-height:1.3; text-align:right; color:var(--muted); font-weight:700 }
+  .done .short { color:var(--ink); background:#ffe2a4; padding:5px 10px; border-radius:18px }
+  .stamps { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:11px 8px; padding:19px 0; min-height:154px; align-content:center }
+  .stamp { width:100%; max-width:57px; aspect-ratio:1; margin:auto; transform:rotate(var(--tilt)); color:var(--cup) }
+  .stamp.special { color:var(--amber) }
+  .stamp.empty { color:#c9b99f }
+  .dense { grid-template-columns:repeat(8,minmax(0,1fr)); gap:6px }
+  .stamp.fresh { animation:press .25s ease-out }
+  @keyframes press { 0% { scale:1.28; opacity:.25 } 65% { scale:.94 } }
+  .totals { border-top:2px dashed var(--tan); padding-top:12px; color:var(--muted); font-size:15px }
+  .count { display:flex; align-items:center; gap:5px; white-space:nowrap; font-variant-numeric:tabular-nums }
+  .count b { color:var(--ink); font-size:21px; line-height:1.4 }
+  .count svg { width:21px; height:21px; color:var(--coffee) }
+  .count:last-child svg { color:var(--amber) }
+  .exchange { display:grid; grid-template-columns:1.15fr 1fr; align-items:center; gap:34px; background:var(--ink); color:var(--paper); border-radius:22px; margin-top:29px; padding:24px 30px; box-shadow:0 8px 20px #4624000a }
+  .slider-head { font-size:17px; font-weight:700 }
+  output { color:var(--honey); font-size:24px; font-weight:900; line-height:1.2 }
+  #swaps { display:block; width:100%; height:38px; margin:8px 0 0; background:transparent; appearance:none; cursor:pointer; border:0; padding:0; --progress:0% }
+  #swaps::-webkit-slider-runnable-track { height:8px; border-radius:8px; background:linear-gradient(to right,var(--honey) var(--progress),#77604f var(--progress)) }
+  #swaps::-webkit-slider-thumb { appearance:none; background:var(--honey); box-shadow:0 0 0 4px #fce3a61d; width:24px; height:24px; border:4px solid var(--paper); border-radius:50%; margin-top:-8px }
+  #swaps::-moz-range-track { height:8px; border-radius:8px; background:#77604f }
+  #swaps::-moz-range-progress { height:8px; background:var(--honey) }
+  #swaps::-moz-range-thumb { width:18px; height:18px; background:var(--honey); border:4px solid var(--paper); border-radius:50% }
+  #swaps:disabled { opacity:.5; cursor:default }
+  .ticks { color:#e4cbb4; font-size:14px; font-weight:600 }
+  #result { border-left:1px solid #fff4e234; padding-left:32px; min-width:0; display:grid; gap:6px }
+  #result strong { font-size:clamp(21px,2.25vw,29px); color:#ffcf7b; line-height:1.35; letter-spacing:-.055em }
+  #result span { color:var(--cream); font-size:15px }
+  .fine { font-size:13px; color:var(--muted); text-align:center; margin-top:16px }
+  dialog { background:var(--paper); color:var(--ink); border:1px solid var(--tan); border-radius:22px; width:min(460px,95%); max-height:92dvh; padding:24px; box-shadow:0 16px 80px #29180a29 }
+  dialog::backdrop { background:#29180a75 }
+  .dialog-head h2 { font-size:22px }
+  .dialog-head button { padding:8px }
+  .settings-grid { display:grid; grid-template-columns:1.25fr 1fr 1fr; gap:10px; align-items:center; margin:20px 0 }
+  .settings-grid label { font-size:15px; font-weight:700 }
+  .settings-grid b { font-size:14px; text-align:center; color:var(--muted) }
+  input[type=number] { min-width:0; text-align:center; width:100%; border:1px solid var(--tan); border-radius:9px; background:white; padding:9px; font-weight:700 }
+  .ratio { margin:14px 0; display:grid; grid-template-columns:1fr 1fr; gap:16px }
+  .ratio label { display:grid; gap:7px; font-size:14px; font-weight:700 }
+  .actions { justify-content:flex-end; padding-top:10px }
+  .help { color:var(--muted); font-size:13px }
+  @media (max-width:900px) {
+    .pair { gap:20px }
+    .card { padding:18px 20px 15px }
+    .pair::after { width:38px; height:38px; font-size:24px; line-height:36px; border-width:3px }
+    .stamps { gap:9px 4px; min-height:120px }
+    .count { gap:3px; font-size:13px }
+    .count svg { width:17px }
+    .exchange { gap:19px; padding:20px }
+    #result { padding-left:19px }
+  }
+  @media (max-width:690px) {
+    main { max-width:510px; padding-top:14px }
+    .logo { font-size:17px; gap:6px }
+    .logo svg { width:34px; height:34px }
+    .tools button { font-size:13px; padding:8px 10px; gap:5px }
+    .tools .icon { width:17px }
+    .reset-label { display:none }
+    .intro { margin:17px 0 }
+    .intro p { font-size:14px; max-width:21em; margin:8px auto 0; text-wrap:balance }
+    .pair { grid-template-columns:1fr; gap:14px }
+    .pair::after { transform:translate(-50%,-50%) rotate(90deg); width:30px; height:30px; font-size:20px; line-height:28px }
+    .card { padding:12px 16px; border-radius:16px }
+    .card-head h2 { font-size:17px }
+    .short { font-size:12px }
+    .stamps { padding:12px 0; gap:8px 6px; min-height:0 }
+    .stamp { max-width:44px }
+    .totals { padding-top:7px }
+    .count b { font-size:17px }
+    .exchange { grid-template-columns:1fr; gap:11px; margin-top:18px; border-radius:16px; padding:16px 19px }
+    .slider-head { font-size:15px }
+    output { font-size:20px }
+    #swaps { margin-top:0; height:33px }
+    .ticks { font-size:12px }
+    #result { padding:11px 0 0; border-left:0; border-top:1px solid #fff4e234; gap:2px }
+    #result span { font-size:13px }
+    .fine { font-size:12px; margin-top:12px }
+    dialog { padding:16px }
+  }
+  @media (max-width:365px) {
+    .logo { font-size:15px; gap:4px }
+    .logo svg { width:27px; height:27px }
+    .tools #edit .icon { display:none }
+    .tools button { padding-inline:8px }
+  }
+  @media (prefers-reduced-motion:reduce) { .stamp.fresh { animation:none } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="cup" viewBox="0 0 64 64">
+      <path fill="currentColor" d="M18 23H43V34Q43 44 31 44Q18 44 18 34Z"/>
+      <path d="M42 26C56 21 53 38 42 36M18 48H45M28 18Q24 15 28 11M35 18Q31 15 35 11" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="star" viewBox="0 0 64 64">
+      <path d="M32 3L41 22L62 25L47 40L51 61L32 51L13 61L17 40L2 25L23 22Z" stroke-linejoin="round" />
+    </symbol>
+    <symbol id="regular" viewBox="0 0 64 64">
+      <circle cx="32" cy="32" r="29" fill="none" stroke="currentColor" stroke-width="3.4"/>
+      <circle cx="32" cy="32" r="24.8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="2 2"/>
+      <use href="#cup"/>
+    </symbol>
+    <symbol id="special" viewBox="0 0 64 64">
+      <use href="#star" fill="#f4bf5e" stroke="currentColor" stroke-width="3"/>
+      <path d="M34 21L36 30L43 34L35 36L30 45L28 36L21 32L29 29Z" fill="currentColor"/>
+    </symbol>
+    <symbol id="empty-regular" viewBox="0 0 64 64">
+      <circle cx="32" cy="32" r="28" fill="none" stroke="currentColor" stroke-width="2.6" stroke-dasharray="4 4"/>
+    </symbol>
+    <symbol id="empty-special" viewBox="0 0 64 64">
+      <use href="#star" fill="none" stroke="currentColor" stroke-dasharray="4 4" stroke-width="2.6"/>
+    </symbol>
+  </defs>
+</svg>
+<main>
+  <header>
+    <div class="logo"><svg aria-hidden="true" viewBox="0 0 64 64"><use href="#regular"/></svg>카페 도장 계산기</div>
+    <div class="tools">
+      <button id="reset" aria-label="예시로 초기화"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 1 1 1 5M4 5v6h6"/></svg><span class="reset-label">처음으로</span></button>
+      <button class="primary" id="edit" aria-haspopup="dialog"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h8m5 0h3M4 16h3m5 0h8"/><circle cx="14.5" cy="8" r="2.5"/><circle cx="9.5" cy="16" r="2.5"/></svg>도장 수 바꾸기</button>
+    </div>
+  </header>
+  <div class="intro">
+    <h1>친구와 몇 개 바꾸면 될까요?</h1>
+    <p>한 번에 <strong id="give"></strong>를 주고 <strong id="take"></strong>를 받아요.</p>
+  </div>
+  <div class="pair">
+    <section class="card" aria-label="내 도장판"></section>
+    <section class="card" aria-label="친구 도장판"></section>
+  </div>
+  <div class="exchange">
+    <div>
+      <div class="slider-head"><label for="swaps">몇 번 바꿀까요?</label><output for="swaps" id="amount">0회</output></div>
+      <input type="range" id="swaps" min="0" max="4" value="0" step="1">
+      <div class="ticks" aria-hidden="true"><span>교환 전</span><span id="limit"></span></div>
+    </div>
+    <div id="result" role="status"><strong></strong><span></span></div>
+  </div>
+  <p class="fine">도장판에는 목표 수만큼만 찍혀요. 실제 도장은 이동하지 않아요.</p>
+</main>
+<dialog id="settings" aria-labelledby="settings-title">
+  <form id="form">
+    <div class="dialog-head">
+      <h2 id="settings-title">도장 수와 교환 비율</h2>
+      <button type="button" aria-label="닫기" id="close"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="settings-grid">
+      <span></span><b>일반 도장</b><b>특별 도장</b>
+      <label>내가 모은 수</label>
+      <input type="number" name="myRegular" aria-label="내 일반 도장" min="0" max="99" required>
+      <input type="number" name="mySpecial" aria-label="내 특별 도장" min="0" max="99" required>
+      <label>친구가 모은 수</label>
+      <input type="number" name="palRegular" aria-label="친구 일반 도장" min="0" max="99" required>
+      <input type="number" name="palSpecial" aria-label="친구 특별 도장" min="0" max="99" required>
+      <label>내 목표</label>
+      <input type="number" name="myGoal" aria-label="내 일반 목표" min="1" max="20" required>
+      <input type="number" name="myBonus" aria-label="내 특별 목표" min="1" max="8" required>
+      <label>친구 목표</label>
+      <input type="number" name="palGoal" aria-label="친구 일반 목표" min="1" max="20" required>
+      <input type="number" name="palBonus" aria-label="친구 특별 목표" min="1" max="8" required>
+    </div>
+    <p class="help">보유 수는 0~99개, 목표는 일반 1~20개와 특별 1~8개로 정해 주세요.</p>
+    <div class="ratio">
+      <label>내가 줄 특별 도장<input type="number" name="give" min="1" max="9" required></label>
+      <label>내가 받을 일반 도장<input type="number" name="take" min="1" max="9" required></label>
+    </div>
+    <p class="help">한 번에 주고받을 도장은 각각 1~9개까지 정할 수 있어요.</p>
+    <div class="actions"><button type="button" id="cancel">취소</button><button type="submit" class="primary">계산하기</button></div>
+  </form>
+</dialog>
+<script>
+  const find = selector => document.querySelector(selector);
+  const slider = find('#swaps');
+  const settings = find('#settings');
+  const form = find('#form');
+  const cards = document.querySelectorAll('.card');
+  const example = {myRegular:6, mySpecial:4, palRegular:14, palSpecial:0, myGoal:10, myBonus:2, palGoal:10, palBonus:2, give:1, take:2};
+  let config = example;
+
+  function icon(name, classes = '', tilt = 0) {
+    return '<svg viewBox="0 0 64 64" aria-hidden="true" class="' + classes + '" style="--tilt:' + tilt + 'deg"><use href="#' + name + '"/></svg>';
+  }
+  function renderCard(card, name, regular, special, goal, bonus) {
+    const missing = [];
+    if (regular < goal) missing.push('일반 ' + (goal - regular) + '개');
+    if (special < bonus) missing.push('특별 ' + (bonus - special) + '개');
+    const status = missing.length ? missing.join(' · ') + ' 부족' : '목표 달성';
+    const old = card.querySelectorAll('.stamp');
+    const stamps = Array.from({length:goal+bonus}, (_, i) => {
+      const kind = i < goal ? 'regular' : 'special';
+      const filled = i < goal ? i < regular : i - goal < special;
+      const fresh = filled && old[i]?.classList.contains('empty');
+      return icon((filled ? '' : 'empty-') + kind,
+        'stamp ' + kind + (filled ? fresh ? ' fresh' : '' : ' empty'), (i*13+7)%21-10);
+    });
+    card.classList.toggle('done', !missing.length);
+    card.innerHTML = '<div class="card-head"><h2>' + name + '</h2><span class="short">' + status + '</span></div>'
+      + '<div class="stamps' + (goal+bonus>12 ? ' dense' : '') + '" aria-hidden="true">' + stamps.join('') + '</div>'
+      + '<div class="totals"><span class="count">' + icon('regular') + '일반 <b>' + regular + '</b> / ' + goal + '</span>'
+      + '<span class="count">' + icon('special') + '특별 <b>' + special + '</b> / ' + bonus + '</span></div>';
+  }
+  function update() {
+    const c = config;
+    const n = slider.valueAsNumber;
+    const amount = n * c.take;
+    const gift = n * c.give;
+    renderCard(cards[0], '내 도장', c.myRegular + amount, c.mySpecial - gift, c.myGoal, c.myBonus);
+    renderCard(cards[1], '친구 도장', c.palRegular - amount, c.palSpecial + gift, c.palGoal, c.palBonus);
+    // A swap must fill both shortages without spending either person's target balance.
+    const low = Math.max(0, Math.ceil((c.myGoal - c.myRegular)/c.take), Math.ceil((c.palBonus - c.palSpecial)/c.give));
+    const high = Math.min(Math.floor((c.mySpecial - c.myBonus)/c.give), Math.floor((c.palRegular - c.palGoal)/c.take));
+    const result = low > high ? '둘 다 채우기는 어려워요'
+      : n < low ? (low - n) + (n ? '번 더 바꿔 보세요' : '번 바꿔 보세요')
+      : n > high ? '교환을 ' + (n - high) + '번 줄여 보세요'
+      : '둘 다 완성!';
+    find('#result strong').textContent = result;
+    find('#result span').textContent = !Number(slider.max) && low > high ? '한 번에 줄 도장 수를 다시 확인해 주세요.'
+      : n ? '특별 ' + gift + '개를 주고 일반 ' + amount + '개를 받아요.'
+      : low > high ? '도장 수나 교환 비율을 바꿔 보세요.'
+      : low ? '특별 ' + low*c.give + '개를 주고 일반 ' + low*c.take + '개를 받아 보세요.' : '지금 가진 도장만으로 충분해요.';
+    find('#amount').textContent = n + '회';
+    slider.setAttribute('aria-valuetext', n + '회 교환');
+    slider.style.setProperty('--progress', (n / (Number(slider.max) || 1) * 100) + '%');
+  }
+  function start(c) {
+    config = c;
+    const max = Math.min(Math.floor(c.mySpecial / c.give), Math.floor(c.palRegular / c.take));
+    slider.max = max;
+    slider.value = 0;
+    slider.disabled = max === 0;
+    find('#limit').textContent = '최대 ' + max + '회';
+    find('#give').textContent = '내 특별 도장 ' + c.give + '개';
+    find('#take').textContent = '친구의 일반 도장 ' + c.take + '개';
+    update();
+  }
+  slider.addEventListener('input', update);
+  find('#reset').onclick = () => start(example);
+  find('#edit').onclick = () => {
+    for (const [key, value] of Object.entries(config)) form.elements.namedItem(key).value = value;
+    settings.showModal();
+  };
+  find('#close').onclick = find('#cancel').onclick = () => settings.close();
+  form.onsubmit = event => {
+    event.preventDefault();
+    start(Object.fromEntries(Array.from(new FormData(form), ([name, value]) => [name, Number(value)])));
+    settings.close();
+  };
+  start(example);
+</script>
+</body>
+</html>

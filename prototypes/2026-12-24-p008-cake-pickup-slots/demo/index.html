@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>케이크 예약이 몰리는 시간 찾기</title>
+<style>
+  :root {
+    --ink:#432620; --muted:#795b52; --berry:#bf3147; --cream:#fffbf3;
+    --blush:#ffebea; --paper:#fffefd; --line:#e8d8ca; --mint:#286a57; --pale:#e4f3eb;
+  }
+  * { box-sizing:border-box }
+  body {
+    margin:0; font:16px/1.5 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    color:var(--ink); letter-spacing:-.04em; word-break:keep-all;
+    background-color:#fbede4;
+    background-image:linear-gradient(90deg,#eb877719 50%,transparent 50%),linear-gradient(#eb877719 50%,transparent 50%);
+    background-size:40px 40px;
+  }
+  button,input { font:inherit; color:inherit; letter-spacing:inherit }
+  button { cursor:pointer; border:none; background:none; padding:0; font-weight:700; touch-action:manipulation }
+  button:disabled { opacity:.5; cursor:default }
+  button:not(:disabled):hover { filter:brightness(.94) }
+  :focus-visible { outline:3px solid var(--berry); outline-offset:3px }
+  svg { display:block; flex-shrink:0 }
+  main { margin:clamp(12px,3.6vh,32px) auto; width:min(1040px,96%); background:var(--cream);
+    border-radius:24px; box-shadow:0 12px 28px #8e413515; border:1px solid #e4caba; overflow:hidden }
+  main::before { content:""; display:block; height:16px; background:repeating-linear-gradient(90deg,var(--berry) 0 34px,#ffdfd8 34px 68px) }
+  header,.row,.counter,.side,.status,.shift,.copy,.title { display:flex; align-items:center; justify-content:space-between; gap:8px }
+  header { padding:20px 32px; border-bottom:1px dashed #d9baab }
+  .title { gap:14px }
+  h1,h2,h3,p { margin:0 }
+  h1 { font-size:clamp(19px,2.5vw,29px); line-height:1.3; letter-spacing:-.065em }
+  h2,h3 { font-size:18px }
+  .title span { color:var(--berry); font-size:13px; font-weight:bold; letter-spacing:.04em }
+  #reset,.copy { display:flex; align-items:center; gap:6px; font-size:14px; white-space:nowrap }
+  #reset { border:1px solid var(--line); padding:8px 14px; border-radius:24px; background:var(--paper) }
+  .desk { display:grid; grid-template-columns:235px 1fr; padding:26px 32px; gap:30px }
+  .book { padding-right:30px; border-right:1px dashed #d9baab }
+  .book h2,.shift { margin-bottom:12px }
+  .field { margin:16px 0 }
+  label,.total { color:var(--muted); font-size:15px; font-weight:700 }
+  label { display:block }
+  .counter { border-radius:12px; background:var(--paper); padding:4px; border:1px solid var(--line); margin-top:5px; gap:2px }
+  .counter:has(:invalid) { border-color:var(--berry) }
+  .counter button { width:38px; height:38px; background:var(--cream); border-radius:8px; font-size:22px; color:var(--berry); line-height:1 }
+  input[type=number] { appearance:textfield; width:2.3em; border:none; background:none; text-align:center; font-size:21px; font-weight:bold; padding:0 }
+  input::-webkit-inner-spin-button,input::-webkit-outer-spin-button { appearance:none; margin:0 }
+  .total { padding-top:15px; border-top:1px solid var(--line) }
+  .total strong { font-size:22px; color:var(--ink) }
+  .hint { font-size:13px; color:var(--muted); margin-top:8px }
+  .board { min-width:0 }
+  #result { color:var(--berry); font-size:clamp(20px,2.4vw,28px); line-height:1.3; letter-spacing:-.06em }
+  #result.ok { color:var(--mint) }
+  #tip { color:var(--muted); margin:4px 0 16px; font-size:15px }
+  .slots { display:grid; grid-template-columns:1fr 1fr; gap:14px }
+  article { background:var(--paper); border:1px solid var(--line); border-radius:18px; padding:14px 18px 12px }
+  article.over { background:#fff6f4; border-color:#edb3b6 }
+  article.full { border-color:#98bead }
+  .side { gap:4px }
+  .side strong { font-size:24px; white-space:nowrap }
+  .over .side strong { color:var(--berry) }
+  .full .side strong { color:var(--mint) }
+  .tray { display:grid; grid-template-columns:repeat(var(--cols),1fr); height:110px; gap:4px; margin:8px 0;
+    grid-template-rows:repeat(var(--rows), minmax(0,1fr)) }
+  .cell { display:grid; place-items:center; background:#fff5e9; border-radius:7px; min-height:0 }
+  .cell.empty { background:none; border:1.5px dashed var(--line) }
+  .cell svg { height:100%; max-width:100%; width:60px; min-height:0 }
+  .cell.new { background:var(--pale) }
+  @media(prefers-reduced-motion:no-preference) {
+    .cell.new svg { animation:arrive .32s ease-out }
+    @keyframes arrive { from { transform:translateX(var(--from)) scale(.5); opacity:.15 } }
+  }
+  .status { height:43px; border-top:2px dashed var(--line); padding-top:10px; color:var(--muted); font-size:14px; font-weight:bold }
+  .status b { padding:4px 10px; border-radius:9px; background:var(--cream); white-space:nowrap }
+  .over .status b { color:var(--berry); background:var(--blush) }
+  .full .status b { color:var(--mint); background:var(--pale) }
+  .slide { padding:15px 20px 8px; background:var(--blush); border-radius:16px; margin-top:14px }
+  .shift { margin:0 }
+  .shift label { color:var(--ink); font-size:17px }
+  #moved { font-size:20px; font-weight:bold; color:var(--berry); white-space:nowrap }
+  #move { display:block; width:100%; height:34px; accent-color:var(--berry); margin:0; cursor:pointer }
+  #move:focus-visible { outline:2px solid #bd5063; outline-offset:-1px; border-radius:16px }
+  #move:disabled { cursor:default }
+  footer { margin:0 32px; padding:19px 0 24px; border-top:1px dashed #d9baab; display:flex; align-items:center; gap:15px; justify-content:space-between }
+  footer h2 { font-size:16px }
+  #message { font-size:15px; color:var(--muted); margin-top:4px; user-select:all }
+  .copy { background:var(--berry); color:var(--paper); padding:13px 20px; border-radius:12px; justify-content:center }
+  @media(max-width:890px) {
+    .desk { grid-template-columns:185px 1fr; padding:20px; gap:18px }
+    .book { padding-right:18px }
+    header { padding:16px 20px }
+    footer { margin:0 20px }
+    article { padding:12px }
+  }
+  @media(max-width:760px) {
+    .desk { display:flex; flex-direction:column; gap:14px }
+    .book { display:grid; grid-template-columns:repeat(3,1fr); gap:7px; border:none; padding:0 }
+    .book h2,.book .hint { display:none }
+    .field { margin:0; min-width:0 }
+    .field label { font-size:13px; text-align:center }
+    .total { grid-column:1/-1; padding:0; border:0; font-size:13px }
+    .total strong { font-size:16px }
+    .counter button { width:32px; height:34px }
+    input[type=number] { font-size:17px; width:2em; min-width:0 }
+    .counter { padding:2px; margin-top:4px }
+    .title svg { width:42px; height:45px }
+    .title { gap:6px }
+    footer { display:grid; gap:12px }
+    .copy { justify-self:start }
+  }
+  @media(max-width:500px) {
+    main { margin:8px auto; border-radius:16px }
+    main::before { height:10px }
+    header,.desk { padding:14px 12px }
+    .title span { font-size:11px }
+    h1 { font-size:17px }
+    #reset { padding:7px; font-size:12px; gap:3px }
+    #reset span { display:none }
+    .slots { gap:8px }
+    .side { flex-wrap:wrap }
+    .side strong { font-size:18px }
+    .side h3,.status { font-size:13px }
+    .status { gap:2px; flex-wrap:wrap; font-size:12px; height:auto; padding-top:7px }
+    .status b { padding:3px 5px }
+    .tray { height:83px; gap:3px }
+    article { padding:9px 7px; border-radius:12px }
+    .slide { padding:10px 13px 5px; margin-top:10px }
+    .shift label { font-size:15px }
+    #moved { font-size:17px }
+    #tip { margin-bottom:10px; font-size:14px }
+    footer { margin:0 12px; padding:13px 0 15px }
+    #message { font-size:14px }
+    .copy { width:100% }
+  }
+  @media(max-width:360px) {
+    .title svg { display:none }
+    .field label { font-size:12px }
+    .side h3 { font-size:12px }
+    .counter button { width:26px }
+    .tray { height:66px }
+    .status { font-size:11px }
+    #result { font-size:18px }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="cake" viewBox="0 0 72 62">
+    <ellipse cx="36" cy="53" rx="33" ry="7" fill="#d6a881" opacity=".3"/>
+    <g stroke="#7e4432" stroke-width="1.6" stroke-linejoin="round">
+      <path d="M8 28h56v20c-2 14-53 14-56 0Z" fill="#f6c480"/>
+      <path d="M8 35c5 11 51 11 56 0v7c-5 11-51 11-56 0Z" fill="#e45566" stroke="none"/>
+      <path d="M8 27c0-14 56-14 56 0v10c-2 5-8 4-9-2-2 1-4 1-5 1-1 8-9 9-11 1h-8c-2 6-9 5-10-1l-5-1c-2 4-6 4-8 0Z" fill="#fff9ed"/>
+      <ellipse cx="36" cy="26" rx="28" ry="10" fill="#fffdf6"/>
+      <path d="M19 21c-4-6 5-12 8-14-3 6 7 6 6 12-1 6-10 6-14 2Zm22-1c-4-5 6-10 7-12 0 5 7 7 6 12-1 5-10 5-13 0Z" fill="#fff9ed"/>
+      <path d="M25 19c0-8 6-11 11-11s11 3 11 11c0 5-7 12-11 12s-11-7-11-12Z" fill="#e94253"/>
+      <path d="m35 9-6-5 6 1 3-4 1 5 7-1-5 5 2 4-7-3-6 2Z" fill="#56926a"/>
+    </g>
+    <path d="M31 17v2m5 3v2m5-8v2" stroke="#fff2cb" stroke-width="2.5" stroke-linecap="round"/>
+  </symbol>
+</svg>
+<main>
+  <header>
+    <div class="title">
+      <svg width="68" height="60" aria-hidden="true"><use href="#cake"/></svg>
+      <div><span>오후 픽업 예약표</span><h1>케이크 예약이 몰리는 시간 찾기</h1></div>
+    </div>
+    <button id="reset" type="button" aria-label="예시로 초기화">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg>
+      <span>예시로</span>초기화
+    </button>
+  </header>
+  <div class="desk">
+    <section class="book" aria-labelledby="bookTitle">
+      <h2 id="bookTitle">예약 장부</h2>
+      <div class="field">
+        <label for="cap">30분당 최대</label>
+        <div class="counter"><button type="button">−</button><input id="cap" type="number" min="1" max="30" value="6" required inputmode="numeric"><button type="button">+</button></div>
+      </div>
+      <div class="field">
+        <label for="early">오후 3시 예약</label>
+        <div class="counter"><button type="button">−</button><input id="early" type="number" min="0" max="30" value="8" required inputmode="numeric"><button type="button">+</button></div>
+      </div>
+      <div class="field">
+        <label for="late">오후 3시 반 예약</label>
+        <div class="counter"><button type="button">−</button><input id="late" type="number" min="0" max="30" value="4" required inputmode="numeric"><button type="button">+</button></div>
+      </div>
+      <div class="row total">전체 예약<strong id="total"></strong></div>
+      <p class="hint">케이크 1개가 예약 1팀이에요.<br>빈칸은 더 받을 수 있는 자리예요.</p>
+    </section>
+    <section class="board" aria-labelledby="result">
+      <div aria-live="polite">
+        <h2 id="result"></h2>
+        <p id="tip"></p>
+      </div>
+      <div class="slots">
+        <article id="first">
+          <div class="side"><h3>오후 3시</h3><strong></strong></div>
+          <div class="tray" aria-hidden="true"></div>
+          <p class="status"><span></span><b></b></p>
+        </article>
+        <article id="second">
+          <div class="side"><h3>오후 3시 반</h3><strong></strong></div>
+          <div class="tray" aria-hidden="true"></div>
+          <p class="status"><span></span><b></b></p>
+        </article>
+      </div>
+      <div class="slide">
+        <div class="shift"><label id="direction" for="move"></label><output id="moved" for="move"></output></div>
+        <input type="range" id="move" value="0" min="0" max="8" step="1">
+      </div>
+    </section>
+  </div>
+  <footer>
+    <div>
+      <h2>손님에게 먼저 물어보세요</h2>
+      <p id="message"></p>
+      <p class="hint" id="notice" role="status">예약이 바뀌거나 문자가 발송되지 않아요.</p>
+    </div>
+    <button type="button" class="copy" id="copy">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h1"/></svg>문구 복사
+    </button>
+  </footer>
+</main>
+<script>
+  const byId = id => document.getElementById(id);
+  const counts = ['cap', 'early', 'late'].map(byId);
+  const move = byId('move'), result = byId('result'), message = byId('message');
+  const notice = byId('notice'), copy = byId('copy'), initialNotice = notice.textContent;
+  const slots = [byId('first'), byId('second')];
+  const times = ['3시', '3시 반'];
+
+  function drawSlot(slot, count, limit, original) {
+    const excess = count - limit;
+    const tray = slot.querySelector('.tray');
+    slot.className = excess > 0 ? 'over' : excess === 0 && limit ? 'full' : '';
+    slot.querySelector('strong').textContent = limit ? count + '팀' : '—';
+    slot.querySelector('.status span').textContent = limit ? '최대 ' + limit + '팀' : '';
+    slot.querySelector('.status b').textContent = !limit ? '입력 확인' :
+      excess > 0 ? excess + '팀 초과' : excess === 0 ? '가득 참' : -excess + '팀 여유';
+    const cells = Math.max(limit, count);
+    const columns = Math.max(3, Math.ceil(Math.sqrt(cells * 1.5)));
+    tray.style.setProperty('--cols', columns);
+    tray.style.setProperty('--rows', Math.max(1, Math.ceil(cells / columns)));
+    tray.style.setProperty('--from', slot === slots[0] ? '95%' : '-95%');
+    tray.replaceChildren();
+    for (let i = 0; i < cells; i++) {
+      const item = document.createElement('div');
+      item.className = 'cell' + (i >= count ? ' empty' : i >= original ? ' new' : '');
+      if (i < count) item.innerHTML = '<svg viewBox="0 0 72 62"><use href="#cake"/></svg>';
+      tray.append(item);
+    }
+  }
+
+  function update() {
+    const invalid = counts.find(input => !input.validity.valid);
+    const [limit, early, late] = counts.map(input => input.valueAsNumber);
+    const from = early >= late ? 0 : 1, to = 1 - from;
+    const target = to === 1 ? '3시 반으로' : '3시로';
+    const larger = Math.max(early, late);
+    move.max = invalid ? 0 : larger;
+    move.disabled = !!invalid || !larger;
+    byId('direction').textContent = invalid ? '예약 조정' : times[from] + ' → ' + times[to] + ' 옮겨보기';
+    byId('moved').textContent = move.value + '팀';
+    move.setAttribute('aria-valuetext', move.value + '팀');
+    notice.textContent = initialNotice;
+    result.className = '';
+    if (invalid) {
+      result.textContent = invalid.labels[0].textContent + ' 수를 확인해 주세요';
+      byId('tip').textContent = invalid.min + '팀부터 30팀까지 정수로 입력해 주세요.';
+      byId('total').textContent = '—';
+      slots.forEach(slot => drawSlot(slot, 0, 0, 0));
+      message.textContent = '예약 수를 입력하면 문구를 확인할 수 있어요.';
+      copy.disabled = true;
+      return;
+    }
+    const amount = Number(move.value);
+    const after = [early, late];
+    after[from] -= amount;
+    after[to] += amount;
+    const sum = early + late;
+    const shortage = sum - limit * 2;
+    const need = Math.max(0, larger - limit);
+    const excess = Math.max(...after) - limit;
+    const busy = after[0] > limit ? 0 : 1;
+    const tip = byId('tip');
+    slots.forEach((slot, i) => drawSlot(slot, after[i], limit, [early, late][i]));
+    byId('total').textContent = sum + '팀';
+    if (shortage > 0) {
+      result.textContent = '다른 시간에 최소 ' + shortage + '팀을 받아야 해요';
+      tip.textContent = '두 시간대에 합쳐서 ' + limit * 2 + '팀까지 받을 수 있어요. 다른 시간도 확인해 주세요.';
+    } else if (excess > 0) {
+      result.textContent = times[busy] + ' 예약이 한도보다 ' + excess + '팀 많아요';
+      tip.textContent = busy === from
+        ? target + ' ' + excess + '팀' + (amount ? ' 더' : '만') + ' 옮겨 보세요.'
+        : '옮길 팀 수를 ' + excess + '팀 줄여 보세요.';
+    } else {
+      result.className = 'ok';
+      result.textContent = !sum ? '아직 예약이 없어요' :
+        after[0] === limit && after[1] === limit ? '두 시간대 모두 ' + limit + '팀씩 딱 맞아요' :
+        '두 시간대 모두 받을 수 있어요';
+      tip.textContent = amount ? '시간을 옮길 ' + amount + '팀에게 먼저 동의를 구하세요.' :
+        '예약을 옮기지 않아도 돼요. 최대 ' + limit * 2 + '팀까지 받을 수 있어요.';
+    }
+    const tooMany = shortage <= 0 && after[to] > limit;
+    copy.disabled = tooMany || !(need || amount);
+    if (shortage > 0) {
+      message.textContent = '안녕하세요! 케이크 픽업 예약이 몰려서요. 혹시 다른 시간에도 방문 가능하실까요?';
+    } else if (tooMany) {
+      message.textContent = '옮길 팀 수를 줄이면 손님에게 물어볼 문구가 나와요.';
+    } else if (copy.disabled) {
+      message.textContent = '지금은 시간을 바꿀 필요가 없어요.';
+    } else {
+      message.textContent = '안녕하세요! 케이크 픽업을 오후 ' + times[from] + '에서 오후 ' + target + ' 바꿔도 괜찮으실까요?';
+    }
+  }
+
+  function recalculate() {
+    move.value = 0;
+    update();
+  }
+  for (const input of counts) {
+    input.addEventListener('input', recalculate);
+    const buttons = input.parentElement.querySelectorAll('button');
+    buttons.forEach((button, i) => {
+      button.setAttribute('aria-label', input.labels[0].textContent + (i ? ' 늘리기' : ' 줄이기'));
+      button.addEventListener('click', () => {
+        if (i) input.stepUp();
+        else input.stepDown();
+        recalculate();
+      });
+    });
+  }
+  byId('reset').addEventListener('click', () => {
+    counts.forEach(input => { input.value = input.defaultValue; });
+    recalculate();
+  });
+  move.addEventListener('input', update);
+  copy.addEventListener('click', async () => {
+    let copied = false;
+    try {
+      await navigator.clipboard.writeText(message.textContent);
+      copied = true;
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(message);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      try { copied = document.execCommand('copy'); } catch {}
+      if (copied) selection.removeAllRanges();
+    }
+    notice.textContent = copied ? '문구를 복사했어요. 문자는 발송되지 않았어요.' :
+      '선택한 문구를 길게 누르거나 Ctrl+C로 복사하세요.';
+  });
+  update();
+</script>
+</body>
+</html>

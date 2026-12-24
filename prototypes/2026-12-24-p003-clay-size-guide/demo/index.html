@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>구우면 줄어드는 그릇 크기 계산기</title>
+<style>
+  :root {
+    --paper: #fbf8f1;
+    --ink: #362920;
+    --soft: #756357;
+    --rule: #ddcfc1;
+    --clay: #a04023;
+    --cream: #fffefa;
+    --brush: #46695f;
+    --pale: #f2e8db;
+  }
+  * { box-sizing: border-box }
+  body {
+    margin: 0 auto;
+    max-width: 1180px;
+    padding: 0 clamp(18px, 4vw, 58px) 24px;
+    color: var(--ink);
+    background: var(--paper);
+    font: 16px/1.5 "Noto Sans KR", "Malgun Gothic", sans-serif;
+    letter-spacing: -.035em;
+    word-break: keep-all;
+  }
+  button, input { font: inherit; letter-spacing: inherit; color: inherit }
+  button { border: none; background: none; display: inline-flex; align-items: center; justify-content: center; gap: 7px; cursor: pointer; font-weight: 650 }
+  button svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round }
+  button:disabled { opacity: .45; cursor: default }
+  button:focus-visible { outline: 3px solid var(--brush); outline-offset: 4px }
+  header, .line { display: flex; align-items: center; justify-content: space-between; gap: 8px }
+  header { height: 74px; border-bottom: 1px solid var(--rule) }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px }
+  .brand svg { width: 35px; color: var(--clay) }
+  #reset { color: var(--soft); font-size: 14px; padding: 10px 0 10px 8px }
+  #reset:hover { color: var(--clay) }
+  main { display: grid; grid-template-columns: 1.16fr 1fr; column-gap: clamp(28px, 5vw, 76px); align-items: center; padding-top: clamp(24px, 5vh, 50px) }
+  main > * { min-width: 0 }
+  h1, h2, p, figure { margin: 0 }
+  h1 { font-size: clamp(27px, 3vw, 38px); font-weight: 800; line-height: 1.25; letter-spacing: -.065em }
+  .lead { color: var(--soft); font-size: 15px; margin-top: 10px }
+  h2, .slider-label { font-size: 17px; font-weight: 750 }
+  .step { display: inline-grid; place-items: center; margin-right: 7px; width: 23px; height: 23px; vertical-align: 1px; border-radius: 50%; background: var(--pale); font-size: 13px; color: var(--clay) }
+  .sample { margin-top: 26px; padding-bottom: 18px; border-bottom: 1px solid var(--rule) }
+  #shrink { color: var(--clay); font-size: 15px; font-weight: 700 }
+  .measures { display: grid; grid-template-columns: minmax(0,1fr) 22px minmax(0,1fr); align-items: end; gap: 12px; margin-top: 13px }
+  .arrow { align-self: end; margin-bottom: 13px; color: var(--soft); font-size: 20px; text-align: center }
+  .field { font-size: 14px; color: var(--soft); display: grid; gap: 5px; min-width: 0 }
+  .length { display: flex; align-items: center; gap: 4px; padding-right: 14px; background: var(--cream); border: 1px solid var(--rule); border-radius: 10px; min-width: 0 }
+  .length:focus-within { border-color: var(--clay); box-shadow: 0 0 0 2px #a0402318 }
+  .length:has([aria-invalid="true"]) { border-color: var(--clay) }
+  .length input { outline: 0; min-width: 0; width: 100%; border: none; color: var(--ink); font-size: 22px; font-weight: 650; background: transparent; padding: 9px 0 9px 14px; font-variant-numeric: tabular-nums }
+  .adjust { padding: 18px 0 22px }
+  #target { color: var(--clay); font-size: 24px; font-weight: 750 }
+  #diameter { appearance: none; display: block; margin: 8px 0 0; width: 100%; height: 32px; cursor: pointer; background: linear-gradient(to right, var(--clay) var(--progress), var(--rule) var(--progress)) no-repeat center / 100% 6px }
+  #diameter::-webkit-slider-thumb { appearance: none; width: 22px; height: 22px; border-radius: 50%; background: var(--clay); border: 3px solid var(--cream); box-shadow: 0 0 0 1px var(--clay), 0 2px 4px #49220e22 }
+  #diameter::-moz-range-thumb { border-radius: 50%; background: var(--clay); border: 3px solid var(--cream); height: 18px; width: 18px }
+  #diameter:focus-visible { outline: none }
+  #diameter:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--brush); outline-offset: 3px }
+  #diameter:focus-visible::-moz-range-thumb { outline: 2px solid var(--brush); outline-offset: 3px }
+  .ends { font-size: 13px; color: var(--soft); font-variant-numeric: tabular-nums }
+  #result { padding: 20px 22px; background: var(--pale); border-radius: 15px }
+  #result strong { font-size: clamp(21px, 2vw, 26px); font-weight: 750; letter-spacing: -.05em }
+  #result em { font-size: 1.32em; color: var(--clay); font-style: normal; white-space: nowrap }
+  #detail { font-size: 14px; color: var(--soft); margin-top: 3px }
+  #error { font-size: 15px; color: var(--clay); font-weight: 700 }
+  #print { background: var(--clay); border-radius: 11px; width: 100%; padding: 14px; color: white; margin-top: 14px }
+  #print:hover:enabled { background: #80301b }
+  figure {
+    align-self: stretch; position: relative; border-radius: 24px; overflow: hidden;
+    display: flex; flex-direction: column; justify-content: center;
+    background: radial-gradient(#bd94712e 1px, transparent 1.2px) 0 0/19px 19px, linear-gradient(120deg,#f5ede1,#eaddcb);
+  }
+  .drawing { display: block; width: 100%; margin: 0 auto; max-height: 502px }
+  .drawing text { font-family: inherit; letter-spacing: 0; font-variant-numeric: tabular-nums }
+  .drawing[data-invalid] { opacity: .22 }
+  .legend { display: flex; justify-content: center; align-items: center; gap: clamp(13px, 3vw, 34px); margin: 0 auto 14px; font-size: 14px }
+  .legend span { display: flex; gap: 6px; align-items: center }
+  .legend span::before { content: ""; display: inline-block; width: 11px; height: 11px; border-radius: 50%; background: var(--clay) }
+  .legend span:last-child::before { background: var(--brush) }
+  .legend b { font-size: 16px; font-variant-numeric: tabular-nums }
+  footer { text-align: center; margin-top: 23px; color: var(--soft); font-size: 13px }
+  .print-only { display: none }
+  @media (max-width: 890px) {
+    main { grid-template-columns: 1fr 1.05fr; column-gap: 22px }
+    .legend { gap: 12px; font-size: 12px }
+    .legend b { font-size: 13px }
+    #result { padding: 16px }
+  }
+  @media screen and (max-width: 720px) {
+    body { max-width: 520px }
+    header { height: 56px }
+    .brand { font-size: 16px }
+    .brand svg { width: 29px }
+    main { display: flex; flex-direction: column; align-items: stretch; gap: 20px; padding-top: 20px }
+    main > * { width: 100% }
+    .controls { display: contents }
+    .sample { margin-top: 0; padding-bottom: 0; border: none }
+    .adjust { padding: 0 }
+    figure { order: 3; border-radius: 16px }
+    .drawing { max-height: 318px }
+    .output { order: 2 }
+    #print { order: 4; margin: 0 }
+    h1 { font-size: clamp(23px, 6.8vw, 29px) }
+    h2, .slider-label { font-size: 15px }
+    #shrink { font-size: 13px }
+    .lead { font-size: 14px; margin-top: 6px }
+    .measures { gap: 6px; margin-top: 8px }
+    .length { padding-right: 10px }
+    .length input { font-size: 19px; padding: 8px 0 8px 10px }
+    .arrow { margin-bottom: 8px }
+    #result strong { font-size: clamp(18px,5.6vw,24px) }
+    #detail { font-size: 13px }
+    footer { margin-top: 16px }
+  }
+  @page { size: A5 portrait; margin: 13mm }
+  @media print {
+    body { padding: 0; background: white }
+    header, .sample, .adjust, .lead, #print, #error { display: none }
+    main { display: flex; flex-direction: column; padding: 0; gap: 16px; align-items: stretch }
+    figure { order: 2; background: none; height: 310px }
+    .drawing { height: 275px }
+    .print-only { display: block; margin: 10px 0 }
+    .controls { width: 100% }
+    h1 { font-size: 24px }
+    #result { border: 1px solid var(--ink); padding: 12px 18px }
+    footer { font-size: 12px }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 40 34" aria-hidden="true" fill="currentColor">
+      <path d="M2 12h36a18.3 18.3 0 0 1-36 0M12 29h16v3H12z"/>
+      <path d="M19 3q-4 3 0 6m7-7q-3 4 0 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+    도예 작업실
+  </div>
+  <button id="reset" type="button">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/></svg>처음으로
+  </button>
+</header>
+<main>
+  <figure>
+    <svg class="drawing" viewBox="0 0 520 500" role="img" aria-labelledby="sizeLabel">
+      <title id="sizeLabel">빚을 때와 구운 뒤의 접시 크기 비교</title>
+      <defs>
+        <radialGradient id="earth" cx=".4" cy=".3" r=".73">
+          <stop stop-color="#edb391"/><stop offset=".86" stop-color="#ce8258"/><stop offset="1" stop-color="#ad5733"/>
+        </radialGradient>
+        <linearGradient id="rim" x2="1" y2="1">
+          <stop stop-color="#fffef1"/><stop offset=".25" stop-color="#faf4d7"/><stop offset=".77" stop-color="#d4ceb3"/><stop offset="1" stop-color="#afa98a"/>
+        </linearGradient>
+        <radialGradient id="glaze" cx=".57" cy=".62" r=".63">
+          <stop stop-color="#f5f7dd"/><stop offset=".74" stop-color="#e2e7d2"/><stop offset=".89" stop-color="#c2cdb8"/><stop offset="1" stop-color="#9baa91"/>
+        </radialGradient>
+        <pattern id="fleck" width="49" height="51" patternUnits="userSpaceOnUse">
+          <path d="M7 14h.3M30 31l.8 .3M12 40h.4M42 12h.25M22 5h.1" fill="none" stroke="#69462f" stroke-width="1.35" stroke-linecap="round" opacity=".5"/>
+          <circle cx="19" cy="19" r="1.45" fill="#793410" opacity=".29"/>
+          <circle cx="39" cy="44" r=".8" fill="#213230" opacity=".32"/>
+        </pattern>
+        <g id="sprig" fill="#486c61">
+          <path d="M-57 88Q-11 108 57 64" fill="none" stroke="#4a6c61" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M-29 94Q-59 51-67 64Q-69 81-29 94M-35 93Q-67 96-63 108Q-51 114-35 93M-8 91Q-27 47-36 60Q-35 80-8 91M-13 92Q-42 114-34 121Q-20 126-13 92M12 85Q5 53-5 57Q-14 64 12 85M8 86Q-9 119 4 119Q14 116 8 86M28 79Q22 44 33 47Q43 54 28 79M26 79Q27 114 42 106Q45 98 26 79M54 66Q71 40 80 49Q81 64 54 66M51 68Q64 90 78 84Q83 73 51 68"/>
+          <g fill="#b9592e"><circle cx="47" cy="49" r="5"/><circle cx="58" cy="44" r="3.6"/><circle cx="54" cy="35" r="3.2"/></g>
+        </g>
+        <pattern id="hatch" width="13" height="18" patternUnits="userSpaceOnUse">
+          <path d="M.5 18V4M7 18V11" stroke="#907865" stroke-width="1"/>
+        </pattern>
+      </defs>
+      <g transform="translate(260 226)">
+        <g id="wetPlate">
+          <circle r="201" cy="6" fill="#78412a" opacity=".16"/>
+          <circle r="200" fill="url(#earth)" stroke="#984929" stroke-width="1.5"/>
+          <circle r="200" fill="url(#fleck)"/>
+          <circle r="194" stroke="#f6cba7" stroke-width="1.5" stroke-dasharray="6 5" fill="none"/>
+        </g>
+        <g id="firedPlate">
+          <circle r="201" cy="4" fill="#643925" opacity=".25"/>
+          <circle r="200" fill="url(#rim)" stroke="#695641" stroke-width="1.2"/>
+          <circle r="195" fill="none" stroke="#486457" stroke-width="4"/>
+          <circle r="188" fill="none" stroke="#6e8469" stroke-width="1.5"/>
+          <circle r="166" fill="url(#glaze)" stroke="#afa084" stroke-width="1.2"/>
+          <circle r="199" fill="url(#fleck)"/>
+          <circle r="158" fill="none" stroke="#658071" stroke-width="1.8"/>
+          <use href="#sprig"/>
+          <use href="#sprig" transform="rotate(180)"/>
+          <path d="M-183 -8A183 183 0 0 1-8 -183" fill="none" stroke="white" stroke-width="3.8" opacity=".8" stroke-linecap="round"/>
+        </g>
+        <g fill="none" stroke="var(--brush)" stroke-width="1.8">
+          <path id="span"/>
+        </g>
+        <text id="annotation" text-anchor="middle" y="7" fill="var(--brush)" font-size="22" font-weight="750"/>
+      </g>
+      <path id="guides" stroke="var(--clay)" fill="none" stroke-dasharray="4 4" opacity=".55"/>
+      <path d="M45 463H475" stroke="#907865"/>
+      <rect x="45" y="445" width="430" height="18" fill="url(#hatch)"/>
+      <path id="measurement" fill="none" stroke="var(--clay)" stroke-width="2"/>
+      <text id="ruler" x="260" y="488" fill="var(--clay)" font-size="20" font-weight="750" text-anchor="middle"/>
+    </svg>
+    <figcaption class="legend">
+      <span>빚을 때 <b id="wet"></b></span>
+      <span>구운 뒤 <b id="fired"></b></span>
+    </figcaption>
+  </figure>
+  <form class="controls" id="form">
+    <div>
+      <h1>그릇은 얼마나 크게 빚을까?</h1>
+      <p class="lead">시험 조각이 줄어든 만큼 미리 크게 빚어 보세요.</p>
+      <p class="print-only" id="record"></p>
+    </div>
+    <section class="sample">
+      <div class="line">
+        <h2><span class="step">1</span>시험 조각 길이</h2>
+        <span id="shrink"></span>
+      </div>
+      <div class="measures">
+        <label class="field">굽기 전
+          <span class="length"><input type="number" id="before" min="0.1" max="999" step="0.1" required inputmode="decimal" value="10" aria-describedby="error">cm</span>
+        </label>
+        <span aria-hidden="true" class="arrow">→</span>
+        <label class="field">구운 뒤
+          <span class="length"><input type="number" id="after" min="0.1" max="999" step="0.1" required inputmode="decimal" value="9" aria-describedby="error">cm</span>
+        </label>
+      </div>
+    </section>
+    <section class="adjust">
+      <div class="line">
+        <label for="diameter" class="slider-label"><span class="step">2</span>원하는 완성 지름</label>
+        <output id="target" for="diameter"></output>
+      </div>
+      <input id="diameter" type="range" min="5" max="40" step=".5" value="12">
+      <div class="line ends"><span>5cm</span><span>40cm</span></div>
+    </section>
+    <div class="output" aria-live="polite">
+      <div id="result">
+        <strong>처음엔 지름 <em id="answer"></em>로 빚어요</strong>
+        <p id="detail"></p>
+      </div>
+      <p id="error"></p>
+    </div>
+    <button id="print" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM17 11h1"/></svg>작업 카드 인쇄
+    </button>
+  </form>
+</main>
+<footer>같은 흙이 같은 비율로 줄어든다고 가정한 계산이에요. 흙의 종류와 굽는 방법에 따라 달라질 수 있어요.</footer>
+<script>
+  const get = id => document.getElementById(id);
+  const form = get('form'), before = get('before'), after = get('after'), diameter = get('diameter');
+  const format = n => String(Number(n.toFixed(1)));
+  const cm = n => format(n) + 'cm';
+  function draw(wet, fired, ratio) {
+    // Fit both circles into the mat while preserving the ratio of their diameters.
+    const radius = 122 + fired * 1.95;
+    const left = 260 - radius, right = 260 + radius;
+    const inner = radius * ratio;
+    get('wetPlate').setAttribute('transform', 'scale(' + radius / 200 + ')');
+    get('firedPlate').setAttribute('transform', 'scale(' + inner / 200 + ')');
+    get('guides').setAttribute('d', 'M' + left + ' 226V463M' + right + ' 226V463');
+    get('measurement').setAttribute('d', 'M' + left + ' 444V463H' + right + 'V444');
+    const tickWidth = 2 * radius / wet;
+    const scale = tickWidth * 10 ** Math.round(Math.log10(13 / tickWidth)) / 13;
+    get('hatch').setAttribute('patternTransform', 'translate(' + left + ' 445) scale(' + scale + ' 1)');
+    get('span').setAttribute('d', inner < 60 ? '' :
+      'M-' + inner + ' -6V6M-' + inner + ' 0H-42M42 0H' + inner + 'M' + inner + ' -6V6');
+    get('ruler').textContent = get('wet').textContent = cm(wet);
+    get('annotation').textContent = inner < 60 ? '' : cm(fired);
+    get('fired').textContent = cm(fired);
+    get('sizeLabel').textContent = '빚을 때 ' + cm(wet) + ', 구운 뒤 ' + cm(fired);
+  }
+  function update() {
+    const a = before.valueAsNumber, b = after.valueAsNumber, size = diameter.valueAsNumber;
+    get('target').textContent = cm(size);
+    diameter.setAttribute('aria-valuetext', cm(size));
+    diameter.style.setProperty('--progress', (size - diameter.min) / (diameter.max - diameter.min) * 100 + '%');
+    const badBefore = !before.validity.valid;
+    const badAfter = !after.validity.valid;
+    const invalid = badBefore || badAfter || b > a;
+    before.setAttribute('aria-invalid', String(badBefore));
+    after.setAttribute('aria-invalid', String(badAfter || b > a));
+    get('print').disabled = get('result').hidden = invalid;
+    const drawing = document.querySelector('.drawing');
+    drawing.toggleAttribute('data-invalid', invalid);
+    get('error').textContent = badBefore || badAfter
+      ? '길이를 다시 재고 0.1~999cm 사이에서 소수 첫째 자리까지 입력해 주세요.'
+      : b > a ? '구운 뒤 길이가 더 길어요. 줄어든 흙만 계산할 수 있으니 두 값을 확인해 주세요.' : '';
+    if (invalid) {
+      for (const id of ['annotation', 'wet', 'fired', 'ruler', 'shrink', 'record']) get(id).textContent = '';
+      get('sizeLabel').textContent = '시험 조각 길이를 확인해 주세요.';
+      return;
+    }
+    const ratio = b / a;
+    const wet = size / ratio;
+    get('answer').textContent = cm(wet);
+    get('shrink').textContent = a === b ? '변화 없음' : format((1 - ratio) * 100) + '% 줄었어요';
+    get('detail').textContent = a === b ? '굽기 전과 후의 크기가 같아요.'
+      : '구운 뒤 ' + cm(size) + '가 되도록 ' + cm(wet - size) + ' 더 크게 빚어요.';
+    get('record').textContent = '시험 조각 ' + cm(a) + ' → ' + cm(b) + ' · ' + get('shrink').textContent;
+    draw(wet, size, ratio);
+  }
+  form.addEventListener('input', update);
+  form.addEventListener('submit', event => event.preventDefault());
+  get('reset').addEventListener('click', () => { form.reset(); update(); });
+  get('print').addEventListener('click', () => window.print());
+  update();
+</script>
+</body>
+</html>

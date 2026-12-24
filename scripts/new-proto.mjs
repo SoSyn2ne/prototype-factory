@@ -19,6 +19,9 @@
 import fs from "node:fs";
 import path from "node:path";
 
+// Daily slots remain occupied when an idea becomes a playable demo.
+const dailyStatuses = ["phase-a", "phase-a-spec", "demo"];
+
 function die(msg) {
   console.error(msg);
   process.exit(1);
@@ -101,7 +104,6 @@ function ensureUniqueId(dateStr, { title, slug, status, extra }) {
   const entries = fs.readdirSync(baseDir, { withFileTypes: true });
   const used = new Set();
   const daily = new Set();
-  const dailyStatuses = ["phase-a", "phase-a-spec"];
   for (const e of entries) {
     if (!e.isDirectory()) continue;
     const m = e.name.match(/^([0-9]{4}-[0-9]{2}-[0-9]{2})-p(\d{3})-(.+)$/);
@@ -219,8 +221,9 @@ function main() {
     `# Falsification checklist (5–7)\n\n1. \n2. \n3. \n4. \n5. \n6. \n7. \n`
   );
 
-  const videoQA = noDemo ? "" : `
-## PF 데모 영상 (실제 데모 구현 후)
+  const videoQA = noDemo && !dailyStatuses.includes(status) ? "" : `
+## PF 데모와 영상
+- [ ] \`demo/index.html\`에서 직접 값을 바꾸면 결과가 달라지도록 구현한다. 일일 아이디어는 동작 확인 후 \`meta.json\`의 \`status\`를 \`demo\`로 바꾼다.
 - [ ] [검수 기준](../../../docs/HARNESS.md)에 따라 실제 조작과 결과를 담은 15초 영상에 소리를 넣고 편집 가능한 원본을 남긴다.
 - [ ] 저장소 루트에서 \`node video/produce.mjs ${id}\`로 제작하고 \`node video/produce.mjs --check ${id}\`로 검사한다.
 - [ ] 갤러리의 질문형 썸네일에 마우스를 올려 4초 무음 미리보기를 확인한다.

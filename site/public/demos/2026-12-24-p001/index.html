@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>독서 모임에서 다음 책 고르기</title>
+<style>
+  :root { --paper: #faf7ee; --ink: #173f35; --leaf: #1a5b46; --muted: #5f6c61; --line: #d2d5c5; --wash: #e4ecdf; --white: #fffef9; }
+  * { box-sizing: border-box }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.5 "Apple SD Gothic Neo","Malgun Gothic",sans-serif; word-break: keep-all }
+  button, input { color: inherit; font: inherit; letter-spacing: -.025em }
+  button { display: inline-flex; justify-content: center; align-items: center; gap: 7px; min-height: 42px; padding: 0 16px; border: 1px solid var(--line); border-radius: 9px; background: var(--white); font-weight: 700; cursor: pointer }
+  button:hover:not(:disabled) { border-color: var(--leaf); background: var(--wash) }
+  button:active:not(:disabled) { transform: translateY(1px) }
+  button:disabled { opacity: .45; cursor: default }
+  button.primary { background: var(--leaf); color: var(--white); border-color: transparent }
+  button.primary:hover:not(:disabled) { background: var(--ink) }
+  :focus-visible { outline: 3px solid var(--leaf); outline-offset: 3px }
+  svg { display: block }
+  .icon { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round }
+  h1, h2, p { margin: 0 }
+  main { max-width: 876px; margin: auto; padding: 0 24px 24px }
+  header, .brand, .tools, .actions, .summary { display: flex; align-items: center; gap: 10px }
+  header { justify-content: space-between; min-height: 70px; border-bottom: 1px solid var(--line) }
+  .brand { font-size: 17px; font-weight: 800; letter-spacing: -.04em }
+  .brand .icon { width: 28px; height: 28px }
+  .tools button { padding: 0 8px; font-size: 14px; border: 0; background: transparent }
+  .tools button + button { color: var(--muted) }
+  .intro { text-align: center; padding: 24px 0 }
+  h1 { font: bold clamp(23px,4vw,36px)/1.35 "Batang","AppleMyungjo",serif; letter-spacing: -.06em }
+  .intro p { color: var(--muted); margin-top: 9px; font-size: 14px }
+  #mode { display: inline-block; margin-right: 5px; color: var(--ink); background: var(--wash); border-radius: 4px; padding: 2px 8px; font-size: 13px; font-weight: 700 }
+  .books { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); position: relative }
+  .books::after { content: ""; width: 1px; background: var(--line); position: absolute; left: 50%; inset-block: 0 }
+  .book { display: flex; align-items: center; flex-direction: column; gap: 12px; padding: 4px 8px; border-radius: 14px }
+  .book.target { background: var(--wash) }
+  .cover { width: min(173px,38vw); aspect-ratio: 3/4; position: relative; container-type: inline-size; border-radius: 4px 6px 6px 4px; box-shadow: 1px 2px 0 #fff, 1px 3px 0 #cabfa8, 1px 4px 0 #fff, 1px 5px 0 #9b927c, 1px 6px 0 #564736, 1px 11px 14px #49301629; margin: 0 0 8px }
+  .cover svg { width: 100%; height: 100%; border-radius: inherit }
+  .cover::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(90deg,#0004, #fff2 2%,#0003 6%,#fff2 7%,transparent 9%) }
+  .title { position: absolute; top: 8%; left: 10%; right: 5%; text-align: center; font: bold 16cqw/1.35 "Batang","AppleMyungjo",serif; color: #fff3d4; overflow-wrap: anywhere; letter-spacing: -.04em }
+  .book + .book .title { color: #572e2c }
+  .tally { display: flex; gap: 16px; align-items: center; justify-content: center; min-height: 37px }
+  .count { font-size: 23px; line-height: 1.2; letter-spacing: -.05em }
+  .tokens { display: flex; gap: 5px }
+  .vote { display: block; width: clamp(13px,2.5vw,24px); aspect-ratio: .88; background: #dcded1; clip-path: polygon(0 0,100% 0,100% 100%,50% 78%,0 100%) }
+  .filled { background: var(--leaf) }
+  .books.example { user-select: none; -webkit-user-select: none }
+  .example .filled { touch-action: none; cursor: grab }
+  .drag { position: fixed; z-index: 2; pointer-events: none; transform: translate(-50%,-50%) rotate(12deg) scale(1.2) }
+  .choose { min-width: 240px; min-height: 46px }
+  .books:not(.example) .choose .icon { display: none }
+  .hint { font-size: 14px; text-align: center; color: var(--muted); margin: 13px 0 17px }
+  .summary { padding: 21px 24px; background: var(--ink); border-radius: 16px; color: var(--paper); justify-content: space-between; min-height: 105px }
+  #result { font-size: 22px; letter-spacing: -.05em; overflow-wrap: anywhere }
+  #detail { margin-top: 2px; color: #d4e6d4; font-size: 14px; overflow-wrap: anywhere }
+  .actions { flex-shrink: 0; justify-content: end }
+  .summary button { color: var(--ink) }
+  .summary .again { color: var(--paper); background: transparent; border-color: #ffffff66 }
+  .summary .again:hover:not(:disabled) { background: #ffffff1a; border-color: var(--paper) }
+  dialog { width: min(390px,92%); padding: 24px; background: var(--paper); color: var(--ink); border: 0; border-radius: 16px }
+  dialog::backdrop { background: #0e251ec2 }
+  dialog .actions { margin-top: 18px }
+  dialog p, label { display: block; margin-top: 12px }
+  input, textarea { background: var(--white); color: var(--ink); width: 100%; padding: 10px; border-radius: 7px; border: 1px solid var(--line); margin-top: 5px }
+  [hidden] { display: none }
+  @media (max-width: 720px) {
+    main { padding: 0 12px 16px }
+    header, .tools, .brand { gap: 4px }
+    header { min-height: 58px }
+    .brand { font-size: 15px }
+    .brand .icon { width: 22px; height: 22px }
+    .tools button { font-size: 13px; padding: 0 5px }
+    .tools .icon { display: none }
+    .intro { padding: 20px 0 }
+    .cover { width: min(170px,36vw) }
+    .book { gap: 10px; padding: 4px 7px }
+    .choose { min-width: 0; width: min(100%,220px); font-size: 14px; padding: 0 4px }
+    .tally { gap: 8px; flex-direction: column }
+    .vote { width: clamp(15px,4.6vw,20px) }
+    .hint { font-size: 13px; margin: 10px auto 16px }
+    .summary { padding: 18px 12px; flex-direction: column; text-align: center; gap: 16px }
+    .summary .actions { justify-content: center; width: 100% }
+    .actions button { padding: 0 10px; font-size: 14px }
+    #result { font-size: 19px }
+    #detail { font-size: 13px }
+  }
+  @media (max-width: 360px) {
+    h1 { font-size: 20px }
+    .choose .icon { display: none }
+    .tools button { padding: 0 2px }
+    .intro p, .hint { font-size: 12px }
+    .actions { gap: 6px }
+  }
+</style>
+<main>
+  <header>
+    <div class="brand">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 4v15q5-1 10 2 5-3 10-2V4q-5-1-10 2v15"/><path d="M16 4v8l2-1.6 2 1.6V4" fill="currentColor"/></svg>
+      독서 모임 투표
+    </div>
+    <div class="tools">
+      <button id="edit"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l1-5L17 3a3 3 0 0 1 4 4L8 20zM14 6l4 4"/></svg>책 바꾸기</button>
+      <button id="reset"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/></svg>예시로 초기화</button>
+    </div>
+  </header>
+  <div class="intro">
+    <h1>다음 모임, 어떤 책을 읽을까요?</h1>
+    <p><span id="mode">예시</span> 여섯 명이 이름 없이 한 표씩 투표해요.</p>
+  </div>
+  <section class="books" aria-label="후보 두 권">
+    <div class="book">
+      <div class="cover">
+        <svg viewBox="0 0 180 240" aria-hidden="true">
+          <defs>
+            <linearGradient id="night" x2="0" y2="1"><stop stop-color="#101f43"/><stop offset=".58" stop-color="#47629a"/><stop offset="1" stop-color="#db9fa3"/></linearGradient>
+            <path id="pine" d="M0 0l-8 25 4-2-9 18 7-2-11 20h34L6 39l7 2-9-18 4 2z"/>
+            <path id="star" d="M0-4L1-1 4 0 1 1 0 4-1 1-4 0-1-1z"/>
+          </defs>
+          <path fill="url(#night)" d="M0 0h180v240H0z"/>
+          <g fill="#ffdfa1">
+            <path d="M116 72a23 23 0 1 0 23 31 24 24 0 0 1-23-31"/>
+            <use href="#star" x="46" y="77"/><use href="#star" x="81" y="107"/><use href="#star" x="152" y="63"/>
+            <circle cx="67" cy="94" r="1.5"/><circle cx="139" cy="81" r="1.4"/><circle cx="36" cy="110" r="1.4"/><circle cx="89" cy="69" r="1"/><circle cx="160" cy="96" r="1.3"/>
+          </g>
+          <path fill="#344783" d="M0 135l29-22 56 45 65-37 30 21v98H0z"/>
+          <path fill="#1f3262" d="M0 138q40-12 90 28 55-35 90-18v92H0z"/>
+          <path fill="#121f3c" d="M0 148q85 47 180 14v78H0z"/>
+          <g fill="#111f3d"><use href="#pine" transform="translate(24 77) scale(1.6)"/><use href="#pine" transform="translate(51 116)"/><use href="#pine" transform="translate(170 93) scale(1.4)"/><use href="#pine" transform="translate(147 121)"/></g>
+          <path fill="#e7b48b" d="M99 166q45 8-10 19t44 55H39q-15-35 37-49t23-25"/>
+          <g fill="#0a142b"><use href="#pine" transform="translate(0 116) scale(2)"/><use href="#pine" transform="translate(185 135) scale(1.7)"/>
+            <path d="M81 208q-2-14 4-18l-1-7 5 4h5l4-4v8q1 5-4 6l3 11z"/>
+            <path d="M84 206q-13 5-10-7" fill="none" stroke="#0a142b" stroke-width="3" stroke-linecap="round"/>
+          </g>
+        </svg>
+        <h2 class="title">밤 산책</h2>
+      </div>
+      <div class="tally"><strong class="count"></strong><div class="tokens" aria-hidden="true"></div></div>
+      <button id="back" class="choose"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3m7-7-7 7 7 7"/></svg><span></span></button>
+    </div>
+    <div class="book">
+      <div class="cover">
+        <svg viewBox="0 0 180 240" aria-hidden="true">
+          <defs>
+            <path id="leaf" d="M0 0Q-5-34 31-39 31-9 0 0"/>
+            <g id="flower" fill="#e85439">
+              <ellipse cy="-10" rx="8" ry="12"/><ellipse cy="10" rx="8" ry="12"/>
+              <ellipse cx="-10" rx="12" ry="8"/><ellipse cx="10" rx="12" ry="8"/><circle r="6" fill="#ffce62"/>
+            </g>
+          </defs>
+          <path fill="#fac1a3" d="M0 0h180v240H0z"/>
+          <circle cx="94" cy="121" r="45" fill="#fff0c8"/>
+          <path fill="#e58c6e" d="M0 150q82 22 180-46v136H0z"/>
+          <path fill="#b55449" d="M0 122q134 76 180 42v76H0z"/>
+          <path d="M0 175q96 43 180-32v97H0z" fill="#234d46"/>
+          <g fill="none" stroke="#194439" stroke-width="2">
+            <path d="M58 240Q68 146 20 77M109 240q33-82 60-158M74 240q9-50 0-101"/>
+          </g>
+          <g fill="#235b48"><use href="#leaf" transform="translate(42 120) rotate(-65)"/><use href="#leaf" transform="translate(46 135) rotate(-25)"/><use href="#leaf" transform="translate(126 192) rotate(-70)"/><use href="#leaf" transform="translate(145 146) rotate(14)"/><use href="#leaf" transform="translate(151 138) rotate(-65)"/></g>
+          <g fill="#76955f"><use href="#leaf" transform="translate(60 201) rotate(-83)"/><use href="#leaf" transform="translate(76 198) scale(.8)"/><use href="#leaf" transform="translate(99 231) rotate(15)"/><use href="#leaf" transform="translate(155 227) rotate(-52)"/><use href="#leaf" transform="translate(29 234) rotate(-58)"/></g>
+          <use href="#flower" transform="translate(27 85) scale(.8)"/><use href="#flower" transform="translate(74 144) rotate(36) scale(1.1)"/><use href="#flower" transform="translate(164 85) rotate(32)"/><use href="#flower" transform="translate(140 187) rotate(12) scale(.85)"/><use href="#flower" transform="translate(54 223) scale(.75)"/>
+          <g fill="#ffcf5f"><circle cx="116" cy="139" r="5"/><circle cx="126" cy="128" r="5"/><circle cx="105" cy="151" r="4"/><circle cx="31" cy="151" r="6"/><circle cx="22" cy="162" r="4"/></g>
+        </svg>
+        <h2 class="title">달의 정원</h2>
+      </div>
+      <div class="tally"><strong class="count"></strong><div class="tokens" aria-hidden="true"></div></div>
+      <button id="move" class="choose"><span></span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></button>
+    </div>
+  </section>
+  <p class="hint" id="hint"></p>
+  <section class="summary">
+    <div aria-live="polite"><h2 id="result"></h2><p id="detail"></p></div>
+    <div class="actions">
+      <button class="again" id="again">새 투표 시작</button>
+      <button id="copy"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4q0-1-1-1H4q-1 0-1 1v11q0 1 1 1h1"/></svg><span aria-live="polite">결과 복사</span></button>
+    </div>
+  </section>
+</main>
+<dialog id="editor" aria-labelledby="editHeading">
+  <form>
+    <h2 id="editHeading">후보 책 바꾸기</h2>
+    <p>새 제목을 저장하면 4대 2 예시로 돌아가요.</p>
+    <label>첫 번째 책<input required maxlength="20"></label>
+    <label>두 번째 책<input required maxlength="20"></label>
+    <div class="actions"><button type="button" id="cancel">취소</button><button class="primary">저장하기</button></div>
+  </form>
+</dialog>
+<dialog id="pass" aria-labelledby="passHeading">
+  <h2 id="passHeading">투표를 마쳤어요.</h2>
+  <p>다음 분에게 기기를 건네주세요.</p>
+  <div class="actions"><button class="primary" id="next">다음 사람 투표하기</button></div>
+</dialog>
+<dialog id="manual" aria-labelledby="manualHeading">
+  <h2 id="manualHeading">아래 결과를 복사해 주세요.</h2>
+  <textarea aria-label="투표 결과" readonly rows="4"></textarea>
+  <div class="actions"><button id="close">닫기</button></div>
+</dialog>
+<script>
+  const $ = selector => document.querySelector(selector);
+  const books = [...document.querySelectorAll('.book')];
+  const inputs = [...document.querySelectorAll('input')];
+  const example = ['밤 산책', '달의 정원'];
+  const total = 6;
+  let titles, votes, mode, copyTimer;
+
+  function reset(names) {
+    titles = names;
+    votes = [4, 2];
+    mode = 'example';
+    draw();
+  }
+
+  function draw() {
+    const sample = mode === 'example';
+    const voting = mode === 'voting';
+    const tied = votes[0] === votes[1];
+    const winner = votes[0] > votes[1] ? 0 : 1;
+    const count = votes[0] + votes[1];
+    $('.books').classList.toggle('example', sample);
+    $('#mode').textContent = sample ? '예시' : voting ? '투표 중' : '투표 마감';
+    books.forEach((book, index) => {
+      const title = book.querySelector('.title');
+      title.textContent = titles[index];
+      title.style.fontSize = titles[index].length > 12 ? '8cqw' : titles[index].length > 5 ? '11cqw' : '';
+      book.querySelector('.count').textContent = voting ? '비공개' : votes[index] + '표';
+      const tokens = book.querySelector('.tokens');
+      tokens.replaceChildren();
+      for (let i = 0; i < total; i++) {
+        const token = document.createElement('span');
+        token.className = i < votes[index] && !voting ? 'vote filled' : 'vote';
+        tokens.append(token);
+      }
+      const button = book.querySelector('.choose');
+      const action = sample ? '한 표 옮기기' : '이 책에 투표';
+      button.hidden = mode === 'done';
+      button.querySelector('span').textContent = action;
+      button.setAttribute('aria-label', titles[index] + ' ' + action);
+      button.disabled = sample && !votes[1-index];
+    });
+    $('#copy').hidden = voting;
+    clearTimeout(copyTimer);
+    $('#copy span').textContent = '결과 복사';
+    $('#again').textContent = voting ? '투표 취소' : tied ? '다시 투표하기' : '새 투표 시작';
+    $('#hint').textContent = sample ? '책갈피를 다른 책으로 끌거나 버튼을 눌러 보세요.' :
+      voting ? '읽고 싶은 책을 하나 고른 뒤 다음 분에게 건네주세요.' : '여섯 명의 투표가 끝났어요.';
+    $('#result').textContent = voting ? (count+1) + '번째 분, 책을 골라 주세요.' :
+      tied ? '3대 3 동점이에요.' : '《' + titles[winner] + '》' + (hasBatchim(titles[winner]) ? '이 ' : '가 ') + votes[winner] + '표로 뽑혔어요.';
+    $('#detail').textContent = voting ? count + '명 참여 · 모두 투표하면 결과가 공개돼요.' :
+      tied ? '한 번 더 투표해서 다음 책을 정해요.' : titles.map((name,i) => name + ' ' + votes[i] + '표').join(' · ');
+  }
+
+  function hasBatchim(title) {
+    const code = title.charCodeAt(title.length-1);
+    return code >= 44032 && code <= 55203 && (code-44032)%28 !== 0;
+  }
+
+  function choose(index) {
+    if (mode === 'example' && votes[1-index]) {
+      votes[1-index]--;
+      votes[index]++;
+    } else if (mode === 'voting') {
+      votes[index]++;
+      if (votes[0] + votes[1] === total) mode = 'done';
+      else $('#pass').showModal();
+    } else return;
+    draw();
+  }
+  books.forEach((book, index) => {
+    book.querySelector('button').onclick = () => choose(index);
+    book.onpointerdown = event => {
+      if (!event.isPrimary || mode !== 'example' || !event.target.matches('.filled')) return;
+      const mark = event.target.cloneNode();
+      mark.classList.add('drag');
+      document.body.append(mark);
+      const other = books[1-index];
+      const move = e => {
+        mark.style.left = e.clientX + 'px';
+        mark.style.top = e.clientY + 'px';
+        other.classList.toggle('target', other.contains(document.elementFromPoint(e.clientX,e.clientY)));
+      };
+      book.setPointerCapture(event.pointerId);
+      move(event);
+      book.onpointermove = move;
+      book.onlostpointercapture = () => {
+        other.classList.remove('target');
+        mark.remove();
+        book.onpointerup = book.onpointermove = book.onlostpointercapture = null;
+      };
+      book.onpointerup = e => {
+        if (other.contains(document.elementFromPoint(e.clientX,e.clientY))) choose(1-index);
+      };
+    };
+  });
+
+  $('#next').onclick = () => $('#pass').close();
+  $('#reset').onclick = () => reset(example);
+  $('#again').onclick = () => {
+    if (mode === 'voting') return reset(titles);
+    votes = [0,0];
+    mode = 'voting';
+    draw();
+  };
+  $('#edit').onclick = () => {
+    inputs.forEach((input,i) => { input.value = titles[i]; input.setCustomValidity(''); });
+    $('#editor').showModal();
+  };
+  inputs.forEach(input => input.oninput = () => inputs.forEach(item => item.setCustomValidity('')));
+  $('form').onsubmit = e => {
+    e.preventDefault();
+    const names = inputs.map(input => input.value.trim());
+    const empty = names.indexOf('');
+    if (empty >= 0 || names[0] === names[1]) {
+      const field = inputs[empty >= 0 ? empty : 1];
+      field.setCustomValidity(empty >= 0 ? '책 제목을 적어 주세요.' : '서로 다른 책을 적어 주세요.');
+      return field.reportValidity();
+    }
+    reset(names);
+    $('#editor').close();
+  };
+  $('#close').onclick = () => $('#manual').close();
+  $('#copy').onclick = async () => {
+    const counts = titles.map((title, i) => title + ' ' + votes[i] + '표').join(' · ');
+    const text = (mode === 'example' ? '[예시] ' : '') + $('#result').textContent + ' ' + counts +
+      (votes[0] === votes[1] ? '\n' + $('#detail').textContent : '');
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      $('textarea').value = text;
+      $('#manual').showModal();
+      $('textarea').select();
+      if (!document.execCommand('copy')) return;
+      $('#manual').close();
+    }
+    $('#copy span').textContent = '복사 완료';
+    clearTimeout(copyTimer);
+    copyTimer = setTimeout(() => $('#copy span').textContent = '결과 복사',1800);
+  };
+  reset(example);
+</script>
+</html>

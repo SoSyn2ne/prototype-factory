@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -23,19 +23,27 @@ test("daily reruns reuse their Korea date, skip repeats and never spill into a n
   }
 
   assert.ok(create(1, "--slug", "idea-1", "--status", "phase-a").includes(`${date}-p001`));
+  function markDemo(folder) {
+    const file = join(cwd, "prototypes", folder, "meta.json");
+    const meta = JSON.parse(readFileSync(file, "utf8"));
+    writeFileSync(file, JSON.stringify({ ...meta, status: "demo" }));
+  }
+  markDemo(`${date}-p001-idea-1`);
   assert.match(create(1, "--slug", "other-name"), /Skipped/);
   assert.match(create(2, "--slug", "idea-1"), /Skipped/);
   for (let n = 2; n <= 8; n++) {
     assert.ok(create(n, "--status", n % 2 ? "phase-a" : "phase-a-spec").includes(`${date}-p00${n}`));
   }
   assert.match(create(9), /Skipped.*p001.*p008/);
+  for (const folder of readdirSync(join(cwd, "prototypes"))) markDemo(folder);
   assert.match(create(10, "--status", "phase-a"), /Skipped.*p001.*p008/);
+  assert.match(create(10, "--status", "demo"), /Skipped.*p001.*p008/);
   assert.equal(readdirSync(join(cwd, "prototypes")).length, 8);
   assert.ok(create(9, "--extra").includes(`${date}-p009`));
   assert.ok(create(1, "--date", "2030-03-08", "--status", "phase-a").includes("2030-03-08-p001"));
 });
 
-test("all scaffolds review Korean copy and visuals, but only runnable demos request video", (t) => {
+test("daily scaffolds keep film checks even before their demo is implemented", (t) => {
   const cwd = mkdtempSync(join(tmpdir(), "pf-scaffold-"));
   t.after(() => rmSync(cwd, { recursive: true, force: true }));
   const template = "templates/demo/dashboard";
@@ -69,6 +77,8 @@ test("all scaffolds review Korean copy and visuals, but only runnable demos requ
   assert.ok(demo.startsWith(idea));
   assert.ok(demo.includes("`node video/produce.mjs 2030-01-02-p002`"));
   assert.ok(demo.includes("`node video/produce.mjs --check 2030-01-02-p002`"));
+  const daily = scaffold("p003", "--status", "phase-a", "--no-demo");
+  assert.ok(daily.includes("`node video/produce.mjs --check 2030-01-02-p003`"));
   // A scaffold with a demo entry point still needs its own film before it can pass.
   cpSync(join(root, "video/produce.mjs"), join(cwd, "video/produce.mjs"));
   const check = spawnSync(process.execPath, ["video/produce.mjs", "--check", "2030-01-02-p002"], {

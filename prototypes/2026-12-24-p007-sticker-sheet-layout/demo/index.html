@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>스티커 배치 계산기</title>
+<style>
+  :root {
+    --paper: #f8f5ed; --ink: #35291e; --muted: #70655a; --rule: #e8dfd1;
+    --surface: #fffefb; --accent: #d34c10; --tint: #ffebd5; --stripe: #d6cdbc;
+    color: var(--ink); background: var(--paper); font: 15px/1.5 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    letter-spacing: -.035em; font-variant-numeric: tabular-nums; word-break: keep-all;
+  }
+  * { box-sizing: border-box }
+  body, h1, h2, h3, p, figure { margin: 0 }
+  button, input { font: inherit; color: inherit; letter-spacing: inherit }
+  button, input[type=range] { cursor: pointer }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px }
+  .wrap { width: min(1140px, 92%); margin: auto }
+  header, .brand, nav, .pair, .caption, .legend, .tagline, button { display: flex; align-items: center }
+  header { min-height: 94px; justify-content: space-between; gap: 12px }
+  .brand { gap: 10px }
+  .brand svg { width: 50px; height: 50px; transform: rotate(-12deg); filter: drop-shadow(0 2px 0 #6b310c24) }
+  h1 { font-size: 23px; letter-spacing: -.065em }
+  nav { gap: 12px }
+  button { border: 0; border-radius: 11px; background: transparent; gap: 7px; padding: 11px 14px; font-size: 14px; font-weight: 700 }
+  button:hover { background: var(--rule) }
+  button svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round }
+  #print { color: white; background: var(--ink) }
+  #print:hover { background: var(--accent) }
+  #print:disabled { opacity: .5; cursor: default }
+  main { display: grid; grid-template-columns: minmax(286px, 29%) 1fr; gap: clamp(20px, 4vw, 62px); align-items: center }
+  form { padding: 23px 25px; background: var(--surface); border: 1px solid var(--rule); border-radius: 22px }
+  form section + section { border-top: 1px solid var(--rule); margin-top: 22px; padding-top: 22px }
+  h2, h3 { font-size: 17px }
+  form p, .legend, .hint { color: var(--muted); font-size: 13px }
+  form p { margin-top: 4px }
+  .pair { gap: 10px; margin-top: 14px }
+  .field { display: block; flex: 1; min-width: 0; color: var(--muted); font-size: 13px }
+  .box { display: flex; align-items: center; background: var(--paper); position: relative; border-radius: 10px; margin-top: 5px; padding-right: 12px }
+  .box:focus-within { box-shadow: 0 0 0 2px var(--accent) }
+  .box input { outline: 0; border: none; padding: 10px 0 10px 12px; background: none; width: 100%; min-width: 0; appearance: textfield; color: var(--ink); font-size: 18px; font-weight: 700 }
+  .box input::-webkit-inner-spin-button { appearance: none }
+  .box:has(input[aria-invalid=true]) { box-shadow: 0 0 0 2px var(--accent) }
+  .range-label { color: var(--accent); font-weight: 700 }
+  #width { width: 100%; height: 32px; margin: 8px 0 0; display: block; accent-color: var(--accent) }
+  .ends { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted) }
+  .order { font-size: 17px; color: var(--ink); font-weight: bold }
+  .order .box { margin-top: 12px; color: var(--muted); font-size: 14px; font-weight: 400 }
+  .output { min-width: 0 }
+  #result { margin-bottom: 20px }
+  #result h2 { font-size: clamp(25px, 2.55vw, 36px); letter-spacing: -.065em; line-height: 1.35 }
+  #result strong { color: var(--accent) }
+  #result p { margin-top: 6px; color: var(--muted); font-size: 16px }
+  .options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px }
+  figure { border: 1px solid var(--rule); border-radius: 18px; padding: 16px 20px; background: #f1ede3 }
+  .best { border-color: var(--accent); background: var(--tint) }
+  .tagline { gap: 8px; min-height: 27px; justify-content: space-between }
+  .best .tagline::after { content: '추천'; color: var(--surface); background: var(--accent); border-radius: 20px; padding: 3px 10px; font-weight: 700; font-size: 12px }
+  .sheet { display: grid; place-items: center; height: clamp(234px, 39vh, 336px); margin: 18px auto 16px }
+  .sheet svg { width: 100%; height: 100%; min-height: 0; overflow: visible; filter: drop-shadow(0 3px 4px #59310e21) }
+  .caption { gap: 10px; justify-content: space-between }
+  .caption strong { display: block; font-size: 19px }
+  .caption small { color: var(--muted); font-size: 13px }
+  .caption b { font-size: 28px; white-space: nowrap }
+  .best b { color: var(--accent) }
+  .legend { gap: 15px; justify-content: center; margin-top: 17px }
+  .legend span { display: flex; align-items: center; gap: 6px }
+  .legend span::before { content: ''; width: 14px; height: 12px; background: white; border: 1px solid var(--stripe) }
+  .legend .extra::before { background: repeating-linear-gradient(-45deg, transparent 0 3px, var(--stripe) 3px 4px) }
+  .error { font-weight: 700; color: var(--accent) }
+  .hint { text-align: center; margin-top: 8px }
+  footer { height: 32px }
+  @media (max-width:1000px) {
+    form { padding: 19px }
+    figure { padding: 13px }
+    .options { gap: 10px }
+    .sheet { height: 27vw }
+    .caption strong { font-size: 16px }
+    .caption b { font-size: 23px }
+  }
+  @media (max-width:790px) {
+    .wrap { width: min(94%, 580px) }
+    header { min-height: 76px }
+    .brand { gap: 4px }
+    h1 { font-size: 19px }
+    .brand svg { width: 39px; height: 39px }
+    nav { gap: 4px }
+    button { padding: 10px }
+    main { display: flex; flex-direction: column; align-items: stretch; gap: 19px }
+    form { padding: 14px; display: grid; grid-template-columns: 1fr minmax(78px, .43fr); gap: 13px }
+    form section { min-width: 0 }
+    form section + section { margin: 0; padding: 0; border: 0 }
+    form section:nth-child(2) { grid-area: 2/1/3/3; display: grid; grid-template-columns: 1fr 1.5fr; align-items: center; column-gap: 10px; padding-top: 11px; border-top: 1px solid var(--rule) }
+    form section:nth-child(2) p { margin: 0; text-align: right; font-size: 12px }
+    form section:nth-child(2) .pair { grid-column: 1/-1 }
+    #width, .ends { grid-column: 1/-1 }
+    form h2, .order, h3 { font-size: 15px }
+    form section:last-child { display: flex; align-items: end }
+    .order .box { margin-top: 30px }
+    .pair { margin-top: 7px; gap: 6px }
+    .box { padding-right: 7px; font-size: 12px; margin-top: 3px }
+    .box input { padding: 7px 0 7px 8px; font-size: 16px }
+    #width { margin-top: 5px; height: 26px }
+    #result { margin-bottom: 13px }
+    #result p { font-size: 14px }
+    .sheet { height: min(52vw, 284px); margin: 10px 0 }
+    figure { padding: 10px; border-radius: 13px }
+    .caption { gap: 3px; flex-wrap: wrap }
+    .caption strong { font-size: 14px }
+    .caption small, .legend { font-size: 12px }
+    .caption b { font-size: 21px }
+    .best .tagline::after { font-size: 11px; padding: 2px 6px }
+    .tagline { gap: 3px }
+    .legend { margin-top: 12px }
+  }
+  @media (max-width:520px) {
+    button span { display: none }
+    h1 { font-size: 17px }
+    #result h2 { font-size: clamp(18px,5.65vw,25px) }
+    .order { font-size: 14px }
+    .caption { align-items: start; flex-direction: column }
+  }
+  @media print {
+    @page { size: A4; margin: 12mm }
+    * { print-color-adjust: exact }
+    nav, #width, .ends, footer { display: none }
+    .wrap { width: 100% }
+    main { display: flex; flex-direction: column; align-items: stretch }
+    form { display: flex; align-items: end; gap: 24px }
+    form section + section { margin: 0; padding: 0; border: 0 }
+    .sheet { height: 320px }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <defs>
+    <g id="citrus">
+      <path d="M-7-25C-25-26-39-16-39 4S-23 36 0 36 39 24 39 4C39-14 28-23 14-25Q20-34 18-41Q1-41-6-31L-16-38Q-19-33-7-25Z" fill="white" stroke="#e6d8c3" stroke-width="2"/>
+      <path d="M0-20C-21-26-34-14-34 5S-18 31 0 31 34 24 34 5C34-13 22-26 0-20" fill="#ff8f19"/>
+      <path d="M-31 16Q7 41 31-7C43 17 21 33 0 31Q-23 31-31 16" fill="#f86b17"/>
+      <path d="M-1-18Q-4-27-12-32" fill="none" stroke="#5f4f2a" stroke-width="4" stroke-linecap="round"/>
+      <path d="M-3-21Q-4-37 16-36Q16-21-3-21" fill="#559440"/>
+      <path d="M-2-22L9-31" stroke="#326332" stroke-width="1.8"/>
+      <g fill="#492f22"><ellipse cx="-11" cy="3" rx="2.7" ry="4.3"/><ellipse cx="11" cy="3" rx="2.7" ry="4.3"/></g>
+      <path d="M-5 9Q0 16 5 9" fill="none" stroke="#492f22" stroke-width="2.3" stroke-linecap="round"/>
+      <g fill="#ff5b3d"><ellipse cx="-20" cy="9" rx="5" ry="3.5"/><ellipse cx="20" cy="9" rx="5" ry="3.5"/></g>
+      <path d="M-24-6Q-20-13-14-13" fill="none" stroke="#ffda87" stroke-width="4" stroke-linecap="round"/>
+    </g>
+    <pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse">
+      <path d="M0 9L9 0" stroke="#c3b7a7" stroke-width="1.3"/>
+    </pattern>
+  </defs>
+</svg>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <svg viewBox="-44 -44 88 88" aria-hidden="true"><use href="#citrus"/></svg>
+      <h1>스티커 배치 계산기</h1>
+    </div>
+    <nav>
+      <button id="reset" type="button" aria-label="초기화" title="초기화">
+        <svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1.8 7M4 4v6h6"/></svg>
+        <span>초기화</span>
+      </button>
+      <button id="print" type="button" aria-label="비교표 인쇄" title="비교표 인쇄">
+        <svg viewBox="0 0 24 24"><path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 13h12v8H6ZM17 10.5h1"/></svg>
+        <span>비교표 인쇄</span>
+      </button>
+    </nav>
+  </header>
+  <main>
+    <form id="sizes">
+      <section>
+        <h2>인쇄 가능한 영역</h2>
+        <div class="pair">
+          <label class="field">가로<span class="box"><input aria-label="인쇄 영역 가로" id="paperW" type="number" value="180" min="1" max="3000" step=".1" required>mm</span></label>
+          <label class="field">세로<span class="box"><input aria-label="인쇄 영역 세로" id="paperH" type="number" value="250" min="1" max="3000" step=".1" required>mm</span></label>
+        </div>
+      </section>
+      <section>
+        <h2>스티커 한 칸</h2>
+        <p>스티커 사이 간격까지 포함해요.</p>
+        <div class="pair">
+          <label class="field range-label">가로<span class="box"><input aria-label="스티커 가로" id="cellW" type="number" value="70" min="1" max="3000" step=".1" required>mm</span></label>
+          <label class="field">세로<span class="box"><input aria-label="스티커 세로" id="cellH" type="number" value="40" min="1" max="3000" step=".1" required>mm</span></label>
+        </div>
+        <input type="range" id="width" min="20" max="100" step="1" value="70" aria-label="스티커 가로 조절">
+        <div aria-hidden="true" class="ends"><span id="min">20mm</span><span id="max">100mm</span></div>
+      </section>
+      <section>
+        <label class="field order">주문 수량<span class="box"><input id="qty" aria-label="주문 수량" type="number" min="1" max="999999" value="100" required>개</span></label>
+      </section>
+    </form>
+    <section class="output">
+      <div id="result" role="status" aria-live="polite" aria-atomic="true"></div>
+      <div class="options">
+        <figure id="flat">
+          <h3 class="tagline">그대로</h3>
+          <div class="sheet"></div>
+          <figcaption class="caption"></figcaption>
+        </figure>
+        <figure id="turned">
+          <h3 class="tagline">90도 회전</h3>
+          <div class="sheet"></div>
+          <figcaption class="caption"></figcaption>
+        </figure>
+      </div>
+      <div class="legend"><span>잘라낼 칸</span><span class="extra">남는 공간</span></div>
+      <p class="hint">한 장에 같은 방향으로 놓는 두 가지 배치만 비교해요.</p>
+    </section>
+  </main>
+  <footer></footer>
+</div>
+<script>
+  const el = id => document.getElementById(id);
+  const fields = [...document.querySelectorAll('input[type=number]')];
+  const fmt = n => n.toLocaleString('ko-KR');
+  const slider = el('width');
+
+  function syncWidth() {
+    const input = el('cellW');
+    if (!input.validity.valid) return;
+    const width = input.valueAsNumber;
+    slider.min = Math.min(20, Math.floor(width));
+    slider.max = Math.max(100, Math.ceil(width));
+    slider.step = Number.isInteger(width) ? 1 : .1;
+    slider.value = width;
+    el('min').textContent = slider.min + 'mm';
+    el('max').textContent = slider.max + 'mm';
+  }
+
+  function calculate(pageW, pageH, w, h, amount) {
+    const columns = Math.floor(pageW / w);
+    const rows = Math.floor(pageH / h);
+    const count = columns * rows;
+    return { columns, rows, w, h, count, sheets: count ? Math.ceil(amount / count) : Infinity };
+  }
+
+  function layout(id, data, pageW, pageH, best) {
+    const figure = el(id);
+    const { columns, rows, w, h, count, sheets } = data;
+    const tile = 'cell-' + id;
+    const rotation = id === 'turned' ? 90 : 0;
+    const line = Math.max(pageW, pageH) / 390;
+    const occupied = columns * w;
+    const filled = rows * h;
+    figure.classList.toggle('best', best);
+    // A single repeated tile keeps rendering bounded even with tiny labels.
+    figure.querySelector('.sheet').innerHTML = `
+      <svg viewBox="0 0 ${pageW} ${pageH}" role="img" aria-label="${count ? columns + '열 ' + rows + '줄' : '배치 불가'}">
+        <defs>
+          <pattern id="${tile}" width="${w}" height="${h}" patternUnits="userSpaceOnUse">
+            <rect width="${w}" height="${h}" fill="#fffefb"/>
+            <path d="M0 ${h}V0H${w}" fill="none" stroke="#b8ad9b" stroke-width="${line * 1.8}"/>
+            <use href="#citrus" transform="translate(${w/2} ${h/2}) rotate(${rotation}) scale(${Math.min(w, h)/93})"/>
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="#f8f5ed"/>
+        <rect width="100%" height="100%" fill="url(#hatch)"/>
+        <rect width="${occupied}" height="${filled}" fill="url(#${tile})" stroke="#b8ad9b" stroke-width="${line}"/>
+      </svg>`;
+    figure.querySelector('.caption').innerHTML = count
+      ? `<div><strong>한 장에 ${fmt(count)}개</strong><small>${fmt(columns)}열 × ${fmt(rows)}줄</small></div><b>${fmt(sheets)}장</b>`
+      : '<strong>한 칸도 안 들어가요</strong>';
+  }
+
+  function update() {
+    const invalid = fields.find(input => !input.validity.valid);
+    fields.forEach(input => input.setAttribute('aria-invalid', String(!input.validity.valid)));
+    el('print').disabled = Boolean(invalid);
+    if (invalid) {
+      document.querySelectorAll('figure').forEach(figure => {
+        figure.classList.remove('best');
+        figure.querySelector('.sheet').textContent = '값을 확인해 주세요';
+        figure.querySelector('.caption').textContent = '';
+      });
+      const message = invalid.id === 'qty' ? '1~999,999 사이의 정수를 입력해 주세요.' : '1~3,000mm 사이에서 소수 첫째 자리까지 입력해 주세요.';
+      el('result').innerHTML = `<h2 class="error">${invalid.getAttribute('aria-label')} 값을 확인해 주세요</h2><p>${message}</p>`;
+      return;
+    }
+    // Calculate with tenths of millimetres to avoid losing an exactly fitting row.
+    const [pageW, pageH, w, h] = fields.slice(0, 4).map(input => Math.round(input.valueAsNumber * 10));
+    const qty = el('qty').valueAsNumber;
+    const normal = calculate(pageW, pageH, w, h, qty);
+    const turned = calculate(pageW, pageH, h, w, qty);
+    const least = Math.min(normal.sheets, turned.sheets);
+    layout('flat', normal, pageW, pageH, normal.sheets < turned.sheets);
+    layout('turned', turned, pageW, pageH, turned.sheets < normal.sheets);
+    slider.setAttribute('aria-valuetext', w/10 + 'mm');
+    if (!Number.isFinite(least)) {
+      el('result').innerHTML = '<h2>어느 방향도 들어가지 않아요</h2><p>한 칸 크기를 줄이거나 인쇄 영역을 넓혀 주세요.</p>';
+      el('print').disabled = true;
+      return;
+    }
+    const direction = normal.sheets < turned.sheets ? '그대로' : '90도 돌려서';
+    const save = Math.abs(normal.sheets - turned.sheets);
+    const reason = !save ? '어느 쪽으로 놓아도 필요한 종이 수가 같아요.'
+      : Number.isFinite(save) ? direction + ' 놓으면 종이 ' + fmt(save) + '장을 아껴요.'
+      : direction + ' 놓아야 한 칸이 들어가요.';
+    el('result').innerHTML = `<h2>${fmt(qty)}개 인쇄에 종이 <strong>${fmt(least)}장</strong>이면 돼요</h2><p>${reason}</p>`;
+  }
+
+  el('sizes').addEventListener('input', ({target}) => {
+    if (target === slider) el('cellW').value = slider.value;
+    else if (target === el('cellW')) syncWidth();
+    update();
+  });
+  el('reset').addEventListener('click', () => {
+    el('sizes').reset();
+    syncWidth();
+    update();
+  });
+  el('print').addEventListener('click', () => window.print());
+  update();
+</script>
+</body>
+</html>

@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>뜨개옷 둘레 미리 계산하기</title>
+<style>
+  :root {
+    --bg: #f6f1e7;
+    --paper: #fffdf8;
+    --ink: #372c29;
+    --muted: #77675d;
+    --line: #e3d9c9;
+    --pink: #af205c;
+    --yarn: #ca4075;
+    --wool: #bb8d5f;
+    --blush: #fbe7ec;
+  }
+  * { box-sizing: border-box }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif; letter-spacing: -.035em; word-break: keep-all }
+  main { width: min(1100px, 93vw); margin: auto; padding: clamp(16px, 5vh, 60px) 0 12px }
+  header, h1, button, .sample-label, .verdict, .field, .numbers { display: flex; align-items: center }
+  header, .sample-label, .verdict, .numbers { justify-content: space-between }
+  header { margin-bottom: 25px }
+  h1 { margin: 0; font-size: clamp(23px, 2.4vw, 32px); letter-spacing: -.065em; gap: 12px }
+  h1 svg { color: var(--pink); width: 51px; height: 51px }
+  button, input { color: inherit; font: inherit; letter-spacing: inherit }
+  button { border: 1px solid var(--line); background: var(--paper); gap: 6px; padding: 9px 16px; border-radius: 25px; font-weight: 700; font-size: 14px; cursor: pointer }
+  button:hover { border-color: var(--pink); color: var(--pink) }
+  :focus-visible { outline: 3px solid var(--pink); outline-offset: 3px }
+  .workspace { display: grid; grid-template-columns: minmax(314px, 34%) 1fr; gap: 20px }
+  form, #result { background: var(--paper); border: 1px solid var(--line); border-radius: 24px; padding: clamp(20px, 2.2vw, 32px); box-shadow: 0 3px 4px #60390c05; min-width: 0 }
+  h2 { margin: 0; font-size: 21px; letter-spacing: -.055em }
+  .inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; padding: 18px 0 26px; margin-bottom: 19px; border-bottom: 2px dashed var(--line) }
+  label { display: block; font-weight: 650; font-size: 15px; color: var(--muted) }
+  .field { margin-top: 6px; padding: 8px 12px; gap: 4px; background: #fffcf6; border: 1px solid #cec1ae; border-radius: 11px; color: var(--ink); font-size: 17px; font-weight: 600 }
+  input[type=number] { width: 100%; min-width: 0; padding: 0; font-size: 23px; font-weight: 750; background: none; border: 0; outline: none; appearance: textfield }
+  .field:focus-within { border-color: var(--pink); box-shadow: 0 0 0 2px var(--blush) }
+  .error { display: block; color: var(--pink); font-size: 13px; font-weight: 700 }
+  .sample-label label { font-size: 20px; color: var(--ink); letter-spacing: -.055em }
+  #count { font-size: 33px; color: var(--pink); font-weight: 800; letter-spacing: -.06em }
+  #count span { font-size: 21px; padding-left: 2px }
+  .swatch { display: block; width: 100%; height: 122px; margin: 18px auto }
+  #gage { display: block; margin: 0; padding: 0; width: 100%; height: 34px; cursor: pointer; appearance: none; background: transparent; accent-color: var(--pink) }
+  #gage::-webkit-slider-runnable-track { height: 8px; border-radius: 10px; background: linear-gradient(to right, var(--pink) var(--amount), var(--line) var(--amount)) }
+  #gage::-webkit-slider-thumb { appearance: none; margin-top: -9px; width: 26px; height: 26px; border-radius: 50%; background: var(--pink); border: 4px solid white; box-shadow: 0 1px 5px #53263755 }
+  @supports selector(input::-webkit-slider-thumb) {
+    #gage:focus-visible { outline: none }
+    #gage:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 2px var(--pink), 0 0 0 6px var(--blush) }
+  }
+  #gage::-moz-range-track { height: 8px; border-radius: 10px; background: var(--line) }
+  #gage::-moz-range-progress { height: 8px; border-radius: 10px; background: var(--pink) }
+  #gage::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: var(--pink); border: 3px solid white }
+  .numbers, .note { color: var(--muted); font-size: 13px }
+  .note { margin: 28px 0 0; display: flex; gap: 6px; align-items: flex-start; font-size: 14px }
+  .note svg { flex-shrink: 0; margin-top: 2px }
+  #result { display: flex; flex-direction: column; background-image: radial-gradient(#e6dbc9 0.8px, transparent 1px); background-size: 16px 16px }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 6%; align-content: center; flex: 1; margin: 23px 0 }
+  figure { margin: 0; min-width: 0; text-align: center; color: var(--wool) }
+  figure + figure { color: var(--yarn) }
+  .garment { display: block; width: 100%; max-height: 260px; margin: auto; overflow: visible; filter: drop-shadow(0 5px 2px #4e311422) }
+  .garment g { transform: scaleX(var(--ratio,1)); transform-origin: center; transition: transform .32s ease }
+  .bar { width: calc(62% * var(--ratio,1)); position: relative; height: 2px; margin: 8px auto 18px; background: currentColor; transition: width .32s ease }
+  .bar::before, .bar::after { content:""; position: absolute; top: -4px; left: 0; width: 2px; height: 10px; background: currentColor }
+  .bar::after { left: auto; right: 0 }
+  figcaption { font-size: 16px; color: var(--muted); font-weight: 650 }
+  strong { display: block; color: var(--ink); font: 800 clamp(26px, 3.65vw, 48px)/1.23 Arial,sans-serif; letter-spacing: -.06em; white-space: nowrap }
+  strong small { font-size: .6em; letter-spacing: -.035em }
+  #mine strong, #difference { color: var(--pink) }
+  .verdict { background: var(--blush); padding: 18px 12px; border-radius: 14px; font-size: clamp(17px, 1.85vw, 23px); letter-spacing: -.055em; font-weight: 750; justify-content: center }
+  .invalid .pair { visibility: hidden }
+  .invalid .verdict { color: var(--pink) }
+  @media (max-width: 800px) {
+    main { width: min(95%, 512px); padding: 14px 0 }
+    header { margin: 0 3px 13px }
+    h1 { font-size: clamp(17px, 5vw, 23px); gap: 6px }
+    h1 svg { width: 32px; height: 34px }
+    button { padding: 7px 10px; font-size: 12px; gap: 4px }
+    .workspace { grid-template-columns: 1fr; gap: 12px }
+    form, #result { border-radius: 18px; padding: 16px }
+    h2, .sample-label label { font-size: 17px }
+    .inputs { margin-bottom: 9px; padding: 8px 0 13px }
+    label, figcaption { font-size: 14px }
+    .field { padding: 4px 10px; margin-top: 4px }
+    input[type=number] { font-size: 20px }
+    #count { font-size: 25px }
+    .swatch { height: 78px; margin: 2px auto }
+    .note { margin-top: 6px; font-size: 12px }
+    .numbers { font-size: 12px }
+    .pair { margin: 10px 0 14px; gap: 3% }
+    .garment { max-height: 166px }
+    .bar { margin: 4px auto 9px }
+    strong { font-size: clamp(23px, 7vw, 35px) }
+    .verdict { padding: 12px 6px }
+  }
+  @media (prefers-reduced-motion:reduce) { .garment g, .bar { transition: none } }
+</style>
+</head>
+<body>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute">
+  <defs>
+    <pattern id="knit" width="5" height="6" patternUnits="userSpaceOnUse">
+      <path fill="#46181d" opacity=".22" d="M0 0Q2.4 1 2.5 5Q3 1 5 0Q5 4 2.5 6Q0 4 0 0"/>
+      <path stroke="white" stroke-width="1.25" opacity=".26" fill="none" d="M.4 .3Q.8 3 2.4 4M4.6 .3Q4.3 2 3 3.2"/>
+    </pattern>
+    <pattern id="rib" width="4" height="4" patternUnits="userSpaceOnUse">
+      <rect width="4" height="4" fill="#551a13" opacity=".08"/>
+      <path d="M1 0V4" stroke="#4e1112" opacity=".3" stroke-width="1.3"/>
+      <path d="M2.6 0V4" stroke="white" opacity=".25" stroke-width="1.5"/>
+    </pattern>
+    <pattern id="fair-isle" width="40" height="55" x="30" patternUnits="userSpaceOnUse">
+      <path stroke="#fff3d7" stroke-width="3" fill="none" d="M0 3H40M0 52H40M5 20L20 35L35 20L20 5ZM-5 27H5M0 22V32M35 27H45M40 22V32M0 40L10 47L20 40L30 47L40 40M15 20H25M20 15V25"/>
+      <path d="M5 10H9M31 10H35M5 35H9M31 35H35" stroke="#fff3d7" stroke-width="3"/>
+    </pattern>
+    <path id="shape" d="M97 19L55 36Q48 39 44 50L5 170L38 182L61 111L60 217Q130 226 200 217L199 111L222 182L255 170L216 50Q212 39 205 36L163 19Z"/>
+    <clipPath id="cut"><use href="#shape"/></clipPath>
+    <linearGradient id="drape">
+      <stop stop-color="#331a10" stop-opacity=".1"/>
+      <stop offset=".16" stop-color="#fff" stop-opacity=".09"/>
+      <stop offset=".23" stop-color="#331a10" stop-opacity=".24"/>
+      <stop offset=".32" stop-color="#fff" stop-opacity=".04"/>
+      <stop offset=".65" stop-color="#fff" stop-opacity=".1"/>
+      <stop offset=".77" stop-color="#331a10" stop-opacity=".23"/>
+      <stop offset=".86" stop-color="#fff" stop-opacity=".1"/>
+      <stop offset="1" stop-color="#331a10" stop-opacity=".12"/>
+    </linearGradient>
+    <g id="sweater">
+      <use href="#shape" fill="currentColor"/>
+      <g clip-path="url(#cut)">
+        <path d="M14 46Q130 71 246 46V102Q130 127 14 102Z" fill="url(#fair-isle)"/>
+        <use href="#shape" fill="url(#knit)"/>
+        <path d="M58 111L72 62L95 20M202 111L188 62L165 20" fill="none" stroke="#401311" stroke-opacity=".15" stroke-width="3"/>
+        <path d="M60 111L74 62L97 20M200 111L186 62L163 20" fill="none" stroke="white" stroke-opacity=".3" stroke-width="2" stroke-dasharray="3 1"/>
+        <path d="M50 198Q130 207 210 198V225H50Z" fill="url(#rib)"/>
+        <path d="M50 198Q130 207 210 198" fill="none" stroke="#441414" opacity=".25" stroke-width="2"/>
+        <rect width="38" height="20" transform="translate(10 152) rotate(18)" fill="url(#rib)"/>
+        <rect width="38" height="20" transform="translate(212 164) rotate(-18)" fill="url(#rib)"/>
+        <use href="#shape" fill="url(#drape)"/>
+      </g>
+      <path d="M100 7Q130 13 160 7L167 22Q130 64 93 22Z" fill="currentColor"/>
+      <path d="M100 7Q130 13 160 7L167 22Q130 64 93 22Z" fill="url(#rib)"/>
+      <path d="M100 7Q130 12 160 7Q130 43 100 7" fill="currentColor"/>
+      <path d="M100 7Q130 12 160 7Q130 43 100 7" fill="#321315" opacity=".46"/>
+    </g>
+  </defs>
+</svg>
+<main>
+  <header>
+    <h1>
+      <svg aria-hidden="true" viewBox="0 0 52 52" fill="none" stroke="currentColor" stroke-linecap="round">
+        <path d="M9 6L20 20M27 4L25 16M23 47Q31 40 39 45T50 41" stroke-width="2.5"/>
+        <g fill="currentColor"><circle cx="9" cy="6" r="2.5"/><circle cx="27" cy="4" r="2.5"/><circle cx="22" cy="30" r="18"/></g>
+        <path d="M9 38Q14 24 35 22M13 42Q18 29 37 27M18 45Q19 39 26 35M8 30Q11 23 24 20M13 18L21 21M19 15L29 21M23 37L31 43M28 34L35 39M33 32L37 35" stroke="var(--bg)" stroke-width="2"/>
+      </svg>
+      뜨개옷 둘레 미리 계산하기
+    </h1>
+    <button type="reset" form="measure">
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9a7 7 0 1 1 1 5M3 4v5h5"/></svg>
+      초기화
+    </button>
+  </header>
+  <div class="workspace">
+    <form id="measure">
+      <h2>도안에 적힌 코 수</h2>
+      <div class="inputs">
+        <label>몸통 전체
+          <span class="field"><input id="body-count" aria-label="몸통 전체 코 수" required type="number" inputmode="numeric" value="200" min="1" max="2000" aria-describedby="body-error">코</span>
+          <span class="error" id="body-error"></span>
+        </label>
+        <label>도안 10cm
+          <span class="field"><input id="pattern" aria-label="도안 10cm 코 수" required type="number" inputmode="decimal" value="20" min="1" max="100" step="0.5" aria-describedby="pattern-error">코</span>
+          <span class="error" id="pattern-error"></span>
+        </label>
+      </div>
+      <div class="sample-label">
+        <label for="gage">내가 뜬 10cm</label>
+        <output id="count" for="gage"></output>
+      </div>
+      <svg class="swatch" viewBox="0 0 304 122" aria-hidden="true">
+        <defs>
+          <linearGradient id="wood" x2="0" y2="1"><stop stop-color="#bf7941"/><stop offset=".35" stop-color="#f3c284"/><stop offset="1" stop-color="#96512e"/></linearGradient>
+          <pattern id="loops" width="1" height="1" patternUnits="userSpaceOnUse" viewBox="0 0 12 12" x="32" preserveAspectRatio="none">
+            <path d="M0 -2Q1 6 6 10Q11 6 12 -2" stroke="#8f1749" stroke-width="6" fill="none"/>
+            <path d="M1 -2Q1 5 6 8Q11 5 11 -2" stroke="#e05487" stroke-width="4" fill="none" stroke-linecap="round"/>
+            <path d="M1 1Q1 4 4 6M10 1L9 4" stroke="#ff97b1" stroke-width="1.4" stroke-linecap="round" fill="none"/>
+          </pattern>
+          <pattern id="ticks" width="24" height="13" x="32" patternUnits="userSpaceOnUse"><path d="M0 0V12M6 0V4M12 0V7M18 0V4M24 0V12" stroke="#907043" stroke-width="1.4"/></pattern>
+        </defs>
+        <path d="M35 20C13 20 31 68 6 77M268 72C303 67 275 101 299 106" stroke="var(--yarn)" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <path d="M7 13H284L302 17L284 21H7Z" fill="url(#wood)"/>
+        <rect x="4" y="9" width="11" height="16" rx="3" fill="#96512e"/>
+        <rect x="32" y="12" width="240" height="66" rx="6" fill="var(--yarn)"/>
+        <rect x="32" y="12" width="240" height="66" rx="6" fill="url(#loops)"/>
+        <rect x="22" y="84" width="260" height="33" rx="5" fill="#f3d8a8"/>
+        <rect x="32" y="91" width="241" height="12" fill="url(#ticks)"/>
+        <g font-size="12" font-weight="700" fill="#704a2e" text-anchor="middle"><text x="32" y="114">0</text><text x="152" y="114">5</text><text x="260" y="114">10cm</text></g>
+      </svg>
+      <input type="range" id="gage" min="5" max="45" step="0.5" value="20">
+      <div class="numbers" aria-hidden="true"><span>5코</span><span>15코</span><span>25코</span><span>35코</span><span>45코</span></div>
+      <p class="note">
+        <svg width="15" height="15" viewBox="0 0 16 16" stroke="currentColor" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="7"/><path d="M8 7V12M8 4V5.5" stroke-width="1.6"/></svg>
+        세탁 후 같은 방법으로 잰 코 수를 기준으로 해요.
+      </p>
+    </form>
+    <section id="result" aria-live="polite" aria-atomic="true">
+      <h2>몸통 둘레 비교</h2>
+      <div class="pair">
+        <figure id="plan">
+          <svg class="garment" viewBox="0 0 260 230" aria-hidden="true"><g><use href="#sweater"/></g></svg>
+          <div class="bar"></div>
+          <figcaption>도안 둘레<strong><span></span><small>cm</small></strong></figcaption>
+        </figure>
+        <figure id="mine">
+          <svg class="garment" viewBox="0 0 260 230" aria-hidden="true"><g><use href="#sweater"/></g></svg>
+          <div class="bar"></div>
+          <figcaption>내 옷 예상 둘레<strong><span></span><small>cm</small></strong></figcaption>
+        </figure>
+      </div>
+      <div class="verdict"></div>
+    </section>
+  </div>
+</main>
+<script>
+  const form = document.querySelector('#measure');
+  const bodyCount = document.querySelector('#body-count');
+  const pattern = document.querySelector('#pattern');
+  const gage = document.querySelector('#gage');
+  const result = document.querySelector('#result');
+  const verdict = document.querySelector('.verdict');
+  const format = n => String(Math.round(n * 10) / 10);
+
+  function update() {
+    const stitches = gage.valueAsNumber;
+    document.querySelector('#count').innerHTML = stitches + '<span>코</span>';
+    document.querySelector('#loops').setAttribute('width', 240 / stitches);
+    document.querySelector('#loops').setAttribute('height', 12);
+    gage.style.setProperty('--amount', (stitches - gage.min) / (gage.max - gage.min) * 100 + '%');
+    gage.setAttribute('aria-valuetext', stitches + '코');
+    for (const field of [bodyCount, pattern]) {
+      const error = document.getElementById(field.getAttribute('aria-describedby'));
+      field.setAttribute('aria-invalid', !field.validity.valid);
+      error.textContent = field.validity.valid ? '' : field.validity.stepMismatch
+        ? (field === bodyCount ? '정수로 입력해 주세요.' : '0.5코 단위로 입력하세요.')
+        : '1~' + field.max + '코를 입력하세요.';
+    }
+    const invalid = !bodyCount.validity.valid || !pattern.validity.valid;
+    result.classList.toggle('invalid', invalid);
+    if (invalid) {
+      verdict.textContent = '도안의 코 수를 확인해 주세요.';
+      return;
+    }
+    const planned = bodyCount.valueAsNumber * 10 / pattern.valueAsNumber;
+    const actual = bodyCount.valueAsNumber * 10 / stitches;
+    const largest = Math.max(planned, actual);
+    for (const [selector, value] of [['#plan', planned], ['#mine', actual]]) {
+      const figure = result.querySelector(selector);
+      figure.style.setProperty('--ratio', value / largest);
+      figure.querySelector('strong span').textContent = format(value);
+    }
+    const delta = actual - planned;
+    const diff = format(Math.abs(delta));
+    verdict.innerHTML = delta === 0
+      ? '도안과 같아요&nbsp; · &nbsp;<span id="difference">차이 0cm</span>'
+      : '내 옷이 도안보다&nbsp;<span id="difference">' + (diff === '0' ? '0.1cm 미만' : diff + 'cm') + '&nbsp;' + (delta > 0 ? '커요' : '작아요') + '</span>';
+  }
+  form.addEventListener('input', update);
+  form.addEventListener('reset', () => requestAnimationFrame(update));
+  form.addEventListener('submit', event => event.preventDefault());
+  update();
+</script>
+</body>
+</html>

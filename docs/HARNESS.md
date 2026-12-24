@@ -12,18 +12,20 @@
   - scaffold 범위 정의
 - **PF Generator**
   - scaffold 생성
-  - 데모 반영 후 [영상 제작 스킬](../skills/pf-demo-video/SKILL.md)로 각 제품을 촬영하고 표지·미리보기·본편과 인덱스를 생성
+  - 제품마다 직접 조작할 수 있는 데모를 만들고 [영상 제작 절차](../skills/pf-demo-video/SKILL.md)에 따라 표지·미리보기·본편과 인덱스를 생성
 - **PF Reviewer**
   - preview / build / index / 산출물 상태 검수
 - **PF Finalizer**
   - commit / push / report / cleanup
 
 ## Default flow
-1. Phase A: idea + prompt + scaffold (`p001~p008` 전부 생성하고 최초 게시부터 아래 소개 기준 적용)
-2. Human: Stitch 디자인 개입
-3. PF Generator가 `p001~p008`의 실제 조작을 구현하고 각각 영상 제작 후 사이트 빌드
-4. PF Reviewer: pass/fail 판단
-5. PF Finalizer: push/report
+일일 자동 실행과 같은 날의 수동 실행은 다음 단계를 한 번에 마친다.
+
+1. 한국 날짜로 작업 폴더, 최신 `origin/main`, 운영 인덱스와 `.omx/state/pf-daily-release/history.json`의 `days[날짜]`를 대조한다. 같은 작업이 진행 중이면 중복 실행하지 않는다. 배포 대기는 확인만 이어가고, 운영 검수까지 끝난 날은 건너뛴다.
+2. 근거와 설계, 아이디어 8개와 Stitch 지시문 8개를 기록한다. 날짜별 `p001~p008` 중 있는 ID를 재사용하고 빈 자리만 만든다. `--status phase-a --no-demo`는 빈 초안을 만들 때만 쓴다.
+3. Stitch 원본이 있으면 보존해서 반영한다. 없으면 설계대로 `demo/index.html`에 직접 구현한다. 핵심 입력, 결과의 변화와 잘못된 입력을 확인한 뒤 `meta.json`의 상태를 `demo`로 갱신한다. 공개용 사본은 인덱스 생성기가 만든다.
+4. 여덟 제품의 한글 소개, 도식, 그래프, AI 제작 문구와 실제 조작을 맞추고 각 영상을 만든다. 누락분을 재개할 때는 해당 ID만 제작하고 전체를 검사한다.
+5. 로컬 검수에 모두 통과한 변경만 커밋하고 main에 푸시한다. 운영 주소에서 같은 검사를 마친 뒤 당일 기록에 ID, 커밋과 검증 결과를 저장한다. 기존 데모 5편 보강 기록은 별도 관리한다.
 
 ## Review requirements
 - build 통과
@@ -64,13 +66,19 @@ node scripts/verify-idea-pages.mjs http://127.0.0.1:3100 YYYY-MM-DD-p001
 
 ## Demo video
 
-새 PF 데모는 별도 요청 없이 매번 영상까지 만든다. 아이디어만 적는 단계와 `--no-demo`에서는 실제 데모 구현 시점으로 미룬다. 기존 갤러리 전체에 소급하지 않는다.
+일일 8개는 첫 게시에 데모와 영상을 포함한다. 운영자가 제안이나 시안만 요청한 경우에만 구현과 촬영을 보류한다.
 
 1. 구현 담당자는 [pf-demo-video](../skills/pf-demo-video/SKILL.md)를 읽고 실제 입력과 결과를 검증한다. 프로젝트마다 편집 가능한 설정과 그림·모션 소스를 `video/`에 남긴다.
 2. 단건은 `node video/produce.mjs YYYY-MM-DD-p001`, 당일 8개는 `node video/produce.mjs --date YYYY-MM-DD`로 제작한다. 실제 ID와 날짜를 사용한다.
 3. 검수자는 `node video/produce.mjs --check YYYY-MM-DD-p001` 또는 `node video/produce.mjs --check --date YYYY-MM-DD`로 결과를 재검사한다. 배치에서 한 편이라도 누락되면 해당 ID와 이유를 보고하고 수정 후 다시 검사한다.
 4. 저장소 루트에서 `npm --prefix site run build`를 마친 뒤 `npm --prefix site test`를 실행한다. 빌드한 갤러리에서 질문형 썸네일과 4초 무음 호버, 모바일 탭, `/p/<id>`에서 15초 영상 재생과 데모 바로 열기, `/d/<id>`에서 영상과 같은 결과까지 확인한다. 기존 즐겨찾기 목록은 유지한다.
 5. 완료 보고에 대상 수와 통과 수, 상세 페이지 링크와 편집 소스 위치를 남긴다. 배포가 포함된 작업은 운영 주소에서도 확인한다.
+
+일일 8개는 위 소개 검사와 함께 다음 명령으로 실제 영상과 데모 조작을 확인한다. 운영 검수에는 주소를 `https://prototype-factory-ten.vercel.app`으로 바꾼다. 선택 사항인 `--screenshots`를 붙이면 `.tmp/verify-demo-release/`에 확인한 화면도 남긴다.
+
+```sh
+node scripts/verify-demo-release.mjs --base http://127.0.0.1:3100 --date YYYY-MM-DD
+```
 
 ## /pf sti hard gate
 - `build 성공`만으로 review pass 처리하면 안 된다.

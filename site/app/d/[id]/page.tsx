@@ -3,6 +3,7 @@ import path from "node:path";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { loadIndex } from "@/lib/index";
+import { ideaCaption } from "@/lib/idea";
 import DevicePreviewFrame from "@/components/DevicePreviewFrame";
 
 function hasCopiedDemo(id: string) {
@@ -24,64 +25,21 @@ export default async function DemoPage({ params }: { params: Promise<{ id: strin
   const demoSrc = `/demos/${encodeURIComponent(item.id)}/index.html`;
   const exists = hasCopiedDemo(item.id);
 
+  const { title, summary } = ideaCaption(item);
+
   return (
-    <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8">
-      <div className="mb-8">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-sm font-semibold text-zinc-500 dark:text-zinc-400">
-            <Link className="transition-colors hover:text-primary" href="/">
-              Gallery
-            </Link>
-            <span className="text-zinc-500">›</span>
-            <span className="text-zinc-950 dark:text-white">Demo</span>
-          </div>
-
-          <div className="flex items-center gap-4">
-            <Link
-              href={`/p/${encodeURIComponent(item.id)}`}
-              className="flex items-center gap-2 text-sm font-semibold text-zinc-500 transition-colors hover:text-primary"
-            >
-              <span aria-hidden="true">←</span>
-              Spec / details
-            </Link>
-            {exists ? (
-              <a
-                className="flex items-center gap-2 text-sm font-black text-primary transition-colors hover:text-primary/80"
-                href={demoSrc}
-                target="_blank"
-                rel="noreferrer"
-              >
-                Open full tab
-                <span aria-hidden="true">↗</span>
-              </a>
-            ) : null}
-          </div>
-        </div>
-
-        <div className="mt-4 rounded-lg border border-zinc-200 bg-zinc-950 p-6 shadow-card dark:border-zinc-800 lg:p-8">
-          <div className="max-w-3xl">
-            <div className="mb-2 flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center rounded-full border border-primary/30 bg-primary/15 px-2.5 py-0.5 text-xs font-bold text-indigo-200">
-                PROTOTYPE {item.id.toUpperCase()}
-              </span>
-              <span className="inline-flex items-center rounded-full border border-emerald-400/20 bg-emerald-400/10 px-2.5 py-0.5 text-xs font-bold text-emerald-200">
-                LIVE DEMO
-              </span>
-            </div>
-            <h1 className="mb-3 text-3xl font-black leading-tight text-white sm:text-4xl">{item.title}</h1>
-            <p className="text-lg leading-relaxed text-zinc-300">
-              {item.oneLiner || 'Open the demo and test the prototype workflow.'}
-            </p>
-          </div>
-        </div>
-      </div>
-
+    <main className="mx-auto w-full max-w-7xl flex-1 px-3 py-5 sm:px-6 lg:px-8">
+      <nav aria-label="데모 이동" className="mb-4 flex flex-wrap gap-5 text-sm font-semibold text-zinc-600 dark:text-zinc-400">
+        <Link className="hover:text-primary" href={`/p/${encodeURIComponent(item.id)}`}>← 아이디어 소개</Link>
+        <Link className="hover:text-primary" href="/">전체 아이디어</Link>
+      </nav>
+      <h1 className="mb-2 break-keep text-2xl font-black sm:text-3xl">{title}</h1>
+      <p className="mb-5 break-keep text-sm text-zinc-600 dark:text-zinc-300">{summary}</p>
       {exists ? (
-        <DevicePreviewFrame src={demoSrc} title={`${item.title} demo`} fullTabHref={demoSrc} />
+        <DevicePreviewFrame src={demoSrc} title={`${title} 데모`} fullTabHref={demoSrc} />
       ) : (
-        <p className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-          Demo file is missing for this prototype. Add <code>demo/index.html</code> in the prototype folder and run{' '}
-          <code>node scripts/build-index.mjs</code>.
+        <p className="rounded-lg bg-amber-50 p-4 text-sm text-amber-900">
+          아직 실행할 데모가 없어요. 아이디어 소개에서 사용 방법을 확인해 보세요.
         </p>
       )}
     </main>

@@ -1,5 +1,6 @@
 import { loadIndex } from '@/lib/index';
 import { ideaCaption } from '@/lib/idea';
+import { ideaComparison } from '@/lib/idea-comparisons';
 import GalleryClient from '@/components/GalleryClient';
 import SiteShell from '@/components/SiteShell';
 
@@ -20,10 +21,15 @@ export default function Page() {
 
   const items = index.items.map((item) => {
     const { title, summary, steps } = ideaCaption(item);
+    const example = ideaComparison(item.id);
     // Keep old names and descriptions searchable without showing two versions.
     const aliases = [item.title !== title && item.title, item.oneLiner !== summary && item.oneLiner]
       .filter(Boolean).join(' ');
-    return { ...item, title, oneLiner: summary, aliases, steps: item.previewImage ? undefined : steps };
+    return {
+      ...item, title, oneLiner: summary, aliases,
+      steps: !item.previewImage || example ? steps : undefined,
+      comparison: example && { rows: example.rows, unit: example.unit },
+    };
   });
 
   return (

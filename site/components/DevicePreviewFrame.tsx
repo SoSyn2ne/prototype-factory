@@ -10,9 +10,9 @@ type Preset = {
 }
 
 const PRESETS: Preset[] = [
-  { id: 'mobile', label: 'Mobile', width: 390, height: 844 },
-  { id: 'tablet', label: 'Tablet', width: 820, height: 1180 },
-  { id: 'desktop', label: 'Desktop', width: 'fluid', height: 720 },
+  { id: 'mobile', label: '휴대폰', width: 390, height: 844 },
+  { id: 'tablet', label: '태블릿', width: 820, height: 1180 },
+  { id: 'desktop', label: '컴퓨터', width: 'fluid', height: 720 },
 ]
 
 export default function DevicePreviewFrame(props: {
@@ -56,7 +56,7 @@ export default function DevicePreviewFrame(props: {
 
           <div className="text-xs font-bold text-zinc-500 dark:text-zinc-400">
             {preset.width === 'fluid'
-              ? `Fluid · ${preset.height}px height`
+              ? '화면 너비에 맞춤'
               : `${preset.width}×${preset.height}`}
           </div>
         </div>
@@ -68,7 +68,7 @@ export default function DevicePreviewFrame(props: {
             target="_blank"
             rel="noreferrer"
           >
-            Open full tab ↗
+            새 탭에서 크게 보기 ↗
           </a>
         ) : null}
       </header>
@@ -90,12 +90,6 @@ export default function DevicePreviewFrame(props: {
           </div>
         </div>
       </div>
-
-      <footer className="border-t border-zinc-200 bg-zinc-50 px-5 py-4 text-center dark:border-zinc-800 dark:bg-zinc-900">
-        <p className="font-mono text-xs text-zinc-500 dark:text-zinc-400">
-          PF demo wrapper • device preview
-        </p>
-      </footer>
     </section>
   )
 }

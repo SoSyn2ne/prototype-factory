@@ -4,7 +4,6 @@ import { readFileSync, writeFileSync, mkdirSync, copyFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { chromium } from '../site/node_modules/playwright/index.mjs'
 import { capture } from './capture.mjs'
-import { writeScore } from './score.mjs'
 
 const [name='wedding', mode='motion', option] = process.argv.slice(2)
 if (!/^[a-z0-9_-]+$/i.test(name) || !['motion','record','preview','compare'].includes(mode))
@@ -33,6 +32,10 @@ async function stage(browser,cfg,base,record=false,scene=1) {
   if (['margin','gpu'].includes(cfg.art)) scripts.push('objects.js')
   if (['thermal','queue'].includes(cfg.art)) scripts.push('instruments.js')
   if (['radar','nudge'].includes(cfg.art)) scripts.push('paperwork.js')
+  if (['ballot','stamps'].includes(cfg.art)) scripts.push('paper-covers.js')
+  if (['clay','knit'].includes(cfg.art)) scripts.push('studio-covers.js')
+  if (['captions','booth'].includes(cfg.art)) scripts.push('screen-covers.js')
+  if (['sticker','cake'].includes(cfg.art)) scripts.push('bakery-covers.js')
   if (cfg.art==='peel') scripts.push('peel.js')
   for (const file of scripts) await page.addScriptTag({path:join(root,file)})
   const shots=record ? null : {}
@@ -101,7 +104,7 @@ async function render(kind,cfg,edit=false,start=performance.now()) {
   } else {
     await capture(cfg,base,record?'record':'stills')
     captureSeconds=seconds(start)
-    writeScore(join(base,'score.wav'),cfg)
+    copyFileSync(join(root,'pf-theme.wav'),join(base,'score.wav'))
   }
   const assets=seconds(start)
   const browser=await chromium.launch({channel:'chrome'})
