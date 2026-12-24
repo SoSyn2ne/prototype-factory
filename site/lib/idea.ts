@@ -18,8 +18,13 @@ const examples: Record<string, string> = {
   '2026-10-27-p001': '두 상품표를 상품 코드로 맞춰 보고 가격이 바뀐 항목과 새 항목을 분리해 주세요. 중복 코드에는 검토 표시를 하고 승인한 행만 내려받게 해 주세요. 파일은 기기 안에서만 처리하세요.',
 };
 
-export function describeIdea(project: PrototypeIndexItem) {
+export function ideaCaption(project: PrototypeIndexItem) {
   const [title, summary, ...steps] = copy[project.id] ?? [project.title, project.oneLiner];
+  return { title, summary, steps };
+}
+
+export function describeIdea(project: PrototypeIndexItem) {
+  const { title, summary, steps } = ideaCaption(project);
   const demo = project.id === '2026-10-27-p001' ? '/tools/supplier-review' :
     /^\/d\/[a-zA-Z0-9-]+$|^https?:\/\//i.test(project.demoUrl) ? project.demoUrl : '';
   const prompt = [

@@ -11,7 +11,9 @@ Next.js App Router + TypeScript + Tailwind gallery app for prototype index brows
 ## Routes
 - `/` list/grid of prototypes
 - `/?q=2026-03-14-p002` filters the gallery to the wedding simulator
-- `/p/[id]` detail page with metadata and `spec/*.md` shown as preformatted text
+- `/?video=1` shows only ideas with a full introduction video. Combine with `favorites=1` or `q` to narrow the results.
+- `/p/[id]` shows the same Korean title, summary and steps as the gallery, from `lib/idea-captions.json`. The original metadata remains searchable.
+- `/p/[id]/plan` contains the planning workspace and source documents.
 - `/d/[id]` stable demo wrapper route (iframes `/demos/<id>/index.html`)
 
 ## Vercel Settings (exact)

@@ -56,6 +56,25 @@ test("gallery renders the indexed prototype links", async () => {
   assert.ok((await response.text()).includes(`/p/${exampleId}`));
 });
 
+test("gallery uses the same Korean copy as the detail page and counts full films", async () => {
+  const captions = JSON.parse(await readFile(path.join(sitePath, "lib/idea-captions.json"), "utf8"));
+  const html = (await (await fetch(baseUrl)).text()).split("</main>")[0];
+  const filmCount = index.items.filter(item => item.introVideo?.trim()).length;
+  assert.match(html, new RegExp(`영상만 보기\\s*<span[^>]*>${filmCount}</span>`));
+  const cards = [...html.matchAll(/<article\b[^>]*>([\s\S]*?)<\/article>/g)];
+  assert.ok(cards.length);
+  for (const [, card] of cards) {
+    const id = card.match(/href="\/p\/([^"]+)"/)?.[1];
+    assert.ok(id);
+    if (!captions[id]) continue;
+    const [title, summary] = captions[id];
+    const escape = value => value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;").replaceAll("'", "&#x27;");
+    assert.equal(card.match(/<h3[^>]*>([^<]*)<\/h3>/)?.[1], escape(title), id);
+    assert.equal(card.match(/<p\b[^>]*>([^<]*)<\/p>/)?.[1], escape(summary), id);
+  }
+});
+
 test("details show the idea and prompt before the separate planning workspace", async () => {
   const response = await fetch(`${baseUrl}/p/${encodeURIComponent(exampleId)}`);
   assert.equal(response.status, 200);

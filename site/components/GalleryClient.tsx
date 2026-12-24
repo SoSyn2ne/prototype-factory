@@ -4,7 +4,9 @@ import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { FavoriteButton, useFavorites } from '@/components/Favorites';
 import { ProjectThumbnail } from '@/components/ProjectMedia';
+import { IdeaFlow } from '@/components/IdeaFlow';
 import type { PrototypeIndexItem } from '@/lib/index';
+import tagNames from '@/lib/gallery-tags.json';
 
 type SortMode = 'newest' | 'oldest' | 'az';
 type BrowseMode = 'all' | 'bookmarks' | 'with-demo';
@@ -13,8 +15,24 @@ const PAGE_SIZE = 24;
 
 type Props = {
   updatedAt: string;
-  items: PrototypeIndexItem[];
+  items: (PrototypeIndexItem & { aliases: string; steps?: string[] })[];
 };
+
+const tagLabels: Record<string, string> = tagNames;
+const stageLabels: Record<string, string> = {
+  all: '전체', 'phase-a': '아이디어', 'phase-a-spec': '기획 초안', planned: '제작 예정',
+  spec: '기획 완료', 'phase-b-stitch': '화면 설계', stitch: '디자인 시안',
+  'B/C-stitch-ingested': '시안 반영', 'phase-c-stitch-ingested': '시안 구현',
+  'phase-c': '제작 중', prototype: '시제품', demo: '데모',
+};
+
+function tagLabel(tag: string) {
+  return tagLabels[tag] ?? tag;
+}
+
+function hasVideo(item: PrototypeIndexItem) {
+  return Boolean(item.introVideo?.trim());
+}
 
 type CategoryGroup = {
   id: string;
@@ -25,7 +43,7 @@ type CategoryGroup = {
 const CATEGORY_GROUPS: CategoryGroup[] = [
   {
     id: 'all',
-    label: '전체 아이디어',
+    label: '모든 분야',
     match: () => true,
   },
   {
@@ -88,6 +106,7 @@ function getCardAccent(id: string) {
 export default function GalleryClient({ updatedAt, items }: Props) {
   const [query, setQueryValue] = useState('');
   const [browseMode, setBrowseMode] = useState<BrowseMode>('all');
+  const [videoOnly, setVideoOnly] = useState(false);
   const [categoryId, setCategoryId] = useState<string>('all');
   const [tag, setTag] = useState<string>('all');
   const [status, setStatus] = useState<string>('all');
@@ -104,26 +123,32 @@ export default function GalleryClient({ updatedAt, items }: Props) {
     function syncView() {
       const params = new URLSearchParams(window.location.search);
       setQueryValue(params.get('q') ?? '');
-      setBrowseMode(params.get('favorites') === '1' ? 'bookmarks' : 'all');
+      setBrowseMode(params.get('favorites') === '1' ? 'bookmarks' : params.get('demo') === '1' ? 'with-demo' : 'all');
+      setVideoOnly(params.get('video') === '1');
     }
     syncView();
     window.addEventListener('popstate', syncView);
     return () => window.removeEventListener('popstate', syncView);
   }, []);
 
-  function setQuery(value: string, mode = browseMode) {
+  function setQuery(value: string, mode = browseMode, video = videoOnly) {
     setQueryValue(value);
     setBrowseMode(mode);
+    setVideoOnly(video);
     const url = new URL(window.location.href);
     if (value) url.searchParams.set('q', value);
     else url.searchParams.delete('q');
     if (mode === 'bookmarks') url.searchParams.set('favorites', '1');
     else url.searchParams.delete('favorites');
+    if (mode === 'with-demo') url.searchParams.set('demo', '1');
+    else url.searchParams.delete('demo');
+    if (video) url.searchParams.set('video', '1');
+    else url.searchParams.delete('video');
     window.history.replaceState(null, '', url);
   }
 
   function showCollection(mode: BrowseMode) {
-    setQuery('', mode);
+    setQuery('', mode, false);
     setCategoryId('all');
     setTag('all');
     setStatus('all');
@@ -131,15 +156,19 @@ export default function GalleryClient({ updatedAt, items }: Props) {
   }
 
   function toggleFavorites() {
-    showCollection(favoritesOnly ? 'all' : 'bookmarks');
+    setQuery(query, favoritesOnly ? 'all' : 'bookmarks');
   }
 
+  const demos = useMemo(() => items.filter((item) => item.demoUrl), [items]);
+  const collection = favoritesOnly ? saved : browseMode === 'with-demo' ? demos : items;
+  const films = useMemo(() => collection.filter(hasVideo), [collection]);
+  const visibleCollection = videoOnly ? films : collection;
   const allStatuses = useMemo(() => ['all', ...uniq(items.map((i) => i.status).filter(Boolean))], [items]);
 
   // Top contextual pill tags based on current category selection
   const popularTags = useMemo(() => {
     const activeCat = CATEGORY_GROUPS.find((c) => c.id === categoryId) || CATEGORY_GROUPS[0];
-    const subset = (favoritesOnly ? saved : items).filter(activeCat.match);
+    const subset = visibleCollection.filter(activeCat.match);
     const counts = new Map<string, number>();
     for (const item of subset) {
       for (const t of item.tags || []) {
@@ -147,25 +176,20 @@ export default function GalleryClient({ updatedAt, items }: Props) {
         counts.set(t, (counts.get(t) || 0) + 1);
       }
     }
-    return Array.from(counts.entries())
+    const top = Array.from(counts.entries())
       .sort((a, b) => b[1] - a[1])
       .slice(0, 12)
       .map(([name]) => name);
-  }, [items, categoryId, favoritesOnly, saved]);
+    return tag !== 'all' && !top.includes(tag) ? [tag, ...top] : top;
+  }, [visibleCollection, categoryId, tag]);
 
   useEffect(() => {
     setPage(1);
-  }, [query, browseMode, categoryId, tag, status, sort]);
+  }, [query, browseMode, videoOnly, categoryId, tag, status, sort]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    let out = items;
-
-    if (browseMode === 'bookmarks') {
-      out = saved;
-    } else if (browseMode === 'with-demo') {
-      out = out.filter((i) => Boolean(i.demoUrl));
-    }
+    let out = visibleCollection;
 
     const activeCat = CATEGORY_GROUPS.find((c) => c.id === categoryId);
     if (activeCat && activeCat.id !== 'all') {
@@ -178,7 +202,7 @@ export default function GalleryClient({ updatedAt, items }: Props) {
     if (q) {
       out = out.filter((i) => {
         const slug = i.repoPath.split('/').pop()?.replaceAll('-', ' ') ?? '';
-        const hay = `${i.title} ${i.oneLiner} ${i.id} ${slug} ${(i.tags || []).join(' ')} ${(i.stack || []).join(' ')}`.toLowerCase();
+        const hay = [i.title, i.oneLiner, i.aliases, i.id, slug, ...i.tags, ...i.tags.map(tagLabel), ...i.stack].join(' ').toLowerCase();
         return hay.includes(q);
       });
     }
@@ -192,7 +216,7 @@ export default function GalleryClient({ updatedAt, items }: Props) {
     });
 
     return out;
-  }, [items, query, browseMode, saved, categoryId, status, tag, sort]);
+  }, [visibleCollection, query, categoryId, status, tag, sort]);
 
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const safePage = Math.min(page, pageCount);
@@ -206,7 +230,7 @@ export default function GalleryClient({ updatedAt, items }: Props) {
   }, [filtered]);
 
   return (
-    <div className="mx-auto flex max-w-[1440px] gap-4 p-3 pb-28 sm:p-4 sm:pb-28">
+    <div lang="ko" className="mx-auto flex max-w-[1440px] gap-4 p-3 pb-28 sm:p-4 sm:pb-28">
       {/* Persistent Left Sidebar (DesignBookmark Bento Style) */}
       <aside className="sticky top-4 hidden h-[calc(100vh-2rem)] w-[220px] shrink-0 flex-col overflow-y-auto rounded-2xl border border-white/[0.06] bg-[#121215] p-5 lg:flex no-scrollbar">
         {/* Brand Lockup */}
@@ -216,26 +240,26 @@ export default function GalleryClient({ updatedAt, items }: Props) {
           </span>
           <div>
             <div className="text-sm font-bold tracking-tight text-white">Prototype Factory</div>
-            <div className="text-[10px] font-medium text-zinc-500">{items.length} curated ideas</div>
+            <div className="text-[11px] font-medium text-zinc-400">아이디어 {items.length}개</div>
           </div>
         </Link>
 
         {/* Featured Tools Strip */}
         <div className="mt-6">
-          <div className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Live Tools</div>
+          <div className="text-xs font-semibold text-zinc-400">바로 쓰는 도구</div>
           <div className="mt-2 flex flex-col gap-1.5">
             <Link
               href="/tools/supplier-review"
               className="flex items-center justify-between rounded-xl bg-white/[0.04] px-3 py-2 text-xs font-medium text-zinc-200 transition hover:bg-white/[0.09] hover:text-white"
             >
-              <span className="truncate">공급사 변경 검수 툴</span>
-              <span className="rounded-full bg-emerald-500/20 px-1.5 py-0.5 text-[9px] font-bold text-emerald-300">LIVE</span>
+              <span className="truncate">공급사 상품 목록 비교</span>
+              <span aria-hidden="true">↗</span>
             </Link>
             <Link
               href="/clusters"
               className="flex items-center justify-between rounded-xl bg-white/[0.04] px-3 py-2 text-xs font-medium text-zinc-300 transition hover:bg-white/[0.09] hover:text-white"
             >
-              <span className="truncate">클러스터 맵 보기</span>
+              <span className="truncate">아이디어 지도</span>
               <span className="text-zinc-500">↗</span>
             </Link>
           </div>
@@ -243,18 +267,18 @@ export default function GalleryClient({ updatedAt, items }: Props) {
 
         {/* Browse Section */}
         <div className="mt-6">
-          <div className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Browse</div>
+          <div className="text-xs font-semibold text-zinc-400">둘러보기</div>
           <nav className="mt-2 flex flex-col gap-0.5">
             <button
               type="button"
               onClick={() => showCollection('all')}
               className={`flex items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-[13px] transition ${
-                browseMode === 'all' && categoryId === 'all'
+                browseMode === 'all' && categoryId === 'all' && !videoOnly
                   ? 'bg-white/[0.08] font-semibold text-white'
                   : 'text-zinc-400 hover:bg-white/[0.04] hover:text-zinc-200'
               }`}
             >
-              <span>Browse all</span>
+              <span>전체 아이디어</span>
               <span className="text-[11px] text-zinc-500">{items.length}</span>
             </button>
             <button
@@ -273,21 +297,22 @@ export default function GalleryClient({ updatedAt, items }: Props) {
             <button
               type="button"
               onClick={() => setQuery(query, browseMode === 'with-demo' ? 'all' : 'with-demo')}
+              aria-pressed={browseMode === 'with-demo'}
               className={`flex items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-[13px] transition ${
                 browseMode === 'with-demo'
                   ? 'bg-white/[0.08] font-semibold text-white'
                   : 'text-zinc-400 hover:bg-white/[0.04] hover:text-zinc-200'
               }`}
             >
-              <span>Interactive Demos</span>
-              <span className="text-[11px] text-zinc-500">{items.filter((i) => Boolean(i.demoUrl)).length}</span>
+              <span>데모 있는 아이디어</span>
+              <span className="text-xs tabular-nums">{demos.length}</span>
             </button>
           </nav>
         </div>
 
         {/* Categories Section */}
         <div className="mt-6">
-          <div className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Categories</div>
+          <div className="text-xs font-semibold text-zinc-400">분야</div>
           <nav className="mt-2 flex flex-col gap-0.5">
             {CATEGORY_GROUPS.map((cat) => {
               const active = categoryId === cat.id;
@@ -306,11 +331,6 @@ export default function GalleryClient({ updatedAt, items }: Props) {
                   }`}
                 >
                   <span className="truncate">{cat.label}</span>
-                  {cat.id === 'practical' ? (
-                    <span className="rounded-full border border-white/15 px-1.5 py-0.2 text-[9px] font-semibold text-zinc-300">
-                      hot
-                    </span>
-                  ) : null}
                 </button>
               );
             })}
@@ -319,7 +339,7 @@ export default function GalleryClient({ updatedAt, items }: Props) {
 
         {/* Status Filter in Sidebar */}
         <div className="mt-6">
-          <div className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Stage</div>
+          <div className="text-xs font-semibold text-zinc-400">제작 단계</div>
           <div className="mt-2 flex flex-wrap gap-1">
             {allStatuses.map((s) => (
               <button
@@ -332,7 +352,7 @@ export default function GalleryClient({ updatedAt, items }: Props) {
                     : 'bg-white/[0.05] text-zinc-400 hover:bg-white/[0.1] hover:text-zinc-200'
                 }`}
               >
-                {s === 'all' ? 'All' : s}
+                {stageLabels[s] ?? s}
               </button>
             ))}
           </div>
@@ -346,11 +366,11 @@ export default function GalleryClient({ updatedAt, items }: Props) {
             rel="noreferrer"
             className="flex items-center justify-between rounded-lg px-2 py-1.5 text-zinc-400 transition hover:bg-white/[0.04] hover:text-white"
           >
-            <span>GitHub Repository</span>
+            <span>GitHub 소스 보기</span>
             <span>↗</span>
           </a>
           <div className="px-2 text-[11px] text-zinc-600">
-            Updated {updatedAt ? updatedAt.slice(0, 10) : 'today'}
+            최근 업데이트 {updatedAt ? updatedAt.slice(0, 10) : '오늘'}
           </div>
         </div>
       </aside>
@@ -358,20 +378,37 @@ export default function GalleryClient({ updatedAt, items }: Props) {
       {/* Main Content Area */}
       <main className="min-w-0 flex-1 space-y-6">
         {/* Top Filter & Sort Strip (DesignBookmark style) */}
-        <div className="flex flex-col gap-3 rounded-2xl border border-white/[0.06] bg-[#121215] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 rounded-2xl border border-white/[0.06] bg-[#121215] px-3 py-3 sm:px-4 lg:flex-row lg:items-center lg:justify-between">
           {/* Scrollable Subcategory / Tag Pills */}
-          <div className="flex min-w-0 items-center gap-1.5">
+          <div className="flex min-w-0 flex-wrap items-center gap-2.5 sm:flex-nowrap">
+            <button
+              type="button"
+              onClick={() => setQuery(query, browseMode, !videoOnly)}
+              aria-pressed={videoOnly}
+              aria-controls="grid"
+              className={`inline-flex h-10 shrink-0 items-center gap-2 rounded-full border px-3.5 text-[13px] font-semibold ${videoOnly
+                ? 'border-white bg-white text-zinc-950'
+                : 'border-white/20 bg-white/[0.06] text-white hover:border-white/40 hover:bg-white/10'
+              }`}
+            >
+              <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <rect x="1" y="3" width="18" height="14" rx="4" stroke="currentColor" strokeWidth="1.5" />
+                <path d="M8 6.6 13.5 10 8 13.4Z" fill="currentColor" />
+              </svg>
+              영상만 보기
+              <span className={`text-xs tabular-nums ${videoOnly ? 'text-zinc-600' : 'text-zinc-300'}`}>{films.length}</span>
+            </button>
             <button
               type="button"
               onClick={toggleFavorites}
               aria-pressed={favoritesOnly}
-              className={`h-9 shrink-0 rounded-full px-3 text-xs font-semibold lg:hidden ${
+              className={`h-10 shrink-0 rounded-full px-3 text-xs font-semibold lg:hidden ${
                 favoritesOnly ? 'bg-amber-300 text-zinc-950' : 'bg-white/[0.06] text-zinc-200'
               }`}
             >
               <span aria-hidden="true" className={favoritesOnly ? '' : 'text-amber-300'}>★</span> 즐겨찾기 {saved.length}
             </button>
-            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+            <div className="flex w-full min-w-0 items-center gap-1.5 overflow-x-auto no-scrollbar sm:w-auto sm:border-l sm:border-white/10 sm:pl-2.5">
               <button
                 type="button"
                 onClick={() => setTag('all')}
@@ -381,7 +418,7 @@ export default function GalleryClient({ updatedAt, items }: Props) {
                     : 'bg-white/[0.05] text-zinc-400 hover:bg-white/[0.1] hover:text-zinc-200'
                 }`}
               >
-                All
+                전체 태그
               </button>
               {popularTags.map((t) => (
                 <button
@@ -394,7 +431,7 @@ export default function GalleryClient({ updatedAt, items }: Props) {
                       : 'bg-white/[0.05] text-zinc-400 hover:bg-white/[0.1] hover:text-zinc-200'
                   }`}
                 >
-                  {t}
+                  {tagLabel(t)}
                 </button>
               ))}
             </div>
@@ -402,7 +439,7 @@ export default function GalleryClient({ updatedAt, items }: Props) {
 
           {/* Right Sort & Reset Controls */}
           <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 sm:justify-end">
-            {(query || tag !== 'all' || status !== 'all' || categoryId !== 'all' || browseMode === 'with-demo') ? (
+            {(query || videoOnly || tag !== 'all' || status !== 'all' || categoryId !== 'all' || browseMode === 'with-demo') ? (
               <button
                 type="button"
                 onClick={() => {
@@ -415,8 +452,8 @@ export default function GalleryClient({ updatedAt, items }: Props) {
               </button>
             ) : null}
 
-            <span className="text-xs text-zinc-500">
-              {filtered.length}개 아이디어
+            <span aria-live="polite" className="text-xs tabular-nums text-zinc-400">
+              {filtered.length}개
             </span>
 
             <select
@@ -425,9 +462,9 @@ export default function GalleryClient({ updatedAt, items }: Props) {
               onChange={(e) => setSort(e.target.value as SortMode)}
               className="h-8 rounded-full border border-white/[0.08] bg-[#18181c] px-3 text-xs font-semibold text-zinc-200 outline-none transition hover:border-white/20"
             >
-              <option value="newest">Newest (최신순)</option>
-              <option value="oldest">Oldest (오래된순)</option>
-              <option value="az">A–Z (가나다순)</option>
+              <option value="newest">최신순</option>
+              <option value="oldest">오래된순</option>
+              <option value="az">가나다순</option>
             </select>
           </div>
         </div>
@@ -436,11 +473,11 @@ export default function GalleryClient({ updatedAt, items }: Props) {
         {favorites.temporary && (
           <p role="status" className="text-xs text-amber-300">저장할 수 없어 새로고침하면 즐겨찾기 변경 사항이 사라져요.</p>
         )}
-        {spotlightItem && safePage === 1 && !query && !favoritesOnly ? (
+        {spotlightItem && safePage === 1 && !query && !favoritesOnly && !videoOnly ? (
           <div className="flex flex-col justify-between gap-3 rounded-2xl border border-white/[0.07] bg-gradient-to-r from-[#16161b] via-[#141418] to-[#16161b] px-5 py-3.5 sm:flex-row sm:items-center">
             <div className="flex items-center gap-3 min-w-0">
               <span className="shrink-0 rounded-full bg-white text-zinc-950 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider">
-                Featured
+                추천
               </span>
               <span className="font-semibold text-sm text-white truncate">{spotlightItem.title}</span>
               <span className="hidden text-xs text-zinc-400 truncate md:inline">— {spotlightItem.oneLiner}</span>
@@ -450,7 +487,7 @@ export default function GalleryClient({ updatedAt, items }: Props) {
                 href={`/p/${encodeURIComponent(spotlightItem.id)}`}
                 className="inline-flex h-8 items-center rounded-full bg-white/[0.08] px-3.5 text-xs font-semibold text-white transition hover:bg-white/[0.15]"
               >
-                상세 분석 보기 →
+                자세히 보기 →
               </Link>
             </div>
           </div>
@@ -466,6 +503,11 @@ export default function GalleryClient({ updatedAt, items }: Props) {
               <>
                 <h2 className="text-base font-bold text-white">즐겨찾기가 비어 있어요</h2>
                 <p className="mt-1.5 text-xs text-zinc-400">아이디어의 별표를 누르면 여기에서 다시 볼 수 있어요.</p>
+              </>
+            ) : videoOnly ? (
+              <>
+                <h2 className="text-base font-bold text-white">조건에 맞는 영상이 없어요</h2>
+                <p className="mt-1.5 text-xs text-zinc-400">영상만 보기를 끄거나 검색 조건을 바꿔 보세요.</p>
               </>
             ) : (
               <>
@@ -489,7 +531,7 @@ export default function GalleryClient({ updatedAt, items }: Props) {
         {/* Primary 3-Column Borderless Card Grid (DesignBookmark style) */}
         <div id="grid" className="grid grid-cols-1 gap-x-5 gap-y-8 sm:grid-cols-2 xl:grid-cols-3">
           {paged.map((item) => {
-            const primaryTag = (item.tags || [])[0] || item.status || 'idea';
+            const primaryTag = item.tags[0] ? tagLabel(item.tags[0]) : stageLabels[item.status] ?? '아이디어';
             const accentClass = getCardAccent(item.id);
 
             return (
@@ -498,26 +540,26 @@ export default function GalleryClient({ updatedAt, items }: Props) {
                 <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl border border-white/[0.07] bg-[#151519] transition duration-300 group-hover:border-white/[0.18]">
                   <Link
                     href={`/p/${encodeURIComponent(item.id)}`}
+                    aria-label={`${item.title} 상세 보기`}
                     className="block h-full w-full hover:no-underline"
                   >
                     {item.previewImage ? (
                       <ProjectThumbnail item={item} />
                     ) : (
                       <div className={`flex h-full w-full flex-col justify-between bg-gradient-to-br p-5 ${accentClass}`}>
-                        <div className="flex items-center justify-between">
-                          <span className="rounded-full border border-current/25 bg-black/30 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider">
-                            {primaryTag}
-                          </span>
-                          <span className="mr-10 font-mono text-[11px] text-zinc-500">{item.createdAt}</span>
+                        <div className="flex min-h-5 items-center gap-2">
+                          {!item.demoUrl && (
+                            <span className="truncate rounded-full border border-current/25 bg-black/30 px-2.5 py-0.5 text-[10px] font-semibold">
+                              {primaryTag}
+                            </span>
+                          )}
+                          <span className="ml-auto mr-10 shrink-0 font-mono text-[11px] text-zinc-500">{item.createdAt}</span>
                         </div>
-                        <div className="my-auto space-y-1.5">
-                          <div className="line-clamp-2 text-base font-extrabold tracking-tight text-white/95 group-hover:text-white">
-                            {item.title}
-                          </div>
-                          <div className="line-clamp-2 text-xs leading-relaxed text-zinc-400">
-                            {item.oneLiner}
-                          </div>
-                        </div>
+                        {item.steps?.length ? (
+                          <IdeaFlow steps={item.steps} compact />
+                        ) : (
+                          <div className="my-auto break-keep text-base font-bold text-white">{item.title}</div>
+                        )}
                         <div className="flex items-center justify-between text-[11px] text-zinc-500">
                           <span className="font-mono">{item.id}</span>
                           <span className="text-zinc-300 opacity-0 transition-opacity group-hover:opacity-100">
@@ -536,7 +578,7 @@ export default function GalleryClient({ updatedAt, items }: Props) {
                       rel={/^https?:\/\//i.test(item.demoUrl) ? 'noreferrer' : undefined}
                       className="absolute left-3 top-3 z-10 rounded-full border border-white/15 bg-black/65 px-2.5 py-1 text-[10px] font-semibold text-white backdrop-blur-md transition hover:bg-white hover:text-zinc-950"
                     >
-                      Demo ↗
+                      데모 ↗
                     </Link>
                   ) : null}
 
@@ -548,31 +590,33 @@ export default function GalleryClient({ updatedAt, items }: Props) {
                   />
                 </div>
 
-                {/* Minimal Title + 2-Line Clamped Description (No border/box clutter) */}
+                {/* Use the same title and summary shown on the detail page. */}
                 <Link
                   href={`/p/${encodeURIComponent(item.id)}`}
                   className="mt-3 block hover:no-underline"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex min-w-0 items-center gap-1.5">
-                      <h3 className="truncate text-[14px] font-semibold text-zinc-100 transition-colors group-hover:text-white">
+                      <h3 className="break-keep text-[15px] font-semibold text-zinc-100 transition-colors group-hover:text-white">
                         {item.title}
                       </h3>
                       {item.demoUrl ? (
                         <span
-                          title="Interactive Demo Available"
+                          title="데모를 실행할 수 있어요"
                           className="inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full bg-sky-500/20 text-[9px] font-bold text-sky-400"
                         >
                           ✓
                         </span>
                       ) : null}
                     </div>
-                    <span className="shrink-0 text-[11px] font-medium text-zinc-500">
-                      {primaryTag}
-                    </span>
+                    {(item.previewImage || item.demoUrl) && (
+                      <span className="max-w-[33%] shrink-0 truncate text-[11px] font-medium text-zinc-400">
+                        {hasVideo(item) ? '▶ 15초 영상' : primaryTag}
+                      </span>
+                    )}
                   </div>
 
-                  <p className="mt-1 line-clamp-2 text-[13px] leading-relaxed text-zinc-400">
+                  <p className="mt-1 break-keep text-[13px] leading-relaxed text-zinc-400">
                     {item.oneLiner || '상세 페이지에서 문제 정의와 기획 노트를 확인하세요.'}
                   </p>
                 </Link>
@@ -584,8 +628,8 @@ export default function GalleryClient({ updatedAt, items }: Props) {
         {/* Pagination Footer (DesignBookmark Pill Buttons) */}
         <footer className="mt-10 flex flex-col items-center justify-between gap-4 border-t border-white/[0.06] pt-6 sm:flex-row">
           <div className="text-xs text-zinc-500">
-            Showing {filtered.length ? (safePage - 1) * PAGE_SIZE + 1 : 0}–
-            {Math.min(safePage * PAGE_SIZE, filtered.length)} of {filtered.length}
+            전체 {filtered.length}개 중 {filtered.length ? (safePage - 1) * PAGE_SIZE + 1 : 0}–
+            {Math.min(safePage * PAGE_SIZE, filtered.length)}개
           </div>
 
           <div className="flex items-center gap-2">
@@ -595,7 +639,7 @@ export default function GalleryClient({ updatedAt, items }: Props) {
               disabled={safePage <= 1}
               className="h-9 rounded-full border border-white/[0.08] bg-[#141418] px-4 text-xs font-semibold text-zinc-200 transition hover:bg-white/[0.08] disabled:cursor-not-allowed disabled:opacity-40"
             >
-              ← Previous
+              ← 이전
             </button>
             <span className="px-3 text-xs font-medium text-zinc-400">
               {safePage} / {pageCount}
@@ -606,7 +650,7 @@ export default function GalleryClient({ updatedAt, items }: Props) {
               disabled={filtered.length === 0 || safePage >= pageCount}
               className="h-9 rounded-full border border-white/[0.08] bg-[#141418] px-4 text-xs font-semibold text-zinc-200 transition hover:bg-white/[0.08] disabled:cursor-not-allowed disabled:opacity-40"
             >
-              Next →
+              다음 →
             </button>
           </div>
         </footer>
@@ -622,9 +666,9 @@ export default function GalleryClient({ updatedAt, items }: Props) {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             aria-label="프로젝트 검색"
-            placeholder={favoritesOnly ? '즐겨찾기에서 검색' : '어떤 아이디어나 문제를 찾으시나요? (예: 정산, 계산기, 카페)'}
+            placeholder={favoritesOnly ? '즐겨찾기에서 검색' : videoOnly ? '영상이 있는 아이디어 검색' : '아이디어 검색 (예: 정산, 계산기, 카페)'}
             type="text"
-            className="h-full flex-1 bg-transparent text-xs font-medium text-white placeholder:text-zinc-400 focus:outline-none sm:text-sm"
+            className="h-full min-w-0 flex-1 bg-transparent text-xs font-medium text-white placeholder:text-zinc-400 focus:outline-none sm:text-sm"
           />
           {query ? (
             <button

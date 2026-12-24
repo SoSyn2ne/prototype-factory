@@ -19,10 +19,10 @@ const defaults = [
   'M18 4a14 14 0 1 0 .01 0 M11 18l5 5 10-11',
 ];
 
-export function IdeaFlow({ steps, large }: { steps: string[]; large: boolean }) {
+export function IdeaFlow({ steps, large, compact }: { steps: string[]; large?: boolean; compact?: boolean }) {
   const paths: string[] = [];
   return (
-    <ol aria-label="사용 순서" className={`idea-flow ${large ? 'large' : ''}`}>
+    <ol aria-label="사용 순서" className={compact ? 'gallery-flow' : `idea-flow ${large ? 'large' : ''}`}>
       {steps.map((step, i) => {
         const path = drawings.find(([pattern, icon]) => pattern.test(step) && !paths.includes(icon))?.[1] || defaults[i];
         paths.push(path);

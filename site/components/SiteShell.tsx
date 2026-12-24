@@ -44,14 +44,14 @@ export default function SiteShell({ children, canvas = false }: { children: Reac
       <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-white/[0.07] bg-[#0a0a0c]/90 px-4 backdrop-blur-md lg:hidden">
         <Link href="/" className="flex items-center gap-2 text-white hover:no-underline">
           <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-white text-xs font-black text-zinc-950">PF</span>
-          <span className="text-sm font-bold tracking-tight">Prototype Factory</span>
+          <span className="text-sm font-bold tracking-tight max-[359px]:sr-only">Prototype Factory</span>
         </Link>
         <div className="flex items-center gap-2">
           <Link
             href="/clusters"
             className="rounded-full bg-white/[0.06] px-3 py-1.5 text-xs font-medium text-zinc-300 hover:bg-white/[0.12]"
           >
-            Clusters
+            아이디어 지도
           </Link>
           <a
             href="https://github.com/SoSyn2ne/prototype-factory"
@@ -59,7 +59,7 @@ export default function SiteShell({ children, canvas = false }: { children: Reac
             rel="noreferrer"
             className="rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-zinc-950"
           >
-            Repo ↗
+            GitHub ↗
           </a>
         </div>
       </header>
