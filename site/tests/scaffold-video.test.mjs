@@ -8,22 +8,35 @@ import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 
-test("scaffolds defer video production and only request it for runnable demos", (t) => {
+test("all scaffolds review Korean copy and visuals, but only runnable demos request video", (t) => {
   const cwd = mkdtempSync(join(tmpdir(), "pf-scaffold-"));
   t.after(() => rmSync(cwd, { recursive: true, force: true }));
   const template = "templates/demo/dashboard";
   cpSync(join(root, template), join(cwd, template), { recursive: true });
 
   function scaffold(slot, ...args) {
+    const title = "약속 시간 맞추기";
+    const oneLiner = "출발 시간을 바꾸면 몇 분 늦을지 보여 줘요.";
     execFileSync(process.execPath, [
-      join(root, "scripts/new-proto.mjs"), "--date", "2030-01-02", "--title", "Example", "--template", "none", ...args,
+      join(root, "scripts/new-proto.mjs"), "--date", "2030-01-02", "--title", title,
+      "--oneLiner", oneLiner, "--slug", "example", "--template", "none", ...args,
     ], { cwd });
     const dir = join(cwd, "prototypes", `2030-01-02-${slot}-example`);
+    const meta = JSON.parse(readFileSync(join(dir, "meta.json"), "utf8"));
+    assert.equal(meta.title, title);
+    assert.equal(meta.oneLiner, oneLiner);
     assert.equal(existsSync(join(dir, "demo/index.html")), !args.includes("--no-demo"));
     return readFileSync(join(dir, "spec/qa-checklist.md"), "utf8");
   }
 
   const idea = scaffold("p001", "--no-demo");
+  assert.ok(idea.includes("../../../docs/HARNESS.md#idea-presentation"));
+  assert.ok(idea.includes("site/lib/idea-captions.json"));
+  assert.match(idea, /메인.*상세.*제목.*한 줄 설명/);
+  assert.match(idea, /세 단계.*그림/);
+  assert.match(idea, /관계 그래프/);
+  assert.match(idea, /예시.*출처/);
+  assert.match(idea, /AI.*프롬프트/);
   assert.doesNotMatch(idea, /영상|produce\.mjs/);
   const demo = scaffold("p002");
   assert.ok(demo.startsWith(idea));

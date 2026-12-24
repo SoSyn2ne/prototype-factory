@@ -212,7 +212,14 @@ function main() {
 `;
   writeFile(
     path.join(outDir, "spec", "qa-checklist.md"),
-    `# QA checklist\n\n## Happy path\n- \n\n## Edge cases\n- \n\n## Acceptance verification\n- \n${videoQA}`
+    `# QA checklist\n\n## Happy path\n- \n\n## Edge cases\n- \n\n## Acceptance verification\n- \n
+## [아이디어 소개](../../../docs/HARNESS.md#idea-presentation)
+- [ ] 메인 카드와 상세 페이지의 제목과 한 줄 설명을 쉬운 한국어로 쓴다. \`meta.json\`과 \`site/lib/idea-captions.json\`에도 같은 문구를 넣는다.
+- [ ] 상세 페이지에 입력 → 조작 → 결과를 세 단계 그림으로 보여 준다.
+- [ ] 그림과 별도로 결과를 비교하는 그래프를 넣는다. 숫자로 설명하기 어려우면 선택에 따라 결과가 어떻게 달라지는지 관계 그래프로 보여 준다.
+- [ ] 가정한 값은 ‘예시’로 표시하고 실제 통계에는 출처 링크와 조사 시점, 대상을 적는다. 근거 없는 숫자는 쓰지 않는다.
+- [ ] AI 제작 프롬프트에도 같은 입력과 결과를 넣는다.
+${videoQA}`
   );
 
   if (template !== "none") {

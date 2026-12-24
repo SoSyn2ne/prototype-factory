@@ -40,6 +40,7 @@ Core expectations:
 - Phase A 완료 전에는 `node scripts/verify-phase-a-sources.mjs --date YYYY-MM-DD`를 실행해 source gate를 통과해야 한다.
 - 일일 기본 배치는 항상 `p001`부터 `p008`까지 8개를 만든다.
 - 일일 배치는 아이디어 문서의 후보 수, 실제 `prototypes/YYYY-MM-DD-p001~p008-*` 폴더 수, publish된 항목 수가 일치해야 완료로 인정한다.
+- 새 아이디어는 데모가 없어도 메인과 상세의 쉬운 한글 제목·한 줄 설명을 통일한다. 상세에는 세 단계 그림과 결과를 보여 주는 그래프를 함께 넣고 [아이디어별로 확인한다](docs/HARNESS.md#idea-presentation).
 - 새 데모마다 [영상 제작 스킬](skills/pf-demo-video/SKILL.md)을 적용해 질문형 썸네일, 4초 무음 미리보기, 15초 소개 영상과 편집 소스를 함께 남긴다.
 - `/pf sti`는 당일 8개 모두를 반영하고 [영상 검수](docs/HARNESS.md#demo-video)와 기존 검수, 빌드, 커밋, 푸시까지 마쳐야 완료된다.
 

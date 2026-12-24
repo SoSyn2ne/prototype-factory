@@ -19,7 +19,7 @@
   - commit / push / report / cleanup
 
 ## Default flow
-1. Phase A: idea + prompt + scaffold (`p001~p008` 전부 생성)
+1. Phase A: idea + prompt + scaffold (`p001~p008` 전부 생성하고 최초 게시부터 아래 소개 기준 적용)
 2. Human: Stitch 디자인 개입
 3. PF Generator가 `p001~p008`의 실제 조작을 구현하고 각각 영상 제작 후 사이트 빌드
 4. PF Reviewer: pass/fail 판단
@@ -28,10 +28,39 @@
 ## Review requirements
 - build 통과
 - index 재생성 완료
+- 데모 유무와 관계없이 새 아이디어마다 메인과 상세 소개 검수 통과
 - 신규 데모별 영상 제작과 아래 검수 통과
 - report 대상 라우팅 확인
 - 당일 기본 배치는 `p001~p008` 8개가 모두 존재해야 함
 - `/pf sti`는 당일 8개 demo가 모두 ingest되고 review gate를 통과해야 완료
+
+## Idea presentation
+
+`/pf idea`, 일일 8개, 개별 등록과 `--no-demo`에 모두 적용한다. 제안만 요청받으면 각 후보의 아래 내용까지 기획한다. 처음 게시할 때 구현하고, 데모를 붙이거나 바꿀 때 같은 ID로 다시 확인한다.
+
+1. **메인과 상세의 첫 문장**. 누가 어떤 상황에서 무엇을 하면 무엇을 알 수 있는지 일상 한국어로 쓴다. 새 `meta.json`의 `title`과 `oneLiner`를 `site/lib/idea-captions.json`에 같은 ID로 그대로 옮긴다. 배열은 `[제목, 한 줄 설명, 입력, 조작, 결과]` 순서다. 새 영문 태그는 `site/lib/gallery-tags.json`에 읽기 쉬운 이름을 붙인다. 기존 검색 이름은 보존한다.
+2. **세 단계 그림**. 뒤의 세 문구는 서로 다른 짧은 행동과 결과로 쓴다. `IdeaFlow`가 상세에 그림을 그린다. 메인에는 표지나 영상이 없을 때 이 그림을 보여 준다.
+3. **결과를 읽는 그래프**. `site/components/IdeaExample.tsx`에 각 ID의 예시를 등록한다. 그림과 별개로 비교할 값과 단위가 있는 막대그래프(`Bars`), 시간에 따른 변화, 또는 선택지와 서로 다른 결과를 잇는 관계 그래프를 보여 준다. 직접 그리면 `svg`에 `role="img"`와 의미를 설명하는 한글 `aria-label`을 넣는다. 제목 한 줄에 결론을 쓴다. 문장이나 숫자 하나, 세 단계 그림을 되풀이한 화면은 부족하다.
+4. **숫자의 근거**. 가정은 ‘예시’로 표시하고 입력과 계산을 적는다. 예를 들어 이동에 20분이 걸리고 남은 시간이 10분이면 두 막대와 “10분 늦어요”를 보여 준다. 실제 통계는 원문을 열어 조사 대상·시점·단위를 확인하고 그래프 옆에 원문 링크를 붙인다. 확인할 수 없는 수요, 절감률, 만족도는 쓰지 않는다. 수치가 어울리지 않으면 ‘친구에게 → 편한 말투 / 거래처에 → 정중한 말투’처럼 선택에 따른 결과를 연결한다.
+5. **직접 만들어 보기**. `site/lib/idea.ts`의 해당 ID에 같은 예시 입력과 기대 결과를 담은 AI 제작 문구를 넣는다. 데모가 생기면 실제 조작과 영상, 도식, 그래프, 복사한 프롬프트의 결과가 맞는지 대조한다.
+
+저장소 루트에서 인덱스를 갱신하고 빌드한 뒤 아래 순서로 검사한다. 이미 영상 제작으로 인덱스를 갱신했다면 첫 줄은 생략한다.
+
+```sh
+node scripts/build-index.mjs
+npm --prefix site run build
+npm --prefix site test
+npm --prefix site run start -- --hostname 127.0.0.1 --port 3100
+```
+
+서버를 켜 둔 채 다른 터미널에서 실제 날짜나 ID로 바꿔 한 가지를 실행한다.
+
+```sh
+node scripts/verify-idea-pages.mjs http://127.0.0.1:3100 --date YYYY-MM-DD
+node scripts/verify-idea-pages.mjs http://127.0.0.1:3100 YYYY-MM-DD-p001
+```
+
+검사 도구는 기존 Chrome으로 메인과 상세의 문구, 사용 순서, 별도 그래프와 제작 프롬프트가 표시되는지 확인한다. 검수자는 PC와 모바일에서 말뜻이 분명한지, 그래프의 값과 출처가 맞고 글자가 잘리지 않는지 직접 확인한다. 누락된 ID는 수정 후 다시 검사한다. 배포하는 작업은 운영 주소로도 같은 검사를 통과해야 완료다.
 
 ## Demo video
 

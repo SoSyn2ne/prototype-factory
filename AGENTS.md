@@ -63,6 +63,10 @@ Required:
 Optional (recommended for UI):
 - `screenshot.png`
 
+### New PF ideas
+
+For every new idea, including all eight daily slots and `--no-demo`, follow [pf-demo-video](skills/pf-demo-video/SKILL.md) from Phase A. Use the same plain Korean title and one-line explanation on the main card and detail page. Show a three-step diagram and a separate graph explaining the result on the detail page. Label examples, cite verified statistics, and use a relationship graph when numbers would be misleading. Run [the page checks](docs/HARNESS.md#idea-presentation) for each published ID. Only filming waits for a runnable demo.
+
 ### New PF demos
 
 For every new runnable demo, including every `/pf sti` slot, follow [pf-demo-video](skills/pf-demo-video/SKILL.md) even when the request omits video. Ship a Korean question poster, a silent 4-second hover preview, a 15-second film of the actual interaction with audio, and editable sources. Run [the video checks](docs/HARNESS.md#demo-video) before marking the demo complete. Idea-only scaffolds defer this until implementation. Preserve existing favorites and legacy entries.

@@ -66,7 +66,7 @@ test("gallery uses the same Korean copy as the detail page and counts full films
   for (const [, card] of cards) {
     const id = card.match(/href="\/p\/([^"]+)"/)?.[1];
     assert.ok(id);
-    if (!captions[id]) continue;
+    assert.ok(captions[id], `Missing Korean gallery copy for ${id}`);
     const [title, summary] = captions[id];
     const escape = value => value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
       .replaceAll('"', "&quot;").replaceAll("'", "&#x27;");
@@ -91,11 +91,12 @@ test("details show the idea and prompt before the separate planning workspace", 
 test("published idea captions have a title, description and three distinct steps", async () => {
   const captions = JSON.parse(await readFile(path.join(sitePath, "lib/idea-captions.json"), "utf8"));
   const ids = new Set(index.items.map((item) => item.id));
+  for (const id of ids) assert.ok(Object.hasOwn(captions, id), `Missing Korean captions for ${id}`);
   for (const [id, fields] of Object.entries(captions)) {
     assert.ok(ids.has(id), id);
     assert.equal(fields.length, 5, id);
     assert.ok(fields.every(value => typeof value === "string" && /[가-힣]/.test(value)), id);
-    assert.equal(new Set(fields.slice(2)).size, 3, id);
+    assert.equal(new Set(fields.slice(2).map(step => step.trim())).size, 3, id);
   }
 });
 

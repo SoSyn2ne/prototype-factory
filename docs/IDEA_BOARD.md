@@ -269,6 +269,13 @@ one possible format.
 
 ### One-liner
 
+### 메인과 상세에 보여 줄 내용
+
+- 위 제목과 한 줄 설명을 쉬운 한국어로 통일한다. 누가 언제 무엇을 하면 어떤 결과를 얻는지 쓴다.
+- 세 단계 그림에 넣을 짧은 문구 세 개를 정한다. 예를 들어 “출발 시간 선택 → 이동 시간 입력 → 도착 시각 확인”.
+- 별도 그래프에서 비교할 값과 단위, 읽는 사람이 알아낼 한 가지를 적는다. 숫자보다 선택에 따른 차이가 중요하면 선택지와 결과를 잇는 관계 그래프를 그린다.
+- 예시 입력과 계산 과정 또는 실제 자료의 출처·시점·대상을 남긴다. 각 Stitch 프롬프트와 AI 제작 프롬프트에서도 같은 상황을 쓴다.
+
 ### Need Evidence
 - Signals:
 - Actual user actions:
@@ -375,6 +382,7 @@ turned into content/search tests instead of Stitch prototypes.
 ## Batch Gates
 
 - Final batch has exactly `p001` through `p008`.
+- Each slot has the Korean copy, three steps and graph above. At publication, run [the page checks](HARNESS.md#idea-presentation) for all eight.
 - Every final candidate has at least 2 concrete user actions as need evidence.
 - At least 6 final candidates have clear workaround proof.
 - Every final candidate has an arrival path: search phrase, community channel,

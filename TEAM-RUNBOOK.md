@@ -113,12 +113,14 @@ Paste this into the leader pane after team start (or send via mailbox tooling if
 
 ### Worker-2 = Dev
 - Implement the smallest solution that meets `spec/acceptance.md`
+- For every published idea, including idea-only entries, match the plain Korean title and summary on both pages. Add a three-step diagram and a separate result graph to the detail page.
 - For each new runnable demo, follow [pf-demo-video](skills/pf-demo-video/SKILL.md) and deliver the question poster, silent 4s preview, 15s product film and editable source.
 - Document run steps in `README.md`
 
 ### Worker-3 = QA
 - Create/Update: `spec/qa-checklist.md`
 - Run the app, validate acceptance criteria
+- Run [the idea page checks](docs/HARNESS.md#idea-presentation) for each ID, including all eight daily slots. Compare the graph with its inputs and sources.
 - Run [video verification](docs/HARNESS.md#demo-video) for every new demo, including all eight slots on a normal Stitch run. Verify the filmed interaction in the live demo.
 - Report bugs with repro steps; propose minimal fixes
 
