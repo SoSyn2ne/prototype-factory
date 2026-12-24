@@ -1,12 +1,9 @@
-# Robot Vacuum Wedge Workshop
+# 로봇청소기 문턱 경사로 설계
 
-Prototype and print-fit a physical ramp for the obstacle your robot vacuum cannot cross.
+로봇청소기가 넘지 못하는 문턱의 치수를 넣어 경사로 모양을 만들고 3D로 출력해 맞춰 봐요.
 
-## Status
-- prototype
+[소개와 영상](https://prototype-factory-ten.vercel.app/p/2026-08-24-p008) · [데모 직접 해 보기](demo/index.html) · [영상 편집 설정](../../video/ramp.json) · [기획 문서](spec/)
 
-## How to use
-- This folder is a spec-first artifact. See `spec/`.
+문턱 치수 재기 → 경사로 모양 설계 → 출력해서 맞춰 보기
 
-## Links
-- Preview: (TBD)
+높이 20mm에서 경사로 바닥 길이를 60mm에서 120mm로 늘리면 기울기가 18.4°에서 9.5°로 낮아져요. 도면을 인쇄하거나 3D 출력용 STL 파일을 내려받을 수 있어요. 기기별로 실제로 넘을 수 있는지는 따로 확인해야 해요.

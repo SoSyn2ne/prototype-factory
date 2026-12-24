@@ -1,13 +1,10 @@
-# Hot Deal True Price Matchboard
+# 특가 상품 최종 가격 비교
 
-Korean deal hunters compare coupons, shipping, options, and lowest-price history without reopening five tabs.
+쿠폰과 배송비, 추가 옵션을 모두 반영한 결제 금액을 지난 최저가와 한눈에 비교해요.
 
-## Status
-- prototype
+[소개와 영상](https://prototype-factory-ten.vercel.app/p/2026-08-13-p002) · [데모 직접 해 보기](demo/index.html) · [영상 편집 설정](../../video/deal.json) · [기획 문서](spec/)
 
-## How to use
-- This folder is a spec-first artifact. See `spec/`.
+특가 상품 고르기 → 할인과 추가비 반영 → 과거 최저가와 비교
 
-## Links
-- Preview: (TBD)
+상품 49,000원에 배송비 3,000원과 옵션 2,000원을 합친 뒤 8,000원 쿠폰을 쓰면 46,000원이에요. 지난 최저가보다 2,000원 싸요. 가격은 직접 입력하고 실시간 조회는 하지 않아요.
 

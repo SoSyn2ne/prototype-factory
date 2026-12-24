@@ -1,12 +1,9 @@
-# Anonymous Prep Pulse
+# 작은 식당 다음 준비량 계산기
 
-Help small food shops decide the next prep batch from sales and waste counts without building customer dossiers or running a kitchen ERP.
+손님 개인정보를 모으지 않고 메뉴별로 팔린 양과 버린 양을 기록해 다음에 얼마나 준비할지 가늠해요.
 
-## Status
-- planned
+[소개와 영상](https://prototype-factory-ten.vercel.app/p/2026-08-26-p002) · [데모 직접 해 보기](demo/index.html) · [영상 편집 설정](../../video/prep.json) · [기획 문서](spec/)
 
-## How to use
-- This folder is a spec-first artifact. See `spec/`.
+판매량 입력 → 버린 양 기록 → 다음 준비량 예상
 
-## Links
-- Preview: Phase A specification only; Stitch output expected in the 2026-08-26 drop folder.
+크루아상 32개를 팔고 8개를 버렸다면 준비한 양은 40개예요. 내일은 판매량에 버린 수의 절반을 더한 36개를 제안해요. 판매량이 비슷할 때를 가정한 예시라서 직접 고치고 목록을 인쇄할 수 있어요.

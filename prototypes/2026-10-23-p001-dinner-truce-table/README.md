@@ -1,16 +1,19 @@
-# 한상 눈치해제
+# 다 같이 외식 메뉴 고르기
 
-각자 못 먹는 것·먹고 싶은 양·예산을 익명으로 눌러 공유 메뉴와 개인 메뉴, 굽기·보충 역할까지 20초에 합의하는 외식 테이블.
+못 먹는 음식과 먹고 싶은 양, 예산을 익명으로 모아 함께 시킬 메뉴와 각자 먹을 메뉴를 정해요.
 
-## Phase A status
+[소개와 영상](https://prototype-factory-ten.vercel.app/p/2026-10-23-p001) · [데모 직접 해 보기](demo/index.html) · [영상 편집 설정](../../video/supper.json) · [기획 문서](spec/)
 
-- Status: phase-a
+식사 조건 익명 입력 → 함께 먹을 메뉴 선택 → 개인 메뉴 정하기
+
+한 기기를 네 명이 돌려 가며 메뉴와 양, 예산을 정해요. ‘새우 빼기’를 누르면 해물파전이 감자전으로 바뀌고 총액이 48,000원에서 44,000원으로 줄어요. 주문표를 복사할 수 있고 실제 주문은 전송하지 않아요.
+
+## 처음 기획한 화면
+
 - Prototype type: practical-commercial
 - Market: Korea
 - Design profile: premium-editorial
 - Theme: 외로움 — belonging without silently sacrificing appetite or doing all the table labor.
-- Custom demo: intentionally not created in Phase A
-- Expected Stitch input: /home/sy/Downloads/stitch_drop/2026-10-23/p001/code.html and screen.png
 
 ## Target user
 

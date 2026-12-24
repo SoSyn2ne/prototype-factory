@@ -5,20 +5,24 @@ import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { chromium } from '../site/node_modules/playwright/index.mjs';
 
-const { values: { base, date, screenshots } } = parseArgs({ options: {
+const { values: { base, date, screenshots }, positionals } = parseArgs({ allowPositionals: true, options: {
   base: { type: 'string' }, date: { type: 'string' }, screenshots: { type: 'boolean' },
 } });
 const site = URL.parse(base);
+const ids = date === undefined
+  ? [...new Set(positionals)]
+  : Array.from({ length: 8 }, (_, i) => date + '-p00' + (i + 1));
 if (!site || !/^https?:$/.test(site.protocol) || site.username || site.password ||
-    !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
-  console.error('Usage: node scripts/verify-demo-release.mjs --date YYYY-MM-DD --base <site-url> [--screenshots]');
+    (date !== undefined && positionals.length) || !ids.length ||
+    !ids.every(id => /^\d{4}-\d{2}-\d{2}-p\d{3}$/.test(id))) {
+  console.error('Usage: node scripts/verify-demo-release.mjs --base <site-url> [--screenshots] (--date YYYY-MM-DD | <project-id> ...)');
   process.exit(1);
 }
 const root = join(import.meta.dirname, '..');
 const read = file => JSON.parse(readFileSync(join(root, file), 'utf8'));
 const captions = read('site/lib/idea-captions.json');
 const films = readdirSync(join(root, 'video')).filter(f => f.endsWith('.json')).map(f => read('video/' + f));
-const output = join(root, '.tmp/verify-demo-release', site.hostname + '-' + date);
+const output = join(root, '.tmp/verify-demo-release', site.hostname + '-' + (date ?? 'selected'));
 if (screenshots) mkdirSync(output, { recursive: true });
 
 async function playing(page, src, duration, muted) {
@@ -65,7 +69,7 @@ async function check(page, id) {
   const shot = async (locator, name) => {
     if (screenshots) await locator.screenshot({ path: join(output, id + '-' + name + '.jpg'), quality: 75 });
   };
-  await page.goto('/?video=1&q=' + date, { waitUntil: 'domcontentloaded' });
+  await page.goto('/?video=1&q=' + (date ?? id), { waitUntil: 'domcontentloaded' });
   await page.locator('button[aria-controls="grid"][aria-pressed="true"]').waitFor();
   const card = page.locator(`#grid article:has(a[href="/p/${id}"])`);
   assert.equal(await card.locator('h3:visible').textContent(), title, '메인 제목');
@@ -111,9 +115,8 @@ async function check(page, id) {
 
 const browser = await chromium.launch({ channel: 'chrome' });
 try {
-  async function verifySlot(slot) {
-    const id = date + '-p00' + slot;
-    const page = await browser.newPage({ baseURL: site.origin, reducedMotion: 'no-preference' });
+  async function verifyProject(id) {
+    const page = await browser.newPage({ baseURL: site.origin, reducedMotion: 'no-preference', viewport: { width: 1280, height: 800 } });
     page.setDefaultTimeout(12000);
     try {
       await check(page, id);
@@ -124,8 +127,8 @@ try {
       await page.close();
     }
   }
-  for (let slot = 1; slot <= 8; slot += 2) {
-    await Promise.all([verifySlot(slot), verifySlot(slot + 1)]);
+  for (let i = 0; i < ids.length; i += 2) {
+    await Promise.all(ids.slice(i, i + 2).map(verifyProject));
   }
 } finally {
   await browser.close();

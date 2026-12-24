@@ -1,12 +1,9 @@
-# Quarter-Acre Season Tetris
+# 사계절 뒷마당 텃밭 퍼즐
 
-Turn a tiny backyard into a tactile seasonal self-sufficiency puzzle with realistic tradeoffs.
+작은 마당에 계절별로 작물을 배치하고 햇빛과 물, 돌볼 시간을 따져 일주일 먹을거리를 계획해요.
 
-## Status
-- prototype
+[소개와 영상](https://prototype-factory-ten.vercel.app/p/2026-08-24-p006) · [데모 직접 해 보기](demo/index.html) · [영상 편집 설정](../../video/garden.json) · [기획 문서](spec/)
 
-## How to use
-- This folder is a spec-first artifact. See `spec/`.
+작물 칸 배치 → 물과 햇빛 확인 → 수확 시기 맞추기
 
-## Links
-- Preview: (TBD)
+당근, 래디시, 시금치를 심은 봄 텃밭에 상추를 더 심어 보세요. 일주일에 쓸 물이 8L에서 10L로 늘고 4주 차에 세 끼 분량을 수확해요. 햇빛과 물, 시간과 수확량은 게임을 위한 예시예요.

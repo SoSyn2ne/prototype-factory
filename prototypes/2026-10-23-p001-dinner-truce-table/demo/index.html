@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>다 같이 외식 메뉴 고르기</title>
+<style>
+:root {
+  --ink:#3b281e; --red:#b43820; --line:#e3d6c4; --paper:#fcf4e6; --card:#fffdf7; --tint:#fbebe1;
+  --muted:#776152; --soft:#f7f0e6; --shadow:0 5px 15px #693f1510;
+}
+* {box-sizing:border-box}
+body {margin:0; background:var(--paper); color:var(--ink); font:15px/1.5 "Apple SD Gothic Neo","Malgun Gothic",sans-serif; letter-spacing:-.04em; word-break:keep-all}
+h1,h2,h3,p {margin:0}
+button,input,select,textarea {font:inherit; letter-spacing:inherit; color:inherit}
+button,select {cursor:pointer; font-weight:700}
+button {border:1px solid var(--line); border-radius:10px; min-height:44px; padding:0 14px; background:var(--card); display:inline-flex; align-items:center; justify-content:center; gap:7px}
+button:not(.primary):not([aria-pressed=true]):hover,select:hover {border-color:var(--red);color:var(--red)}
+button:hover {filter:brightness(.97)}
+:focus-visible {outline:3px solid var(--red); outline-offset:2px}
+button.primary {background:var(--red);color:var(--card);border-color:var(--red)}
+svg {display:block}
+.ico {width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+main {max-width:1100px;margin:auto;padding:0 30px 22px}
+header,.brand,.tools,.line,.foot,.people,.turns,.panel-title,.starter {display:flex;align-items:center;gap:10px}
+header,.foot,.line,.panel-title,.turns,.starter {justify-content:space-between}
+header {min-height:82px;border-bottom:1px solid var(--line)}
+h1 {font-size:20px;letter-spacing:-.055em}
+.logo {width:40px; color:var(--red)}
+.tools button {font-size:14px}
+#reset {background:transparent; border:none}
+.grid {display:grid;grid-template-columns:.98fr 1.08fr;gap:34px;align-items:start;margin-top:25px}
+.order {background:var(--card);border-radius:20px;box-shadow:var(--shadow);padding:26px 28px}
+.sub {font-size:13px;color:var(--muted);font-weight:600}
+h2 {font-size:22px;line-height:1.35;letter-spacing:-.045em}
+h3 {font-size:16px;letter-spacing:-.05em}
+.sheet-title {display:flex;align-items:center;gap:7px}
+.plate {margin:0; position:relative}
+#art {width:100%;max-height:343px;overflow:visible; margin:0 auto}
+#result {text-align:center;padding-bottom:7px}
+#shared {font-size:36px;line-height:1.25;letter-spacing:-.065em}
+#shared em {color:var(--red);font-style:normal}
+#portion {font-size:16px;margin-top:6px; font-weight:700}
+#reason {color:var(--muted); font-size:14px; margin-top:4px}
+.filters {display:flex;gap:8px;margin-top:14px}
+.filters button {flex:1;padding:6px 7px;border-radius:30px;white-space:nowrap}
+.filters button svg {width:25px;height:25px}
+button[aria-pressed=true] {color:var(--red);background:var(--tint);border-color:var(--red)}
+button[aria-pressed=true]::after {content:"✓";font-weight:900}
+.legend {color:var(--muted);font-size:13px;margin-top:7px;text-align:center}
+.receipt {font-variant-numeric:tabular-nums}
+.item,.labels {display:grid;grid-template-columns:32px minmax(90px,1.5fr) minmax(66px,1fr) 96px;align-items:center;gap:9px}
+.labels {color:var(--muted);font-size:12px;font-weight:700;padding:18px 0 8px}
+.labels span:last-child,.price {text-align:right}
+.labels span:nth-child(2),.labels span:nth-child(3){padding-left:10px}
+.item {padding:5px 0;border-top:1px solid var(--soft)}
+.num {display:inline-grid;place-content:center;width:30px;height:30px;background:var(--soft);border-radius:50%;font:bold 14px Georgia,serif}
+select {min-height:42px;border:1px solid transparent; border-radius:8px;padding:0 8px;min-width:0; width:100%; background-color:transparent;}
+.price {font-weight:700}
+.money {display:flex;align-items:center;justify-content:space-between;gap:6px;border-top:1px dashed var(--line);padding-top:14px;margin-top:6px;font-weight:700}
+.money strong {font-size:28px;letter-spacing:-.055em;color:var(--red);line-height:1.25}
+.money small {display:block;font-size:13px;color:var(--muted)}
+.turns {background:var(--soft);padding:12px 15px;margin:17px 0;border-radius:11px;font-size:14px;font-weight:700}
+.turns button {background:transparent;border-color:transparent;font-size:13px;min-height:40px;padding:0 3px}
+.turns>div {display:flex;align-items:center;gap:6px}
+.turns b {color:var(--red)}
+#budgetNote {margin-top:8px;font-size:13px;color:var(--muted)}
+#copy {width:100%;min-height:49px;font-size:16px}
+.foot {margin-top:17px;justify-content:center;text-align:center;font-size:12px;color:var(--muted)}
+dialog {border:none; border-radius:20px; width:min(450px,94%);max-width:none;box-shadow:var(--shadow);background:var(--card);color:var(--ink);padding:25px}
+dialog::backdrop {background:#27160880;backdrop-filter:blur(5px)}
+dialog h2 {margin:13px 0}
+dialog p {margin-bottom:16px}
+dialog button.primary {width:100%;margin-top:18px}
+dialog select {background:var(--soft);margin-top:6px}
+dialog label {display:block;margin-top:10px;font-weight:700}
+dialog label.check {margin:0;display:flex;align-items:center;min-height:38px;gap:5px}
+.check input {accent-color:var(--red);width:18px;height:18px}
+.choice {display:grid;grid-template-columns:1fr 1fr;gap:11px}
+#copyText {width:100%;min-height:210px;resize:vertical;background:var(--soft);padding:12px;border-radius:10px;border:none}
+#cancel {background:none;border:none;padding:0 4px;min-height:40px}
+#message {text-align:center;font-size:14px;color:var(--red)}
+#message:not(:empty) {margin-top:7px}
+#seals {display:flex;gap:10px;justify-content:center; margin:20px auto}
+#seals .num {width:45px; height:45px;font-size:20px}
+#seals .sealed {color:var(--card);background:var(--red)}
+[hidden] {display:none !important}
+@media (max-width:990px){
+  main{padding:0 18px 18px}
+  .grid{gap:16px;grid-template-columns:1fr minmax(408px,1.13fr)}
+  .order{padding:20px}
+  .filters button {font-size:14px}
+  .filters button svg {display:none}
+  #shared {font-size:31px}
+  .item,.labels {gap:5px;grid-template-columns:32px minmax(100px,1.4fr) minmax(68px,1fr) 77px}
+  .turns{padding:9px 12px}
+}
+@media (max-width:800px){
+  main{max-width:560px}
+  header{min-height:68px}
+  h1 {font-size:17px}
+  .tools{gap:2px}
+  .tools button{padding:0 9px;font-size:13px}
+  .grid{grid-template-columns:minmax(0,1fr);margin-top:16px;gap:22px}
+  #art{max-height:270px}
+  .legend{text-align:center}
+  #shared {font-size:29px}
+  .filters{margin-top:11px}
+  .foot {line-height:1.7}
+}
+@media(max-width:500px){
+  header{flex-direction:column;align-items:stretch;gap:5px;padding:11px 0 10px}
+  .brand,.tools {justify-content:center}
+  .logo{width:31px}
+  .tools button {font-size:14px;min-height:40px}
+  .tools button:first-child{flex:1}
+  #art{max-height:225px}
+  h2{font-size:19px}
+  .filters button {font-size:13px;gap:3px}
+  .grid{margin-top:6px}
+  .order{padding:18px 14px}
+  .item,.labels {font-size:13px;grid-template-columns:23px minmax(87px,1.4fr) minmax(58px,1fr) 66px;gap:3px}
+  .num{height:23px;width:23px;font-size:13px}
+  .labels span:nth-child(2),.labels span:nth-child(3){padding-left:4px}
+  select {padding:0 3px;min-height:44px}
+  .turns {font-size:13px;padding:7px 9px;flex-wrap:wrap;gap:0}
+  .money strong {font-size:23px}
+  .money small {font-size:12px}
+  .money {font-size:14px}
+  #reason {font-size:13px}
+  .sub {font-size:12px}
+  .labels {font-size:11px}
+  .sheet-title {gap:0}
+}
+@media(max-width:360px){
+  main {padding:0 9px 14px}
+  .filters {gap:4px}
+  .filters button {font-size:12px;padding:6px 4px}
+  .item,.labels {grid-template-columns:21px minmax(83px,1.3fr) minmax(53px,1fr) 60px}
+  .order{padding:15px 10px}
+  #portion{font-size:15px}
+  .turns{font-size:12px}
+  .turns button {font-size:12px}
+  .money{font-size:13px}
+  .money strong{font-size:20px}
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 44 42" aria-hidden="true"><path fill="currentColor" d="M3 18h38a19 19 0 0 1-38 0M15 36h14v4H15z"/><path d="M15 14c-6-5 5-7 0-12m8 12c-6-5 5-7 0-12m8 12c-6-5 5-7 0-12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+      <h1>다 같이 외식 메뉴 고르기</h1>
+    </div>
+    <div class="tools">
+      <button id="pass"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M10 18h4"/></svg>돌려 가며 입력하기</button>
+      <button id="reset"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v5h5M4 10a8 8 0 1 1 1 7"/></svg>예시 복원</button>
+    </div>
+  </header>
+  <div class="grid">
+    <section aria-label="함께 먹을 음식">
+      <div id="result" aria-live="polite" aria-atomic="true">
+        <figure class="plate"><svg id="art" viewBox="0 0 480 360" aria-hidden="true"></svg></figure>
+        <h2 id="shared"></h2>
+        <p id="portion"></p>
+        <p id="reason"></p>
+      </div>
+      <div class="filters" role="group" aria-label="함께 먹을 전에서 빼기">
+        <button type="button" id="exclude" aria-pressed="false">
+          <svg viewBox="-22 -22 44 44" aria-hidden="true"><use href="#shrimp"/></svg>새우 빼기
+        </button>
+        <button type="button" id="tuber" aria-pressed="false">
+          <svg viewBox="-22 -22 44 44" aria-hidden="true"><path d="M-19 6Q-20-7-8-13T15-10Q24-1 12 10T-10 17Z" fill="#e5aa60" stroke="#9a521e" stroke-width="2"/><path d="m0-9 2 1m8 4 1 1M-10 5l2 1m10 4 2-1" stroke="#9a521e" stroke-width="3" stroke-linecap="round"/></svg>감자 빼기
+        </button>
+        <button type="button" id="solo" aria-pressed="false">전 없이 먹기</button>
+      </div>
+      <div class="legend">한 명이라도 못 먹는 재료는 함께 먹는 전에서 빼요.</div>
+    </section>
+    <section class="order" aria-label="개인 주문과 계산">
+      <div class="panel-title"><h2>네 사람의 주문표</h2><span id="mode" class="sub"></span></div>
+      <div class="receipt">
+        <div class="labels"><span>자리</span><span>개인 메뉴</span><span>먹을 양</span><span>낼 금액</span></div>
+        <div id="people"></div>
+        <div class="money"><div><span>함께 먹을 전</span><small id="split"></small></div>
+          <div>총 <strong id="total"></strong></div></div>
+        <div id="budgetNote"></div>
+      </div>
+      <div class="turns">
+        <div>전 굽기 <b id="grill"></b>　물 채우기 <b id="water"></b></div>
+        <button id="rotate"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h19l-4-4M22 17H3l4 4"/></svg>교대하기</button>
+      </div>
+      <button class="primary" id="copy"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M5 16H3V3h13v2"/></svg>주문표 복사하기</button>
+      <p id="message" role="status"></p>
+    </section>
+  </div>
+  <footer class="foot">예시 메뉴와 가격으로 만든 주문표예요. 실제 주문은 매장에서 재료와 가격을 확인한 뒤 해 주세요.</footer>
+</main>
+<dialog id="inputDialog" aria-labelledby="subject">
+  <div class="starter"><strong>네 명이 한 기기로 입력해요</strong><button id="cancel">취소</button></div>
+  <h2 id="subject"></h2>
+  <div id="handOff">
+    <div id="seals" aria-hidden="true"></div>
+    <p id="handNote"></p>
+    <button class="primary" id="begin">내 조건 입력하기</button>
+  </div>
+  <form id="ballot" hidden>
+    <h3>함께 먹을 전에서 빼고 싶은 재료</h3>
+    <div class="choice">
+      <label class="check"><input type="checkbox" id="noShrimp">새우</label>
+      <label class="check"><input type="checkbox" id="noPotato">감자</label>
+    </div>
+    <div class="choice">
+      <label>먹고 싶은 메뉴<select id="meal"></select></label>
+      <label>먹을 양<select id="size"></select></label>
+    </div>
+    <label>내가 낼 수 있는 금액<select id="limit"></select></label>
+    <label>맡을 수 있는 일<select id="role">
+      <option value="both">둘 다 가능해요</option><option value="grill">전 굽기</option>
+      <option value="water">물 채우기</option><option value="none">이번엔 쉴게요</option>
+    </select></label>
+    <button type="submit" class="primary" id="save">저장하고 넘기기</button>
+  </form>
+</dialog>
+<dialog id="copyDialog" aria-labelledby="copyTitle">
+  <h2 id="copyTitle">주문표를 선택해 복사해 주세요</h2>
+  <textarea id="copyText" readonly aria-label="주문표"></textarea>
+  <button class="primary" id="closeCopy">닫기</button>
+</dialog>
+<script>
+'use strict'
+const $ = id => document.getElementById(id)
+const art = $('art')
+art.innerHTML = `
+  <defs>
+    <pattern id="cloth" width="29" height="29" patternUnits="userSpaceOnUse">
+      <rect width="29" height="29" fill="#fff5df"/>
+      <path d="M0 6h29M6 0v29" stroke="#c1442c" stroke-opacity=".28" stroke-width="13"/>
+    </pattern>
+    <radialGradient id="ceramic" cx=".48" cy=".48" r=".55">
+      <stop offset="0" stop-color="#fffcf8"/><stop offset=".75" stop-color="#ede0c9"/>
+      <stop offset=".94" stop-color="#fffcf4"/><stop offset="1" stop-color="#c1aa83"/>
+    </radialGradient>
+    <radialGradient id="crust" cx=".42" cy=".39" r=".65">
+      <stop offset="0" stop-color="#ffd588"/><stop offset=".65" stop-color="#e6a043"/>
+      <stop offset=".91" stop-color="#c97426"/><stop offset="1" stop-color="#883f13"/>
+    </radialGradient>
+    <g id="shrimp">
+      <path d="M3 7q11-2 14-12l4 8-5 2 3 5-15 2Z" fill="#d84e27" stroke="#bb381e" stroke-width="1.2"/>
+      <path d="M8-2C12-12-8-10-6 0Q-5 6 8 7L6 13Q-19 15-18-4C-17-21 10-23 14-9Q16 0 8-2Z" fill="#fc9873" stroke="#ba4325" stroke-width="1.6"/>
+      <path d="M-5 10l2-6M-12 6l5-4m-8-3 7-1m-5-6 6 3m0-8 3 5m4-6v5m7-3-3 5" stroke="#fff1cf" stroke-width="3.5"/>
+      <path d="M-15 2q-5-21 22-16" fill="none" stroke="#ffc5a4" stroke-width="1.8"/>
+    </g>
+    <g id="chili">
+      <ellipse rx="12" ry="7" fill="#ba2b13"/><ellipse rx="7" ry="4" fill="#ffad59"/>
+      <ellipse rx="4" ry="2" fill="#87351c"/><circle cx="5" cy="1" r="1.6" fill="#fff5be"/>
+    </g>
+  </defs>
+  <g transform="translate(120 177) rotate(-15)">
+    <rect x="-80" y="-134" width="233" height="270" rx="5" fill="url(#cloth)"/>
+    <rect x="-73" y="-127" width="219" height="256" rx="4" stroke="#c2462d" stroke-width="1" stroke-dasharray="3 3" fill="none" opacity=".5"/>
+  </g>
+  <g transform="translate(412 192) rotate(11)">
+    <rect x="-31" y="7" width="61" height="23" rx="6" fill="#7a5c37" opacity=".23"/>
+    <rect x="-31" y="2" width="61" height="23" rx="6" fill="#40514b"/>
+    <path d="M-25 6h49" stroke="#acbfa8" stroke-width="3"/>
+    ${[-11,9].map((x,i)=>`<g transform="translate(${x}) rotate(${i?1:-1})">
+      <path d="M-6-131q6-4 12 0L3 149q-3 3-6 0Z" fill="#724021"/>
+      <path d="M-3-128l2 276" stroke="#cd9350" stroke-width="2.6"/>
+      <path d="M-6-116H6M-6-109H6" stroke="#ffc775" stroke-width="3"/>
+    </g>`).join('')}
+  </g>
+  <g transform="translate(214 179)">
+    <circle r="164" cy="7" cx="1" fill="#623c171a"/>
+    <circle r="161" cy="4" fill="#bd9360"/>
+    <circle r="161" fill="url(#ceramic)" stroke="#fffaf0" stroke-width="2"/>
+    <circle r="151" fill="none" stroke="#304d52" stroke-width="4"/>
+    <circle r="145" fill="none" stroke="#48717a" stroke-width="1.5"/>
+    <circle r="139" fill="none" stroke="#48717a" stroke-width="5" stroke-dasharray="2 9"/>
+    <g id="food"></g>
+  </g>
+  <g transform="translate(69 290)">
+    <circle r="48" cy="5" fill="#5e311c33"/><circle r="47" fill="url(#ceramic)" stroke="#fff" stroke-width="2"/>
+    <circle r="39" fill="#883919" stroke="#556764" stroke-width="2"/>
+    <circle r="34" fill="#49231b"/><circle r="31" fill="#371811"/>
+    <path fill="none" stroke="#b48064" stroke-width="2.5" d="M-32 4Q-33-19-13-27"/>
+    <use href="#chili" transform="translate(12 5) rotate(-47) scale(.86)"/>
+    <path fill="none" stroke="#8aa73c" stroke-width="4" d="M-15-13l9 4m12-7 8-3m-22 37 12 2"/>
+    <path fill="none" stroke="#ffde9d" stroke-linecap="round" stroke-width="2" d="M7-8h4m-21 11 2 3m-8 3 3-1m31 6 3-2m-21-33 1 3"/>
+  </g>`
+
+function draw(kind) {
+  const food=$('food')
+  if (kind==='none') {
+    food.innerHTML='<text y="-6" font-size="54" text-anchor="middle" fill="#b43820">4</text><text y="28" font-size="18" font-weight="bold" text-anchor="middle" fill="#5b3922">개인 메뉴만</text>'
+    return
+  }
+  const seafood=kind==='seafood'
+  let seed=5
+  function rand(){seed=seed*16807%2147483647; return seed/2147483647}
+  function point(r){
+    const t=rand()*Math.PI*2, d=r*Math.sqrt(rand())
+    return [Math.round(d*Math.cos(t)),Math.round(d*Math.sin(t))]
+  }
+  const edge=Array.from({length:214},(_,i)=>{
+    const a=i*2*Math.PI/214, r=121+rand()*9
+    return Math.round(Math.cos(a)*r)+','+Math.round(Math.sin(a)*r)
+  }).join(' ')
+  let picture=`<polygon transform="translate(1 6)" points="${edge}" fill="#68391970"/>
+    <polygon points="${edge}" fill="url(#crust)" stroke="#9a501b" stroke-width="3" stroke-linejoin="round"/>`
+  for(let i=0;i<330;i++){
+    const [x,y]=point(116)
+    const fill=['#ffdf96','#b36823','#ffeebd','#9e481a'][i%4]
+    picture+=`<ellipse cx="${x}" cy="${y}" rx="${2+rand()*6}" ry="${1+rand()*4}" fill="${fill}" opacity=".62"/>`
+  }
+  const strips=seafood?['#426332','#a4bb4e','#e9d989','#637c30','#ffedb5','#324a28']:['#ffe7a1','#f7ca74','#f6b957','#ffecaf','#ce7e30']
+  for(let i=0;i<210;i++){
+    const [x,y]=point(100)
+    const length=seafood ? 20+rand()*37 : 13+rand()*29
+    const angle=seafood?(-61+rand()*34+(i%6===0?92:0)) : (rand()*140-70)
+    picture+=`<g transform="translate(${x} ${y}) rotate(${angle})">
+      <rect x="${-length/2}" y="-3" width="${length}" height="7" rx="2" fill="${strips[i%strips.length]}" stroke="#7337084d" stroke-width=".7"/>
+      <path d="M${1-length/2} -1.5h${length-3}" stroke="#ffeaaf8c" stroke-width="1.3"/></g>`
+  }
+  for(let i=0;i<95;i++){
+    const [x,y]=point(116)
+    picture+=`<circle cx="${x}" cy="${y}" r="${rand()*4}" opacity=".45" fill="#853513"/>`
+  }
+  for(let i=0;i<8;i++){
+    const angle=i*45+18
+    picture+=`<path d="M4 0H125" transform="rotate(${angle})" stroke="#793912" stroke-opacity=".75" stroke-width="2.5"/>`
+    if(seafood)picture+=`<use href="#shrimp" transform="rotate(${angle+23}) translate(${i%2?81:70} 0) rotate(${i*69}) scale(1.22)"/>`
+    else picture+=`<path d="M70-9l-20 14 20 17M89-21l-18 10" transform="rotate(${angle})" fill="none" stroke="#81401b63" stroke-width="5" stroke-linecap="round"/>`
+  }
+  for(const [x,y,a] of [[-85,-45,30],[48,-82,-15],[35,22,55],[-59,76,-55],[83,52,136]]){
+    picture+=`<use href="#chili" transform="translate(${x} ${y}) rotate(${a})"/>`
+  }
+  if(!seafood) picture+='<g fill="#49713b" stroke="#31451e"><path d="M0 2Q-45 9-49-19Q-23-34 0 2M0 2Q-10-44 15-48Q35-31 0 2M0 2Q39-30 47-4Q45 19 0 2"/></g><use href="#chili" transform="rotate(-30) scale(1.3)"/>'
+  food.innerHTML=picture
+}
+const dishes=['비빔밥','들깨밥','버섯덮밥','나물밥']
+const sizes=['적게','보통','많이']
+const fmt=n=>n.toLocaleString('ko-KR')+'원'
+const options=labels=>labels.map((label,i)=>`<option value="${i}">${label}</option>`).join('')
+const budgets=[7000,8000,9000,10000,11000,12000,13000,14000,15000]
+$('meal').innerHTML=options(dishes)
+$('size').innerHTML=options(sizes)
+$('limit').innerHTML=options(budgets.map(fmt))
+const rows=Array.from({length:4},(_,i)=>{
+  const row=document.createElement('div')
+  row.className='item'
+  row.innerHTML=`<span class="num">${i+1}</span><select aria-label="${i+1}번 개인 메뉴">${options(dishes)}</select>
+    <select aria-label="${i+1}번 먹을 양">${options(sizes)}</select><span class="price"></span>`
+  $('people').append(row)
+  row.addEventListener('change',()=>{
+    diners[i].meal=row.children[1].selectedIndex
+    diners[i].size=row.children[2].selectedIndex
+    update()
+  })
+  return row.children
+})
+const controls=['exclude','tuber','solo']
+let diners,removed,turn,summary
+function start(group){
+  diners=group??Array.from({length:4},(_,i)=>({meal:i,size:1,budget:15000,role:'both'}))
+  removed={exclude:false,tuber:false,solo:false}
+  turn=0
+  $('mode').textContent=group?'네 명 입력 완료':'4인 예시'
+  update()
+}
+controls.forEach(id=>$(id).onclick=()=>{
+  removed[id]=!removed[id]
+  if(id!=='solo')removed.solo=false
+  update()
+})
+function assign(shared){
+  const willing=task=>diners.map((_,i)=>(turn+i)%4).filter(i=>[task,'both'].includes(diners[i].role))
+  const fill=willing('water')
+  const cook=shared?willing('grill'):[]
+  const first=cook.find(n=>fill.some(m=>m!==n))??cook[0]
+  const second=fill.find(n=>n!==first)
+  const assignTo=n=>n===undefined?'미정':(n+1)+'번'
+  $('grill').textContent=shared?assignTo(first):'생략'
+  $('water').textContent=assignTo(second)
+}
+function update(){
+  $('message').textContent=''
+  const skipShrimp=removed.exclude||diners.some(d=>d.noShrimp)
+  const skipPotato=removed.tuber||diners.some(d=>d.noPotato)
+  const prices=diners.map(d=>7000+d.size*1000)
+  const share=Math.min(...diners.map((d,i)=>d.budget-prices[i]))
+  let dish='none', reason=''
+  if(removed.solo)reason='각자 고른 메뉴 값만 내요.'
+  else if(skipShrimp&&skipPotato)reason='새우와 감자를 모두 뺄 수 있는 전이 없어요.'
+  else if(!skipShrimp&&share>=4000){
+    dish='seafood'
+    reason='네 명 모두 예산 안에서 함께 먹을 수 있어요.'
+  } else if(!skipPotato&&share>=3000){
+    dish='potato'
+    reason=skipShrimp?'새우를 빼고 감자로 만든 전을 골랐어요.':'네 명의 예산에 맞춰 더 저렴한 전을 골랐어요.'
+  } else reason='각자 낼 수 있는 금액을 고려해 전을 뺐어요.'
+  const title={seafood:'해물파전',potato:'감자전',none:'개인 메뉴'}[dish]
+  const piece={seafood:4000,potato:3000,none:0}[dish]
+  const total=prices.reduce((n,p)=>n+p,0)+piece*4
+  const amounts=prices.map(p=>p+piece)
+  $('shared').innerHTML=piece?`함께 먹을 <em>${title}</em>`:'<em>개인 메뉴</em>만 먹어요'
+  $('portion').textContent=piece?`한 장 ${fmt(piece*4)} · 한 사람당 ${fmt(piece)}`:'함께 먹을 전은 0원이에요'
+  $('reason').textContent=reason
+  draw(dish)
+  controls.forEach(id=>{
+    const locked=id!=='solo'&&diners.some(d=>id==='exclude'?d.noShrimp:d.noPotato)
+    $(id).setAttribute('aria-pressed',locked||removed[id])
+    $(id).disabled=locked
+  })
+  document.querySelector('.legend').textContent=diners.some(d=>d.noShrimp||d.noPotato)?
+    '개인 입력에서 뺀 재료는 잠겨 있어요. 바꾸려면 다시 입력해 주세요.':'한 명이라도 못 먹는 재료는 함께 먹는 전에서 빼요.'
+  rows.forEach((row,i)=>{
+    row[1].selectedIndex=diners[i].meal
+    row[2].selectedIndex=diners[i].size
+    row[3].textContent=fmt(amounts[i])
+  })
+  $('split').textContent=fmt(piece*4)+' ÷ 4명'
+  $('total').textContent=fmt(total)
+  const over=amounts.some((n,i)=>n>diners[i].budget)
+  $('budgetNote').textContent=over?'개인 메뉴가 예산을 넘어요. 먹을 양을 줄여 보세요.':
+    '개인 메뉴는 보통 8,000원으로, 양에 따라 1,000원씩 달라져요.'
+  assign(piece)
+  summary=['네 사람의 주문표',piece?`${title} 한 장 ${fmt(piece*4)}`:'함께 먹을 전 없음',
+    ...diners.map((d,i)=>`${i+1}번 · ${dishes[d.meal]} (${sizes[d.size]}) · ${fmt(amounts[i])}`),
+    '총 '+fmt(total), '전 굽기 '+$('grill').textContent+' · 물 채우기 '+$('water').textContent,
+    over?'개인 메뉴 예산 조정 필요':''].join('\n').trim()
+}
+$('rotate').onclick=()=>{turn=(turn+1)%4;update()}
+$('reset').onclick=()=>start()
+$('copy').onclick=async()=>{
+  try{
+    await navigator.clipboard.writeText(summary)
+    $('message').textContent='주문표를 복사했어요.'
+  } catch {
+    $('copyText').value=summary
+    $('copyDialog').showModal()
+    $('copyText').select()
+  }
+}
+$('closeCopy').onclick=()=>$('copyDialog').close()
+let pending=[]
+function pass(){
+  const complete=pending.length===4
+  $('ballot').hidden=true
+  $('ballot').reset()
+  $('handOff').hidden=false
+  $('seals').innerHTML=rows.map((_,i)=>i<pending.length?'<span class="num sealed">✓</span>':'<span class="num">'+(i+1)+'</span>').join('')
+  $('subject').textContent=complete?'모두 입력했어요':(pending.length+1)+'번 자리에 기기를 건네주세요'
+  $('handNote').textContent=complete?'이제 함께 먹을 메뉴와 각자 낼 돈을 확인해 보세요.':'이름을 받지 않아요. 네 명이 모두 입력하면 자리별 메뉴와 금액, 역할만 보여요. 예산과 뺀 재료는 누가 골랐는지 표시하지 않아요.'
+  $('begin').textContent=complete?'네 명의 메뉴 보기':'내 조건 입력하기'
+  $('begin').focus()
+}
+$('pass').onclick=()=>{pending=[];$('inputDialog').showModal();pass()}
+$('cancel').onclick=()=>$('inputDialog').close()
+$('inputDialog').onclose=()=>{pending=[];$('ballot').reset()}
+$('begin').onclick=()=>{
+  if(pending.length===4){
+    start(pending)
+    $('inputDialog').close()
+    return
+  }
+  $('subject').textContent=(pending.length+1)+'번 자리의 선택'
+  $('handOff').hidden=true
+  $('ballot').hidden=false
+  $('size').selectedIndex=1
+  $('meal').selectedIndex=pending.length
+  $('limit').selectedIndex=5
+  $('save').textContent=pending.length===3?'입력 마치기':'저장하고 넘기기'
+  $('noShrimp').focus()
+}
+$('ballot').onsubmit=e=>{
+  e.preventDefault()
+  pending.push({meal:$('meal').selectedIndex,size:$('size').selectedIndex,
+    budget:budgets[$('limit').selectedIndex], role:$('role').value,
+    noShrimp:$('noShrimp').checked,noPotato:$('noPotato').checked})
+  pass()
+}
+start()
+</script>
+</body>
+</html>

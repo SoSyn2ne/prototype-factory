@@ -9,6 +9,55 @@ type Comparison = {
 
 export function ideaComparison(id: string, input?: number): Comparison | undefined {
   switch (id) {
+    case '2026-10-23-p001': {
+      const control = { label: '새우를 빼 달라는 사람', min: 0, max: 4, initial: 1, unit: '명' };
+      const avoid = (input ?? control.initial) > 0;
+      return {
+        control, rows: [['처음 고른 상', 48000], ['다 같이 먹을 상', avoid ? 44000 : 48000]], unit: '원',
+        headline: avoid ? '감자전으로 바꾸면 한 사람당 11,000원' : '해물파전을 나누면 한 사람당 12,000원',
+        note: '네 명이 각자 8천 원짜리 메뉴를 골랐어요. 한 명이라도 새우를 빼면 함께 먹을 해물파전 16,000원을 감자전 12,000원으로 바꿔요.',
+      };
+    }
+    case '2026-08-26-p002': {
+      const control = { label: '버린 크루아상', min: 0, max: 16, initial: 8, unit: '개' };
+      const waste = input ?? control.initial;
+      const next = 32 + Math.floor(waste / 2);
+      return {
+        control, rows: [['오늘 준비', 32 + waste], ['다음 준비', next]], unit: '개',
+        headline: '내일은 크루아상 ' + next + '개를 구워 봐요',
+        note: '오늘 판 32개에 버린 빵의 절반을 더했어요. 소수점 아래는 버려요. 내일도 비슷하게 팔린다고 가정한 예시예요.',
+      };
+    }
+    case '2026-08-24-p008': {
+      const control = { label: '경사로 바닥 길이', min: 40, max: 200, initial: 120, unit: 'mm' };
+      const run = input ?? control.initial;
+      const angle = Number((Math.atan(20 / run) * 180 / Math.PI).toFixed(1));
+      return {
+        control, rows: [['길이 60mm', 18.4], ['바꾼 경사로', angle]], unit: '°',
+        headline: '바닥을 ' + run + 'mm로 잡으면 기울기는 ' + angle + '°예요',
+        note: '높이 20mm인 문턱에 맞춘 예시예요. 바닥이 길수록 경사가 완만해져요. 실제로 넘을 수 있는지는 청소기와 바닥에 따라 달라요.',
+      };
+    }
+    case '2026-08-24-p006': {
+      const control = { label: '상추를 심을 칸', min: 0, max: 1, initial: 1, unit: '칸' };
+      const lettuce = input ?? control.initial;
+      return {
+        control, rows: [['한 주에 쓸 물', 12], ['필요한 물', 8 + lettuce * 2]], unit: 'L',
+        headline: lettuce ? '상추를 더 심어도 물이 2L 남아요' : '세 칸을 가꾸면 물이 4L 남아요',
+        note: '봄 텃밭의 당근, 래디시, 시금치에 일주일에 물 8L가 필요해요. 상추 한 칸을 더하면 2L가 더 들어요. 게임에서 정한 양이에요.',
+      };
+    }
+    case '2026-08-13-p002': {
+      const control = { label: '쿠폰 할인', min: 0, max: 10, initial: 8, unit: '천 원' };
+      const price = 54000 - (input ?? control.initial) * 1000;
+      const gap = price - 48000;
+      return {
+        control, rows: [['지난 최저가', 48000], ['결제 금액', price]], unit: '원',
+        headline: gap === 0 ? '지난 최저가와 같아요' :
+          '지난 최저가보다 ' + Math.abs(gap).toLocaleString('ko-KR') + '원 더 ' + (gap > 0 ? '비싸요' : '싸요'),
+        note: '헤드폰 49,000원에 배송비 3,000원과 추가 옵션 2,000원을 더한 뒤 쿠폰을 적용해요. 지난 최저가는 직접 적은 예시 가격이에요.',
+      };
+    }
     case '2026-12-24-p001': {
       const control = { label: '밤 산책에 투표', min: 0, max: 6, initial: 4, unit: '표' };
       const votes = input ?? control.initial;

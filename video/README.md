@@ -13,6 +13,8 @@ node video/produce.mjs --check 2026-07-31-p006
 
 여러 ID는 공백으로 나열한다. 하루 8편은 `node video/produce.mjs --date YYYY-MM-DD`로 만들고 `node video/produce.mjs --check --date YYYY-MM-DD`로 모두 재검사한다. 명령은 저장소 루트에서 Node.js 22, 기존 Playwright와 Chrome, FFmpeg, ffprobe로 실행한다. [브라우저에서 확인할 항목](../docs/HARNESS.md#demo-video)도 함께 검수한다.
 
+촬영할 때 조작부나 숫자가 지나치게 크게 보이면 `ramp.json`처럼 `camera.inputMax`와 `camera.resultMax`로 최대 확대 배율을 줄인다. 조작으로 바뀌는 그림과 결과를 함께 보여 줄 때 유용하다.
+
 ## 영상과 상세 페이지 함께 검수하기
 
 1. 처음 게시할 때 작성한 `site/lib/idea-captions.json`의 쉬운 한국어 제목, 한 줄 설명, 세 단계 그림을 실제 조작과 맞춘다. 메인과 상세는 같은 문구를 쓴다.

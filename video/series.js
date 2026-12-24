@@ -49,7 +49,7 @@ async function studio(config, shots) {
       c.fill(new Path2D('M0 -1 Q.1 -.08 .8 0 Q.1 .08 0 1 Q-.1 .08 -.8 0 Q-.1 -.08 0 -1'))
     })
   }
-  const dark=['gpu','planet','thermal','queue','radar','captions','booth'].includes(art)
+  const dark=['gpu','planet','thermal','queue','radar','captions','booth','ramp'].includes(art)
   function background(t,center=1390) {
     c.fillStyle=paper; c.fillRect(0,0,W,H)
     const aura=c.createRadialGradient(center,480,55,center,480,790)
@@ -138,8 +138,8 @@ async function studio(config, shots) {
     const onResult=progress(t,hit+.06,hit+.79)
     const center=(b,k)=>k==='x'?b.x+b.width/2:b.y+b.height/2
     const follow=k=>mix(mix(center(input,k),center(button,k),onButton),center(target,k),onResult)
-    const zoom=mix(W/w,mix(Math.min(art==='peel'?2:3.45,1480/Math.max(input.width,button.width)),
-      Math.min(4.5,1510/target.width,878/target.height),onResult),onInput)
+    const zoom=mix(W/w,mix(Math.min(config.camera?.inputMax ?? (art==='peel'?2:3.45),1480/Math.max(input.width,button.width)),
+      Math.min(config.camera?.resultMax ?? 4.5,1510/target.width,878/target.height),onResult),onInput)
     const offset=art==='margin'?105*onInput*(1-onButton):0
     const focusY=art==='thermal'?790:art==='guestbook'?575:452
     const tx=Math.max(W-w*zoom,Math.min(0,W/2-(follow('x')-offset)*zoom))

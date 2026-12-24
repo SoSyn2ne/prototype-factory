@@ -5,6 +5,23 @@ import { ideaComparison } from '../lib/idea-comparisons.ts';
 const example = (slot, input) => ideaComparison('2026-12-24-p00' + slot, input);
 const values = (slot, input) => example(slot, input).rows.map(([, value]) => value);
 
+test('the first five older ideas reproduce the filmed examples on the gallery and detail charts', () => {
+  for (const [id, before, oldRows, newRows] of [
+    ['2026-10-23-p001', 0, [48000, 48000], [48000, 44000]],
+    ['2026-08-26-p002', 0, [32, 32], [40, 36]],
+    ['2026-08-24-p008', 60, [18.4, 18.4], [18.4, 9.5]],
+    ['2026-08-24-p006', 0, [12, 8], [12, 10]],
+    ['2026-08-13-p002', 0, [48000, 54000], [48000, 46000]],
+  ]) {
+    const rows = value => ideaComparison(id, value).rows.map(([, n]) => n);
+    assert.deepEqual(rows(before), oldRows);
+    assert.deepEqual(rows(), newRows);
+    assert.deepEqual(rows(ideaComparison(id).control.initial), newRows);
+  }
+  assert.match(ideaComparison('2026-08-26-p002', 7).headline, /35개/);
+  assert.match(ideaComparison('2026-08-13-p002', 6).headline, /같아요/);
+});
+
 test('all eight cards start at the same values as their sliders', () => {
   const expected = [[4, 2], [8, 12], [20, 18], [1, 2], [100, 80], [27, 22], [18, 16], [8, 4]];
   expected.forEach((row, index) => {

@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>로봇청소기 문턱 경사로 설계</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #0d192b;
+  --panel: #14243a;
+  --control: #0d1b2d;
+  --edge: #30435c;
+  --text: #f2f7ff;
+  --muted: #b0c2d9;
+  --accent: #65edda;
+  --warm: #ffb36c;
+  --grid: #819bbc12;
+}
+* { box-sizing: border-box }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.5 "Pretendard", "Malgun Gothic", sans-serif;
+  letter-spacing: -.032em;
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all;
+}
+button, input { font: inherit; color: inherit; letter-spacing: inherit }
+button, summary { cursor: pointer }
+button { border: 0; background: transparent; padding: 0 }
+button:disabled { cursor: default; opacity: .4 }
+:focus-visible { outline: 3px solid var(--warm); outline-offset: 4px }
+main { width: min(1220px, 100%); margin: auto; padding: 0 30px 28px }
+header, .bar, .line, .buttons, .drawing-top { display: flex; align-items: center; justify-content: space-between; gap: 10px }
+header { min-height: 88px }
+h1, h2, p { margin: 0 }
+h1, .reset, .download, .print { display: flex; align-items: center; gap: 10px }
+h1 { font-size: clamp(20px, 2.2vw, 27px); letter-spacing: -.05em; line-height: 1.26 }
+h1 svg { width: 39px; color: var(--accent); flex-shrink: 0 }
+.reset { padding: 9px 2px; color: var(--muted); font-size: 14px; gap: 6px; font-weight: 600; flex-shrink: 0 }
+.reset:hover { color: var(--text) }
+.reset svg, .buttons svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
+.layout { display: grid; grid-template-columns: minmax(0, 1.85fr) minmax(334px, 1fr); gap: clamp(18px, 2.2vw, 34px); border-top: 1px solid var(--edge) }
+.drawing { min-width: 0; display: flex; flex-direction: column }
+.model {
+  position: relative; flex-grow: 1; display: grid; align-content: center;
+  background-image: linear-gradient(to right,var(--grid) 1px,transparent 1px),linear-gradient(var(--grid) 1px,transparent 1px);
+  background-size: 26px 26px;
+  background-position: center;
+}
+.drawing-top { position: absolute; inset: 22px 0 auto; color: var(--muted); font-size: 13px; font-weight: 600 }
+.drawing-top b { color: var(--accent); font-size: 15px; display: flex; align-items: center; gap: 7px }
+.drawing-top b::before { content: ""; width: 8px; height: 8px; display: inline-block; background: currentColor; border-radius: 50% }
+svg { display: block }
+#model { width: 100%; overflow: visible; margin-top: 30px }
+svg text { font-family: "Malgun Gothic", sans-serif; letter-spacing: -.035em; fill: var(--muted); font-weight: 600 }
+.dim text { fill: var(--text); font-size: 21px; text-anchor: middle; stroke: var(--bg); stroke-width: 9px; paint-order: stroke; stroke-linejoin: round }
+.dim line { stroke: #9dbdd4; stroke-width: 1.5 }
+.dim .hot { fill: var(--accent) }
+#robot { filter: drop-shadow(2px 9px 9px #0005) }
+.profile { display: flex; align-items: center; border-top: 1px solid var(--edge); gap: 12px; padding: 18px 0 10px }
+#result { white-space: nowrap; flex: 0 0 26%; padding: 0 8px; font-size: 16px; font-weight: 600 }
+#angle { display: block; color: var(--accent); font-size: clamp(40px, 5.2vw, 68px); line-height: 1.12; letter-spacing: -.05em }
+#profile { width: 70%; flex: 1; min-width: 0; max-height: 140px }
+#profile text { font-size: 17px }
+.tools { padding: 23px 0 0 }
+h2 { font-size: 18px; line-height: 1.3 }
+.tools h2 { font-size: 20px }
+.bar span { color: var(--muted); font-size: 13px }
+.inputs { display: grid; gap: 10px; margin-top: 18px }
+.line label, .line strong { font-size: 17px; font-weight: 700 }
+.entry { display: flex; align-items: center; gap: 4px; padding: 0 12px 0 0; background: var(--control); border: 1px solid var(--edge); border-radius: 9px; color: var(--muted); font-size: 14px }
+.entry:focus-within { border-color: var(--accent) }
+.entry:has(:invalid) { border-color: var(--warm) }
+.entry input { width: 68px; text-align: right; font-size: 20px; font-weight: 700; color: var(--text); border: 0; background: transparent; padding: 5px 3px; appearance: textfield }
+input::-webkit-inner-spin-button, input::-webkit-outer-spin-button { appearance: none }
+input[type=range] {
+  width: 100%; height: 38px; margin: 0; appearance: none; cursor: pointer; display: block;
+  background: linear-gradient(to right, var(--accent) var(--fill), var(--edge) var(--fill)) left center / 100% 5px no-repeat;
+  accent-color: var(--accent);
+}
+input[type=range]::-webkit-slider-thumb { appearance: none; width: 19px; height: 19px; border: 3px solid var(--accent); background: var(--bg); border-radius: 50% }
+input[type=range]:focus-visible { outline-width: 2px; outline-offset: -2px; border-radius: 7px }
+input[type=range]:hover::-webkit-slider-thumb { background: var(--accent) }
+input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border: 3px solid var(--accent); background: var(--bg); border-radius: 50% }
+.hint, .notice, #status, .measure p { font-size: 13px; color: var(--muted); line-height: 1.55 }
+.hint { margin-top: -3px }
+.note { margin-top: 17px; padding: 13px 16px; border-radius: 10px; background: var(--panel); font-size: 14px }
+.note b { color: var(--warm); font-size: 14px; margin-right: 6px }
+#status { margin-top: 5px; color: var(--accent) }
+#status:empty { display: none }
+#status.error { color: var(--warm) }
+.buttons { margin-top: 16px; gap: 8px }
+.buttons button { min-height: 50px; font-weight: 700; border-radius: 10px; justify-content: center; gap: 7px }
+.download { color: var(--bg); background: var(--accent); flex: 1 }
+.print { border: 1px solid var(--edge); background: var(--panel); min-width: 86px; padding: 0 14px }
+.buttons button:hover { filter: brightness(1.1) }
+.notice { padding-top: 10px }
+details { border-top: 1px solid var(--edge); margin-top: 18px; padding: 16px 0 0 }
+summary { font-weight: 600; width: fit-content; font-size: 15px; line-height: 1.6 }
+summary::marker { color: var(--accent) }
+.measure { display: grid; grid-template-columns: 1fr 1fr 1fr 1.6fr; gap: 12px; align-items: start; margin-top: 12px }
+.measure label { display: grid; gap: 5px; justify-items: start; font-weight: 600 }
+.measure .entry input { font-size: 17px }
+#clearance { color: var(--warm); font-size: 15px; font-weight: 700; margin-bottom: 3px }
+@media (max-width: 980px) {
+  main { padding-inline: 20px }
+  .layout { grid-template-columns: minmax(0,1fr) 306px; gap: 18px }
+  .buttons { font-size: 14px }
+  #result { padding: 0 }
+  #profile text { font-size: 21px }
+  .measure { grid-template-columns: 1fr 1fr 1fr }
+  .measure div { grid-column: 1 / -1 }
+}
+@media (max-width: 760px) {
+  main { max-width: 610px; padding-inline: 16px }
+  header { min-height: 70px; padding-block: 12px }
+  h1 { font-size: 18px; gap: 6px }
+  h1 svg { width: 28px }
+  .reset { font-size: 12px }
+  .layout { display: block }
+  .drawing { border-bottom: 1px solid var(--edge) }
+  .drawing-top { top: 12px; font-size: 11px }
+  .drawing-top b { font-size: 12px }
+  #model { margin: 29px auto 0; width: min(100%,480px) }
+  .dim text { font-size: 25px }
+  .profile { padding: 12px 0; gap: 4px }
+  #result { font-size: 14px; padding-left: 1px }
+  #angle { font-size: 36px }
+  #profile { max-height: 95px }
+  #profile text { font-size: 22px }
+  .tools { padding-top: 17px }
+  .tools h2 { font-size: 17px }
+  .inputs { margin-top: 14px; gap: 10px }
+  .line label { font-size: 15px }
+  .entry input { font-size: 17px; width: 60px }
+  .hint, .bar span { font-size: 12px }
+  .measure { grid-template-columns: repeat(2,1fr) }
+}
+@media print {
+  :root { color-scheme: light; --text: #152134; --bg: white; --accent: #106e68; --muted: #39495c; --warm: #94521c; --edge: #8492a3; --panel: white }
+  body { print-color-adjust: exact }
+  header { min-height: 50px }
+  .layout { display: block }
+  .drawing { max-width: 630px; margin: auto }
+  .buttons, details, .reset, input[type=range], #status, .hint { display: none }
+  .tools { padding-top: 10px }
+  .inputs { display: flex; gap: 16px; justify-content: space-between; flex-wrap: wrap }
+  .line { display: block }
+  .entry { border: 0; background: none }
+  .entry input { text-align: left; width: 45px }
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>
+      <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 26 24 10l13 6v11L16 33zM3 26l13 6 21-16M16 33l21-6"/>
+        <path d="m13 19 13 6m-8-10 13 6" opacity=".5"/>
+      </svg>
+      로봇청소기 문턱 경사로
+    </h1>
+    <button class="reset" id="reset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v6h6M4 11a8 8 0 1 1 1.3 6"/></svg>초기화</button>
+  </header>
+  <div class="layout">
+    <section class="drawing" aria-label="경사로 미리보기">
+      <div class="model">
+        <div class="drawing-top"><b>입체 도면</b><span>청소기는 크기와 무관한 예시예요</span></div>
+        <svg id="model" viewBox="0 0 740 395" role="img" aria-label="문턱 앞에 놓은 경사로와 청소기">
+          <defs>
+            <linearGradient id="deck" x1="0" x2=".4" y1=".1" y2="1">
+              <stop stop-color="#b6fff3"/><stop offset=".56" stop-color="#65edda"/><stop offset="1" stop-color="#31b9b2"/>
+            </linearGradient>
+            <linearGradient id="step" x1="0" x2=".93" y1="0" y2=".33">
+              <stop stop-color="#f7d5a3"/><stop offset=".56" stop-color="#eeb478"/><stop offset="1" stop-color="#c98853"/>
+            </linearGradient>
+            <linearGradient id="shell">
+              <stop stop-color="#9daeC3"/><stop offset=".25" stop-color="#f8fcff"/><stop offset=".69" stop-color="#95a7c2"/><stop offset="1" stop-color="#5a728e"/>
+            </linearGradient>
+            <linearGradient id="cap" x1=".15" y1=".14" x2=".8" y2=".8">
+              <stop stop-color="#ffffff"/><stop offset="1" stop-color="#c9d8e9"/>
+            </linearGradient>
+            <marker id="tip" markerWidth="7" markerHeight="7" refX="4" refY="3.5" orient="auto-start-reverse">
+              <path d="M0 0 7 3.5 0 7 2 3.5z" fill="#9dbdd4"/>
+            </marker>
+          </defs>
+          <g id="wedge"></g>
+          <g id="robot">
+            <ellipse cx="0" cy="14" rx="117" ry="60" fill="#010815" opacity=".5"/>
+            <g transform="translate(69 5)" stroke="#a2aec5" stroke-width="3" stroke-linecap="round">
+              <path d="M0 0Q25 21 72 17M0 0q48 -6 60 -29M0 0q-5 23 17 40"/>
+              <path d="M53 16l17 -4m-17 8 17 1M52 -17l11 -10m-7 13 14 -11M9 28l5 14m-1 -16 10 13" stroke-width="1.7"/>
+            </g>
+            <ellipse cy="2" rx="113" ry="56" fill="#061020"/>
+            <path d="M-120 -47a120 58 0 0 0 240 0v40a120 58 0 0 1-240 0z" fill="url(#shell)"/>
+            <path d="M-119 -37a120 58 0 0 0 230 12v23a120 58 0 0 1-230 -10z" fill="#17243a"/>
+            <path d="M-109 -22q20 17 53 22l-1 10q-33 -7 -52 -21zM70 1l23 -10v9L70 10z" fill="#071021"/>
+            <path d="M76 3l10 -4" fill="none" stroke="#76fff0" stroke-width="3" stroke-linecap="round"/>
+            <ellipse cy="-48" rx="120" ry="58" fill="url(#cap)" stroke="#e7f0f8" stroke-width="2"/>
+            <ellipse cy="-48" rx="110" ry="52" fill="none" stroke="#acbcd1" stroke-width="1.5"/>
+            <path d="M-11 -99q77 13 94 85" fill="none" stroke="#a2b3c8" stroke-width="1.5"/>
+            <ellipse cx="-23" cy="-48" rx="41" ry="20" fill="#304359" opacity=".25"/>
+            <path d="M-60 -64a38 18 0 0 0 76 0v11a38 18 0 0 1-76 0z" fill="#2b4058"/>
+            <ellipse cx="-22" cy="-64" rx="38" ry="18" fill="#f6f9ff"/>
+            <ellipse cx="-22" cy="-64" rx="29" ry="13" fill="#d7e2ef" stroke="#bdcada"/>
+            <g transform="translate(46 -69) rotate(27)">
+              <rect x="-19" y="-7" width="38" height="14" rx="7" fill="#465c78"/>
+              <circle cx="-8" r="3.8" fill="none" stroke="#65edda" stroke-width="1.6"/>
+              <path d="M6 3v-5l3 -2 4 2v5z" fill="#cbd9ed"/>
+            </g>
+          </g>
+          <g id="dimensions" class="dim"></g>
+        </svg>
+      </div>
+      <div class="profile">
+        <div id="result" aria-live="polite">경사각<strong id="angle"></strong></div>
+        <svg id="profile" viewBox="0 0 450 146" role="img" aria-label="경사로 옆면과 기울기"></svg>
+      </div>
+    </section>
+    <section class="tools">
+      <div class="bar"><h2>치수 맞추기</h2><span>단위 mm</span></div>
+      <div class="inputs">
+        <div>
+          <div class="line">
+            <label for="height">문턱 높이</label>
+            <span class="entry"><input aria-label="문턱 높이 입력" type="number" id="heightValue" min="5" max="60" step="1" value="20" required>mm</span>
+          </div>
+          <input type="range" id="height" min="5" max="60" value="20">
+          <p class="hint">바닥에서 문턱 윗면까지 재세요.</p>
+        </div>
+        <div>
+          <div class="line">
+            <label for="run">경사로 길이</label>
+            <span class="entry"><input aria-label="경사로 길이 입력" type="number" id="runValue" min="30" max="300" step="1" value="60" required>mm</span>
+          </div>
+          <input type="range" id="run" min="30" max="300" value="60">
+          <p class="hint">바닥을 따라 더 길게 놓으면 경사가 완만해져요.</p>
+        </div>
+        <div>
+          <div class="line">
+            <label for="width">경사로 폭</label>
+            <span class="entry"><input aria-label="경사로 폭 입력" type="number" id="widthValue" min="60" max="500" step="1" value="180" required>mm</span>
+          </div>
+          <input type="range" id="width" min="60" max="500" value="180">
+          <p class="hint">양쪽 바퀴가 모두 올라설 수 있는 폭을 재세요.</p>
+        </div>
+      </div>
+      <p class="note"><b>출력할 모양</b> 민트색 경사로 한 조각만 저장해요. 주황색은 집에 있는 문턱이에요.</p>
+      <p id="status" role="status"></p>
+      <div class="buttons">
+        <button class="download" id="save"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>3D 출력 파일 받기</button>
+        <button class="print" id="print"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM17 11h1"/></svg>인쇄</button>
+      </div>
+      <p class="notice">시험 제작용 STL 파일이에요. 실제로 문턱을 넘을 수 있는지는 청소기와 바닥에 따라 달라요.</p>
+    </section>
+  </div>
+  <details id="fit">
+    <summary>내 청소기의 바퀴 간격과 앞쪽 여유 확인하기</summary>
+    <div class="measure">
+      <label>바퀴 바깥 사이 폭<span class="entry"><input id="track" type="number" min="1" max="800" required value="160">mm</span></label>
+      <label>바퀴 축부터 앞끝까지<span class="entry"><input id="nose" type="number" min="1" max="500" required value="45">mm</span></label>
+      <label>앞끝과 바닥 사이 높이<span class="entry"><input id="gap" type="number" min="1" max="100" required value="12">mm</span></label>
+      <div><p id="clearance" aria-live="polite"></p><p>바퀴 축이 경사로 시작점에 있을 때 앞끝과 경사로의 높이를 비교해요. 처음 값은 예시이고 바퀴의 움직임은 생략했어요.</p></div>
+    </div>
+  </details>
+</main>
+<script>
+const el = id => document.getElementById(id);
+const ids = ['height', 'run', 'width'];
+const values = () => ids.map(id => Number(el(id).value));
+const decimal = value => Number(value.toFixed(1)).toString();
+
+function draw(h, run, width) {
+  const angle = Math.atan(h / run);
+  const degrees = (angle * 180 / Math.PI).toFixed(1) + '°';
+  el('angle').textContent = degrees;
+  const k = Math.min(376 / (run + width * .78), 215 / (.4 * run + .38 * width + h * 1.08));
+  const length = run * k, span = width * k * .78, rise = h * k * 1.08;
+  const left = 418 - (length + span) / 2;
+  const base = 194 + (.4 * length + rise - .49 * span) / 2;
+  const point = (x, y, z) => [left + x + y, base - .4 * x + .49 * y - z];
+  const A = point(0, 0, 0), B = point(0, span, 0), C = point(length, span, 0);
+  const D = point(length, 0, rise), E = point(length, span, rise);
+  const F = point(length + 67, 0, rise), G = point(length + 67, span, rise), J = point(length + 67, span, 0);
+  const polygon = (color, points) => '<polygon points="' + points.join(' ') + '" fill="' + color + '"/>';
+  const line = (a, b, attrs = '') => '<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '" ' + attrs + '/>';
+  const label = (x, y, s, style = '') => '<text x="' + x + '" y="' + y + '" class="' + style + '">' + s + '</text>';
+  const arrow = (a, b) => line(a, b, 'marker-start="url(#tip)" marker-end="url(#tip)"');
+  let deck = polygon('#04121f',[A,B,C,J,F]) + polygon('url(#step)', [D,E,G,F]) + polygon('#995c36',[E,G,J,C]);
+  for (let i = 1; i < 8; i++) {
+    const pos = span * i / 8;
+    deck += line(point(length, pos, rise),point(length + 67, pos, rise),'stroke="#835639" stroke-width="1.5" opacity=".25"');
+  }
+  deck += polygon('#147d83',[B,C,E]) + polygon('url(#deck)',[A,B,E,D]);
+  for (let i = 1; i < 10; i++) {
+    const p = i / 10;
+    deck += line(point(length * p, 0, rise * p), point(length * p, span, rise * p),'stroke="#effffd" opacity=".53" stroke-width="1.6"');
+  }
+  deck += '<polyline points="' + [A,B,E,D,A].join(' ') + '" fill="none" stroke="#a8f9ed" stroke-width="2"/>';
+  el('wedge').innerHTML = deck;
+  el('robot').setAttribute('transform', 'translate(' + (left - 127) + ' ' + Math.min(base + 65, 324) + ') scale(.765)');
+  const offset = ([x,y], dx, dy) => [x+dx,y+dy];
+  const low = offset(B, 0, 44), high = offset(C, 0, 44);
+  const v1 = offset(G, 27, 0), v2 = offset(J, 27, 0);
+  el('dimensions').innerHTML =
+    line(B, offset(low,0,7)) + line(C, offset(high,0,7)) + arrow(low, high) +
+    label((low[0]+high[0])/2,(low[1]+high[1])/2+24,'길이 ' + run,'hot') +
+    line(G,offset(v1,8,0)) + line(J,offset(v2,8,0)) + line(v1,v2) +
+    label(v1[0]-15, v1[1]-18, '높이 ' + h) +
+    line(A,offset(A,-16,46)) + arrow(offset(A,-14,43),offset(B,-14,43)) +
+    label((A[0]+B[0])/2-16,(A[1]+B[1])/2+72,'폭 ' + width);
+  el('model').setAttribute('aria-label','경사로 높이 ' + h + ', 길이 ' + run + ', 폭 ' + width + '밀리미터');
+  // Side elevation is uniform in both axes. The sloping face has length hypot(h,run).
+  const scale = Math.min(325 / run, 70 / h);
+  const x = 30, y = 104, end = x + scale * run, top = y - h * scale;
+  const r = Math.min(44, (end-x) * .65);
+  el('profile').innerHTML =
+    line([12,y+1],[436,y+1],'stroke="#829ab7" stroke-width="2"') +
+    polygon('#64e9d940',[[x,y],[end,y],[end,top]]) +
+    polygon('#ffb36c80',[[end,y],[425,y],[425,top],[end,top]]) +
+    line([x,y],[end,top],'stroke="#65edda" stroke-width="3"') +
+    line([end,top],[425,top],'stroke="#ffb36c" stroke-width="3"') +
+    '<path d="M' + (x+r) + ' ' + y + ' A' + r + ' ' + r + ' 0 0 0 ' + (x+r*Math.cos(angle)) + ' ' + (y-r*Math.sin(angle)) + '" stroke="#65edda" stroke-width="2" fill="none"/>' +
+    label(14,23,'옆면') + label(274,23,'빗면 ' + decimal(Math.hypot(h,run)) + 'mm') +
+    label(14,134,'바닥 길이 ' + run + 'mm') + label(274,134,'높이 ' + h + 'mm');
+}
+
+function fitCheck() {
+  const [h, run, width] = values();
+  const fields = ['track','nose','gap'].map(el);
+  if (!fields.every(input => input.validity.valid)) {
+    el('clearance').textContent = '청소기 치수를 양의 정수로 입력해 주세요.';
+    return;
+  }
+  const [track, nose, gap] = fields.map(input => input.valueAsNumber);
+  const spare = width - track;
+  const clear = gap - h * Math.min(1, nose / run);
+  el('clearance').textContent = '폭 ' + decimal(Math.abs(spare)) + 'mm ' + (spare < 0 ? '부족' : '여유') +
+    ' · 앞끝 ' + decimal(Math.abs(clear)) + 'mm ' + (clear < 0 ? '부족' : '여유');
+}
+
+function change() {
+  const bad = ids.map(id => el(id+'Value')).find(input => !input.validity.valid);
+  el('print').disabled = el('save').disabled = Boolean(bad);
+  el('status').classList.toggle('error',Boolean(bad));
+  if (bad) {
+    el('status').textContent = bad.getAttribute('aria-label') + ' 범위는 ' + bad.min + '~' + bad.max + 'mm예요. 정수로 입력해 주세요.';
+    el('angle').textContent = '—';
+    el('clearance').textContent = '경사로 치수를 확인해 주세요.';
+    return;
+  }
+  el('status').textContent = '';
+  draw(...values());
+  fitCheck();
+}
+for (const id of ids) {
+  const range = el(id), box = el(id+'Value');
+  const paint = () => range.style.setProperty('--fill', (range.valueAsNumber - range.min) / (range.max - range.min) * 100 + '%');
+  range.oninput = () => { box.value = range.value; paint(); change() };
+  box.oninput = () => { if (box.validity.valid) range.value = box.value; paint(); change() };
+  paint();
+}
+for (const id of ['track','nose','gap']) el(id).oninput = change;
+el('reset').onclick = () => {
+  document.querySelectorAll('input').forEach(input => { input.value = input.defaultValue });
+  ids.forEach(id => el(id).oninput());
+  el('status').textContent = '처음 예시로 돌아왔어요.';
+};
+el('print').onclick = () => window.print();
+
+function makeSTL(h, run, width) {
+  // Six vertices, two end caps and three rectangular faces. Normals point outward.
+  const points = [[0,0,0],[run,0,0],[run,width,0],[0,width,0],[run,0,h],[run,width,h]];
+  const faces = [[0,2,1],[0,3,2],[0,1,4],[3,5,2],[1,2,5],[1,5,4],[0,4,5],[0,5,3]];
+  let stl = 'solid ramp_mm\n';
+  for (const face of faces) {
+    const [a,b,c] = face.map(i => points[i]);
+    const v = b.map((n,i) => n - a[i]), u = c.map((n,i) => n - a[i]);
+    const normal = [v[1]*u[2]-v[2]*u[1],v[2]*u[0]-v[0]*u[2],v[0]*u[1]-v[1]*u[0]];
+    const unit = normal.map(n => n / Math.hypot(...normal));
+    stl += '  facet normal ' + unit.join(' ') + '\n    outer loop\n';
+    for (const i of face) stl += '      vertex ' + points[i].join(' ') + '\n';
+    stl += '    endloop\n  endfacet\n';
+  }
+  return stl + 'endsolid ramp_mm\n';
+}
+el('save').onclick = () => {
+  const [h,run,width] = values();
+  const link = document.createElement('a');
+  link.download = 'ramp-' + run + 'x' + width + 'x' + h + 'mm.stl';
+  link.href = URL.createObjectURL(new Blob([makeSTL(h,run,width)],{type:'model/stl'}));
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href),10000);
+  el('status').textContent = '길이 ' + run + ' × 폭 ' + width + ' × 높이 ' + h + 'mm 도면을 만들었어요.';
+};
+change();
+</script>
+</body>
+</html>

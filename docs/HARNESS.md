@@ -80,6 +80,16 @@ node scripts/verify-idea-pages.mjs http://127.0.0.1:3100 YYYY-MM-DD-p001
 node scripts/verify-demo-release.mjs --base http://127.0.0.1:3100 --date YYYY-MM-DD
 ```
 
+## 기존 아이디어 제작
+
+한국 시간 오전 8시에는 기존 아이디어 중 데모가 없는 항목을 최대 5개 구현하고 촬영한다. 오전 9시의 기존 데모 영상 보강과 오전 10시의 신규 아이디어 8개는 서로 다른 작업이다. 실행 시간을 바꾸더라도 세 대상 목록과 작업 기록을 섞지 않는다.
+
+1. 최신 `origin/main`과 작업 폴더, 운영 사이트를 확인한 다음 저장소 루트에서 `node scripts/idea-backfill.mjs`를 실행한다. 기준 커밋 `4e2bff3`에서 데모와 영상이 없던 기존 ID만 대상이다. 전용 도구나 다른 폴더에 이미 실행 가능한 화면이 있으면 제외한다. 기존 배정이 표시될 때는 새로 고르지 않는다.
+2. 일상에서 자주 생기는 문제, 직접 쓸 수 있는 결과, 구현 가능성, 조작 전후 차이와 주제 다양성을 기준으로 우선순위를 정한다. `node scripts/idea-backfill.mjs --claim` 뒤에 선택한 ID를 공백으로 나열한다. 당일 파일이 있으면 두 번째 배정은 실패한다. 남은 수가 5개보다 작으면 그 수만큼만 진행한다.
+3. `.omx/state/pf-idea-backfill/YYYY-MM-DD.json`의 날짜와 ID를 유지한다. 같은 작업이 실행 중이면 건드리지 않는다. 중단된 배정은 해당 ID의 빠진 부분만 마치고 그날 새로 배정하지 않는다. 이미 푸시했다면 운영 확인만 이어간다. 전날 작업을 오늘 마쳤다면 오늘 파일에도 같은 ID와 원래 날짜를 남겨 당일 한도를 지킨다.
+4. 기존 ID의 기획과 원본을 보존한다. 직접 동작하는 데모와 `demo` 상태, 쉬운 한글 소개, 세 단계 그림, 비교 그래프와 AI 제작 문구를 맞추고 위 영상 제작 절차를 따른다. `node video/produce.mjs`와 `node video/produce.mjs --check`에 배정한 ID만 넘긴다. 이 작업에서는 `--date`를 쓰지 않는다.
+5. 빌드·테스트 후 `node scripts/verify-idea-pages.mjs 사이트주소`와 `node scripts/verify-demo-release.mjs --base 사이트주소 --screenshots` 뒤에 같은 ID들을 나열한다. 로컬에서 통과한 파일만 게시하고 운영 주소에서 두 검사를 반복한다. 결과에 따라 배정 파일의 상태를 갱신한다. 전체 통과 시에만 `status`를 `verified`로 바꾸고 커밋, 검증 시각, 확인한 개수와 링크를 기록한다.
+
 ## /pf sti hard gate
 - `build 성공`만으로 review pass 처리하면 안 된다.
 - 오늘 배치의 각 `p001~p008`에 대해 아래를 전부 확인해야 한다.

@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>작은 식당 다음 준비량 계산기</title>
+<style>
+*{box-sizing:border-box}
+:root{
+  --butter:#fff4cc;--ink:#342214;--accent:#a7490d;--amber:#ffd47b;--paper:#fffdf7;
+  --tray:#442b1a;--line:#e5d9c1;--muted:#755e49;--white:#fff;--error:#b32103;
+  --grid:rgba(177,120,25,.055);--rule:rgba(105,65,20,.28);
+  --shadow:0 3px 0 rgba(63,35,2,.05)
+}
+body{margin:0;background:var(--butter);background-image:linear-gradient(var(--grid) 1px, transparent 1px),linear-gradient(90deg,var(--grid) 1px, transparent 1px);background-size:26px 26px;font:15px/1.5 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--ink);letter-spacing:-.035em;word-break:keep-all;font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;letter-spacing:inherit;color:inherit}
+button,select{cursor:pointer}
+input[type=number]{appearance:textfield;-moz-appearance:textfield}
+input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{appearance:none;margin:0}
+button{display:inline-flex;align-items:center;justify-content:center;padding:0;background:transparent;border:none;font-weight:700;gap:7px}
+input:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+button:disabled{opacity:.35;cursor:default}
+button:hover:not(:disabled){color:var(--accent)}
+button:active:not(:disabled){translate:0 1px}
+svg{display:block;flex:none}
+.icon{width:19px;height:19px;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;fill:none;stroke-width:1.8}
+[hidden]{display:none!important}
+h1,h2,p{margin:0}
+h1,h2,strong{letter-spacing:-.05em}
+h1{font-size:clamp(22px,2.15vw,30px);line-height:1.26}
+h2{font-size:20px}
+main{max-width:1172px;width:94%;margin:clamp(18px,4vh,46px) auto}
+header,.row,.tools,.mast,.context,.total,.compare,.legend,.for-print>div{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{margin:0 1px 20px}
+.mast{gap:14px;justify-content:flex-start}
+.brand{width:59px;height:59px}
+.mast p{font-size:14px;color:var(--muted);margin-top:4px}
+.tools{gap:22px;font-size:14px}
+.primary{background:var(--ink);color:var(--white);min-height:46px;padding:0 20px;border-radius:11px}
+.primary:hover:not(:disabled){background:var(--accent);color:var(--white)}
+.workspace{display:grid;grid-template-columns:1.13fr 1fr;gap:20px;align-items:start}
+.panel{background:var(--paper);box-shadow:var(--shadow);border:1px solid var(--line);border-radius:20px;min-width:0}
+.book{padding:20px 22px 0}
+.context{margin-bottom:15px}
+select{min-height:36px;padding:3px 8px;font-weight:700;font-size:14px;border-radius:9px;background:var(--paper);border:1px solid var(--line)}
+.entry{display:grid;grid-template-columns:minmax(124px,1fr) 23% 23% 14%;align-items:center;gap:8px;position:relative}
+.columns{font-size:13px;font-weight:bold;color:var(--muted);padding:0 0 9px;border-bottom:2px solid var(--ink)}
+.columns span:not(:first-child){text-align:center}
+.columns span:first-child{padding-left:8px}
+.line{min-height:62px;border-bottom:1px solid var(--line);isolation:isolate}
+.line.active:before{content:"";position:absolute;inset:1px -9px;background:var(--butter);border-radius:10px;z-index:-1}
+.pick{justify-content:flex-start;font-size:16px;min-height:49px;text-align:left}
+.pic{width:48px;height:42px}
+.active .pick,.active .estimate{color:var(--accent)}
+.estimate{font-size:17px;text-align:center}
+.adjusted{display:block;font-size:11px;color:var(--muted)}
+.step{display:flex;align-items:center;border:1px solid var(--line);background:var(--white);border-radius:11px;min-width:0}
+.step button{font:500 22px/1 Arial,sans-serif;flex:1;min-width:27px;min-height:39px}
+.step button:hover:not(:disabled){background:var(--butter);border-radius:9px}
+.step input{height:35px;min-width:0;width:3ch;flex:1.04;padding:0;text-align:center;font-size:17px;font-weight:800;background:transparent;border:none}
+.step input:invalid{color:var(--error);outline:2px solid var(--error);border-radius:6px}
+.total{padding:16px 2px;font-size:14px}
+.total b{font-size:16px;margin-left:2px}
+.total .lost{color:var(--accent)}
+.footnote{border-top:1px dashed var(--rule);padding:13px 2px 15px;color:var(--muted);font-size:13px}
+#notice{font-size:14px;color:var(--error);font-weight:bold;padding:8px 0}
+.preview{padding:21px 24px 0}
+.heading{align-items:baseline;margin-bottom:13px}
+.heading h2{font-size:22px}
+.heading p{font-size:15px;color:var(--muted)}
+.heading strong{color:var(--ink);font-size:19px}
+.tray{position:relative;background:var(--tray);border:5px solid var(--ink);border-radius:15px;padding:10px 15px 9px;box-shadow:inset 0 1px 0 rgba(255,255,255,.16);color:var(--white)}
+.tray:before,.tray:after{content:"";position:absolute;top:40%;bottom:40%;width:4px;background:var(--ink);border-radius:5px}
+.tray:before{left:4px}.tray:after{right:4px}
+#stock{display:grid;grid-template-columns:repeat(10,1fr);grid-template-rows:repeat(4,1fr);align-items:center;justify-items:center;height:158px}
+#stock svg{width:95%;height:37px}
+#stock .leftover{filter:grayscale(1);opacity:.48}
+#stock .empty{width:9px;height:9px;display:block;border-radius:50%;background:rgba(255,232,191,.1)}
+#stock p{grid-column:1/-1;grid-row:1/-1;text-align:center;color:var(--butter);font-weight:700}
+.legend{font-size:14px;color:var(--butter);justify-content:center;gap:24px;padding-top:8px;margin:6px 3px 0;border-top:1px dashed rgba(255,231,180,.25)}
+.legend span{display:flex;align-items:center;gap:7px}
+.legend span:before{content:"";border-radius:50%;width:10px;height:10px;background:var(--amber)}
+.legend span:last-child:before{background:#aaa093}
+#scale{font-size:12px;text-align:center;margin-top:6px;color:var(--muted)}
+.slider{margin:14px 0}
+.slider label{font-weight:bold;font-size:16px}
+.slider strong{color:var(--accent);font-size:20px}
+#waste{width:100%;height:32px;cursor:pointer;margin:0;display:block;accent-color:var(--accent);appearance:none;background:linear-gradient(to right,var(--accent) 0% var(--pct),var(--line) var(--pct) 100%) center/100% 8px no-repeat;border-radius:14px}
+#waste::-webkit-slider-thumb{width:23px;height:23px;appearance:none;border:3px solid var(--white);border-radius:50%;background:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.bounds{font-size:12px;color:var(--muted)}
+#result{background:var(--amber);border-radius:14px;padding:15px 18px}
+#result .row{align-items:center}
+#result h2{font-size:17px}
+#result strong{font-size:39px;line-height:1.18;display:inline-block;vertical-align:middle;margin-left:7px}
+#result .change{font-weight:bold;font-size:14px;text-align:right}
+#formula{margin-top:8px;border-top:1px dashed var(--rule);padding-top:8px;font-size:14px}
+#adjust{font-size:13px;text-decoration:underline;text-underline-offset:3px;padding:6px 0}
+.compare{padding:10px 0;color:var(--muted);font-size:13px}
+.privacy{display:flex;align-items:center;justify-content:center;gap:6px;color:var(--muted);font-size:13px;margin-top:15px}
+.privacy svg{width:16px;height:16px}
+.narrow,.for-print{display:none}
+dialog{background:var(--paper);color:var(--ink);width:min(390px,94%);border:1px solid var(--line);padding:24px;border-radius:16px}
+dialog::backdrop{background:rgba(36,21,10,.52)}
+dialog p{font-size:14px;margin-top:10px}
+dialog label{display:grid;grid-template-columns:1fr 60%;align-items:center;margin:13px 0;font-weight:bold}
+dialog input{border:1px solid var(--line);border-radius:9px;padding:8px;min-width:0}
+dialog .tools{margin-top:18px;justify-content:flex-end}
+@media(max-width:1080px){
+  main{width:96%}.workspace{gap:14px;grid-template-columns:minmax(500px,1.12fr) minmax(0,1fr)}
+  .book,.preview{padding:18px 16px 0}
+  .entry{gap:4px;grid-template-columns:minmax(128px,1fr) 23% 23% 13%}
+  .pic{width:40px}.pick{font-size:15px}
+  #result strong{font-size:34px}
+}
+@media(max-width:935px){
+  main{max-width:620px;width:94%;margin:17px auto}
+  .workspace{grid-template-columns:1fr}
+  .preview{order:-1}
+  .mast{gap:9px}.mast p,.heading{display:none}
+  .brand{width:43px;height:43px}
+  .narrow{display:flex;gap:12px;margin-bottom:12px;align-items:center;justify-content:space-between}
+  .narrow select{font-size:17px;font-weight:bold;flex:1;min-width:0}
+  .narrow .step{width:121px}
+  .narrow label{font-size:14px;font-weight:bold}
+  .tools{gap:12px}.primary{padding:0 12px}
+  .tools .icon{width:16px;height:16px}
+  header{margin-bottom:13px;flex-wrap:wrap}
+  .tools{font-size:13px}
+}
+@media(max-width:560px){
+  h1{font-size:19px}.brand{width:36px;height:36px}
+  .mast{width:100%}
+  header>.tools{justify-content:space-between;width:100%;margin-top:-4px}
+  .primary{min-height:40px}
+  .preview,.book{padding:14px 12px 0}
+  .entry{grid-template-columns:minmax(74px,1fr) 28% 28% 12%;gap:3px}
+  .entry .pic{display:none}
+  .step button{min-width:21px;font-size:19px}
+  .entry .step input,.pick,.estimate{font-size:14px}
+  .estimate{white-space:nowrap}
+  .narrow{gap:8px}
+  .narrow select{font-size:15px;padding:2px 4px}
+  .narrow .step{width:105px}
+  #stock{height:124px}
+  #stock svg{height:30px}
+  .tray{padding:7px 9px}
+  .slider{margin:10px 0}
+  #result{padding:12px}
+  #result strong{font-size:31px}
+  #result .change,.total,.total b{font-size:13px}
+  #formula{font-size:13px}
+  .total,.compare{gap:4px;flex-wrap:wrap}
+  .compare{font-size:12px}
+  .line{min-height:52px}
+  .line.active:before{inset:1px -6px}
+  .columns{font-size:12px}
+  .privacy{font-size:12px}
+  #adjust{min-height:36px}
+}
+@media(max-width:360px){
+  .entry{grid-template-columns:1fr 28% 28% 13%;gap:3px}
+  .step button{min-width:19px;font-size:18px}
+  .pick,.estimate,.entry .step input{font-size:13px}
+  .narrow select{font-size:14px}
+  #result h2{font-size:15px}
+  #result strong{font-size:28px}
+  .columns span:first-child{padding-left:0}
+  .compare{font-size:11px}
+}
+@page{size:A5;margin:12mm}
+@media print{
+  body{background:white;color:black;font-size:13px}
+  main,dialog{display:none}
+  .for-print{display:block}
+  .for-print p{margin:8px 0}
+  table{border-collapse:collapse;width:100%;margin:18px 0}
+  th,td{text-align:right;padding:10px 3px;border-bottom:1px solid}
+  th:first-child,td:first-child{text-align:left}
+}
+</style>
+</head>
+<body>
+<svg style="position:absolute;width:0;height:0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="dough" x2=".14" y2="1">
+      <stop stop-color="#ffe1a1"/><stop offset=".34" stop-color="#fcb343"/><stop offset=".72" stop-color="#e57d22"/><stop offset="1" stop-color="#bb5314"/>
+    </linearGradient>
+    <linearGradient id="roll" x2=".25" y2="1">
+      <stop stop-color="#ffd885"/><stop offset=".65" stop-color="#c96018"/><stop offset="1" stop-color="#8f3416"/>
+    </linearGradient>
+    <symbol id="croissant" viewBox="0 0 76 60">
+      <g stroke="#863910" stroke-linejoin="round" stroke-width="1.5">
+        <path fill="url(#dough)" d="M8 26Q-4 39 13 55L23 40 54 39 65 55Q78 43 68 26L49 11 23 11Z"/>
+        <path fill="url(#roll)" d="M20 17Q6 17 4 31Q9 44 21 43L34 31 55 43Q70 42 72 31Q68 16 57 17Z"/>
+        <path fill="url(#dough)" d="M23 10Q14 10 12 21Q17 36 28 38L37 31 50 38Q60 37 65 21Q63 10 52 10Z"/>
+        <path fill="url(#dough)" d="M20 11Q38 1 56 11Q55 30 44 38H32Q21 29 20 11Z"/>
+      </g>
+      <path fill="none" stroke="#ffe9a5" stroke-width="3.2" stroke-linecap="round" d="M28 14Q38 10 48 14M8 28L10 25M61 22L59 18M17 20L19 16M67 28L66 25"/>
+      <path fill="#934611" d="M27 25Q36 22 50 25Q37 23 27 25"/>
+    </symbol>
+    <symbol id="salt" viewBox="0 0 76 60">
+      <path fill="url(#roll)" stroke="#863910" stroke-width="2" d="M6 26Q12 13 27 19L55 14Q67 15 71 30Q69 48 50 47L23 46Q5 47 6 26"/>
+      <path fill="url(#dough)" stroke="#863910" stroke-width="2" d="M21 15Q39 6 55 13 Q62 32 50 48L26 49Q12 36 21 15"/>
+      <path fill="none" stroke="#fff4c8" stroke-width="4" stroke-linecap="round" d="M26 23l3 -2M37 16l2 1M47 22l1 -2M37 28l3 1"/>
+    </symbol>
+    <symbol id="cinnamon" viewBox="0 0 76 60">
+      <ellipse cx="38" cy="31" rx="29" ry="24" fill="url(#roll)" stroke="#883516" stroke-width="2"/>
+      <ellipse cx="38" cy="28" rx="28" ry="22" fill="#ffbc61"/>
+      <path d="M30 49C6 43 9 11 37 10C67 7 69 43 41 43C18 47 14 17 38 17C55 17 57 36 42 36C26 39 28 22 39 24C46 25 44 30 39 29" fill="none" stroke="#9f441c" stroke-linecap="round" stroke-width="4"/>
+      <path d="M18 18L48 44M23 11L58 39M34 7L61 29" stroke="#fff3cd" stroke-linecap="round" stroke-width="2.5"/>
+    </symbol>
+    <symbol id="bean" viewBox="0 0 76 60">
+      <ellipse cx="38" cy="31" rx="30" ry="23" fill="url(#roll)" stroke="#863910" stroke-width="2"/>
+      <path d="M18 23Q23 15 31 15" fill="none" stroke="#ffda8f" stroke-width="4" stroke-linecap="round"/>
+      <ellipse cx="38" cy="27" rx="11" ry="7" fill="#b84f19"/>
+      <path d="M31 25l3 2M36 23v2M40 27l1 3M43 23h2M37 31l-2 -1" fill="none" stroke="#542211" stroke-width="2.7" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="muffin" viewBox="0 0 76 60">
+      <path d="M13 27H63L57 52Q38 61 19 52Z" fill="#de8843" stroke="#652913" stroke-width="2"/>
+      <path d="M22 32L26 53M32 33L34 55M44 33L42 55M54 32L50 53" fill="none" stroke="#8e421c" stroke-width="3"/>
+      <path d="M12 31Q3 19 16 16Q18 6 30 9Q39 -2 50 9Q64 7 63 17Q73 19 64 30Q52 34 12 31" fill="#9c532f" stroke="#582817" stroke-width="2"/>
+      <path d="M20 21h3M31 15h2M45 11h2M49 23h3M36 25h2M58 18h2" fill="none" stroke="#4c2114" stroke-width="5" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="baguette" viewBox="0 0 76 60">
+      <g transform="rotate(-29 38 30)">
+        <rect x="3" y="17" width="70" height="26" rx="13" fill="url(#dough)" stroke="#863910" stroke-width="2"/>
+        <path d="M15 20l8 12M28 18l8 12M41 18l8 12M54 19l8 12" stroke="#ffe6a2" stroke-width="4.5" stroke-linecap="round"/>
+      </g>
+    </symbol>
+  </defs>
+</svg>
+<main>
+  <header>
+    <div class="mast">
+      <svg class="brand" viewBox="0 0 64 64" aria-hidden="true">
+        <rect x="6" y="20" width="52" height="38" rx="5" fill="#fffdf7" stroke="#342214" stroke-width="3"/>
+        <path d="M10 7H54L62 23Q62 37 50 29Q45 36 38 29Q32 36 26 29Q20 36 14 29Q1 37 2 23Z" stroke="#342214" stroke-width="3" fill="#ffd47b" stroke-linejoin="round"/>
+        <path d="M21 8L16 23V28Q22 34 26 28L28 8M43 8L48 23V28Q42 34 38 28L36 8" fill="#a7490d"/>
+        <path d="M16 48Q15 37 24 38H40Q49 37 48 48Q48 52 43 52H21Q16 52 16 48" fill="#ffd47b" stroke="#342214" stroke-width="2.7"/>
+        <path d="M23 38L26 44M31 38L34 44M39 38L42 44" stroke="#342214" stroke-linecap="round" stroke-width="2.7"/>
+      </svg>
+      <div><h1>작은 식당 다음 준비량 계산기</h1><p>오늘 팔린 수와 버린 수를 적으면 내일 만들 양을 계산해요.</p></div>
+    </div>
+    <div class="tools">
+      <button id="reset"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10a9 9 0 1 1 2 9M3 4v6h6"/></svg>예시로 초기화</button>
+      <button id="print" class="primary"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8V3h12v5M6 18H3v-7q0-3 3-3h12q3 0 3 3v7h-3M6 14h12v7H6ZM16 11h1"/></svg>주방 준비표 인쇄</button>
+    </div>
+  </header>
+  <div class="workspace">
+    <section class="panel book" aria-label="오늘 마감 기록">
+      <div class="context">
+        <h2>오늘 마감 기록</h2>
+        <select id="context" aria-label="비슷한 날 판매량 비교">
+          <option value="0">평일 · 맑음</option><option value="1">평일 · 비</option><option value="2">주말 · 맑음</option>
+        </select>
+      </div>
+      <div class="entry columns" aria-hidden="true"><span>메뉴 선택</span><span>팔린 수</span><span>버린 수</span><span>내일</span></div>
+      <div id="menu"></div>
+      <p id="notice" role="alert" hidden>0부터 999까지 숫자를 한 개 단위로 적어 주세요.</p>
+      <div id="recap" class="total"></div>
+      <p class="footnote">오늘 만든 수는 팔린 수와 버린 수를 더한 값이에요. 남겨 둔 빵은 빼고 적으세요.</p>
+    </section>
+    <section class="panel preview" id="preview" aria-label="선택한 메뉴의 내일 준비량">
+      <div class="heading row"><h2 id="product"></h2><p>오늘 만든 수 <strong id="prepared"></strong></p></div>
+      <div class="narrow">
+        <select id="choose" aria-label="메뉴 선택"></select>
+        <label for="sold">팔린 수</label>
+        <div class="step" id="mobileStep">
+          <button aria-label="팔린 수 줄이기" data-delta="-1">−</button>
+          <input id="sold" type="number" inputmode="numeric" min="0" max="999" required>
+          <button aria-label="팔린 수 늘리기" data-delta="1">+</button>
+        </div>
+      </div>
+      <div class="tray">
+        <div id="stock" aria-hidden="true"></div>
+        <div class="legend"><span id="paid"></span><span id="lost"></span></div>
+      </div>
+      <p id="scale" hidden></p>
+      <div class="slider">
+        <div class="row"><label for="waste" id="wasteLabel">버린 수</label><strong id="wasteCount"></strong></div>
+        <input type="range" min="0" max="16" step="1" id="waste" value="0">
+        <div class="row bounds"><span>0개</span><span id="maximum">16개</span></div>
+      </div>
+      <div id="result" aria-live="polite">
+        <div class="row"><h2>내일 준비할 양 <strong id="next"></strong></h2><span id="diff" class="change"></span></div>
+        <p id="formula"></p>
+      </div>
+      <div class="compare"><span id="reference"></span><button id="adjust">수량 직접 조정</button></div>
+    </section>
+  </div>
+  <p class="privacy"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>고객 정보 없이 이 화면에서만 계산해요. 새로고침하면 예시로 돌아가요.</p>
+</main>
+<dialog id="edit">
+  <form id="adjustForm">
+    <h2 id="editTitle"></h2>
+    <p id="basis"></p>
+    <label>준비할 수<input type="number" min="0" max="9999" required id="custom" inputmode="numeric"></label>
+    <label>바꾸는 이유<select id="reason"><option>단체 주문</option><option>날씨 변화</option><option>주말 행사</option><option>일찍 품절</option><option>재료 부족</option><option>기타</option></select></label>
+    <p>이 메뉴의 판매량이나 버린 수를 고치면 자동 계산으로 돌아가요.</p>
+    <div class="tools"><button type="button" id="automatic">자동 계산</button><button type="button" id="cancel">취소</button><button class="primary">적용</button></div>
+  </form>
+</dialog>
+<dialog id="confirm">
+  <h2>예시로 돌아갈까요?</h2><p>직접 입력한 수와 조정한 준비량이 모두 지워져요.</p>
+  <div class="tools"><button id="keep">취소</button><button class="primary" id="start">초기화</button></div>
+</dialog>
+<section class="for-print">
+  <h1>내일 주방 준비표</h1><p id="printDay"></p>
+  <table>
+    <thead><tr><th>메뉴</th><th>판매</th><th>버림</th><th>내일 준비</th><th>조정 이유</th></tr></thead>
+    <tbody id="printRows"></tbody>
+  </table>
+  <p>기본 준비량은 팔린 수에 버린 수의 절반을 더한 값이에요. 반 개는 빼요.</p>
+  <p>판매량 예측값이 아니에요. 품절 뒤에 돌아간 손님은 셀 수 없으니 매장 상황에 맞춰 조정하세요.</p>
+</section>
+<script>
+const byId = id => document.getElementById(id);
+const examples = [
+  ['크루아상', 'croissant', 32, 0, [31, 25, 40]],
+  ['소금빵', 'salt', 28, 4, [29, 22, 39]],
+  ['시나몬롤', 'cinnamon', 18, 2, [17, 14, 25]],
+  ['단팥빵', 'bean', 15, 3, [14, 12, 20]],
+  ['초코 머핀', 'muffin', 9, 1, [9, 7, 13]],
+  ['바게트', 'baguette', 8, 0, [10, 6, 12]]
+];
+const menu = byId('menu');
+const choose = byId('choose');
+const slider = byId('waste');
+const sold = byId('sold');
+const context = byId('context');
+const rows = [];
+const fields = [];
+let selected = 0;
+const overrides = new Map();
+
+function bread(icon, style = '') {
+  return '<svg class="pic '+style+'" aria-hidden="true"><use href="#'+icon+'"/></svg>';
+}
+function counter(name, type) {
+  return '<div class="step"><button aria-label="'+name+' '+type+' 줄이기" data-delta="-1">−</button>'+
+    '<input aria-label="'+name+' '+type+'" type="number" inputmode="numeric" min="0" max="999" required>'+
+    '<button aria-label="'+name+' '+type+' 늘리기" data-delta="1">+</button></div>';
+}
+examples.forEach(([name, icon], index) => {
+  const row = document.createElement('div');
+  row.className = 'entry line';
+  row.innerHTML = '<button class="pick">'+bread(icon)+name+'</button>'+counter(name,'팔린 수')+counter(name,'버린 수')+'<strong class="estimate"></strong>';
+  choose.add(new Option(name,index));
+  rows.push(row);
+  fields.push([...row.querySelectorAll('input')]);
+  menu.append(row);
+  row.querySelector('.pick').onclick = () => {
+    select(index);
+    if (matchMedia('(max-width:935px)').matches) byId('preview').scrollIntoView({block:'start'});
+  };
+  row.onfocusin = event => {
+    if (event.target.matches('input')) select(index);
+  };
+  row.oninput = () => {
+    overrides.delete(index);
+    select(index);
+  };
+});
+
+function select(index) {
+  selected = index;
+  choose.value = index;
+  rows.forEach((row,i) => {
+    row.classList.toggle('active', i === index);
+    row.querySelector('.pick').setAttribute('aria-pressed',i === index);
+  });
+  byId('product').textContent = examples[index][0];
+  byId('wasteLabel').textContent = '버린 '+examples[index][0]+' 수';
+  update();
+}
+
+function change(input, value) {
+  input.value = value;
+  input.dispatchEvent(new Event('input', {bubbles:true}));
+}
+document.addEventListener('click', event => {
+  const button = event.target.closest('[data-delta]');
+  if (!button) return;
+  const input = button.parentElement.querySelector('input');
+  change(input, Math.max(0,Math.min(999, Number(input.value)+Number(button.dataset.delta))));
+});
+sold.oninput = () => change(fields[selected][0],sold.value);
+slider.oninput = () => change(fields[selected][1],slider.value);
+choose.onchange = () => select(choose.selectedIndex);
+context.onchange = update;
+
+function readItem([sales, waste], i) {
+  if (!sales.validity.valid || !waste.validity.valid) return null;
+  const paid = sales.valueAsNumber;
+  const lost = waste.valueAsNumber;
+  const base = paid + Math.floor(lost / 2);
+  const adjustment = overrides.get(i);
+  return { paid, lost, total:paid+lost, base, next:adjustment?.quantity ?? base, reason:adjustment?.reason };
+}
+
+function showTray(item) {
+  let display = '';
+  const scale = byId('scale');
+  scale.hidden = true;
+  if (!item || !item.total) {
+    display = '<p>' + (item ? '아직 준비한 빵이 없어요' : '입력한 수를 확인하세요') + '</p>';
+  } else {
+    // Use separate batches for sales and waste so a partially filled group never hides waste.
+    const unit = item.total <= 40 ? 1 : Math.ceil(item.total / 39);
+    const paidIcons = Math.ceil(item.paid / unit);
+    const occupied = paidIcons + Math.ceil(item.lost / unit);
+    if (unit > 1) {
+      scale.hidden = false;
+      scale.textContent = '그림 하나에 최대 '+unit+'개씩 묶어 보여 줘요.';
+    }
+    const icon = examples[selected][1];
+    for (let i=0; i<40; i++) {
+      display += i >= occupied ? '<span class="empty"></span>' : bread(icon, i >= paidIcons ? 'leftover' : '');
+    }
+  }
+  byId('stock').innerHTML = display;
+}
+
+function update() {
+  const items = fields.map(readItem);
+  const complete = items.every(Boolean);
+  const item = items[selected];
+  const [sales, waste] = fields[selected];
+  if (sold.value !== sales.value) sold.value = sales.value;
+  if (document.activeElement !== slider) slider.max = Math.max(16, waste.validity.valid ? waste.valueAsNumber : 0);
+  slider.value = waste.validity.valid ? waste.value : 0;
+  slider.style.setProperty('--pct', slider.valueAsNumber / Number(slider.max)*100+'%');
+  slider.setAttribute('aria-valuetext', slider.value+'개');
+  byId('maximum').textContent = slider.max+'개';
+  byId('wasteCount').textContent = waste.validity.valid ? waste.valueAsNumber+'개' : '수량 확인';
+  byId('notice').hidden = complete;
+  byId('print').disabled = !complete;
+  byId('adjust').disabled = !item;
+  rows.forEach((row,i) => {
+    const value = items[i];
+    row.querySelector('.estimate').innerHTML = value ? value.next+(value.reason ? '<small class="adjusted">직접 조정</small>' : '') : '–';
+  });
+  document.querySelectorAll('.step').forEach(step => {
+    const field = step.querySelector('input');
+    step.firstElementChild.disabled = field.validity.valid && field.valueAsNumber === 0;
+    step.lastElementChild.disabled = field.validity.valid && field.valueAsNumber === 999;
+  });
+  const sum = field => items.reduce((n,entry) => n + entry[field],0);
+  byId('recap').innerHTML = complete
+    ? '<span>판매 <b>'+sum('paid')+'개</b></span><span class="lost">버림 <b>'+sum('lost')+'개</b></span><span>내일 준비 <b>'+sum('next')+'개</b></span>'
+    : '수량을 바로잡으면 전체 합계가 나와요.';
+  byId('paid').textContent = item ? '판매 '+item.paid+'개' : '판매 –';
+  byId('lost').textContent = item ? '버림 '+item.lost+'개' : '버림 –';
+  byId('prepared').textContent = item ? item.total+'개' : '–';
+  byId('next').textContent = item ? item.next+'개' : '–';
+  const difference = item ? item.next-item.total : 0;
+  byId('diff').textContent = !item ? '' : difference === 0 ? '오늘과 같아요' :
+    '오늘보다 '+Math.abs(difference)+'개 '+(difference<0 ? '적게' : '많게');
+  const day = ['맑은 평일', '비 온 평일', '맑은 주말'][context.selectedIndex];
+  byId('reference').textContent = '지난 '+day+' 판매 '+examples[selected][4][context.selectedIndex]+'개 (예시)';
+  const note = byId('formula');
+  if (!item) note.textContent = '0부터 999까지 정수로 입력해 주세요.';
+  else if (item.reason) note.textContent = '기본 '+item.base+'개에서 직접 조정했어요. 조정 이유 · '+item.reason;
+  else if (!item.total) note.textContent = '팔린 수와 버린 수를 입력하거나 준비량을 직접 정하세요.';
+  else if (!item.lost) note.textContent = '모두 팔렸어요. 일찍 품절됐다면 준비량을 늘려 보세요.';
+  else if (item.lost%2) note.textContent = '팔린 '+item.paid+'개에 버린 수의 절반을 더하고 반 개는 뺐어요.';
+  else note.textContent = '팔린 '+item.paid+'개에 버린 '+item.lost+'개의 절반인 '+item.lost/2+'개를 더했어요.';
+  showTray(item);
+  if (complete) {
+    byId('printDay').textContent = '오늘 마감 기록 기준 · '+context.selectedOptions[0].text;
+    byId('printRows').innerHTML = items.map((value, i) =>
+      '<tr><td>'+examples[i][0]+'</td><td>'+value.paid+'</td><td>'+value.lost+'</td><td><b>'+value.next+'개</b></td><td>'+(value.reason || '기본')+'</td></tr>'
+    ).join('')+'<tr><td>합계</td><td>'+sum('paid')+'</td><td>'+sum('lost')+'</td><td><b>'+sum('next')+'개</b></td><td></td></tr>';
+  } else byId('printRows').innerHTML = '<tr><td colspan="5">입력한 수량을 확인한 뒤 다시 인쇄하세요.</td></tr>';
+}
+
+byId('adjust').onclick = () => {
+  const item = readItem(fields[selected],selected);
+  byId('editTitle').textContent = examples[selected][0]+' 준비량 조정';
+  byId('basis').textContent = '판매 '+item.paid+'개 + 여유분 '+Math.floor(item.lost/2)+'개 = 기본 '+item.base+'개';
+  byId('custom').value = item.next;
+  byId('reason').selectedIndex = 0;
+  if (item.reason) byId('reason').value = item.reason;
+  byId('edit').showModal();
+};
+byId('adjustForm').onsubmit = event => {
+  event.preventDefault();
+  overrides.set(selected,{quantity:byId('custom').valueAsNumber,reason:byId('reason').value});
+  byId('edit').close();
+  update();
+};
+byId('automatic').onclick = () => {
+  overrides.delete(selected);
+  byId('edit').close();
+  update();
+};
+byId('cancel').onclick = () => byId('edit').close();
+byId('print').onclick = () => window.print();
+byId('reset').onclick = () => byId('confirm').showModal();
+byId('keep').onclick = () => byId('confirm').close();
+byId('start').onclick = () => {
+  byId('confirm').close();
+  reset();
+};
+
+function reset() {
+  examples.forEach((example,i) => {
+    fields[i][0].value = example[2];
+    fields[i][1].value = example[3];
+  });
+  context.selectedIndex = 0;
+  overrides.clear();
+  select(0);
+}
+reset();
+</script>
+</body>
+</html>
