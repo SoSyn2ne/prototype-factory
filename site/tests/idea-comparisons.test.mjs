@@ -5,8 +5,13 @@ import { ideaComparison } from '../lib/idea-comparisons.ts';
 const example = (slot, input) => ideaComparison('2026-12-24-p00' + slot, input);
 const values = (slot, input) => example(slot, input).rows.map(([, value]) => value);
 
-test('the first five older ideas reproduce the filmed examples on the gallery and detail charts', () => {
+test('older ideas reproduce the filmed examples on the gallery and detail charts', () => {
   for (const [id, before, oldRows, newRows] of [
+    ['2026-07-08-p002', 0, [60, 68], [60, 73]],
+    ['2026-07-10-p003', 0, [21000, 18000], [21000, 16000]],
+    ['2026-07-15-p002', 20, [60, 60], [60, 45]],
+    ['2026-08-14-p006', 0, [2, 2], [2, 3]],
+    ['2026-08-26-p007', 0, [10, 10], [13, 7]],
     ['2026-10-23-p001', 0, [48000, 48000], [48000, 44000]],
     ['2026-08-26-p002', 0, [32, 32], [40, 36]],
     ['2026-08-24-p008', 60, [18.4, 18.4], [18.4, 9.5]],

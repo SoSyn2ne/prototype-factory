@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>배달과 방문 포장 가격 비교</title>
+<style>
+:root{--paper:#fff5da;--ink:#382018;--accent:#bc3324;--muted:#735e4d;--white:#fffef8;--line:#ddcbb0;--butter:#ffdb85}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.5 system-ui,"Malgun Gothic",sans-serif;letter-spacing:-.035em;font-variant-numeric:tabular-nums;word-break:keep-all;overflow-wrap:anywhere}
+body:before{content:"";display:block;height:16px;background:conic-gradient(var(--accent) 25%,transparent 0 50%,var(--accent) 0 75%,transparent 0) 0 0 / 16px 16px}
+main{max-width:1080px;padding:40px 32px 60px;margin:auto}
+header,.row,.buttons,summary .label{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{margin-bottom:30px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(25px,3vw,36px);font-weight:900;letter-spacing:-.06em}
+header p{margin-top:4px;color:var(--muted)}
+button, input{font:inherit;color:inherit;letter-spacing:inherit}
+button,summary{cursor:pointer;font-weight:750}
+button{padding:10px 16px;border:1px solid var(--line);border-radius:10px;background:var(--white);font-size:14px;min-height:44px}
+button:hover{border-color:var(--accent);color:var(--accent)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+#reset{white-space:nowrap;background:transparent}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6%}
+h2{font-size:19px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+label{display:block;font-weight:650;font-size:14px}
+label span,input#menu{margin-top:6px;border:1px solid var(--line);background:var(--white);border-radius:10px;display:flex;align-items:center;padding:0 14px;gap:4px;color:var(--muted)}
+input{border:0;min-width:0;width:100%;background:transparent;padding:0;height:47px;text-align:right;color:var(--ink);font-weight:750;font-size:18px}
+label span:focus-within,input#menu:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+label span input:focus-visible{outline:0}
+input#menu{color:var(--ink);text-align:left;font-size:17px}
+#menuLabel{grid-column:1/-1}
+small,#notice,.hint{color:var(--muted);font-size:13px}
+.formTitle{margin:4px 0 15px;padding-bottom:12px;border-bottom:2px solid var(--ink)}
+details{margin-top:20px;border-top:1px solid var(--line);padding-top:14px}
+summary{font-size:15px}
+details .fields{margin:14px 0}
+details p{font-size:14px}
+.hint{margin-top:8px}
+.ticket{align-self:start;background:var(--white);border-top:7px solid var(--accent);padding:25px 30px 18px;position:relative;filter:drop-shadow(0 6px 10px #5c311414)}
+.ticket:after{content:"";position:absolute;top:100%;left:0;right:0;height:10px;background:linear-gradient(135deg,var(--white) 50%,transparent 51%) 0 0 / 18px 10px,linear-gradient(225deg,var(--white) 50%,transparent 51%) 0 0 / 18px 10px}
+#heading{font-size:18px;font-weight:750}
+#saving{font-size:clamp(28px,3.6vw,46px);font-weight:950;color:var(--accent);letter-spacing:-.05em;line-height:1.35}
+#result svg{width:24%;flex:none}
+#result{padding-bottom:20px}
+#receipt{padding:14px 0 22px;border-block:2px dashed var(--line)}
+#item{color:var(--muted);margin-bottom:14px;font-size:14px}
+#receipt strong{font-size:20px}
+.track{height:11px;background:var(--paper);border-radius:3px;margin-top:6px}
+.track i{display:block;height:100%;background:var(--ink);border-radius:inherit}
+#pickupBar{background:var(--accent)}
+.track + .row{margin-top:14px}
+#copytext{font-size:15px;margin:18px 0;line-height:1.7;white-space:pre-line;user-select:all}
+.buttons button{flex:1;padding-inline:5px}
+#copy{background:var(--accent);border-color:var(--accent);color:var(--white)}
+#copy:hover{background:var(--ink)}
+#notice{margin-top:8px}
+[hidden]{display:none!important}
+@media(max-width:820px){
+  main{padding:22px 18px 50px;max-width:580px}
+  .grid{grid-template-columns:minmax(0,1fr);gap:22px}
+  header{align-items:start;flex-direction:column;position:relative;margin-bottom:15px}
+  h1{font-size:24px}
+  header p{font-size:14px}
+  #reset{padding:6px 9px;font-size:13px;min-height:36px}
+  .fields{gap:10px}
+  .ticket{padding:18px}
+  #saving{font-size:32px}
+  .formTitle{margin-bottom:9px}
+  input{height:41px;font-size:16px}
+  label span{padding-inline:8px}
+}
+@media(max-width:360px){
+  main{padding-inline:12px}
+  #saving{font-size:27px}
+  .buttons{gap:6px}
+  .buttons button{font-size:13px}
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div><h1>배달과 방문 포장 가격 비교</h1><p>같은 메뉴를 배달받을 때와 직접 찾으러 갈 때 손님이 내는 돈을 비교해요.</p></div>
+    <button id="reset" type="reset" form="order">↺ 예시로 되돌리기</button>
+  </header>
+  <div class="grid">
+    <form id="order" autocomplete="off">
+      <div class="row formTitle"><h2>주문 한 건</h2><small>예시 금액 · 직접 수정 가능</small></div>
+      <div class="fields">
+        <label id="menuLabel">메뉴 이름<input id="menu" value="수제버거 세트" maxlength="32"></label>
+        <label>앱 메뉴 가격<span><input inputmode="numeric" id="app" value="18,000">원</span></label>
+        <label>매장 메뉴 가격<span><input inputmode="numeric" id="store" value="18,000">원</span></label>
+        <label>배달비<span><input inputmode="numeric" id="delivery" value="3,000">원</span></label>
+        <label>앱 이용 수수료<span><input inputmode="numeric" id="fee" value="0">원</span></label>
+        <label>앱 쿠폰<span><input inputmode="numeric" id="coupon" value="0">원</span></label>
+        <label>포장 할인<span><input inputmode="numeric" id="discount" value="0">원</span></label>
+      </div>
+      <details>
+        <summary>가게 정산액과 주간 포장 주문 수</summary>
+        <div class="fields">
+          <label id="menuLabelOwner" style="grid-column:1/-1">배달 한 건당 가게 부담액<span><input id="cost" value="3,500" inputmode="numeric">원</span></label>
+          <label>지난주 포장<span><input id="last" value="22" inputmode="numeric">건</span></label>
+          <label>이번 주 포장<span><input id="week" value="30" inputmode="numeric">건</span></label>
+        </div>
+        <p id="owner" aria-live="polite"></p>
+        <p class="hint">가게 부담액에 앱 수수료와 가게 몫의 쿠폰·배달 비용을 포함해요. 원가와 공통 비용은 빼기 전이에요. 이 정보는 손님에게 보이지 않아요.</p>
+      </details>
+    </form>
+    <section class="ticket" aria-label="손님용 비교표">
+      <div class="row" id="result" aria-live="polite">
+        <div><div id="heading"></div><div id="saving"></div></div>
+        <svg viewBox="0 0 112 100" aria-hidden="true" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+          <g transform="rotate(9,80,40)">
+            <path d="M60 43V15h8v20l3-28 9 2-2 22 7-27 8 2-6 27 11-21 7 5-10 27" fill="var(--butter)"/>
+            <path d="M54 28Q78 45 107 28L101 77H61Z" fill="var(--accent)"/>
+            <path d="M81 46v18m-9-9h18" stroke="var(--white)" stroke-width="5"/>
+          </g>
+          <path d="M6 78q1 17 15 17h46q12-1 14-17Z" fill="#ef9939"/>
+          <rect x="4" y="60" width="78" height="19" rx="9" fill="#894121"/>
+          <path d="M5 61l19 1 13 10 13-10 14 6 17-9-7-6H12Z" fill="var(--butter)"/>
+          <path d="M8 58q-5 0-5-5l8-7h62l8 5q4 8-5 8l-8-2-10 4-12-4-10 4-12-4-9 4Z" fill="#8bad4b"/>
+          <path d="M5 49C4 11 81 11 80 49Z" fill="#ffbd56"/>
+          <path d="M26 37l3-2m11-5 3 2m16 3 3 2" stroke="var(--white)"/>
+        </svg>
+      </div>
+      <div id="share">
+        <div id="receipt">
+          <h2 id="item"></h2>
+          <div class="row"><b>앱 배달</b><strong id="deliveryTotal"></strong></div>
+          <div class="track"><i id="deliveryBar"></i></div>
+          <div class="row"><b>방문 포장</b><strong id="pickupTotal"></strong></div>
+          <div class="track"><i id="pickupBar"></i></div>
+        </div>
+        <p id="copytext"></p>
+        <div class="buttons"><button id="copy">안내문 복사</button><button id="save">비교표 이미지 저장</button></div>
+        <p id="notice" role="status"></p>
+      </div>
+    </section>
+  </div>
+</main>
+<script>
+const el = id => document.getElementById(id);
+const won = n => n.toLocaleString('ko-KR') + '원';
+const form = el('order');
+function read(id) {
+  const value = el(id).value.trim();
+  const n = /^(?:\d+|\d{1,3}(?:,\d{3})+)$/.test(value) ? Number(value.replaceAll(',', '')) : NaN;
+  const valid = n >= 0 && n <= 9999999;
+  el(id).setAttribute('aria-invalid', String(!valid));
+  return valid ? n : NaN;
+}
+function update() {
+  const menu = el('menu').value.trim();
+  const [app,store,delivery,fee,coupon,discount] = ['app','store','delivery','fee','coupon','discount'].map(read);
+  const delivered = app + delivery + fee - coupon;
+  const pickup = store - discount;
+  const difference = delivered - pickup;
+  const [cost,last,week] = ['cost','last','week'].map(read);
+  let error = '';
+  if (!menu) error = '메뉴 이름을 적어 주세요.';
+  else if (!Number.isFinite(difference)) error = '금액은 0~9,999,999 사이의 정수로 적어 주세요.';
+  else if (!app || !store) error = '메뉴 가격은 1원 이상이어야 해요.';
+  else if (pickup < 0) error = '포장 할인이 매장 가격보다 커요.';
+  else if (delivered < 0) error = '쿠폰이 배달 합계보다 커요.';
+  el('notice').textContent = '';
+  el('share').hidden = !!error;
+  el('owner').textContent = error || (Number.isFinite(cost + last + week)
+    ? '건당 배달 ' + won(app - cost) + ' · 포장 ' + won(pickup) + ' / 포장 주문은 지난주보다 ' + (week === last ? '변동 없어요.' : Math.abs(week-last) + '건 ' + (week > last ? '늘었어요.' : '줄었어요.'))
+    : '가게 비용과 주문 수는 0~9,999,999 사이의 정수로 적어 주세요.');
+  el('heading').textContent = error || (difference ? (difference > 0 ? '포장하면' : '배달받으면') + ' 아끼는 돈' : '배달과 포장 가격이 같아요');
+  el('saving').textContent = error ? '' : won(Math.abs(difference));
+  if (error) return;
+  el('item').textContent = menu;
+  el('deliveryTotal').textContent = won(delivered);
+  el('pickupTotal').textContent = won(pickup);
+  const max = Math.max(1, delivered, pickup);
+  el('deliveryBar').style.width = delivered / max * 100 + '%';
+  el('pickupBar').style.width = pickup / max * 100 + '%';
+  const advice = difference ? (difference > 0 ? '방문 포장이 ' : '앱 배달이 ') + won(Math.abs(difference)) + ' 더 저렴해요.' : '두 가격이 같아요.';
+  el('copytext').textContent = menu + ' 주문 시 앱 배달은 ' + won(delivered) + ', 방문 포장은 ' + won(pickup) + '이에요. ' + advice + ' 편한 방법을 골라 주세요.';
+}
+form.addEventListener('input', update);
+form.addEventListener('focusout', e => {
+  const input = e.target;
+  if (input.inputMode === 'numeric' && Number.isFinite(read(input.id))) input.value = read(input.id).toLocaleString('ko-KR');
+});
+form.addEventListener('reset', () => requestAnimationFrame(update));
+form.addEventListener('submit', e => e.preventDefault());
+el('copy').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(el('copytext').textContent);
+    el('notice').textContent = '손님용 안내문을 복사했어요.';
+  } catch {
+    const range = document.createRange();
+    range.selectNodeContents(el('copytext'));
+    window.getSelection().removeAllRanges();
+    window.getSelection().addRange(range);
+    el('notice').textContent = '선택한 안내문을 길게 누르거나 Ctrl+C로 복사하세요.';
+  }
+};
+el('save').onclick = () => {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1080;
+  canvas.height = 1920;
+  const ctx = canvas.getContext('2d');
+  const colors = getComputedStyle(document.documentElement);
+  const tone = name => colors.getPropertyValue('--' + name);
+  ctx.fillStyle = tone('paper');
+  ctx.fillRect(0,0,1080,1920);
+  ctx.fillStyle = tone('white');
+  ctx.fillRect(68,280,944,1360);
+  ctx.fillStyle = tone('accent');
+  ctx.fillRect(68,280,944,22);
+  ctx.textAlign = 'center';
+  function line(text,y,size,color='ink') {
+    ctx.fillStyle = tone(color);
+    ctx.font = 'bold ' + size + 'px system-ui, sans-serif';
+    ctx.fillText(text,540,y,820);
+  }
+  line('한눈에 보는 주문 가격',480,46,'accent');
+  line(el('item').textContent,640,78);
+  line('앱 배달    ' + el('deliveryTotal').textContent,840,68);
+  line('방문 포장    ' + el('pickupTotal').textContent,980,68);
+  line(el('heading').textContent,1220,54);
+  line(el('saving').textContent,1380,124,'accent');
+  line('편한 방법을 골라 주세요.',1520,42,'muted');
+  const link = document.createElement('a');
+  link.href = canvas.toDataURL('image/png');
+  link.download = '주문-가격-비교.png';
+  link.click();
+};
+update();
+</script>
+</body>
+</html>

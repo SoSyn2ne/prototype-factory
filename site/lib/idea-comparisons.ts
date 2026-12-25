@@ -9,6 +9,51 @@ type Comparison = {
 
 export function ideaComparison(id: string, input?: number): Comparison | undefined {
   switch (id) {
+    case '2026-07-08-p002': {
+      const control = { label: '월 주차비', min: 0, max: 15, initial: 5, unit: '만원' };
+      const monthly = 68 + (input ?? control.initial);
+      return {
+        control, rows: [['월세만', 60], ['매달 낼 돈', monthly]], unit: '만원',
+        headline: '월세는 60만원, 매달 내는 돈은 ' + monthly + '만원이에요',
+        note: '관리비 8만원과 주차비를 월세에 더했어요. 보증금 500만원과 이사비 등 20만원까지 입주 첫날에는 ' + (monthly + 520) + '만원이 필요해요.',
+      };
+    }
+    case '2026-07-10-p003': {
+      const control = { label: '포장 할인', min: 0, max: 8, initial: 2, unit: '천원' };
+      const discount = (input ?? control.initial) * 1000;
+      return {
+        control, rows: [['배달', 21000], ['방문 포장', 18000 - discount]], unit: '원',
+        headline: '직접 찾으러 가면 ' + (3000 + discount).toLocaleString('ko-KR') + '원 저렴해요',
+        note: '같은 수제버거 세트가 18,000원이에요. 배달에는 3,000원을 더하고 포장에는 할인을 적용했어요. 이동 비용은 뺐어요.',
+      };
+    }
+    case '2026-07-15-p002': {
+      const control = { label: '화면 틀을 다시 쓸 때 걸리는 시간', min: 1, max: 20, initial: 5, unit: '분' };
+      const resize = input ?? control.initial;
+      return {
+        control, rows: [['직접 크기 변경', 60], ['화면 틀 재사용', 40 + resize]], unit: '분',
+        headline: resize < 20 ? '영상 한 편에 ' + (20 - resize) + '분을 아껴요' : '두 방법 모두 한 시간이 걸려요',
+        note: '편집 30분과 파일 이동 10분은 같아요. 화면 크기를 매번 직접 바꾸면 20분이 걸려요. 월 구독료 6만원으로 10편을 만들면 한 편에 6천원이에요.',
+      };
+    }
+    case '2026-08-14-p006': {
+      const control = { label: '부모가 이어서 맡는 시간', min: 0, max: 1, initial: 1, unit: '시간' };
+      const parent = input ?? control.initial;
+      return {
+        control, rows: [['할머니만 맡을 때', 2], ['가족이 맡는 시간', 2 + parent]], unit: '시간',
+        headline: parent ? '세 시간 내내 아이를 돌볼 사람이 있어요' : '오후 5시부터 6시까지 한 시간이 비어요',
+        note: '오후 3시부터 6시까지 돌봄이 필요해요. 할머니는 오후 5시까지 맡을 수 있어요. 부모가 마지막 한 시간을 맡을 수 있는지 바꿔 보세요.',
+      };
+    }
+    case '2026-08-26-p007': {
+      const control = { label: '이번 문제에 걸 칩', min: 0, max: 5, initial: 3, unit: '개' };
+      const bet = input ?? control.initial;
+      return {
+        control, rows: [['맞히면', 10 + bet], ['틀리면', 10 - bet]], unit: '개',
+        headline: '칩 ' + bet + '개를 걸고 틀리면 ' + (10 - bet) + '개가 남아요',
+        note: '게임용 칩 10개로 시작해요. 맞히면 건 만큼 얻고 틀리면 그만큼 잃어요. 3시 15분에는 시침이 3을 조금 지나서 두 바늘이 겹치지 않아요.',
+      };
+    }
     case '2026-10-23-p001': {
       const control = { label: '새우를 빼 달라는 사람', min: 0, max: 4, initial: 1, unit: '명' };
       const avoid = (input ?? control.initial) > 0;

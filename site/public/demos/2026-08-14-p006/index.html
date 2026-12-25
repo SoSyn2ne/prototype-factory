@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>조부모와 함께 쓰는 돌봄 교대표</title>
+<style>
+:root{--paper:#fff8f2;--ink:#48273f;--muted:#78636c;--line:#efded5;--accent:#b93f34;--peach:#ffe4d3;--sage:#dcece0;--green:#226049}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.5 "Pretendard","Malgun Gothic",sans-serif;word-break:keep-all;letter-spacing:-.035em}
+main{max-width:1030px;margin:0 auto;padding:38px 24px 50px}
+header,.row,.person,.top,.tools{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{margin-bottom:26px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(19px,3vw,29px);line-height:1.3;letter-spacing:-.05em}
+h2,summary{font-size:18px;font-weight:800}
+button,select,input,textarea{font:inherit;letter-spacing:inherit;color:inherit;min-width:0;border:1px solid var(--line);border-radius:10px;background:white;padding:8px 12px}
+button,select,summary{cursor:pointer}
+button{font-size:15px;font-weight:bold;min-height:42px}
+button:hover{border-color:currentColor}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+button:disabled{cursor:default;opacity:.6}
+#reset{background:transparent;border:none;padding:5px;color:var(--muted);white-space:nowrap}
+.panel{border-radius:22px;background:white;box-shadow:0 5px 22px #6f3e2609}
+.planner{display:grid;grid-template-columns:32% 1fr;overflow:hidden}
+.request{background:var(--peach);padding:27px 25px 0;display:flex;flex-direction:column;align-items:center;gap:18px}
+.request svg{display:block;width:200px;max-width:100%;margin-top:auto}
+.request .range{width:100%}
+.range{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--muted)}
+select{color:var(--ink);font-weight:700;padding:8px 10px}
+.request select{flex:1;font-size:21px;padding:12px 6px;text-align:center;border:0}
+.output{min-width:0;padding:28px 36px}
+#gap{font-size:30px;line-height:1.3;letter-spacing:-.06em}
+#amount{color:var(--muted);font-size:15px;font-weight:600}
+#timeline{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:20px 0 14px}
+.slot{text-align:center;background:var(--sage);color:var(--green);border-radius:12px;font-weight:bold;padding:12px 0;font-size:19px}
+.slot small{font-weight:600;font-size:14px;display:block;margin-bottom:2px}
+.slot.parent{background:var(--peach);color:#99342b}
+.slot.open{background:repeating-linear-gradient(-45deg,#fff9f5 0 6px,#f9efe9 6px 8px);color:#8e4c42;outline:1px dashed #c7877b;outline-offset:-1px}
+#hint{color:var(--muted);margin:0 0 16px;min-height:24px}
+#error{font-weight:bold;color:var(--accent);margin-bottom:16px}
+#handoff{background:var(--accent);color:white;border:none;font-size:18px;width:100%;padding:14px 9px;border-radius:12px}
+#handoff:hover{filter:brightness(.95)}
+#handoff.done{background:var(--green)}
+.people{margin:18px 0;padding:20px 32px 9px}
+.top small,footer,.history{font-size:14px;color:var(--muted)}
+.person{padding:14px 0}
+.person+.person{border-top:1px solid var(--line)}
+.person .range{font-size:15px}
+.who{display:flex;align-items:center;gap:12px;min-width:128px;font-size:18px}
+.who svg{width:44px}
+.person button{min-width:125px}
+.person button[aria-pressed="true"]{color:var(--green);background:var(--sage);border-color:transparent}
+.assigned{min-width:95px;color:var(--muted);text-align:right}
+details{padding:18px 24px;margin-top:16px}
+summary{font-size:16px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
+label{font-size:14px;font-weight:600}
+input,textarea{width:100%;font-weight:400;font-size:16px;margin-top:5px}
+textarea{resize:vertical;line-height:1.6}
+.history{margin:12px 0 0;padding-left:22px}
+footer{margin:16px 2px}
+@media(max-width:800px){
+main{padding:22px 14px}header{margin-bottom:18px}
+.planner{display:block}.request{padding:16px 18px;flex-direction:row;justify-content:space-between}
+.request svg{display:none}.request .range{width:auto}.request select{font-size:17px;flex:none;padding:9px}
+.output{padding:22px}.people{padding:16px 20px 6px}
+.person{display:grid;grid-template-columns:1fr auto}.person .range{grid-row:2;grid-column:1;justify-content:flex-start}
+.person button{grid-row:2;grid-column:2;min-width:auto}
+.fields{grid-template-columns:1fr}
+}
+@media(max-width:500px){
+body{font-size:14px}header{gap:7px}header svg{display:none}
+h1{max-width:210px}h2{font-size:16px}
+#reset{font-size:13px}.panel{border-radius:16px}
+.request{gap:8px;padding:14px;flex-wrap:wrap}.request select{padding:9px 3px;font-size:16px}
+.range{gap:4px}.output{padding:19px 14px}#gap{font-size:24px}#amount{font-size:13px}
+.slot{font-size:16px}.slot small{font-size:12px}
+.people,details{padding:14px}.person{gap:8px}.person select{padding:7px 2px;font-size:16px}
+.who{font-size:16px;gap:8px;min-width:auto}.who svg{width:34px}
+.person button{padding:7px;font-size:13px}.top{flex-wrap:wrap;gap:4px}
+.top small,footer{font-size:12px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="row">
+    <svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><path fill="#bf4738" d="M4 20Q4 17 8 14L20 5Q24 2 28 5L40 14Q44 17 44 20V38Q44 44 38 44H10Q4 44 4 38Z"/><path fill="white" d="M24 36C4 24 19 15 24 22C29 15 44 24 24 36Z"/></svg>
+    <h1>조부모와 함께 쓰는 돌봄 교대표</h1>
+  </div>
+  <button id="reset">↺ 예시로 복원</button>
+</header>
+<section class="planner panel">
+  <div class="request">
+    <h2>돌봄이 필요한 시간</h2>
+    <div class="range" id="request"></div>
+    <svg viewBox="0 0 230 144" aria-hidden="true">
+      <path fill="#ffad82" d="M177 68C123 32 164 6 177 32C198 2 223 39 177 68"/>
+      <path fill="#f29b60" d="M14 144Q15 68 84 73Q151 74 153 144"/>
+      <g fill="#dd8847" stroke="#dd8847" stroke-width="9">
+        <circle cx="40" cy="42" r="17"/><circle cx="127" cy="42" r="17"/>
+      </g>
+      <g fill="#ffb69e"><circle cx="40" cy="42" r="10"/><circle cx="127" cy="42" r="10"/></g>
+      <ellipse cx="83" cy="72" rx="60" ry="51" fill="#f5ac6d"/>
+      <path fill="#72a08a" d="M35 144Q41 114 87 114Q137 114 145 144"/>
+      <ellipse cx="84" cy="87" rx="26" ry="20" fill="#fff5df"/>
+      <path fill="#e2a172" d="M109 144Q105 116 120 89C103 67 129 51 143 74Q157 68 176 74C190 51 216 72 200 90Q216 116 210 144"/>
+      <ellipse cx="159" cy="105" rx="50" ry="39" fill="#ffce8f"/>
+      <ellipse cx="158" cy="116" rx="19" ry="14" fill="#fff5df"/>
+      <g fill="#48273f"><circle cx="60" cy="70" r="4"/><circle cx="108" cy="70" r="4"/><ellipse cx="84" cy="80" rx="8" ry="5"/><circle cx="141" cy="103" r="3"/><circle cx="175" cy="103" r="3"/><ellipse cx="158" cy="111" rx="6" ry="4"/></g>
+      <path d="M76 91Q84 100 92 91M152 119Q158 126 164 119" stroke="#48273f" fill="none" stroke-width="3" stroke-linecap="round"/>
+      <g fill="#ed8061"><ellipse cx="44" cy="82" rx="9" ry="5"/><ellipse cx="130" cy="113" rx="7" ry="4"/><ellipse cx="187" cy="113" rx="7" ry="4"/></g>
+    </svg>
+  </div>
+  <div class="output">
+    <div id="result" aria-live="polite">
+      <div class="row"><h2 id="gap"></h2><span id="amount"></span></div>
+      <div id="timeline"></div>
+      <p id="hint"></p>
+    </div>
+    <p id="error" role="alert" hidden></p>
+    <button id="handoff"></button>
+  </div>
+</section>
+<section class="people panel">
+  <div class="top"><h2>가족이 맡을 수 있는 시간</h2><small>겹치는 시간은 할머니가 먼저 맡아요.</small></div>
+  <div class="person">
+    <strong class="who"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="#dcece0"/><circle cx="24" cy="9" r="8" fill="#988994"/><circle cx="24" cy="24" r="17" fill="#b2a4ac"/><ellipse cx="24" cy="27" rx="14" ry="13" fill="#ffd6b7"/><g fill="none" stroke="#512c42" stroke-width="1.6"><circle cx="18" cy="26" r="5"/><circle cx="30" cy="26" r="5"/><path d="M23 26h2M21 34q3 3 6 0"/></g><circle cx="18" cy="26" r="1.6"/><circle cx="30" cy="26" r="1.6"/></svg>할머니</strong>
+    <div id="gran" class="range"></div><span id="granHours" class="assigned"></span><button id="granToggle"></button>
+  </div>
+  <div class="person">
+    <strong class="who"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="#ffe4d3"/><path fill="#613942" d="M9 37Q2 7 24 7Q46 7 39 37Z"/><ellipse cx="24" cy="27" rx="14" ry="13" fill="#ffc596"/><path fill="#613942" d="M9 24Q14 4 30 11Q37 14 39 24Q30 23 26 15Q20 22 9 24"/><path stroke="#512c42" stroke-width="1.8" d="M20 33q4 4 8 0" fill="none"/><circle cx="18" cy="26" r="1.8"/><circle cx="30" cy="26" r="1.8"/></svg>부모</strong>
+    <div id="parent" class="range"></div><span id="parentHours" class="assigned"></span><button id="parentToggle"></button>
+  </div>
+</section>
+<details class="panel">
+  <summary>이동과 비용 · 가족에게 보낼 교대표</summary>
+  <div class="fields">
+    <label>이동 방법<input id="ride" value="할머니가 어린이집에서 데려오기" maxlength="100"></label>
+    <label>비용과 대신 도울 일<input id="offer" value="부모가 택시비와 주말 장보기 맡기" maxlength="100"></label>
+    <label>갑자기 어려워지면<input id="backup" value="이모에게 먼저 물어보기" maxlength="100"></label>
+    <label>비상 연락 방법<input id="contact" value="부모에게 전화하기" maxlength="100"></label>
+  </div>
+  <label>보낼 문구<textarea id="message" rows="7" readonly></textarea></label>
+  <div class="tools"><button id="copy">교대표 복사</button><span id="notice" role="status"></span></div>
+</details>
+<details class="panel">
+  <summary>이번에 바꾼 기록</summary>
+  <ol id="history" class="history"></ol>
+</details>
+<footer>하루 안에서 한 시간씩 나누는 예시예요. 가족에게 자동으로 전송되지 않으며 새로 열면 초기화돼요.</footer>
+</main>
+<script>
+const el = id => document.getElementById(id);
+const ranges = {request:['돌봄 요청',15,18], gran:['할머니',15,17], parent:['부모',17,18]};
+const labels = {gran:'할머니',parent:'부모',open:'미정'};
+const notes = ['ride','offer','backup','contact'];
+let joined;
+for(const [key,[name,start,end]] of Object.entries(ranges)){
+  for(const side of ['Start','End']){
+    const from = side === 'Start';
+    const select = document.createElement('select');
+    select.id = key + side;
+    select.setAttribute('aria-label',name + (from ? ' 시작' : ' 종료'));
+    for(let i = from ? 0 : 1; i <= (from ? 23 : 24); i++){
+      select.add(new Option(i+'시',i,false,i === (from ? start : end)));
+    }
+    if(!from) el(key).append('~');
+    el(key).append(select);
+    select.onchange = () => render(name+' 시간 변경');
+  }
+}
+function sharedText(){
+  el('notice').textContent = '';
+  const lines = notes.map(id => el(id).parentNode.firstChild.textContent + ' · ' + (el(id).value.trim() || '미정'));
+  el('message').value = [el('message').dataset.plan,...lines].join('\n');
+}
+function render(event){
+  const windows = {};
+  let invalid = '';
+  for(const [key,[name]] of Object.entries(ranges)){
+    const start = Number(el(key+'Start').value);
+    const end = Number(el(key+'End').value);
+    if(start >= end && (key === 'request' || joined[key])) invalid = name+' 끝 시간을 시작 시간보다 늦게 골라 주세요.';
+    windows[key] = {start,end};
+  }
+  el('result').hidden = !!invalid;
+  el('error').hidden = !invalid;
+  el('error').textContent = invalid;
+  el('copy').disabled = !!invalid;
+  el('message').dataset.plan = '';
+  el('message').value = '';
+  el('notice').textContent = '';
+  for(const key of ['gran','parent']){
+    const button = el(key+'Toggle');
+    button.textContent = joined[key] ? '이번엔 쉴게요' : '참여할게요';
+    button.setAttribute('aria-pressed',String(joined[key]));
+    button.setAttribute('aria-label',labels[key]+' '+button.textContent);
+    el(key+'Hours').textContent = joined[key] ? '시간 확인 중' : '쉬는 중';
+  }
+  const action = el('handoff');
+  action.disabled = !!invalid;
+  action.classList.remove('done');
+  if(invalid){
+    action.textContent = '시간을 확인해 주세요';
+    return;
+  }
+  const {start,end} = windows.request;
+  const hours = {gran:0,parent:0,open:0};
+  const blocks = [];
+  let offered = 0;
+  for(let i=start;i<end;i++){
+    const can = person => i >= windows[person].start && i < windows[person].end;
+    const owner = joined.gran && can('gran') ? 'gran' : joined.parent && can('parent') ? 'parent' : 'open';
+    if(owner === 'open' && can('parent')) offered++;
+    hours[owner]++;
+    blocks.push({i,owner});
+  }
+  const total = end-start;
+  el('gap').textContent = '빈 시간 '+hours.open+'시간';
+  el('amount').textContent = '총 '+total+'시간 중 '+(total-hours.open)+'시간 배정';
+  el('timeline').style.gridTemplateColumns = 'repeat('+Math.min(total,3)+',minmax(0,1fr))';
+  const lines = [];
+  el('timeline').replaceChildren();
+  for(const {i,owner} of blocks){
+    const block = document.createElement('div');
+    block.className = 'slot '+owner;
+    const label = document.createElement('small');
+    label.textContent = i+'시 ~ '+(i+1)+'시';
+    block.append(label,labels[owner]);
+    el('timeline').append(block);
+    lines.push(label.textContent+' '+labels[owner]);
+  }
+  for(const key of ['gran','parent']){
+    if(joined[key]) el(key+'Hours').textContent = hours[key]+'시간 맡음';
+  }
+  action.classList.toggle('done',hours.open===0);
+  if(hours.open===0){
+    el('hint').textContent = start+'시부터 '+end+'시까지 모두 맡았어요.';
+    action.textContent = '가족에게 보낼 교대표 보기';
+    action.onclick = () => {
+      el('message').closest('details').open = true;
+      el('message').focus();
+    };
+  }else if(offered && !joined.parent && windows.parent.start < windows.parent.end){
+    const first = blocks.find(b => b.owner==='open' && b.i>=windows.parent.start && b.i<windows.parent.end);
+    el('hint').textContent = first.i+'시부터 부모가 '+offered+'시간을 맡을 수 있어요.';
+    action.textContent = '부모가 '+offered+'시간 맡기';
+    action.onclick = () => toggle('parent');
+  }else{
+    el('hint').textContent = '미정인 시간에 맞춰 가능한 시간과 참여 여부를 확인해요.';
+    action.textContent = '가족 시간 조정하기';
+    action.onclick = () => el('granStart').focus();
+  }
+  const summary = '할머니 '+hours.gran+'시간 · 부모 '+hours.parent+'시간 · 빈 시간 '+hours.open+'시간';
+  el('message').dataset.plan = ['돌봄 요청 '+start+'시 ~ '+end+'시',...lines,summary].join('\n');
+  sharedText();
+  if(event){
+    const item = document.createElement('li');
+    item.textContent = event+' / '+summary;
+    el('history').prepend(item);
+  }
+}
+function toggle(person){
+  joined[person] = !joined[person];
+  render(labels[person] + (joined[person] ? ' 참여' : ' 쉬기'));
+}
+el('granToggle').onclick = () => toggle('gran');
+el('parentToggle').onclick = () => toggle('parent');
+for(const id of notes) el(id).oninput = () => {if(!el('copy').disabled) sharedText()};
+el('copy').onclick = async () => {
+  try{
+    await navigator.clipboard.writeText(el('message').value);
+    el('notice').textContent = '교대표를 복사했어요.';
+  }catch{
+    el('message').select();
+    el('notice').textContent = '선택한 문구를 직접 복사해 주세요.';
+  }
+};
+function reset(){
+  joined = {gran:true,parent:false};
+  for(const [key,[,start,end]] of Object.entries(ranges)){
+    el(key+'Start').value = start;
+    el(key+'End').value = end;
+  }
+  for(const id of notes) el(id).value = el(id).defaultValue;
+  el('history').replaceChildren();
+  document.querySelectorAll('details').forEach(d=>d.open=false);
+  render('예시 시작');
+}
+el('reset').onclick = reset;
+reset();
+</script>
+</body>
+</html>

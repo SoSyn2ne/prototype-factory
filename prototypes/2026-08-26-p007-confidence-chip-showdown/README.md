@@ -1,12 +1,13 @@
-# Confidence Chip Showdown
+# 정답에 자신감 걸기 퀴즈
 
-Friends bet confidence before answering, then replay the funniest high-confidence miss as a ten-second share card.
+답을 고르기 전에 칩을 걸고 가장 자신 있게 틀린 문제를 친구와 다시 봐요.
 
-## Status
-- planned
+## 해 보기
 
-## How to use
-- This folder is a spec-first artifact. See `spec/`.
+1. [데모](demo/index.html)를 브라우저에서 열면 칩 10개로 예시 상대 세 명과 시작합니다.
+2. 막대를 움직여 0~5개를 걸고 O 또는 X를 선택하세요. 맞히면 건 만큼 받고 틀리면 잃습니다. 0개는 점수 변동 없이 답만 공개합니다.
+3. 세 문제를 풀거나 칩을 모두 쓰면 한 판이 끝납니다. 가장 많이 걸고 틀린 문제를 10초 동안 다시 보거나 결과 문구를 복사할 수 있습니다.
 
-## Links
-- Preview: Phase A specification only; Stitch output expected in the 2026-08-26 drop folder.
+첫 문제에서 기본 3개를 걸고 O를 누르면 7개가 남습니다. 3시 15분에는 시침이 3에서 7.5도 움직이므로 정답은 X입니다.
+
+한 기기에서 동작하는 예시입니다. 상대의 선택은 미리 정해져 있으며 칩은 점수로만 씁니다. 새로고침하면 기록이 사라집니다. [영상 설정](../../video/confidence.json)

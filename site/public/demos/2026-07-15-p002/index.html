@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>영상 한 편 제작비와 시간 계산기</title>
+<style>
+:root { --bg:#f4f1ff; --ink:#201939; --muted:#675f79; --accent:#6941cf; --soft:#eee8ff; --line:#e9e4f3; --bad:#ab2842; }
+* { box-sizing:border-box }
+body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 "Pretendard","Malgun Gothic",sans-serif; font-variant-numeric:tabular-nums; word-break:keep-all; letter-spacing:-.035em }
+main { max-width:1120px; margin:auto; padding:32px 24px }
+header,.line,.field { display:flex; align-items:center; justify-content:space-between; gap:12px }
+header { margin-bottom:24px }
+h1,h2,p,figure { margin:0 }
+h1 { font-size:clamp(20px,2.5vw,29px); letter-spacing:-.065em; line-height:1.25 }
+h2 { font-size:18px; letter-spacing:-.05em }
+.logo { display:flex; align-items:center; gap:13px }
+.logo svg { width:42px; flex:none }
+button,input { font:inherit; color:inherit; letter-spacing:inherit }
+button { padding:10px 16px; border:none; border-radius:10px; cursor:pointer; font-weight:700; background:var(--accent); color:white; min-height:42px }
+button:hover { filter:brightness(.93) }
+button:disabled { opacity:.55; cursor:default }
+:focus-visible { outline:3px solid #c78c20; outline-offset:3px }
+#reset { padding:6px; background:transparent; color:var(--muted); font-size:14px; white-space:nowrap }
+.layout { display:grid; grid-template-columns:minmax(0,1.82fr) minmax(310px,1fr); gap:18px }
+section,aside { border-radius:22px; padding:26px 28px; background:white; min-width:0 }
+aside { background:var(--ink); color:white; display:flex; flex-direction:column; gap:22px; grid-area:1/2/3/3 }
+small,.hint { color:var(--muted); font-size:13px; font-weight:500 }
+.tag { color:var(--accent); background:var(--soft); padding:3px 10px; border-radius:6px; font-weight:700; font-size:13px }
+.ruler { display:flex; justify-content:space-between; color:var(--muted); font-size:12px; padding-bottom:8px; margin:17px 0 6px; background:repeating-linear-gradient(to right,#c5bcd7 0 1px,transparent 1px 2.5%) left bottom / 100% 5px no-repeat }
+.track { display:flex; height:66px; position:relative; border-radius:8px; background:repeating-linear-gradient(120deg,#faf9fe 0 5px,#eae5f6 5px 7px); margin-bottom:18px }
+.track i { display:flex; justify-content:center; align-items:center; color:white; overflow:hidden; border-radius:7px; font-style:normal; font-weight:700; font-size:17px; white-space:nowrap; transition:width .3s }
+.track i { container-type:inline-size }
+.track b { background-color:#17043c80; padding:2px 8px; border-radius:6px; max-width:100%; overflow:hidden; text-overflow:ellipsis }
+#saved b { color:var(--accent); background:#f4f1ffe6; font-size:14px }
+@container (width < 72px) { .track i b { font-size:13px; padding:2px 3px } }
+@container (width < 34px) { .track i b { display:none } }
+@container (width < 88px) { #saved b { display:none } }
+#film { background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 94 66'%3E%3Cpath fill='%239677e6' d='M0 0h92v66H0z'/%3E%3Ccircle cx='67' cy='19' r='11' fill='%23ffdaa5'/%3E%3Cpath fill='%236441cc' d='M0 44L25 15L68 66H0Z'/%3E%3Cpath fill='%23412b80' d='M0 62L20 39L42 55L68 32L92 58V66H0Z'/%3E%3C/svg%3E") center / auto 100% }
+#move { background:repeating-linear-gradient(-50deg,#736d8e 0 7px,#797296 7px 13px) }
+#frame { background:#c1a8fc; box-shadow:inset 0 0 0 2px var(--accent) }
+#frame b { background:none; color:var(--ink) }
+.grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px }
+label { font-weight:600; font-size:14px; display:block; min-width:0 }
+.dot { display:inline-block; width:9px; height:9px; margin-right:6px; border-radius:3px; background:var(--accent) }
+label:nth-child(2) .dot { background:#797296 }
+label:nth-child(3) .dot { background:#c1a8fc }
+.field { padding:0 12px; background:#f7f6fb; color:var(--muted); gap:4px; border-radius:8px; font-weight:500; margin-top:6px; white-space:nowrap }
+.field:focus-within { box-shadow:inset 0 0 0 2px var(--accent) }
+.field:has(:invalid) { box-shadow:inset 0 0 0 2px var(--bad) }
+input[type=number] { border:0; min-width:0; width:100%; padding:9px 0; font-size:17px; font-weight:700; color:var(--ink); background:none; appearance:textfield; outline:none }
+input::-webkit-inner-spin-button { appearance:none }
+input:disabled { opacity:.4 }
+input[type=checkbox] { width:18px; height:18px; accent-color:var(--accent); margin:0 }
+.scenario { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:20px; padding-top:18px; border-top:1px solid var(--line) }
+.scenario label { display:flex; gap:8px; align-items:center; flex-wrap:wrap }
+.scenario .field { width:83px; margin:0; background:var(--soft) }
+#reuse { display:flex; gap:9px; align-items:center; justify-content:center }
+#reuse[aria-pressed=true] { background:var(--soft); color:var(--accent) }
+#reuse[aria-pressed=true]::before { content:"✓" }
+.subscription .grid { margin-top:18px }
+.inline { display:flex; align-items:center; gap:10px; flex-wrap:wrap }
+.inline .field { width:80px; margin:0 }
+.check { margin-top:14px; display:flex; align-items:center; gap:8px; font-weight:500 }
+#monthly { color:var(--accent); font-weight:700; margin-top:10px; font-size:14px }
+aside h2 { color:#c9c0df; font-size:15px }
+aside p,aside small { color:#d1cae2 }
+#result { display:grid; gap:12px }
+#total { font-size:clamp(42px,5vw,64px); font-weight:800; line-height:1.15; letter-spacing:-.07em }
+#change { font-size:16px; color:#dbcbff; font-weight:700 }
+#price { font-size:25px; letter-spacing:-.04em }
+aside .line { border-top:1px solid #ffffff28; padding-top:20px; flex-wrap:wrap }
+aside .inline { justify-content:space-between; font-size:15px }
+aside .field { background:#ffffff18; color:white }
+aside input[type=number] { color:white }
+#weekly,#slow { font-size:14px; line-height:1.7 }
+#weekly { margin-top:10px }
+#save { margin-top:auto; background:#e2d6ff; color:var(--ink); font-size:15px; min-height:48px }
+#error { background:#fff1f3; color:var(--bad); border-radius:10px; padding:12px 15px; margin-bottom:15px }
+@media(max-width:910px){
+  main { padding:20px 14px }
+  section,aside { padding:21px }
+  .layout { grid-template-columns:minmax(0,1fr) 290px; gap:12px }
+  .scenario { align-items:stretch; flex-direction:column }
+  .grid { gap:9px }
+}
+@media(max-width:780px){
+  main { max-width:650px }
+  .layout { grid-template-columns:1fr }
+  aside { grid-area:2/1; gap:14px }
+  #result { gap:9px }
+  #total { font-size:40px }
+  aside .line { padding-top:14px }
+  header { margin-bottom:15px }
+  .logo svg { width:32px }
+  .logo { gap:9px }
+  .scenario { margin-top:15px; padding-top:14px }
+  .track { height:48px; margin-bottom:13px }
+  .track b { font-size:13px; padding:2px 4px }
+}
+@media(max-width:480px){
+  section,aside { padding:17px; border-radius:17px }
+  main { padding:15px 10px }
+  .logo svg { display:none }
+  h1 { max-width:190px }
+  h2 { font-size:16px }
+  .subscription .grid,.workflow .grid { grid-template-columns:1fr }
+  .grid label { display:flex; align-items:center; justify-content:space-between; gap:4px }
+  .grid .field { width:44%; margin:0 }
+  .field { padding:0 9px }
+  input[type=number] { padding:7px 0; font-size:16px }
+  .line,.inline,.scenario label { gap:6px }
+  .line { flex-wrap:wrap }
+  .inline .field { width:63px }
+  .ruler { margin-top:10px }
+  .scenario label { justify-content:space-between }
+}
+@media(prefers-reduced-motion:reduce){.track i{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<form id="editor">
+  <header>
+    <div class="logo">
+      <svg viewBox="0 0 44 44" fill="none" aria-hidden="true"><rect width="44" height="44" rx="12" fill="#6941cf"/><path d="M17 12v20l15-10Z" fill="white"/><path d="M8 11h3m-3 7h3m-3 7h3m-3 7h3" stroke="#dacaff" stroke-width="3"/></svg>
+      <h1>영상 한 편 제작비와 시간 계산기</h1>
+    </div>
+    <button type="reset" id="reset">↺ 예시로 초기화</button>
+  </header>
+  <p hidden role="alert" id="error"></p>
+  <div class="layout">
+    <section class="workflow">
+      <div class="line"><h2>한 편에 걸리는 시간</h2><span class="tag">예시 입력값</span></div>
+      <figure aria-label="편집, 파일 이동, 화면 크기 변경 순서의 시간표">
+        <div class="ruler"><span>시작</span><span id="mid"></span><span id="end"></span></div>
+        <div class="track" aria-hidden="true"><i id="film"></i><i id="move"></i><i id="frame"></i><i id="saved"></i></div>
+      </figure>
+      <div class="grid">
+        <label><span><i class="dot"></i>영상 편집</span><span class="field"><input required type="number" id="edit" min="0" max="9999" value="30">분</span></label>
+        <label><span><i class="dot"></i>파일 이동</span><span class="field"><input required type="number" id="transfer" min="0" max="9999" value="10">분</span></label>
+        <label><span><i class="dot"></i>화면 크기 변경</span><span class="field"><input required type="number" id="resize" min="0" max="9999" value="20">분</span></label>
+      </div>
+      <div class="scenario">
+        <div>
+          <label>틀을 다시 쓰면<span class="field"><input required type="number" id="preset" min="0" max="9999" value="5">분</span></label>
+          <small>세로 영상의 화면 비율과 자막 위치를 그대로 써요.</small>
+        </div>
+        <button type="button" id="reuse" aria-pressed="false">화면 틀 재사용</button>
+      </div>
+    </section>
+    <aside>
+      <div id="result" aria-live="polite">
+        <h2>한 편 제작 시간</h2>
+        <strong id="total"></strong>
+        <p id="change"></p>
+        <p id="slow"></p>
+      </div>
+      <div>
+        <div class="line"><h2>한 편당 구독료</h2><strong id="price"></strong></div>
+        <small>월 구독료를 편수로 나눈 값이에요. 인건비는 제외했어요.</small>
+      </div>
+      <div>
+        <label class="inline line">이번 주 제작 분량<span class="field"><input id="week" type="number" required min="1" max="999" value="3">편</span></label>
+        <p id="weekly"></p>
+      </div>
+      <button type="button" id="save">이번 주 작업표 저장 ↓</button>
+    </aside>
+    <section class="subscription">
+      <div class="line">
+        <h2>매달 내는 구독료</h2>
+        <label class="inline">한 달 제작량<span class="field"><input type="number" required min="1" max="999" id="count" value="10">편</span></label>
+      </div>
+      <div class="grid">
+        <label>편집 앱<span class="field"><input type="number" required min="0" max="9999999" id="app" value="32000">원</span></label>
+        <label>음성 제작<span class="field"><input type="number" required min="0" max="9999999" id="voice" value="18000">원</span></label>
+        <label>자막 앱<span class="field"><input type="number" required min="0" max="9999999" id="subtitle" value="10000">원</span></label>
+      </div>
+      <label class="check"><input type="checkbox" id="included">편집 앱에서 자막까지 만들어 별도 구독 빼기</label>
+      <p id="monthly"></p>
+    </section>
+  </div>
+</form>
+</main>
+<script>
+const get = id => document.getElementById(id);
+const format = n => n.toLocaleString('ko-KR');
+const minutes = n => format(n) + '분';
+const money = n => format(Math.round(n)) + '원';
+const value = id => get(id).valueAsNumber;
+const labels = ['영상 편집','파일 이동','화면 크기 변경'];
+const segments = ['film','move','frame','saved'];
+let reuse = false;
+let plan = '';
+
+function render() {
+  const included = get('included').checked;
+  get('subtitle').disabled = included;
+  get('reuse').setAttribute('aria-pressed', String(reuse));
+  get('reuse').textContent = reuse ? '기존 방식으로 복귀' : '화면 틀 재사용';
+  const invalid = document.querySelector('input:invalid');
+  get('error').hidden = !invalid;
+  get('save').disabled = Boolean(invalid);
+  if (invalid) {
+    const label = invalid.labels[0].textContent.trim();
+    get('error').textContent = label.slice(0, -1).trim() + ' 항목에 ' + format(+invalid.min) + '부터 ' + format(+invalid.max) + ' 사이의 정수를 입력해 주세요.';
+    for (const id of ['mid','end','total','price','monthly','weekly']) get(id).textContent = '—';
+    for (const id of segments) get(id).style.width = '0';
+    get('change').textContent = '입력값을 확인해 주세요.';
+    get('slow').textContent = get('error').textContent;
+    return;
+  }
+  const times = [value('edit'), value('transfer'), value(reuse ? 'preset' : 'resize')];
+  const total = times.reduce((sum,n) => sum + n, 0);
+  const saved = reuse ? value('resize') - value('preset') : 0;
+  const duration = Math.max(total, total + saved);
+  get('mid').textContent = minutes(duration / 2);
+  get('end').textContent = minutes(duration);
+  [...times, Math.max(0, saved)].forEach((time,i) => {
+    const block = get(segments[i]);
+    const share = duration ? time / duration : 0;
+    block.style.width = (share * 100) + '%';
+    block.replaceChildren();
+    if (time) {
+      const caption = document.createElement('b');
+      caption.textContent = minutes(time) + (block.id === 'saved' ? ' 절약' : '');
+      block.append(caption);
+    }
+  });
+  get('total').textContent = minutes(total);
+  get('change').textContent = !reuse ? '화면 크기 변경에 ' + minutes(times[2]) :
+    '기존 ' + minutes(total + saved) + '에서 ' + (saved ? minutes(Math.abs(saved)) + (saved > 0 ? ' 절약' : ' 추가') : '변화 없음');
+  const longest = Math.max(...times);
+  const slow = labels.filter((_,i) => times[i] === longest).join(' · ');
+  get('slow').textContent = total ? '가장 긴 작업은 ' + slow + ' (' + minutes(longest) + '). 파일을 옮기는 데 전체 시간의 ' + Math.round(100 * times[1] / total) + '%를 써요.' : '작업 시간이 모두 0분이에요.';
+  const bill = value('app') + value('voice') + (included ? 0 : value('subtitle'));
+  get('monthly').textContent = '월 합계 ' + money(bill) + (included ? ' · 별도 자막 구독 제외' : '');
+  get('price').textContent = money(bill / value('count'));
+  const week = value('week');
+  get('weekly').textContent = '이번 주 총 ' + minutes(total * week) + (saved ? ' · ' + minutes(Math.abs(saved) * week) + (saved > 0 ? ' 절약' : ' 추가') : '');
+  plan = ['이번 주 영상 작업표 · ' + week + '편',get('weekly').textContent,'', '한 편 작업 순서',
+    ...times.map((time,i) => (i + 1) + '. ' + labels[i] + (i === 2 && reuse ? ' (틀 재사용)' : '') + ' ' + minutes(time)),
+    '한 편 합계 ' + minutes(total), get('change').textContent, get('slow').textContent,'',
+    get('monthly').textContent + ' ÷ ' + value('count') + '편', '한 편당 구독료 ' + get('price').textContent + ' (인건비 제외)'].join('\n');
+}
+
+get('editor').addEventListener('input', render);
+get('editor').addEventListener('submit', e => e.preventDefault());
+get('editor').addEventListener('reset', () => { reuse = false; requestAnimationFrame(render); });
+get('reuse').addEventListener('click', () => { reuse = !reuse; render(); });
+get('save').addEventListener('click', () => {
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([plan], { type:'text/plain;charset=utf-8' }));
+  link.download = '이번주-영상-작업표.txt';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+});
+render();
+</script>
+</body>
+</html>

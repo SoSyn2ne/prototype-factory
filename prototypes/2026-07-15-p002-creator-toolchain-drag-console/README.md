@@ -1,13 +1,14 @@
-# Creator Toolchain Drag Console
+# 영상 한 편 제작비와 시간 계산기
 
-AI-heavy creators see which app handoffs, subscriptions, and resize steps are draining each video.
+편집과 파일 이동, 화면 크기 변경에 걸리는 시간과 영상 한 편당 구독료를 계산해요.
 
-## Status
-- phase-a-spec
+## 직접 해보기
 
-## How to use
-- This folder is a spec-first artifact. See `spec/`.
+1. [데모](demo/index.html)를 열고 영상 한 편에 걸리는 작업 시간과 한 달 구독료, 제작 편수를 적어요.
+2. **화면 틀 재사용**을 누르면 기존 화면 비율과 자막 위치를 저장해 둔 경우를 비교해요. 각 시간은 직접 바꿀 수 있어요.
+3. 자막 작업이 편집 앱에 포함되면 별도 구독을 빼 보세요. 이번 주 분량을 정한 뒤 작업표를 텍스트 파일로 저장할 수 있어요.
 
-## Links
-- Preview: (TBD)
+처음 보이는 금액과 소요 시간은 예시예요. 편집 30분, 파일 이동 10분에 화면 크기 변경이 20분에서 5분으로 줄면 총 60분에서 45분이 돼요. 월 구독료 6만 원을 10편에 나누면 한 편에 6천 원이에요. 원 단위로 반올림하며 인건비 등 다른 비용은 제외해요. 입력은 현재 화면에서만 사용해요.
+
+[원래 기획](spec/prd.md) · [소개 영상 편집 설정](../../video/editing.json)
 

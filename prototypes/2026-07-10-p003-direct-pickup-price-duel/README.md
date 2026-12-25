@@ -1,13 +1,16 @@
-# Direct Pickup Price Duel
+# 배달과 방문 포장 가격 비교
 
-Restaurants show the real gap between delivery-app totals and direct pickup, then turn it into a customer-safe nudge.
+같은 메뉴를 배달받을 때와 직접 찾으러 갈 때 손님이 내는 돈을 비교해요.
 
-## Status
-- prototype
+## 사용 방법
 
-## How to use
-- This folder is a spec-first artifact. See `spec/`.
+1. [데모](demo/index.html)에서 같은 주문의 매장 가격과 앱 가격, 배달비, 수수료, 쿠폰과 포장 할인을 입력해요.
+2. 예시로 18,000원짜리 메뉴에 배달비 3,000원과 포장 할인 2,000원을 넣으면 배달 21,000원, 포장 16,000원으로 5,000원 차이가 나요. 앱 쿠폰을 6,000원으로 바꾸면 배달이 1,000원 더 저렴해져요.
+3. 손님에게 보낼 문구를 복사하거나 세로형 비교표를 그림으로 저장해요. 가게용 계산은 공유에 들어가지 않아요.
 
-## Links
-- Preview: Phase B Stitch ingest will publish this slot under the daily demo index.
+## 계산 범위
+
+가게의 건당 정산액은 앱 메뉴 가격에서 가게가 부담하는 비용을 뺀 값과 포장 결제액을 비교해요. 앱 쿠폰 중 가게 부담액이 있다면 비용에 포함해요. 원가와 공통 비용은 빼기 전이에요. 주별 주문 수는 직접 입력한 두 주의 단순 차이예요. 모든 값은 브라우저에서만 계산하며 새로고침하면 예시로 돌아가요.
+
+[기획 원본](spec/prd.md) · [영상 편집 설정](../../video/pickup.json)
 

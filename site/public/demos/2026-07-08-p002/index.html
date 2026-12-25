@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>월세에 숨은 추가 비용 계산기</title>
+<style>
+:root{--ink:#133f37;--muted:#526860;--green:#087154;--mint:#c7efae;--paper:#fffefa;--line:#d6ded5;--warning:#a63b21}
+*{box-sizing:border-box}
+body{margin:0;background:#f5f4ea;color:var(--ink);font:16px/1.55 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.035em;word-break:keep-all;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+main{width:min(1030px,92%);margin:clamp(18px,5vh,52px) auto}
+header,.row,.pair,.amount{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding-bottom:22px;border-bottom:2px solid var(--ink)}
+h1,h2,p{margin:0}h1{font-size:clamp(21px,3vw,31px);line-height:1.3;letter-spacing:-.07em}
+h2{font-size:18px}h2 small{margin-left:6px;font-size:13px;font-weight:500;color:var(--muted)}
+header svg{width:42px;flex:none}
+button,input,textarea{font:inherit;letter-spacing:inherit;color:inherit}
+button{background:transparent;border:1px solid var(--line);cursor:pointer;border-radius:10px;padding:9px 14px;font-size:14px;font-weight:700}
+button:hover{background:#e0efdf}button:disabled{opacity:.5;cursor:default}
+button:focus-visible,summary:focus-visible{outline:3px solid #459d87;outline-offset:3px}
+.reset{white-space:nowrap;border-color:#baccc1}
+.layout{display:grid;grid-template-columns:1fr 1fr;gap:6%;align-items:start;margin:28px 0}
+form,article{min-width:0}
+.row{margin:11px 0;color:#354f46}
+.amount{width:57%;gap:5px;border:1px solid #ced9ce;border-radius:10px;background:var(--paper);padding:0 14px;color:var(--muted);font-size:14px}
+input{width:100%;min-width:0;color:var(--ink);background:transparent;border:0;outline:0;text-align:right;font-size:19px;font-weight:700;padding:10px 0}
+.amount:focus-within,textarea:focus{border-color:var(--green);outline:2px solid #9ad7b8}
+.amount:has([aria-invalid=true]),textarea[aria-invalid=true]{border-color:var(--warning);outline-color:#f4c4aa}
+details{font-size:14px;color:var(--muted)}summary{width:fit-content;cursor:pointer;padding:3px 0;font-weight:700;color:var(--green)}
+textarea{display:block;width:100%;resize:vertical;border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--paper);margin-top:6px;font-size:16px}
+.move{border-top:1px solid var(--line);padding-top:22px;margin-top:21px}
+#error{color:var(--warning);font-size:14px;font-weight:700}
+article{background:var(--paper);border-radius:17px 17px 0 0;position:relative;box-shadow:0 6px 18px #15372c0a}
+article:after{content:"";position:absolute;left:0;right:0;height:10px;top:100%;background:linear-gradient(135deg,var(--paper) 50%,transparent 51%) 0 0/18px 10px,linear-gradient(225deg,var(--paper) 50%,transparent 51%) 0 0/18px 10px}
+.total{background:var(--ink);border-radius:16px 16px 0 0;color:white;padding:25px 30px}
+.total svg{width:94px}
+#result{display:block;font-size:clamp(31px,4vw,48px);line-height:1.4;letter-spacing:-.05em}
+#result.long{font-size:clamp(22px,3vw,29px)}
+#extra{color:var(--mint);font-size:15px;font-weight:600}
+.track{margin:20px 0 10px;background:var(--mint);border-radius:8px;overflow:hidden;height:10px}
+#base{background:#60b8a5;display:block;height:100%}
+.legend{font-size:13px;color:#e2efe8;flex-wrap:wrap;gap:4px}
+.slip{padding:24px 30px}
+.line{font-size:15px;color:var(--muted);margin-bottom:9px;flex-wrap:wrap;gap:4px}
+.line b{color:var(--ink)}
+.sum{border-top:1px dashed #b5c9bd;padding-top:14px;margin-top:16px;font-size:17px;color:var(--ink)}
+.sum b{font-size:23px}
+.note{font-size:13px;color:var(--muted)}
+#receipt{width:100%;color:#fff;background:var(--green);margin-top:18px;padding:12px;font-size:16px}
+#receipt:hover{background:var(--ink)}
+.ask{border-top:1px solid #c8d2c7;margin-top:35px;padding:20px 0;display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.ask div{flex:1 1 360px}.ask p{font-size:15px;margin-top:5px;color:var(--muted)}
+#feedback{font-size:14px;color:var(--green)}
+[hidden]{display:none}
+@media(max-width:760px){
+.layout{display:flex;flex-direction:column;gap:22px;margin:18px 0}
+form,article{width:100%}
+main{max-width:500px}
+header{flex-wrap:wrap;gap:10px;padding-bottom:14px}
+header svg{width:29px}h1{font-size:clamp(18px,5vw,22px)}
+.reset{padding:7px 10px;font-size:13px;margin-left:auto}
+.row{font-size:15px;margin:8px 0}input{font-size:16px;padding:8px 0}
+.amount{width:60%;padding:0 9px}
+.move{margin-top:15px;padding-top:14px}
+.total,.slip{padding:19px}.total svg{width:65px}
+.total .pair{gap:6px}.sum b{font-size:20px}
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="pair">
+      <svg viewBox="0 0 44 44" aria-hidden="true"><path d="M2 18 22 3l20 15v21H2Z" fill="#087154"/><path d="M9 24h10v10H9z" fill="#c7efae"/><path d="M24 21h10v18H24z" fill="#f5f4ea"/></svg>
+      <h1>월세에 숨은 추가 비용 계산기</h1>
+    </div>
+    <button class="reset" type="reset" form="fees">↺ 예시로 초기화</button>
+  </header>
+  <div class="layout">
+    <form id="fees" autocomplete="off">
+      <h2>매달 내는 돈 <small>예시 금액을 바꿔 보세요</small></h2>
+      <label class="row">계약서 월세 <span class="amount"><input id="rent" inputmode="numeric" value="600,000">원</span></label>
+      <label class="row">관리비 <span class="amount"><input id="service" inputmode="numeric" value="80,000">원</span></label>
+      <label class="row">주차비 <span class="amount"><input id="parking" inputmode="numeric" value="0">원</span></label>
+      <details id="more"><summary>다른 월 비용 추가</summary>
+        <label>한 줄에 한 항목과 금액을 적어 주세요. <textarea id="other" rows="2" maxlength="500" placeholder="인터넷 22,000원&#10;청소비 5,000원"></textarea></label>
+      </details>
+      <h2 class="move">입주할 때 한 번만 내는 돈</h2>
+      <label class="row">남은 보증금 <span class="amount"><input id="deposit" inputmode="numeric" value="5,000,000">원</span></label>
+      <label class="row">이사비 등 <span class="amount"><input id="once" inputmode="numeric" value="200,000">원</span></label>
+      <details><summary>계약서 메모 남기기</summary>
+        <label>개인 메모는 복사할 때 빠져요. <textarea rows="2" id="notes" placeholder="예시) 계약서 3쪽, 수도료 포함 여부 확인"></textarea></label>
+      </details>
+      <p role="alert" id="error"></p>
+    </form>
+    <article aria-label="입주 비용표" aria-live="polite">
+      <div class="total">
+        <div class="pair">
+          <div><h2>실제 한 달 지출</h2><strong id="result"></strong></div>
+          <svg viewBox="0 0 100 85" aria-hidden="true" fill="none" stroke="#c7efae" stroke-width="2" stroke-linejoin="round">
+            <path d="m16 36 34-21 31 15v36L47 80 16 64Z" fill="#41816a"/>
+            <path d="M16 36 31 11l17 39v30L16 64Z" fill="#92c894"/>
+            <path d="M30 11 65 2l21 31-39 17Z" fill="#1c5648"/>
+            <path d="m25 69 1-24 11 6v24m20-22 14-6v12l-14 6Z" fill="#123f37"/>
+            <path d="M43 9 59 45M54 6l18 33M64 50v11M6 33v11M1 38h10M91 55v15M84 62h14"/>
+          </svg>
+        </div>
+        <p id="extra"></p>
+        <div class="track"><span id="base"></span></div>
+        <div class="pair legend"><span id="baseLabel"></span><span id="extraLabel"></span></div>
+      </div>
+      <div class="slip">
+        <div class="pair line">첫 달 선납액 <b id="first"></b></div>
+        <div class="pair line">남은 보증금 <b id="balance"></b></div>
+        <div class="pair line">이사비 등 <b id="cost"></b></div>
+        <div class="pair line sum">입주 첫날 필요액 <b id="cash"></b></div>
+        <p class="note">첫 달 비용을 입주일에 전부 낸다고 가정했어요.</p>
+        <button id="receipt">입주 비용표 복사</button>
+      </div>
+    </article>
+  </div>
+  <section class="ask">
+    <div><h2>집주인에게 물어보기</h2><p id="message"></p></div>
+    <button id="ask">질문 복사</button>
+  </section>
+  <p id="feedback" role="status"></p>
+  <textarea readonly hidden id="manual" rows="5" aria-label="직접 복사할 내용"></textarea>
+</main>
+<script>
+const el = id => document.getElementById(id);
+const fields = [...document.querySelectorAll('#fees input')];
+const money = value => value.toLocaleString('ko-KR') + '원';
+const amount = value => {
+  const raw = value.trim().replace(/원$/, '').trim();
+  if (!/^(?:\d+|\d{1,3}(?:,\d{3})+)$/.test(raw)) return NaN;
+  const n = Number(raw.replaceAll(',', ''));
+  return n <= 9999999999 ? n : NaN;
+};
+let receipt;
+function render() {
+  el('manual').hidden = true;
+  el('feedback').textContent = '';
+  const [rent, service, parking, deposit, once] = fields.map(field => {
+    const n = amount(field.value);
+    field.setAttribute('aria-invalid', !Number.isFinite(n));
+    return n;
+  });
+  const extras = el('other').value.split('\n').map(line => line.trim()).filter(Boolean).map(line => {
+    const match = line.match(/^(.+?)(?:\s*[:：]\s*|\s+)([\d,]+\s*원?)$/);
+    return { name: match?.[1], price: amount(match?.[2] ?? '') };
+  });
+  const badLines = extras.some(x => !Number.isFinite(x.price));
+  el('other').setAttribute('aria-invalid', badLines);
+  if (badLines) el('more').open = true;
+  const invalid = fields.find(input => input.getAttribute('aria-invalid') === 'true');
+  const error = invalid ? invalid.closest('label').firstChild.textContent.trim() + '에 0부터 9,999,999,999까지 원 단위로 입력해 주세요.' :
+    badLines ? '다른 월 비용을 ‘인터넷 22,000원’처럼 한 줄씩 적어 주세요.' : '';
+  el('error').textContent = error;
+  el('ask').disabled = el('receipt').disabled = !!error;
+  const extra = service + parking + extras.reduce((sum, x) => sum + x.price, 0);
+  const month = rent + extra, move = month + deposit + once;
+  const display = (id, text) => el(id).textContent = error ? '—' : text;
+  display('result', money(month));
+  el('result').classList.toggle('long', month >= 10000000);
+  display('extra', extra ? '월세보다 ' + money(extra) + ' 더 들어요' : '월세 외에 입력한 비용이 없어요');
+  el('base').style.width = (!error && month ? rent / month * 100 : 0) + '%';
+  el('base').parentElement.style.visibility = !error && month ? 'visible' : 'hidden';
+  display('baseLabel','월세 ' + money(rent));
+  display('extraLabel','추가 비용 ' + money(extra));
+  for (const [id, n] of Object.entries({first:month, balance:deposit, cost:once, cash:move})) display(id, money(n));
+  const fees = [{name:'관리비',price:service}, {name:'주차비',price:parking}, ...extras]
+    .filter(x => x.price).map(x => x.name + ' ' + money(x.price)).join(', ');
+  const parkingQuestion = parking ? ' 주차하지 않으면 주차비를 뺄 수 있을까요?' : '';
+  display('message', '안녕하세요. 월세 ' + money(rent) + (fees ? '에 ' + fees + '을 더해' : ' 외에 ') +
+    (fees ? ' 매달 총 ' + money(month) + '으로 계산했어요. 따로 내야 할 비용이 더 있나요?' : '매달 내는 비용이 있나요?') + parkingQuestion);
+  receipt = ['입주 비용표', '월세 ' + money(rent), fees, '월 합계 ' + money(month),
+    '남은 보증금 ' + money(deposit), '이사비 등 ' + money(once), '첫 달 선납 포함 입주 첫날 ' + money(move)].filter(Boolean).join('\n');
+}
+async function copy(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    el('feedback').textContent = '복사했어요. 보낼 곳에 붙여 넣어 보세요.';
+  } catch {
+    el('manual').hidden = false;
+    el('manual').value = text;
+    el('manual').select();
+    el('feedback').textContent = '아래 내용을 직접 복사해 주세요.';
+  }
+}
+el('ask').onclick = () => copy(el('message').textContent);
+el('receipt').onclick = () => copy(receipt);
+fields.forEach(input => {
+  input.onfocus = () => input.select();
+  input.onblur = () => {
+    const value = amount(input.value);
+    if (Number.isFinite(value)) input.value = value.toLocaleString('ko-KR');
+  };
+});
+el('fees').oninput = render;
+el('fees').onreset = () => {
+  document.querySelectorAll('details').forEach(section => section.open = false);
+  requestAnimationFrame(render);
+};
+render();
+</script>
+</body>
+</html>

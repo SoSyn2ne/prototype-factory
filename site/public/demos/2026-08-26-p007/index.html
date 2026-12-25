@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>정답에 자신감 걸기 퀴즈</title>
+<style>
+:root{--blue:#204ce5;--navy:#112867;--sky:#daefff;--gold:#ffd543;--muted:#52658d;--pale:#edf4ff}
+*{box-sizing:border-box}
+body{margin:0;color:var(--navy);font:16px/1.5 system-ui,"Malgun Gothic",sans-serif;letter-spacing:-.035em;background:radial-gradient(#b9dcf9 1.2px,transparent 1.3px) 0 0/24px 24px var(--sky);word-break:keep-all}
+button{font:inherit;letter-spacing:inherit;font-weight:750;border:0;cursor:pointer;background:none;color:inherit;min-height:42px}
+button:focus-visible,input:focus-visible{outline:3px solid #f28500;outline-offset:4px}
+button:hover{filter:brightness(.94)}
+button:active{transform:translateY(2px)}
+h1,h2,p,ul{margin:0}
+main{max-width:1050px;margin:auto;padding:clamp(18px,7vh,72px) 22px}
+header,.row,.meter,li,.actions{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{margin-bottom:24px}
+h1{display:flex;align-items:center;gap:14px;font-size:23px;letter-spacing:-.06em}
+.logo{display:inline-block;padding:1px 10px;background:var(--blue);color:white;font-size:25px;font-weight:1000;letter-spacing:-.07em;transform:rotate(-7deg);border-radius:12px;box-shadow:0 4px 0 var(--navy)}
+.logo b{color:var(--gold)}
+#reset{font-size:14px}
+.board{display:grid;grid-template-columns:1.86fr 1fr;gap:22px}
+section,aside{border-radius:30px;box-shadow:0 8px #abcdea}
+section{background:white;padding:32px 38px}
+.round{display:inline-block;color:var(--blue);background:var(--pale);border-radius:24px;font-size:15px;padding:6px 16px;font-weight:800}
+.wallet{font-size:17px;font-weight:800;display:flex;align-items:center;gap:8px}
+.coin{width:26px;height:26px;border-radius:50%;background:var(--gold);color:#b06600;box-shadow:inset 0 0 0 3px #ffe78e,0 2px #cf8100;display:grid;place-items:center;font-style:normal;font-size:15px}
+.claim{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:194px;border-bottom:2px dashed #dbe7fa}
+h2{font-size:clamp(26px,3vw,38px);line-height:1.35;letter-spacing:-.06em;font-weight:850}
+#picture{width:27%;flex:none}
+svg{display:block;width:100%}
+.meter{margin-top:25px;font-weight:750;font-size:18px}
+output{color:var(--blue);font-size:22px;font-weight:900}
+#bet{appearance:none;display:block;width:100%;margin:13px 0 8px;cursor:pointer;background:linear-gradient(90deg,var(--blue) var(--progress),#dce7fa var(--progress)) center /100% 12px no-repeat;height:32px}
+#bet::-webkit-slider-thumb{appearance:none;width:31px;height:31px;border-radius:50%;background:var(--gold);border:4px solid var(--navy);box-shadow:0 2px var(--navy)}
+#bet::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--gold);border:4px solid var(--navy)}
+.limits{color:var(--muted);font-size:14px;font-weight:650}
+.actions{margin-top:24px}
+.primary,.secondary{background:var(--blue);color:white;border-radius:17px;box-shadow:0 5px #112e9a;flex:1;font-size:21px;min-height:72px;display:flex;gap:14px;align-items:center;justify-content:center}
+.secondary{background:var(--pale);color:var(--navy);box-shadow:0 5px #c2d6f7}
+.symbol{font:bold 34px/1 system-ui}
+.rule{color:var(--muted);text-align:center;font-size:15px;margin-top:24px}
+aside{background:var(--navy);padding:30px 26px;color:white;display:flex;flex-direction:column;gap:20px}
+aside h2{font-size:22px}
+aside p,aside .row span{color:#c7d8ff;font-size:14px}
+ul{padding:0;list-style:none;flex:1;display:grid;gap:6px}
+li{padding:12px 14px;background:#203c82;border-radius:17px}
+li:first-child{background:var(--blue)}
+.face{background:var(--color);width:40px;height:40px;border-radius:50% 50% 44% 44%;display:grid;place-items:center;transform:rotate(var(--angle));box-shadow:inset 0 -4px #0001;position:relative}
+.face:before{content:"";width:5px;height:8px;border-radius:4px;background:var(--navy);box-shadow:13px 0 var(--navy);transform:translate(-6px,-3px)}
+.face:after{content:"";width:11px;height:5px;border:2px solid var(--navy);border-top:none;border-radius:0 0 10px 10px;position:absolute;top:23px}
+li strong{flex:1;font-size:17px}
+li small{display:block;color:#d1e1ff;font-size:13px;font-weight:500}
+li b{font-size:18px}
+#replay{font-size:15px;background:var(--gold);color:var(--navy);border-radius:13px;width:100%;min-height:47px}
+button[hidden],[hidden]{display:none}
+#result{margin-top:23px;padding:18px 22px;border-radius:18px;background:var(--pale)}
+#result strong{font-size:23px;line-height:1.4;color:var(--blue)}
+#result p{margin-top:6px}
+#result b{display:block;margin-top:10px;font-size:19px}
+#next{margin-top:19px;width:100%;min-height:58px}
+dialog{color:white;border:none;border-radius:24px;background:var(--blue);padding:24px;width:min(360px,92vw);text-align:center}
+dialog::backdrop{background:#061644aa}
+dialog .row{font-weight:bold;color:var(--gold)}
+dialog progress{display:block;width:100%;height:10px;accent-color:var(--gold);margin:14px 0 28px}
+dialog h2{font-size:25px}
+dialog b{display:block;font-size:27px;color:var(--gold);margin:22px 0 12px}
+dialog .secondary{width:100%;min-height:48px;margin-top:12px;font-size:16px}
+dialog .story{min-height:225px}
+#shared{font-size:14px;margin-top:10px;user-select:text}
+@media(prefers-reduced-motion:no-preference){#result,dialog[open]{animation:pop .25s ease-out} @keyframes pop{from{transform:translateY(7px);opacity:.45}}}
+@media(max-width:820px){
+  main{max-width:640px;padding:20px 14px}
+  header{margin-bottom:18px}
+  .board{grid-template-columns:1fr;gap:20px}
+  aside,section{padding:22px;border-radius:23px}
+  .claim{min-height:150px}
+  h2{font-size:clamp(23px,5.5vw,31px)}
+  h1{font-size:18px;gap:9px}
+  .logo{font-size:18px;padding:3px 8px}
+  .primary,.secondary{font-size:17px;gap:8px;min-height:60px}
+  .symbol{font-size:27px}
+  .rule{font-size:14px}
+  ul{grid-template-columns:1fr 1fr}
+  li{gap:7px;padding:10px}
+  li b{font-size:15px}
+  li strong{font-size:15px}
+  li small{font-size:12px}
+  #result{padding:14px}
+  #result strong{font-size:20px}
+}
+@media(max-width:480px){
+  .board{gap:18px}
+  aside,section{padding:18px 16px}
+  ul{grid-template-columns:1fr}
+  header{gap:4px}
+  h1{font-size:16px}
+  #reset{padding:0;font-size:12px}
+  .claim{gap:6px}
+  #picture{width:24%}
+  .meter{font-size:16px;margin-top:18px}
+  .actions{margin-top:18px;gap:9px}
+  .wallet,.round{font-size:14px}
+  .limits,.rule{font-size:13px}
+}
+</style>
+</head>
+<body>
+<main>
+<header><h1><span class="logo" aria-hidden="true">O<b>X</b></span>정답에 자신감 걸기 퀴즈</h1><button id="reset">↻ 처음부터</button></header>
+<div class="board">
+  <section>
+    <div class="row"><span class="round" id="round"></span><span class="wallet"><i class="coin" aria-hidden="true">★</i><span id="wallet"></span></span></div>
+    <div class="claim"><h2 id="claim" tabindex="-1"></h2><div aria-hidden="true" id="picture"></div></div>
+    <div id="guess">
+      <div class="meter"><label for="bet">얼마나 자신 있나요?</label><output for="bet" id="stake"></output></div>
+      <input id="bet" type="range" min="0" max="5" step="1" value="3">
+      <div class="row limits"><span>0개 · 잘 모르겠어요</span><span id="maximum"></span></div>
+      <div class="actions">
+        <button class="primary" id="yes"><span class="symbol">O</span>맞아요</button>
+        <button class="secondary" id="no"><span class="symbol">X</span>아니에요</button>
+      </div>
+      <p class="rule">맞히면 건 만큼 받고, 틀리면 그만큼 잃어요.</p>
+    </div>
+    <div id="result" role="status" hidden><strong id="verdict"></strong><p id="why"></p><b id="balance"></b></div>
+    <button class="primary" id="next" hidden></button>
+  </section>
+  <aside>
+    <div class="row"><h2>우리 방 점수</h2><span>나 + 예시 친구 3명</span></div>
+    <ul id="players"></ul>
+    <p id="reaction"></p>
+    <button id="replay" hidden>▶ 내 오답 10초 다시 보기</button>
+  </aside>
+</div>
+</main>
+<dialog id="clip" aria-labelledby="storyTitle">
+  <div class="row"><span>가장 자신 있게 틀린 문제</span><button id="close" aria-label="닫기">✕</button></div>
+  <progress max="10000" value="0" aria-label="다시 보기 진행률"></progress>
+  <div class="story"><h2 id="storyTitle"></h2><b id="frame"></b><p id="reason"></p></div>
+  <button class="secondary" id="copy">친구에게 보낼 문구 복사</button>
+  <button id="again">↻ 다시 재생</button><p id="shared" role="status"></p>
+</dialog>
+<script>
+const $ = id => document.getElementById(id);
+const quiz = [
+  { lines:['3시 15분,','시침과 분침은','정확히 겹친다.'], answer:false, why:'분침은 3을 가리키지만 시침은 이미 7.5도 더 움직였어요.', friends:[[true,2],[false,4],[true,1]] },
+  { lines:['1부터 10까지','모든 수를 더하면','55가 된다.'], answer:true, why:'1과 10, 2와 9처럼 더하면 11이 되는 짝이 다섯 쌍이에요.', friends:[[true,5],[true,3],[false,2]] },
+  { lines:['한 변이 2배가 된','정사각형의 넓이는','2배다.'], answer:false, why:'가로와 세로가 각각 2배가 되므로 넓이는 4배가 돼요.', friends:[[false,3],[true,3],[false,4]] }
+];
+const names = ['나','보리','두리','단추'];
+const colors = ['#ffd849','#ffa997','#8cedd9','#c4b0ff'];
+const pictures = [
+  '<circle cx="80" cy="80" r="53" fill="white" stroke="#112867" stroke-width="7"/>'+
+  Array.from({length:12},(_,n)=>'<path d="M80 36v6" transform="rotate('+n*30+' 80 80)" stroke="#204ce5" stroke-width="4" stroke-linecap="round"/>').join('')+
+  '<path d="M80 80H118M80 80l27 4" stroke="#112867" stroke-width="6" stroke-linecap="round"/><circle cx="80" cy="80" r="7" fill="#ff8158"/>',
+  '<text x="80" y="90" fill="#112867" font-size="41" text-anchor="middle" font-weight="900">1+2…</text>',
+  '<path fill="#204ce5" stroke="#112867" stroke-width="4" d="M42 42h76v76H42z"/><path d="M42 80h76M80 42v76" stroke="white" stroke-dasharray="6 3" stroke-width="3"/>'
+];
+let turn, scores, worst, revealed, hits, timer;
+const ox = value => value ? 'O' : 'X';
+function showRoom(answers) {
+  $('players').innerHTML = names.map((name,i)=>{
+    const entry = answers?.[i];
+    const summary = entry ? ox(entry[0])+' · '+(entry[0]===quiz[turn].answer ? '+' : '−')+entry[1]+'개' : '답 비공개';
+    return '<li><i class="face" aria-hidden="true" style="--color:'+colors[i]+';--angle:'+(i%2?8:-7)+'deg"></i><strong>'+name+'<small>'+summary+'</small></strong><b>'+scores[i]+'개</b></li>';
+  }).join('');
+  $('wallet').textContent = '내 칩 '+scores[0]+'개';
+}
+function wager() {
+  const bet = Number($('bet').value);
+  $('stake').textContent = bet+'개 · '+bet*20+'%';
+  $('bet').style.setProperty('--progress',bet/Number($('bet').max)*100+'%');
+  $('bet').setAttribute('aria-valuetext',$('stake').textContent);
+}
+function ask() {
+  revealed = false;
+  $('round').textContent = '문제 '+(turn+1)+' / '+quiz.length;
+  $('claim').innerHTML = quiz[turn].lines.join('<br>');
+  $('picture').innerHTML = '<svg viewBox="0 0 160 160"><circle fill="#ffda47" cx="80" cy="84" r="68"/>'+pictures[turn]+'<path d="M136 5l5 14 14 5-14 5-5 14-5-14-14-5 14-5z" fill="#204ce5"/></svg>';
+  const limit = Math.min(scores[0],5);
+  $('bet').max = limit;
+  $('bet').value = Math.min(limit,3);
+  $('maximum').textContent = limit+'개 · '+(limit===5?'확실해요':'남은 칩 전부');
+  wager();
+  $('guess').hidden = false;
+  $('result').hidden = $('next').hidden = true;
+  $('reaction').textContent = '답을 고르면 네 명의 선택을 한꺼번에 공개해요.';
+  $('replay').hidden = !worst;
+  showRoom();
+}
+function reset() {
+  scores = names.map(()=>10);
+  turn = hits = 0;
+  worst = null;
+  ask();
+}
+function answer(choice) {
+  if (revealed) return;
+  revealed = true;
+  const q = quiz[turn], bet = Number($('bet').value);
+  const correct = choice===q.answer;
+  const answers = [[choice,bet],...q.friends];
+  const wins = answers.filter(([value])=>value===q.answer).length;
+  answers.forEach(([value,stake],i)=>scores[i]+=value===q.answer ? stake : -stake);
+  if (correct) hits++;
+  else if (!worst || bet>worst.bet) worst = { q, bet, choice };
+  const end = turn===quiz.length-1 || !scores[0];
+  $('guess').hidden = true;
+  $('verdict').textContent = (correct?'맞았어요!':'아쉬워요!')+' 정답은 '+ox(q.answer);
+  $('why').textContent = q.why;
+  $('balance').textContent = (correct?'+':'−')+bet+'개 · 남은 칩 '+scores[0]+'개';
+  $('result').hidden = $('next').hidden = false;
+  $('next').textContent = end ? '한 판 더 하기 ↻' : '다음 문제 →';
+  $('next').onclick = ()=>{
+    if (end) reset(); else { turn++; ask(); }
+    $('claim').focus({preventScroll:true});
+  };
+  $('replay').hidden = !worst;
+  $('reaction').textContent = end ? '게임 끝! '+(turn+1)+'문제 중 '+hits+'개 정답 · '+(1+scores.filter(s=>s>scores[0]).length)+'위' :
+    (wins===1?'단 한 명만 맞혔어요!':wins===4?'네 명 모두 정답이에요!':'네 명 중 '+wins+'명이 맞혔어요!');
+  showRoom(answers);
+  $('next').focus({preventScroll:true});
+}
+function replay() {
+  const {q,bet,choice} = worst;
+  if (!$('clip').open) $('clip').showModal();
+  cancelAnimationFrame(timer);
+  $('storyTitle').textContent = q.lines.join(' ');
+  $('shared').textContent = '';
+  const start = performance.now();
+  let phase = -1;
+  function tick(now) {
+    const elapsed = now-start;
+    document.querySelector('progress').value = elapsed;
+    const next = elapsed<3000 ? 0 : elapsed<6000 ? 1 : 2;
+    if (next!==phase) {
+      phase = next;
+      $('frame').textContent = ['칩 '+bet+'개를 걸고…','내 선택은 '+ox(choice)+'!','정답은 '+ox(q.answer)+' · −'+bet+'개'][phase];
+      $('reason').textContent = phase===2 ? q.why : '';
+    }
+    if (elapsed<10000) timer = requestAnimationFrame(tick);
+  }
+  tick(start);
+}
+$('copy').onclick = async ()=>{
+  const {q,bet,choice} = worst;
+  const text = q.lines.join(' ')+' 칩 '+bet+'개를 걸고 '+ox(choice)+'를 골랐는데 정답은 '+ox(q.answer)+'! '+q.why;
+  try { await navigator.clipboard.writeText(text); $('shared').textContent = '복사했어요. 친구에게 붙여 넣어 보세요.'; }
+  catch { $('shared').textContent = '직접 복사해 주세요. '+text; }
+};
+$('replay').onclick = $('again').onclick = replay;
+$('close').onclick = ()=>$('clip').close();
+$('clip').onclose = ()=>cancelAnimationFrame(timer);
+$('yes').onclick = ()=>answer(true);
+$('no').onclick = ()=>answer(false);
+$('reset').onclick = reset;
+$('bet').oninput = wager;
+reset();
+</script>
+</body>
+</html>

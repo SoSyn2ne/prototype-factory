@@ -1,9 +1,14 @@
-# Rent Junk Fee Lease X-Ray
+# 월세에 숨은 추가 비용 계산기
 
-A renter-side lease checker that turns hidden monthly fees into true rent, negotiation lines, and a move-in budget shock receipt.
+월세에 관리비와 주차비를 더해 매달 내는 돈과 입주 첫날 필요한 금액을 계산해요.
 
-## Status
-- phase-a
+## 사용법
+
+[계산기](demo/index.html)를 브라우저로 열어 원 단위로 입력하세요. 다른 월 비용은 한 줄에 한 항목씩 붙여 넣을 수 있어요. 금액을 바꾸면 입주 비용표와 집주인에게 보낼 질문도 바뀌어요. 개인 메모는 복사되지 않고 입력은 새로고침하면 사라져요.
+
+예시에서 주차비를 50,000원으로 바꾸면 월세 600,000원과 관리비 80,000원을 더해 월 730,000원이에요. 입주일에 한 달치를 선납하고 보증금 5,000,000원과 이사비 등 200,000원을 함께 낸다고 가정하면 5,930,000원이 필요해요. 계약 조건에 맞게 금액을 바꿔 보세요.
+
+영상의 문구와 시연 값은 [rent.json](../../video/rent.json)에 있어요.
 
 ## Design profile
 - calm-consumer
