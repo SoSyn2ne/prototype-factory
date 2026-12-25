@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>콘서트 자리별 무대 크기 비교</title>
+<style>
+:root{--paper:#eef3ff;--ink:#161747;--muted:#575a7c;--active:#5344c6;--line:#d2d8ef;--light:#fafbff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,"Malgun Gothic",sans-serif;letter-spacing:-.045em;word-break:keep-all}
+main{max-width:1192px;margin:auto;padding:clamp(14px,3vw,36px)}
+h1,p{margin:0}
+h1{font-size:clamp(21px,2.4vw,32px);letter-spacing:-.055em;line-height:1.3}
+header,section,label,footer,#result{display:flex;align-items:center;justify-content:space-between;gap:14px}
+header{margin-bottom:22px}
+header p{margin-top:6px;color:var(--muted)}
+button{display:inline-flex;align-items:center;justify-content:center;gap:7px;color:inherit;font:inherit;font-size:14px;font-weight:700;letter-spacing:inherit;border:none;background:transparent;cursor:pointer;white-space:nowrap;min-height:43px;border-radius:12px;padding:0 14px}
+button:hover{background:var(--line)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--active);outline-offset:2px}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+section{align-items:stretch;gap:16px}
+article{min-width:0;flex:1;background:white;overflow:hidden;border-radius:20px;box-shadow:0 3px 14px #2937770b}
+canvas{display:block;width:100%;aspect-ratio:16/9;background:var(--ink)}
+.controls{padding:14px 22px}
+label{justify-content:flex-start;font-size:17px;font-weight:700;gap:9px}
+label b{background:var(--paper);color:var(--active);border-radius:50%;width:27px;text-align:center;font-size:15px;line-height:27px}
+output{color:var(--active);margin-left:auto;font-size:24px;font-variant-numeric:tabular-nums}
+input[type=range]{margin:0;width:100%;height:36px;display:block;accent-color:var(--active);cursor:ew-resize;touch-action:pan-y}
+.scale{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;letter-spacing:0}
+#result{margin:18px 0 12px;justify-content:flex-start;padding:15px 22px;gap:24px;background:var(--ink);color:#fff;border-radius:16px}
+#result strong{font-size:clamp(32px,4vw,48px);line-height:1.3;letter-spacing:-.045em;color:#c5c3ff;font-variant-numeric:tabular-nums}
+#result b{font-size:18px}
+#result p{font-size:14px;color:#c4cae9}
+#save{color:var(--active);background:var(--light);margin-left:auto}
+#save:hover{background:#dbdeff}
+footer{color:var(--muted);font-size:14px;gap:5px;align-items:start;flex-wrap:wrap}
+#status{color:var(--active)}
+@media(max-width:720px){
+ main{max-width:520px}
+ header{align-items:start;gap:6px;margin-bottom:12px} h1{font-size:19px}
+ header p,footer{font-size:13px}
+ #reset{padding:0 3px;min-height:30px;font-size:13px}
+ section{flex-direction:column;gap:10px}
+ article{border-radius:14px} .controls{padding:5px 14px 6px}
+ label{font-size:15px}output{font-size:20px}
+ input[type=range]{height:32px}
+ .scale{display:none}
+ #result{margin:10px 0 8px;gap:4px 12px;flex-wrap:wrap;padding:12px 14px}
+ #result b{font-size:15px}#result p{font-size:13px}
+ #save{width:100%;min-height:40px;margin-top:5px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div><h1>콘서트 자리별 무대 크기 비교</h1><p>두 자리에서 무대까지의 거리를 바꿔 보세요.</p></div>
+  <button id="reset" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M4 10a8 8 0 1 1 1 7"/></svg>초기화</button>
+</header>
+<section aria-label="무대 정면에서 본 두 자리">
+  <article>
+    <canvas id="left" width="1280" height="720" role="img" aria-label="기준 자리의 무대"></canvas>
+    <div class="controls">
+      <label for="base"><b>A</b>기준 자리<output id="a" for="base"></output></label>
+      <input type="range" id="base" min="20" max="100" value="20" step="1" aria-label="기준 자리 거리">
+      <div class="scale"><span>20m</span><span>60m</span><span>100m</span></div>
+    </div>
+  </article>
+  <article>
+    <canvas id="right" width="1280" height="720" role="img" aria-label="비교 자리의 무대"></canvas>
+    <div class="controls">
+      <label for="distance"><b>B</b>비교 자리<output id="b" for="distance"></output></label>
+      <input type="range" id="distance" min="20" max="100" value="20" step="1" aria-label="비교 자리 거리">
+      <div class="scale"><span>20m</span><span>60m</span><span>100m</span></div>
+    </div>
+  </article>
+</section>
+<div id="result" role="status">
+  <strong id="percent"></strong>
+  <div><b id="meaning"></b><p id="formula"></p></div>
+  <button type="button" id="save"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>비교 그림 저장</button>
+</div>
+<footer><p>가상 무대를 같은 화각으로 그린 예시예요. 실제 좌석 높이와 가림막, 관객은 반영하지 않았어요.</p><span id="status" role="status"></span></footer>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const base = $('base'), distance = $('distance');
+const scenery = document.createElement('canvas');
+scenery.width = 1280;
+scenery.height = 720;
+const colors = ['#acebff','#a597ff','#ff8eea','#ffffff'];
+function gradient(ctx,x,y,x2,y2,stops) {
+  const g = ctx.createLinearGradient(x,y,x2,y2);
+  stops.forEach((color,i) => g.addColorStop(i/(stops.length-1),color));
+  return g;
+}
+function glow(ctx,x,y,r,color) {
+  const g = ctx.createRadialGradient(x,y,0,x,y,r);
+  g.addColorStop(0,color);
+  g.addColorStop(1,color+'00');
+  ctx.fillStyle = g;
+  ctx.fillRect(x-r,y-r,2*r,2*r);
+}
+function dot(ctx,x,y,r,color) {
+  ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+}
+function shape(ctx,color,points) {
+  ctx.fillStyle=color;ctx.beginPath();
+  for(const [x,y] of points)ctx.lineTo(x,y);
+  ctx.closePath();ctx.fill();
+}
+function backdrop(c) {
+  c.fillStyle=gradient(c,0,0,0,720,['#080d2e','#212066','#543c98','#322874','#0a0d2a']);
+  c.fillRect(0,0,1280,720);
+  let seed=187;
+  function rand(){seed=seed*16807%2147483647;return seed/2147483647}
+  for(let i=0;i<240;i++) dot(c,rand()*1280,rand()*410,rand()*2,colors[i%4]+'96');
+  for(const side of [0,1]){
+    c.save();
+    if(side){c.translate(1280,0);c.scale(-1,1)}
+    for(let i=0;i<5;i++){
+      const y=150+i*67;
+      shape(c,'#151948',[[0,y],[360,y+144-i*23],[360,y+155-i*23],[0,y+58]]);
+      for(let j=0;j<36;j++) {
+        const k=j/36;
+        dot(c,k*360,y+k*(144-i*23)+rand()*(1-k)*41+3,3-k,colors[j%4]+'bb');
+      }
+    }
+    c.restore();
+  }
+  for(let j=0;j<13;j++) {
+    for(let i=0;i<140;i++){
+      const x=rand()*1280,y=476+j*19+rand()*18;
+      dot(c,x,y,1.5+j/4,colors[i%4]);
+      if(i%7===0) glow(c,x,y,8+j,colors[i%4]);
+    }
+  }
+  c.fillStyle=gradient(c,0,542,0,720,['#090d2d00','#090d2de0','#090d2d']);
+  c.fillRect(0,542,1280,178);
+}
+backdrop(scenery.getContext('2d'));
+function stage(c) {
+  c.fillStyle=gradient(c,-512,0,512,0,['#3d438c','#ae98da','#494184']);
+  c.fillRect(-512,-342,1024,342);
+  c.fillStyle='#090d31';
+  c.fillRect(-508,-338,1016,334);
+  c.fillStyle=gradient(c,0,-305,0,-8,['#4426bb','#9369fe','#ff8cda','#ffafb7']);
+  c.fillRect(-320,-310,640,290);
+  dot(c,0,-142,117,'#fff0de');
+  for(let n=0;n<8;n++){
+    c.fillStyle='#d479d2';
+    c.fillRect(-124,-135+n*13,248,2+n);
+  }
+  shape(c,'#7651ce',[[-320,-113],[-240,-169],[-135,-78],[-63,-132],[40,-75],[203,-170],[320,-83],[320,-20],[-320,-20]]);
+  shape(c,'#3c2e92',[[-320,-60],[-168,-133],[-56,-49],[101,-112],[145,-93],[240,-141],[320,-66],[320,-20],[-320,-20]]);
+  shape(c,'#12103c',[[-320,-72],[-200,-46],[-100,-61],[29,-42],[209,-80],[320,-46],[320,-20],[-320,-20]]);
+  for(const sign of [-1,1]){
+    c.save(); c.scale(sign,1);
+    c.fillStyle=gradient(c,0,-308,0,-8,['#688fff','#cba1ff','#4e2ed1']);
+    for(let i=0;i<3;i++)c.fillRect(352+48*i,-310,38,290);
+    for(let i=0;i<11;i++) {
+      c.fillStyle='#10164667';c.fillRect(351,-300+i*26,135,3);
+    }
+    for(let i=0;i<7;i++) {
+      const x=48+i*68;
+      dot(c,x,-325,6,'#fff');
+      glow(c,x,-325,32,i%2?'#d892ff':'#8cbcff');
+    }
+    c.save();c.globalCompositeOperation='lighter';
+    const shine=gradient(c,0,-323,0,-557,['#71cfff9c','#775cfe21','#ad8cff00']);
+    for(let i=0;i<4;i++){
+      const x=84+i*122,w=i*210;
+      shape(c,shine,[[x-6,-322],[x+7,-322],[w+65,-560],[w-76,-560]]);
+    }
+    c.restore();
+    for(let i=0;i<3;i++) {
+      const x=404-i*72;
+      shape(c,'#e9fbff49',[[x-6,-316],[x+6,-316],[60-i*88,-19],[-32-i*88,-19]]);
+    }
+    c.restore();
+  }
+  for(let i=0;i<29;i++) {
+    const x=-490+i*35;
+    dot(c,x,-12,4,'#fff');
+    glow(c,x,-12,19,colors[i%4]);
+  }
+  c.fillStyle='#d8d3ff';c.fillRect(-512,-4,1024,4);
+}
+function view(id,meters) {
+  const canvas=$(id),c=canvas.getContext('2d');
+  c.drawImage(scenery,0,0);
+  // Fixed frontal projection. 16 m wide stage, 20 m wide field at 20 m.
+  const scale=20/meters,half=512*scale;
+  c.save();c.translate(640,463);c.scale(scale,scale);stage(c);c.restore();
+  c.fillStyle='#ebeaff';c.fillRect(640-half,563,2*half,3);
+  for(const x of [640-half,640+half])c.fillRect(x-2,552,4,26);
+  c.textAlign='center';c.font='bold 42px system-ui';c.fillText(meters+'m',640,633);
+  canvas.setAttribute('aria-label',meters+'m에서 본 무대, 화면 폭의 '+round(1600/meters)+'%');
+}
+function round(n){return String(Math.round(n*10)/10)}
+function render(){
+  const a=base.valueAsNumber,b=distance.valueAsNumber;
+  $('a').textContent=a+'m'; $('b').textContent=b+'m';
+  base.setAttribute('aria-valuetext',a+'미터');distance.setAttribute('aria-valuetext',b+'미터');
+  view('left',a);view('right',b);
+  $('percent').textContent=round(100*a/b)+'%';
+  $('meaning').textContent=a===b?'두 자리의 무대 폭이 같아요':a*2===b?'B에서 본 무대 폭은 A의 절반이에요':b<a?'B에서 무대가 더 크게 보여요':'B에서 무대가 더 작게 보여요';
+  $('formula').textContent='무대 가로 비율  ·  '+a+'m ÷ '+b+'m × 100';
+  $('status').textContent='';
+}
+base.oninput=distance.oninput=render;
+$('reset').onclick=()=>{base.value=distance.value='20';render()};
+$('save').onclick=()=>{
+  const canvas=document.createElement('canvas');canvas.width=2160;canvas.height=918;
+  const c=canvas.getContext('2d');
+  c.fillStyle='#eef3ff';c.fillRect(0,0,2160,918);c.fillStyle='#161747';c.font='bold 50px system-ui';
+  c.fillText('콘서트 자리별 무대 크기 비교',40,86);
+  c.drawImage($('left'),40,132,1024,576);c.drawImage($('right'),1096,132,1024,576);
+  c.font='bold 44px system-ui';c.fillText('A '+base.value+'m   /   B '+distance.value+'m     ·     B에서 본 무대 폭은 A의 '+$('percent').textContent,40,790);
+  c.font='33px system-ui';c.fillText('같은 화각에서 정면으로 본 가상 예시입니다. 실제 좌석 각도와 가림막은 반영하지 않습니다.',40,863);
+  const link=document.createElement('a');
+  link.download='무대-'+base.value+'m-'+distance.value+'m.png';link.href=canvas.toDataURL();link.click();
+  $('status').textContent='비교 그림을 만들었어요.';
+};
+render();
+</script>
+</body>
+</html>

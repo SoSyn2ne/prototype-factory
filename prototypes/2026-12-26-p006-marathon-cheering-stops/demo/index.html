@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>마라톤 두 곳에서 응원하기</title>
+<style>
+:root{--ink:#102857;--blue:#1546b6;--sun:#ffda59;--paper:#fff;--pale:#eaf2fd;--muted:#50627e;--edge:#d4deed;--late:#af3826}
+*{box-sizing:border-box}
+body{margin:0;background:#eef4fa;color:var(--ink);font:500 15px/1.5 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;letter-spacing:-.035em;word-break:keep-all;font-variant-numeric:tabular-nums}
+main{max-width:1140px;margin:auto;padding:25px 26px}
+header,.line,.heading,.point,.value,.controls,.output-title{display:flex;align-items:center;gap:10px}
+header{margin-bottom:20px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(18px,2.2vw,26px);font-weight:850;line-height:1.3;letter-spacing:-.065em}
+h2{font-size:17px;font-weight:800}
+button,input,textarea{font:inherit;letter-spacing:inherit;color:inherit;min-width:0}
+button{cursor:pointer;border:0;padding:10px 13px;min-height:42px;font-weight:700;border-radius:10px;background:transparent}
+button:focus-visible,input:focus-visible,summary:focus-visible,textarea:focus-visible{outline:3px solid #3674ed;outline-offset:2px}
+button:hover{filter:brightness(.94)}
+#reset{margin-left:auto;padding:8px;white-space:nowrap;font-size:14px}
+#reset:hover{background:var(--edge)}
+.grid{display:grid;grid-template-columns:36% minmax(0,1fr);gap:20px;align-items:start}
+form,.preview{background:var(--paper);border-radius:22px;box-shadow:0 4px 14px #152d510b;min-width:0}
+form{padding:23px 25px}
+.heading{justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}
+.tag{font-size:12px;padding:4px 9px;color:var(--blue);background:var(--pale);border-radius:7px;font-weight:750}
+.controls{display:grid;grid-template-columns:1.8fr 1fr 1fr;gap:10px;align-items:end}
+label{display:block;min-width:0;font-size:14px;font-weight:700}
+input,textarea{width:100%;background:white;border:1px solid var(--edge);border-radius:9px;font-size:16px;padding:10px;font-weight:650;letter-spacing:0}
+input{height:46px;appearance:textfield}
+input::-webkit-inner-spin-button{appearance:none}
+input[type=time]{margin-top:6px;min-height:46px;padding-inline:6px}
+.value{position:relative;margin-top:6px;gap:0}
+.value span{position:absolute;right:12px;font-size:13px;color:var(--muted);pointer-events:none}
+.value input{padding-right:36px;text-align:right}
+.point label{flex:1}
+.point{margin-top:15px;align-items:end}
+.point .km{flex:0 0 36%}
+.point input[type=text]{margin-top:6px}
+.point input::placeholder{font-size:13px;font-weight:500;color:#64728c}
+.controls .value input{padding-left:6px;padding-right:26px}
+.controls .value span{right:8px}
+.travel{margin-top:22px;border-top:1px dashed var(--edge);padding-top:18px}
+#travel{padding-right:40px;font-size:21px;background:#f3f7ff;color:var(--blue);border:2px solid #8cb2ef}
+.travel .value span{color:var(--blue);font-size:16px}
+.hint,#error,#feedback{color:var(--muted);font-size:13px;margin-top:8px}
+#error{color:var(--late);font-weight:700}
+.preview{overflow:hidden}
+.scene{background:#a4e2fc;position:relative}
+.scene svg{display:block;width:100%}
+.marker{position:absolute;bottom:19%;display:flex;align-items:center;gap:4px;padding:4px 9px;font-size:clamp(12px,1.2vw,15px);border:2px solid white;border-radius:10px;background:var(--blue);color:white;font-weight:800}
+.marker.first{left:5%}
+.marker.last{right:5%;color:var(--ink);background:var(--sun)}
+.result-pane{padding:20px 26px 22px}
+#result{background:#fff1e9;color:var(--late);padding:12px 17px;border-radius:14px}
+#result[data-state=early]{background:#fff4b6;color:var(--ink)}
+#result[data-state=tie]{background:var(--pale);color:var(--blue)}
+#gap{font-size:clamp(27px,3vw,37px);letter-spacing:-.065em;line-height:1.22;font-weight:850}
+#explain{font-size:14px;margin-top:4px}
+.output-title{justify-content:space-between;flex-wrap:wrap;margin:14px 0 9px;gap:4px;font-size:14px}
+#firstTime{font-size:13px;color:var(--muted);font-weight:600}
+.bars{display:grid;gap:9px}
+.line{font-weight:750;font-size:14px;gap:12px}
+.who{width:34px}
+.track{height:32px;border-radius:6px;background:repeating-linear-gradient(to right,#eef3f9 0 calc(25% - 1px),#dde8f6 calc(25% - 1px) 25%);flex:1;min-width:0;position:relative}
+.track i{display:block;height:100%;background:var(--blue);border-radius:6px}
+.track #mine{background:var(--sun)}
+.track b{position:absolute;top:50%;left:8px;transform:translateY(-50%);font-size:13px;white-space:nowrap;color:var(--ink)}
+.track b.light{color:white}
+.clock{width:72px;text-align:right;line-height:1.25;font-size:16px}
+.clock small{display:block;font-size:11px;color:var(--muted)}
+footer{display:flex;align-items:center;gap:12px;margin-top:18px}
+#copy{display:flex;gap:7px;align-items:center;justify-content:center;background:var(--blue);color:white;width:100%}
+#copy:disabled{cursor:default;opacity:.5}
+#feedback{margin:0;color:var(--blue)}
+#feedback:empty{display:none}
+#manual{font-size:14px;font-weight:500;margin-top:10px}
+.notice{text-align:center;color:var(--muted);margin-top:17px;font-size:13px}
+[hidden]{display:none!important}
+@media(max-width:1000px){
+  main{padding:18px}.grid{grid-template-columns:330px minmax(0,1fr);gap:14px}form,.result-pane{padding:18px}.controls{gap:8px}
+}
+@media(max-width:790px){
+  main{max-width:590px;padding:16px 12px}.grid{display:flex;flex-direction:column}.grid>*{width:100%}
+  header{gap:6px;margin-bottom:14px}header svg{width:30px}
+  #reset{font-size:12px;padding-inline:4px}
+  .preview{order:-1}.result-pane{padding:12px 16px 15px}
+  .output-title{margin:12px 0 6px} .output-title h2{font-size:15px}
+  form{padding:16px}.line{gap:6px}.clock{font-size:14px;width:64px}footer{margin-top:12px}
+  #result{padding:10px 12px}#explain{font-size:13px}
+  #gap{font-size:27px}
+}
+@media(max-width:360px){h1{font-size:16px}header svg{width:25px}header{gap:4px}
+.controls{display:grid;grid-template-columns:1fr 1fr}.controls>label:first-child{grid-column:span 2}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#1546b6"/><g transform="rotate(12 20 20)"><path stroke="white" stroke-width="3" stroke-linecap="round" d="M12 10V31"/><path fill="#ffda59" d="M13 9h18l-6 6 6 6H13Z"/></g></svg>
+<h1>마라톤 두 곳에서 응원하기</h1>
+<button id="reset" type="reset" form="plan">↻ 예시로 초기화</button>
+</header>
+<div class="grid">
+<form id="plan">
+<div class="heading"><h2>응원 일정 짜기</h2><span class="tag" id="mode">예시 입력값</span></div>
+<div class="controls">
+<label>출발 시각<input type="time" id="start" value="09:00" required></label>
+<label>1km당 분<span class="value"><input aria-label="1km당 분" id="pace" type="number" min="1" max="30" required value="6"><span>분</span></span></label>
+<label>추가 초<span class="value"><input id="seconds" aria-label="1km당 추가 초" type="number" min="0" max="59" required value="0"><span>초</span></span></label>
+</div>
+<div class="point">
+<label class="km">첫 지점<span class="value"><input aria-label="첫 지점 거리" id="from" type="number" min="0" max="100" step=".001" value="5" required><span>km</span></span></label>
+<label>첫 장소 이름<input id="nameA" type="text" placeholder="예) 공원 입구 · 선택" maxlength="40"></label>
+</div>
+<div class="point">
+<label class="km">다음 지점<span class="value"><input aria-label="다음 지점 거리" id="to" type="number" min="0" max="100" step=".001" value="10" required><span>km</span></span></label>
+<label>다음 장소 이름<input id="nameB" type="text" placeholder="예) 다리 앞 · 선택" maxlength="40"></label>
+</div>
+<label class="travel">내가 두 곳을 이동하는 시간<span class="value"><input aria-label="내 이동 시간" id="travel" type="number" min="0" max="720" value="35" required><span>분</span></span></label>
+<p class="hint">첫 응원 직후 출발해요. 걷는 시간과 환승, 길을 돌아가는 시간도 포함해 주세요.</p>
+<p role="alert" id="error"></p>
+</form>
+<section class="preview" aria-label="두 지점 응원 시간표">
+<div class="scene">
+<svg viewBox="0 0 660 196" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<g id="tree"><path d="M-3 0V-27H3V0" fill="#684f4e"/><path d="M0 -58Q25 -35 15 -23Q10 -14 0 -15Q-22 -14 -16 -31Q-11 -48 0 -58" fill="#049365"/><path d="M0 -58Q22 -33 15 -23Q10 -15 0 -15Z" fill="#056f62"/></g>
+<pattern id="windows" width="12" height="14" patternUnits="userSpaceOnUse"><path fill="#e8f5ff" d="M3 3h4v7H3Z"/></pattern>
+<pattern id="flags" width="32" height="32" patternUnits="userSpaceOnUse"><path fill="#ffe066" d="M0 0h16l-8 17z"/><path fill="#ec5f4a" d="M16 0h16l-8 17z"/></pattern>
+</defs>
+<path fill="#a7e2ff" d="M0 0H660V196H0Z"/>
+<circle cx="508" cy="46" r="33" fill="#ffdc4c"/>
+<path fill="white" d="M113 46q-4-15 17-14q10-30 32-6q20-3 20 20Z M395 38q-1-11 14-13q10-16 22 0q13 0 14 13Z"/>
+<path fill="#74bfd8" d="M0 53H26V42h32v46h18V68h34V52h30v22h38V43h30v36h20v23h182V80h38V62h26V86h27V67h20V44h27V75h43V56h31V68h46v65H0Z"/>
+<path fill="url(#windows)" d="M0 53H26V42h32v46h18V68h34V52h30v22h38V43h30v36h20v38h182V80h38V62h26V86h27V67h20V44h27V75h43V56h31V68h46v65H0Z"/>
+<path fill="#91d577" d="M0 72Q180 101 312 89T660 79V196H0Z"/>
+<path fill="#6aaf75" d="M0 101Q246 76 390 104T660 79V196H0Z"/>
+<path fill="#fff3d8" d="M-1 121Q123 69 248 118T498 137T675 103V170Q551 210 403 186T179 147T-1 179Z"/>
+<path d="M-10 151Q122 95 239 144T510 165T675 132" fill="none" stroke="#f4bc85" stroke-width="3" stroke-dasharray="15 11"/>
+<path d="M-10 184Q133 124 229 172T507 196T670 171" fill="none" stroke="#ffc8a1" stroke-width="9"/>
+<use href="#tree" transform="translate(56 104) scale(.9)"/><use href="#tree" transform="translate(186 98) scale(.7)"/><use href="#tree" transform="translate(431 113) scale(.8)"/><use href="#tree" transform="translate(596 108) scale(1.05)"/><use href="#tree" transform="translate(634 105) scale(.72)"/>
+<g fill="url(#flags)"><path d="M0 0H210V28H0Z" transform="rotate(6 0 0)"/><path d="M0 0H194V22H0Z" transform="translate(473 19) rotate(-6)"/></g>
+<g transform="translate(334 99) rotate(-5)">
+<ellipse cx="-3" cy="74" rx="68" ry="7" fill="#a568482b"/>
+<g stroke-linecap="round" stroke-linejoin="round" fill="none">
+<path stroke="#dc8656" stroke-width="10" d="m10 -25 25 18 21 -13"/>
+<path stroke="#c7744c" stroke-width="12" d="M-6 17 -39 48 -68 30"/>
+<path stroke="#142f67" stroke-width="19" d="M-4 15 -23 32"/>
+<path stroke="#1745ad" stroke-width="12" d="m-70 28 -12 16"/>
+<path stroke="#f9a56a" stroke-width="14" d="m-1 19 39 9 -10 41"/>
+<path stroke="#17326a" stroke-width="20" d="m-1 17 20 5"/>
+<path stroke="#1745ad" stroke-width="12" d="m26 69 19 2"/>
+<path stroke="#fff" stroke-width="3" d="m20 74 31 3 M-76 24 -88 44"/>
+<path stroke="#f9a56a" stroke-width="14" d="m14 -42 -4 19"/>
+<path stroke="#1546b6" stroke-width="3" d="M-51 -17H-77 M-54 -5H-98 M-47 8H-82"/>
+</g>
+<path d="M-16 15Q-9 -25 4 -36L21 -33Q31 -26 20 -11L14 20Z" fill="#1546b6"/>
+<path fill="#fff" d="M1 -17h19L15 6H-5Z"/>
+<path d="m2 -13 10 1 -9 12" fill="none" stroke="#102857" stroke-width="3"/>
+<path d="M5 -29 -23 -32 -32 -7" fill="none" stroke="#ffae75" stroke-linejoin="round" stroke-linecap="round" stroke-width="11"/>
+<path d="M6 -49Q3 -66 21 -65Q34 -65 34 -55L38 -50L34 -48Q35 -32 16 -39Z" fill="#ffae75"/>
+<path d="M21 -65Q11 -43 6 -45Q-5 -45 -4 -61Q-8 -77 21 -71Z" fill="#142751"/>
+<circle cx="28" cy="-54" r="2" fill="#13234e"/>
+<path d="M-3 -59Q-4 -75 13 -77Q29 -80 33 -63H50L49 -60Z" fill="#ffdc4c"/>
+</g>
+</svg>
+<span class="marker first" id="pinA"></span><span class="marker last" id="pinB"></span>
+</div>
+<div class="result-pane">
+<div id="result" role="status"><div id="gap"></div><p id="explain"></p></div>
+<div id="comparison">
+<div class="output-title"><h2>두 번째 지점 도착 시각</h2><span id="firstTime"></span></div>
+<div class="bars">
+<div class="line"><span class="who">주자</span><div class="track"><i id="runner"></i><b id="runTime"></b></div><span class="clock" id="runnerAt"></span></div>
+<div class="line"><span class="who">나</span><div class="track"><i id="mine"></i><b id="myTime"></b></div><span class="clock" id="meAt"></span></div>
+</div>
+</div>
+<footer><button id="copy"><svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="6" y="6" width="11" height="12" rx="2"/><path d="M3 14V4q0-2 2-2h8"/></svg>응원 일정 복사</button></footer>
+<p id="feedback" role="status"></p>
+<textarea hidden id="manual" readonly rows="5" aria-label="응원 일정 문구"></textarea>
+</div>
+</section>
+</div>
+<p class="notice">달리는 속도가 일정하다고 보고 초 단위로 계산해요. 경로 그림은 예시이며 실시간 교통 상황은 반영하지 않아요.</p>
+</main>
+<script>
+const el = id => document.getElementById(id);
+const pad = n => String(n).padStart(2,'0');
+const duration = s => {
+  const minutes = Math.floor(s / 60);
+  return !s ? '0분' : [minutes ? minutes+'분' : '', s%60 ? s%60+'초' : ''].filter(Boolean).join(' ');
+};
+const day = s => {
+  const days = Math.floor(s / 86400);
+  return days > 1 ? days+'일 뒤 ' : days ? '다음 날 ' : '';
+};
+const time = s => pad(Math.floor(s / 3600) % 24) + ':' + pad(Math.floor(s / 60) % 60) + (s%60 ? ':'+pad(s%60) : '');
+function clock(id, s) {
+  const date = document.createElement('small');
+  date.textContent = day(s);
+  el(id).replaceChildren(date, time(s));
+}
+function render(example = false) {
+  el('mode').textContent = example ? '예시 입력값' : '내 일정';
+  el('feedback').textContent = '';
+  el('manual').hidden = true;
+  const [pace, secs, from, to, travel] = ['pace','seconds','from','to','travel'].map(id => el(id).valueAsNumber);
+  let error = '';
+  if (!el('start').value) error = '주자의 출발 시각을 입력해 주세요.';
+  else if (!el('pace').validity.valid || !el('seconds').validity.valid) error = '1km당 1~30분에 0~59초를 더해 입력해 주세요.';
+  else if (!el('from').validity.valid || !el('to').validity.valid) error = '두 지점을 0~100km 사이에서 소수 셋째 자리까지 입력해 주세요.';
+  else if (from >= to) error = '다음 지점은 첫 지점보다 멀어야 해요.';
+  else if (!el('travel').validity.valid) error = '이동 시간은 0~720분 사이의 정수로 입력해 주세요.';
+  el('copy').disabled = Boolean(error);
+  el('comparison').hidden = Boolean(error);
+  el('error').textContent = error;
+  if (error) {
+    el('gap').textContent = '입력값을 확인해 주세요';
+    el('result').dataset.state = 'invalid';
+    el('explain').textContent = error;
+    el('pinA').textContent = '첫 지점';
+    el('pinB').textContent = '다음 지점';
+    el('manual').value = '';
+    return;
+  }
+  const start = el('start').valueAsNumber / 1000;
+  const rate = pace * 60 + secs;
+  const first = start + Math.round(from * rate);
+  const second = start + Math.round(to * rate);
+  const mine = first + travel * 60;
+  const diff = second - mine;
+  const gap = diff ? duration(Math.abs(diff)) + (diff > 0 ? ' 여유' : ' 늦음') : '동시 도착';
+  el('pinA').textContent = '① '+from+'km';
+  el('pinB').textContent = '② '+to+'km';
+  el('gap').textContent = gap;
+  el('result').dataset.state = diff > 0 ? 'early' : diff ? 'late' : 'tie';
+  el('explain').textContent = diff > 0 ? '먼저 도착해 두 번째 응원을 준비할 수 있어요.' :
+    diff ? '주자를 놓칠 수 있어요. 더 빠른 길이나 먼 지점을 골라 보세요.' : '기다릴 틈이 없어요. 더 일찍 도착할 길을 찾아보세요.';
+  el('firstTime').textContent = '첫 응원 '+day(first)+time(first);
+  const longest = Math.max(second-first, travel*60, 1);
+  for (const [bar, total, id] of [['runner', second-first, 'runTime'],['mine', travel*60, 'myTime']]) {
+    el(bar).style.width = total / longest * 100 + '%';
+    el(id).textContent = duration(total);
+  }
+  placeLabel();
+  clock('runnerAt',second);
+  clock('meAt',mine);
+  const point = (km,id) => (km+'km '+el(id).value.trim()).trim();
+  el('manual').value = [
+    '마라톤 응원 일정',
+    '출발 '+el('start').value+' · 1km당 '+duration(rate),
+    '첫 응원 '+point(from,'nameA')+' · '+day(first)+time(first),
+    '다음 응원 '+point(to,'nameB')+' · 주자 '+day(second)+time(second),
+    '이동 '+duration(travel*60)+' · 내 도착 '+day(mine)+time(mine)+' · '+gap,
+    '일정한 속도와 입력한 이동 시간을 가정한 예상이에요.'
+  ].join('\n');
+}
+function placeLabel() {
+  const label = el('runTime');
+  const fits = label.offsetWidth + 14 <= el('runner').clientWidth;
+  label.classList.toggle('light', fits);
+  label.style.left = fits ? '8px' : 'calc(' + el('runner').style.width + ' + 6px)';
+}
+window.addEventListener('resize', placeLabel);
+el('plan').addEventListener('input', () => render());
+el('plan').addEventListener('submit', e => e.preventDefault());
+el('plan').addEventListener('reset', () => setTimeout(() => render(true), 0));
+el('copy').addEventListener('click', async () => {
+  const message = el('manual');
+  try {
+    await navigator.clipboard.writeText(message.value);
+    el('feedback').textContent = '응원 일정을 복사했어요. 가족에게 붙여 넣어 보세요.';
+  } catch {
+    message.hidden = false;
+    message.select();
+    el('feedback').textContent = '아래 일정을 선택해 복사해 주세요.';
+  }
+});
+render(true);
+</script>
+</body>
+</html>

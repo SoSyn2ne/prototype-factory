@@ -9,6 +9,124 @@ type Comparison = {
 
 export function ideaComparison(id: string, input?: number): Comparison | undefined {
   switch (id) {
+    case '2026-10-14-p002': {
+      const control = { label: '직접 표시한 차이', min: 0, max: 4, initial: 1, unit: '곳' };
+      const marked = input ?? control.initial;
+      return {
+        control, rows: [['살펴본 부위', 4], ['다시 볼 부위', marked]], unit: '곳',
+        headline: marked ? '표시한 ' + marked + '곳을 수리점과 함께 확인해요' : '아직 표시한 곳이 없어요',
+        note: '예시 사진에서 아래쪽 나사를 눌러 표시했어요. 사진을 직접 비교한 기록으로, 수리 여부를 자동으로 판단하지 않아요.',
+      };
+    }
+    case '2026-06-18-p007': {
+      const control = { label: '실내 변경 비용', min: 0, max: 100, initial: 30, unit: '만원' };
+      const hall = input ?? control.initial;
+      return {
+        control, rows: [['천막 대여', 80], ['실내 변경', hall]], unit: '만원',
+        headline: hall === 80 ? '두 선택의 비용이 같아요' : '실내로 바꾸면 ' + Math.abs(80 - hall) + (hall < 80 ? '만원을 아껴요' : '만원이 더 들어요'),
+        note: '비 올 확률이 70%인 날, 예식 48시간 전까지 실내로 바꿀 수 있는 계약을 가정했어요. 실제 계약서의 조건을 확인하세요.',
+      };
+    }
+    case '2026-06-01-p004': {
+      const control = { label: '그라인더 가격', min: 0, max: 30, initial: 12, unit: '만원' };
+      const total = 30 + (input ?? control.initial);
+      return {
+        control, rows: [['예산', 40], ['장비 합계', total]], unit: '만원',
+        headline: total === 40 ? '예산에 딱 맞아요' : total > 40 ? '예산보다 ' + (total - 40) + '만원 더 들어요' : '예산이 ' + (40 - total) + '만원 남아요',
+        note: '커피 머신 30만원에 원두를 가는 그라인더 가격을 더했어요. 0만원은 지금 쓰는 기기를 그대로 쓰는 경우예요.',
+      };
+    }
+    case '2026-05-27-p002': {
+      const control = { label: '포장 후 무게', min: 300, max: 800, initial: 600, unit: 'g' };
+      const price = (input ?? control.initial) > 500 ? 23000 : 20000;
+      return {
+        control, rows: [['400g일 때', 20000], ['바꾼 무게', price]], unit: '원',
+        headline: '무료 배송 판매가는 ' + price.toLocaleString('ko-KR') + '원이에요',
+        note: '원가 12,000원과 목표 이익 4,000원, 수수료 0%로 가정했어요. 배송비는 500g까지 4,000원, 그보다 무거우면 7,000원인 예시예요.',
+      };
+    }
+    case '2026-07-09-p007': {
+      const control = { label: '찾을 때까지 누른 횟수', min: 1, max: 12, initial: 1, unit: '번' };
+      const tries = input ?? control.initial;
+      return {
+        control, rows: [['하나씩 다 누르면', 12], ['딸기를 찾기까지', tries]], unit: '번',
+        headline: '딸기 스티커를 ' + tries + '번 만에 찾았어요',
+        note: '열두 칸에 딸기 스티커 한 개를 숨겼어요. 예시에서는 가운데 줄의 빨간 병을 한 번 눌러 바로 찾았어요.',
+      };
+    }
+    case '2026-12-26-p001': {
+      const control = { label: '쉼표를 고친 줄', min: 0, max: 2, initial: 2, unit: '줄' };
+      const left = 3 - (input ?? control.initial);
+      return {
+        control, rows: [['고치기 전', 3], ['다시 볼 가격', left]], unit: '줄',
+        headline: '직접 확인할 가격이 ' + left + '줄 남았어요',
+        note: '1,250과 3,900은 천 단위 쉼표만 지우면 돼요. 12abc는 글자가 섞여 있어 가격을 확인할 때까지 따로 남겨요.',
+      };
+    }
+    case '2026-12-26-p002': {
+      const control = { label: '톱날 폭', min: 1, max: 8, initial: 3, unit: 'mm' };
+      const kerf = input ?? control.initial;
+      const fits = 600 + 390 + kerf * 2 <= 1000;
+      return {
+        control, rows: [['입력 순서대로', 3], ['긴 조각부터', fits ? 2 : 3]], unit: '개',
+        headline: fits ? '각목 두 개면 돼요. 각각 ' + (10 - kerf * 2) + 'mm가 남아요' : '두 조각이 한 각목에 안 들어가서 세 개가 필요해요',
+        note: '길이 1,000mm인 각목에서 600·600·390·390mm를 잘라요. 조각마다 톱날 폭을 한 번 더해 긴 조각과 짧은 조각을 짝지어 봐요.',
+      };
+    }
+    case '2026-12-26-p003': {
+      const control = { label: '부스 너비', min: 180, max: 450, initial: 300, unit: 'cm' };
+      const width = input ?? control.initial;
+      return {
+        control, rows: [['긴 면이 앞', width - 180], ['짧은 면이 앞', width - 60]], unit: 'cm',
+        headline: '탁자를 돌리면 입구에 ' + (width - 60) + 'cm가 남아요',
+        note: '깊이 300cm인 부스 앞쪽 왼편에 180×60cm 탁자 하나를 놓았어요. 앞을 막는 면이 짧아지면 입구 폭이 120cm 넓어져요.',
+      };
+    }
+    case '2026-12-26-p004': {
+      const control = { label: '치른 경기 수', min: 1, max: 3, initial: 3, unit: '경기' };
+      const rounds = input ?? control.initial;
+      return {
+        control, rows: [['원래 대진', Math.min(3, rounds + 1)], ['짝 바꾼 대진', rounds * 2]], unit: '쌍',
+        headline: rounds + '경기에서 서로 다른 짝이 ' + rounds * 2 + '쌍 나와요',
+        note: '한 경기마다 두 쌍이 뛰어요. 세 경기 동안 여섯 명이 한 번씩 쉬면서 매번 다른 사람과 짝을 이룰 수 있어요.',
+      };
+    }
+    case '2026-12-26-p005': {
+      const control = { label: '비교에서 뺀 시각 표시', min: 0, max: 1, initial: 1, unit: '곳' };
+      const skip = input ?? control.initial;
+      return {
+        control, rows: [['전체 차이', 3], ['검토할 곳', 3 - skip]], unit: '곳',
+        headline: skip ? '가격과 버튼만 확인하면 돼요' : '시각까지 세 곳이 달라요',
+        note: '상품 가격은 28,000원에서 24,000원으로, 버튼은 찜하기에서 담기로 바뀌었어요. 촬영 시각이 다른 부분은 비교에서 뺄 수 있어요.',
+      };
+    }
+    case '2026-12-26-p006': {
+      const control = { label: '내 이동 시간', min: 5, max: 50, initial: 20, unit: '분' };
+      const travel = input ?? control.initial;
+      return {
+        control, rows: [['주자가 달리는 시간', 30], ['내가 이동할 시간', travel]], unit: '분',
+        headline: travel === 30 ? '두 번째 지점에 동시에 도착해요' : travel < 30 ? '주자보다 ' + (30 - travel) + '분 먼저 도착해요' : '주자보다 ' + (travel - 30) + '분 늦어요',
+        note: '주자가 1km를 6분에 달리면 5km 지점부터 10km 지점까지 30분이 걸려요. 첫 응원 직후 출발한다고 가정했어요.',
+      };
+    }
+    case '2026-12-26-p007': {
+      const control = { label: '반쪽에 놓을 땀', min: 1, max: 36, initial: 18, unit: '땀' };
+      const half = input ?? control.initial;
+      return {
+        control, rows: [['그린 반쪽', half], ['양쪽 합계', half * 2]], unit: '땀',
+        headline: '완성한 무늬에는 ' + half * 2 + '땀이 필요해요',
+        note: '모눈 한 칸에 한 땀씩 놓아요. 왼쪽 무늬를 오른쪽 빈칸에 거울처럼 비추면 색별 땀 수도 두 배가 돼요.',
+      };
+    }
+    case '2026-12-26-p008': {
+      const control = { label: '무대까지 거리', min: 20, max: 80, initial: 40, unit: 'm' };
+      const size = Math.round(2000 / (input ?? control.initial));
+      return {
+        control, rows: [['20m 자리', 100], ['비교할 자리', size]], unit: '%',
+        headline: '화면 속 무대 너비가 기준의 ' + size + '%로 보여요',
+        note: '같은 무대를 정면에서 같은 화각으로 본 예시예요. 기준 거리 20m를 새 거리로 나눠 계산했어요. 실제 좌석 높이와 장애물은 반영하지 않아요.',
+      };
+    }
     case '2026-07-08-p002': {
       const control = { label: '월 주차비', min: 0, max: 15, initial: 5, unit: '만원' };
       const monthly = 68 + (input ?? control.initial);

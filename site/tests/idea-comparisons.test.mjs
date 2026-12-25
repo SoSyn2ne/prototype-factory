@@ -5,8 +5,21 @@ import { ideaComparison } from '../lib/idea-comparisons.ts';
 const example = (slot, input) => ideaComparison('2026-12-24-p00' + slot, input);
 const values = (slot, input) => example(slot, input).rows.map(([, value]) => value);
 
-test('older ideas reproduce the filmed examples on the gallery and detail charts', () => {
+test('gallery and detail charts reproduce the films and respond to a second input', () => {
   for (const [id, before, oldRows, newRows] of [
+    ['2026-10-14-p002', 0, [4, 0], [4, 1]],
+    ['2026-06-18-p007', 80, [80, 80], [80, 30]],
+    ['2026-06-01-p004', 0, [40, 30], [40, 42]],
+    ['2026-05-27-p002', 400, [20000, 20000], [20000, 23000]],
+    ['2026-07-09-p007', 2, [12, 2], [12, 1]],
+    ['2026-12-26-p001', 0, [3, 3], [3, 1]],
+    ['2026-12-26-p002', 6, [3, 3], [3, 2]],
+    ['2026-12-26-p003', 360, [180, 300], [120, 240]],
+    ['2026-12-26-p004', 1, [2, 2], [3, 6]],
+    ['2026-12-26-p005', 0, [3, 3], [3, 2]],
+    ['2026-12-26-p006', 35, [30, 35], [30, 20]],
+    ['2026-12-26-p007', 19, [19, 38], [18, 36]],
+    ['2026-12-26-p008', 20, [100, 100], [100, 50]],
     ['2026-07-08-p002', 0, [60, 68], [60, 73]],
     ['2026-07-10-p003', 0, [21000, 18000], [21000, 16000]],
     ['2026-07-15-p002', 20, [60, 60], [60, 45]],

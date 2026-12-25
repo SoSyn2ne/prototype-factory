@@ -42,6 +42,13 @@ async function stage(browser,cfg,base,record=false,scene=1) {
   if (['rent','pickup'].includes(cfg.art)) scripts.push('home-covers.js')
   if (['editing','confidence'].includes(cfg.art)) scripts.push('play-covers.js')
   if (cfg.art==='care') scripts.push('care-cover.js')
+  if (['phonepair','parcel'].includes(cfg.art)) scripts.push('inspection-covers.js')
+  if (['rainplan','espresso'].includes(cfg.art)) scripts.push('outing-covers.js')
+  if (cfg.art==='shelf') scripts.push('shelf-cover.js')
+  if (['priceproof','screencheck'].includes(cfg.art)) scripts.push('desk-covers.js')
+  if (['timber','market'].includes(cfg.art)) scripts.push('workshop-covers.js')
+  if (['doubles','cheer'].includes(cfg.art)) scripts.push('sports-covers.js')
+  if (['stitchart','seatview'].includes(cfg.art)) scripts.push('fandom-covers.js')
   if (cfg.art==='peel') scripts.push('peel.js')
   for (const file of scripts) await page.addScriptTag({path:join(root,file)})
   const shots=record ? null : {}

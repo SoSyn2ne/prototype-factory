@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>십자수 책갈피 도안 그리기</title>
+<style>
+:root{--berry:#a42350;--rose:#ff9b9b;--green:#39755d;--ink:#432537;--muted:#745e66;--line:#e8ded9;--pink:#ffe7ea;--paper:#fffefa;--side:12;--height:16}
+*{box-sizing:border-box}
+body{margin:0;background:#f8f3ee;color:var(--ink);font:15px/1.5 "Malgun Gothic",sans-serif;letter-spacing:-.035em;word-break:keep-all}
+button{appearance:none;cursor:pointer;background:transparent;font:inherit;letter-spacing:inherit;color:inherit;border:0;padding:.5em;font-weight:700;min-height:38px;border-radius:9px;touch-action:manipulation}
+button:not(:disabled):hover{background:#f6ebe8}
+button:focus-visible{outline:3px solid #217598;outline-offset:2px;z-index:3}
+button:disabled{opacity:.45;cursor:default}
+svg{display:block}
+main{max-width:972px;margin:auto;padding:26px 22px 18px}
+header,.row,.tools,.action,.result-head{display:flex;align-items:center;gap:8px}
+header{justify-content:space-between;margin-bottom:22px}
+h1,h2,p{margin:0}
+h1{display:flex;align-items:center;gap:12px;font-size:clamp(20px,3vw,28px);letter-spacing:-.06em}
+h1 svg{width:44px;height:44px;flex:none}
+h2{font-size:17px;letter-spacing:-.045em}
+header button,.action button{font-size:14px}
+#print{display:flex;align-items:center;gap:8px;background:var(--paper);border:1px solid #cdbfb8;padding:9px 15px}
+#print:hover{border-color:var(--berry)}
+.workbench{display:grid;grid-template-columns:1.16fr 1fr;gap:18px}
+section{border-radius:18px;background:var(--paper);box-shadow:0 1px 5px #51343e0d;border:1px solid var(--line);overflow:hidden}
+.edit{padding:16px 22px 18px}
+.row,.result-head{justify-content:space-between}
+.action{gap:1px;color:var(--muted)}
+.tools{margin-top:8px;justify-content:space-between;gap:4px}
+.tools button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;padding:6px;font-size:14px;border:1px solid transparent}
+.tools button[aria-pressed=true]{border-color:var(--berry);color:var(--berry);background:#fff1f3}
+.dot{border-radius:50%;background:var(--d);display:inline-block;width:21px;height:21px;box-shadow:inset 0 0 0 1px #43253720;flex:none}
+#erase svg{width:20px}
+.bed{padding:18px 0 12px;background:#f7f1eb;margin:15px 0 10px;border-radius:12px}
+#grid{position:relative;display:grid;grid-template-columns:repeat(var(--side),1fr);background:#e1d7cf;gap:1px;padding:1px;margin:auto;width:min(100% - 22px,302px);touch-action:none;user-select:none;-webkit-user-select:none}
+#grid:after{content:"";position:absolute;top:-6px;bottom:-6px;left:50%;border-left:2px dashed #b13962;transform:translateX(-1px);pointer-events:none}
+#grid button{background:#fffef9;position:relative;border-radius:0;min-height:0;aspect-ratio:1;padding:0;touch-action:none}
+#grid button:hover{background:#f2dedf}
+#grid button[data-thread]:before,#grid button[data-thread]:after{content:"";position:absolute;left:-6%;width:112%;height:24%;top:38%;background:linear-gradient(#ffffff38,#fff0 50%,#0002),var(--thread);border-radius:99px;transform:rotate(45deg)}
+#grid button:after{transform:rotate(-45deg)!important}
+.small{color:var(--muted);font-size:13px;text-align:center}
+.bed p{margin-top:12px;font-weight:700;color:var(--berry)}
+.result{display:flex;flex-direction:column}
+.preview{position:relative;display:grid;place-items:center;background:radial-gradient(ellipse at 44% 40%,#fff4ee,#f2ccd1);min-height:264px;flex:1}
+.preview>span{position:absolute;top:16px;left:19px;font-weight:700;color:#6b374d;font-size:13px}
+#ribbon{width:230px;max-width:100%;transform:rotate(9deg);filter:drop-shadow(7px 7px 5px #713c5126)}
+.info{padding:16px 22px 20px}
+.result-head{font-size:16px;font-weight:700}
+#total{font-size:31px;letter-spacing:-.045em;color:var(--berry)}
+.counts{display:flex;border-block:1px dashed #d8c6c4;justify-content:space-between;padding:14px 0;margin-top:7px;gap:4px}
+.counts div{display:flex;align-items:center;font-size:14px;gap:5px}
+.counts .dot{height:15px;width:15px}
+#mirror{display:flex;justify-content:center;align-items:center;gap:9px;font-size:18px;min-height:52px;background:var(--berry);width:100%;color:white;margin:18px 0 9px;border-radius:12px}
+#mirror:hover:not(:disabled){background:#821640}
+#status{min-height:21px}
+.page{display:none}
+@media(max-width:830px){
+main{padding:16px 12px}
+.workbench{gap:10px}
+.edit,.info{padding:12px}
+.counts div{font-size:13px;gap:3px}
+}
+@media(max-width:715px){
+main{max-width:490px}
+header{margin-bottom:10px;flex-wrap:wrap;gap:4px}
+h1{font-size:20px;gap:6px}
+h1 svg{width:31px;height:31px}
+header .row{width:100%}
+#print{padding:5px 12px}
+.workbench{display:flex;flex-direction:column}
+.edit{position:relative;padding:9px 10px 11px}
+.tools{margin-top:4px;gap:0}
+.tools button{font-size:13px;gap:4px;padding:6px 3px}
+.dot{width:16px;height:16px}
+.action button{padding:4px;font-size:13px}
+h2{font-size:15px}
+.bed{margin:8px 0;padding:12px 0 7px}
+#grid{width:min(100% - 14px,259px)}
+#grid button{min-width:0}
+.bed p{margin-top:8px}
+.result{flex-direction:column-reverse}
+#mirror{margin-top:12px}
+#total{font-size:26px}
+.counts{padding:10px 0}
+.preview{min-height:180px;padding-top:26px}
+#ribbon{width:186px}
+}
+@media print{
+body{background:white;color:black;margin:12mm}
+main{display:none}
+.page{display:block}
+#chart{width:105mm;max-width:100%;margin:8mm 0;border-collapse:collapse}
+#chart td{width:8.75mm;height:8.75mm;text-align:center;border:1px solid #777;padding:0;font-size:16pt}
+#chart td:nth-child(6){border-right:2px solid black}
+#legend{font-size:13pt;white-space:pre-wrap}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1><svg viewBox="0 0 48 48" aria-hidden="true">
+    <circle cx="24" cy="24" r="23" fill="#f8ced5"/>
+    <path d="M11 30C8 21 23 26 20 34S6 36 11 30L29 13" stroke="#a42350" fill="none" stroke-width="2"/>
+    <path d="M14 14L34 34M14 34L34 14" stroke="#a42350" stroke-width="6" stroke-linecap="round"/>
+    <path d="M14 33L33 14" stroke="#da6f88" stroke-width="1.5" stroke-linecap="round"/>
+  </svg>십자수 책갈피 도안 그리기</h1>
+  <div class="row">
+    <button id="reset">↺ 예시로 초기화</button>
+    <button id="print"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 8V3h12v5M6 17H2V8h20v9h-4M6 13h12v8H6zM17 10h2"/></svg>도안 인쇄</button>
+  </div>
+</header>
+<div class="workbench">
+  <section class="edit">
+    <div class="row"><h2>무늬 그리기</h2><div class="action"><button id="undo">↶ 되돌리기</button><button id="clear">모두 지우기</button></div></div>
+    <div class="tools" aria-label="실 색과 지우개" role="group">
+      <button id="erase"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 15L14 4Q15 3 16 4L21 9Q22 10 21 11L12 20H8ZM7 11L15 18M10 20H22"/></svg>지우개</button>
+    </div>
+    <div class="bed"><div id="grid" role="group" aria-label="12열 16행 십자수 모눈"></div><p class="small">점선 왼쪽을 오른쪽에 비춰요</p></div>
+    <p class="small">색을 고른 뒤 칸을 누르거나 쓸어서 칠하세요.</p>
+  </section>
+  <section class="result">
+    <div class="preview">
+      <span>책갈피 미리보기</span>
+      <svg viewBox="0 0 240 304" id="ribbon" aria-label="책갈피 모양" role="img">
+        <defs>
+          <pattern id="linen" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="#fffbee"/><path d="M0 0V4M0 0H4" stroke="#ede1c9" stroke-width=".9"/></pattern>
+        </defs>
+        <path fill="#c45370" d="M46 42H194V286L120 271L46 286Z"/>
+        <path fill="url(#linen)" d="M50 46H190V281L120 266L50 281Z"/>
+        <path d="M55 51H185V274L120 260L55 274Z" stroke="#bf5873" stroke-width="1.5" stroke-dasharray="4 3" fill="none"/>
+        <circle cx="120" cy="64" r="7" fill="#7e3954" stroke="#dfb56a" stroke-width="3"/>
+        <g fill="none" stroke-linecap="round">
+          <path d="M119 65C110 11 133 5 168 19S217 37 214 61" stroke="#9e2749" stroke-width="6"/>
+          <path d="M119 65C110 11 133 5 168 19S217 37 214 61" stroke="#ef8392" stroke-width="2"/>
+          <path d="M214 59Q211 83 203 101L222 104Q218 87 214 59" fill="#a7234d" stroke="#a7234d" stroke-width="4"/>
+          <path d="M214 64L207 101M215 64L214 102M217 67L219 102" stroke="#e8798a" stroke-width="1.5"/>
+          <path d="M209 68H220" stroke="#e1b464" stroke-width="6"/>
+        </g>
+        <g id="stitched" stroke-linecap="round" stroke-width="2.7"/>
+      </svg>
+    </div>
+    <div class="info">
+      <div id="result" aria-live="polite">
+        <div class="result-head">필요한 땀 수 <strong id="total"></strong></div>
+        <div class="counts"></div>
+      </div>
+      <button id="mirror"><svg width="26" height="26" fill="none" viewBox="0 0 26 26" stroke="currentColor" stroke-linejoin="round" stroke-width="1.9" aria-hidden="true"><path d="M13 1V25" stroke-dasharray="3 2"/><path d="M9 4V22H2ZM17 4V22H24Z"/></svg>좌우 대칭 복사</button>
+      <p class="small" id="status" role="status"></p>
+    </div>
+  </section>
+</div>
+</main>
+<div class="page">
+  <h1>십자수 책갈피 도안</h1>
+  <p>가로 12칸 × 세로 16칸 · 기호 하나에 한 땀</p>
+  <table id="chart" aria-label="색별 기호 도안"></table>
+  <p id="legend"></p>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const colors = [
+  {name:'빈칸', color:'', symbol:''},
+  {name:'장미', color:'#a42350', symbol:'●'},
+  {name:'살구', color:'#ee8474', symbol:'▲'},
+  {name:'잎새', color:'#39755d', symbol:'■'}
+];
+const W=12, H=16;
+const seed = [
+  '000000','000000','000000','000010',
+  '000112','000122','000011','000003',
+  '003003','000303','000033','000003',
+  '000003','000000','000000','000000'
+].flatMap(row=>Array.from(row+'000000',Number));
+let pattern=seed.slice(), pen=1, previous=[], stroke=null, focus=0;
+const grid=$('grid'), swatches=[], counts=[], cells=[];
+function choose(index){
+  pen=index;
+  swatches.forEach((el,i)=>el.setAttribute('aria-pressed',i===pen));
+}
+swatches.push($('erase'));
+$('erase').onclick=()=>choose(0);
+colors.slice(1).forEach(({name,color},i)=>{
+  const b=document.createElement('button');
+  b.innerHTML='<span class="dot"></span>'+name;
+  b.style.setProperty('--d',color);
+  b.id='color'+(i+1);
+  b.onclick=()=>choose(i+1);
+  swatches.push(b);
+  $('erase').before(b);
+  const thread=document.createElement('div');
+  thread.style.setProperty('--d',color);
+  thread.innerHTML='<span class="dot"></span>'+name+' <b></b>';
+  document.querySelector('.counts').append(thread);
+  counts.push(thread.lastChild);
+});
+function render(message=''){
+  const paths=['','','',''], tally=[0,0,0,0];
+  let left=0;
+  pattern.forEach((v,i)=>{
+    const x=i%W, y=Math.floor(i/W), cell=cells[i];
+    cell.setAttribute('aria-label',(y+1)+'행 '+(x+1)+'열 '+colors[v].name);
+    if(!v){ delete cell.dataset.thread; return; }
+    cell.dataset.thread=v;
+    cell.style.setProperty('--thread',colors[v].color);
+    if(x<W/2) left++;
+    tally[v]++;
+    const a=x*10+65, b=y*10+91;
+    paths[v]+='M'+a+' '+b+'l-7 -7m7 0l-7 7';
+  });
+  const total=tally.reduce((a,b)=>a+b,0);
+  $('total').textContent=total+'땀';
+  $('stitched').innerHTML=colors.slice(1).map(({color},i)=>'<path stroke="'+color+'" d="'+paths[i+1]+'"/>').join('');
+  counts.forEach((b,i)=>b.textContent=tally[i+1]+'땀');
+  $('undo').disabled=!previous.length;
+  $('clear').disabled=$('print').disabled=total===0;
+  $('mirror').disabled=left===0;
+  $('status').textContent=message || (left ? '오른쪽 무늬를 왼쪽 무늬로 덮어써요.' : '먼저 왼쪽에 한 땀 이상 칠해 주세요.');
+}
+function remember(state){
+  previous.push(state);
+  if(previous.length>50)previous.shift();
+}
+function replace(next,message){
+  if(next.some((v,i)=>v!==pattern[i])) remember(pattern);
+  pattern=next;
+  render(message);
+}
+function draw(i){
+  if(pattern[i]===pen)return;
+  if(!stroke.changed){remember(pattern.slice());stroke.changed=true}
+  pattern[i]=pen;
+}
+function paintTo(i){
+  const x=i%W,y=Math.floor(i/W),dx=x-stroke.x,dy=y-stroke.y;
+  const steps=Math.max(1,Math.abs(dx),Math.abs(dy));
+  for(let s=1;s<=steps;s++)
+    draw(Math.round(stroke.x+dx*s/steps)+W*Math.round(stroke.y+dy*s/steps));
+  stroke.x=x; stroke.y=y;
+  render();
+}
+for(let i=0;i<W*H;i++){
+  const b=document.createElement('button');
+  b.dataset.i=i;
+  b.tabIndex=i===0?0:-1;
+  b.onfocus=()=>{cells[focus].tabIndex=-1;b.tabIndex=0;focus=i};
+  b.onclick=e=>{
+    if(e.detail===0 && pattern[i]!==pen){
+      const copy=pattern.slice(); copy[i]=pen; replace(copy);
+    }
+  };
+  b.onkeydown=e=>{
+    const move={ArrowUp:-W,ArrowDown:W,ArrowLeft:-1,ArrowRight:1}[e.key];
+    if(move){e.preventDefault();cells[i+move]?.focus()}
+  };
+  grid.append(b);cells.push(b);
+}
+grid.onpointerdown=e=>{
+  if(!e.isPrimary || e.button!==0 || !e.target.matches('button'))return;
+  const i=Number(e.target.dataset.i);
+  stroke={id:e.pointerId,x:i%W,y:Math.floor(i/W),changed:false};
+  grid.setPointerCapture(e.pointerId);
+  paintTo(i);
+};
+grid.onpointermove=e=>{
+  if(e.pointerId!==stroke?.id)return;
+  const box=grid.getBoundingClientRect();
+  const x=Math.floor((e.clientX-box.left)*W/box.width),y=Math.floor((e.clientY-box.top)*H/box.height);
+  if(x>=0 && x<W && y>=0 && y<H && (x!==stroke.x||y!==stroke.y))paintTo(y*W+x);
+};
+grid.onlostpointercapture=()=>{stroke=null};
+$('mirror').onclick=()=>replace(pattern.map((v,i)=>i%W<W/2?v:pattern[i-2*(i%W)+W-1]),'왼쪽 무늬를 비췄어요. 양쪽을 더 칠해도 돼요.');
+$('undo').onclick=()=>{if(previous.length){pattern=previous.pop(); render()}};
+$('clear').onclick=()=>replace(Array(W*H).fill(0));
+$('reset').onclick=()=>{choose(1);replace(seed.slice(),'튤립 예시로 돌아왔어요.')};
+function preparePrint(){
+  const chart=$('chart');
+  chart.replaceChildren();
+  for(let y=0;y<H;y++){
+    const row=chart.insertRow();
+    for(let x=0;x<W;x++) row.insertCell().textContent=colors[pattern[y*W+x]].symbol;
+  }
+  $('legend').textContent=colors.slice(1).map(({symbol,name},i)=>symbol+' '+name+' '+counts[i].textContent).join('     ')+'     합계 '+$('total').textContent;
+}
+window.addEventListener('beforeprint',preparePrint);
+$('print').onclick=()=>{preparePrint();window.print()};
+choose(1);render('예시 튤립이에요. 왼쪽을 오른쪽에 비춰 보세요.');
+</script>
+</body>
+</html>

@@ -1,267 +1,345 @@
-<!DOCTYPE html>
-
-<html class="dark" lang="en"><head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>Game Lobby - Camouflage Shelf Sprint</title>
-<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400..800&amp;family=Plus+Jakarta+Sans:wght@400..700&amp;family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&amp;display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
-<script id="tailwind-config">
-        tailwind.config = {
-            darkMode: "class",
-            theme: {
-                extend: {
-                    "colors": {
-                        "on-primary-fixed-variant": "#3c4d00",
-                        "inverse-surface": "#e5e2e1",
-                        "on-tertiary-container": "#656464",
-                        "surface-variant": "#353534",
-                        "on-surface-variant": "#c4c9ac",
-                        "surface-container": "#201f1f",
-                        "on-tertiary-fixed": "#1c1b1b",
-                        "error": "#ffb4ab",
-                        "primary-container": "#c3f400",
-                        "on-surface": "#e5e2e1",
-                        "primary-fixed-dim": "#abd600",
-                        "on-error": "#690005",
-                        "primary-fixed": "#c3f400",
-                        "on-error-container": "#ffdad6",
-                        "outline": "#8e9379",
-                        "surface": "#131313",
-                        "surface-dim": "#131313",
-                        "secondary": "#c6c7c1",
-                        "on-primary-fixed": "#161e00",
-                        "tertiary-fixed-dim": "#c8c6c5",
-                        "on-secondary-container": "#bbbcb7",
-                        "on-primary": "#283500",
-                        "inverse-primary": "#506600",
-                        "secondary-container": "#4a4c48",
-                        "surface-container-high": "#2a2a2a",
-                        "tertiary": "#ffffff",
-                        "error-container": "#93000a",
-                        "inverse-on-surface": "#313030",
-                        "secondary-fixed": "#e3e3dd",
-                        "surface-container-lowest": "#0e0e0e",
-                        "on-secondary-fixed": "#1a1c19",
-                        "primary": "#ffffff",
-                        "outline-variant": "#444933",
-                        "surface-bright": "#393939",
-                        "surface-tint": "#abd600",
-                        "tertiary-fixed": "#e5e2e1",
-                        "tertiary-container": "#e5e2e1",
-                        "secondary-fixed-dim": "#c6c7c1",
-                        "surface-container-low": "#1c1b1b",
-                        "on-secondary": "#2f312d",
-                        "on-tertiary-fixed-variant": "#474746",
-                        "on-background": "#e5e2e1",
-                        "surface-container-highest": "#353534",
-                        "background": "#131313",
-                        "on-tertiary": "#313030",
-                        "on-primary-container": "#556d00",
-                        "on-secondary-fixed-variant": "#464743"
-                    },
-                    "borderRadius": {
-                        "DEFAULT": "0.25rem",
-                        "lg": "0.5rem",
-                        "xl": "0.75rem",
-                        "full": "9999px"
-                    },
-                    "spacing": {
-                        "gutter": "24px",
-                        "margin-desktop": "64px",
-                        "margin-mobile": "16px",
-                        "base": "8px",
-                        "stack-gap": "12px"
-                    },
-                    "fontFamily": {
-                        "headline-md": ["Bricolage Grotesque"],
-                        "headline-lg-mobile": ["Bricolage Grotesque"],
-                        "label-sm": ["Space Mono"],
-                        "display-lg": ["Bricolage Grotesque"],
-                        "body-md": ["Plus Jakarta Sans"],
-                        "headline-lg": ["Bricolage Grotesque"],
-                        "body-lg": ["Plus Jakarta Sans"]
-                    },
-                    "fontSize": {
-                        "headline-md": ["32px", { "lineHeight": "1.3", "fontWeight": "700" }],
-                        "headline-lg-mobile": ["32px", { "lineHeight": "1.2", "fontWeight": "800" }],
-                        "label-sm": ["12px", { "lineHeight": "1", "letterSpacing": "0.05em", "fontWeight": "700" }],
-                        "display-lg": ["72px", { "lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "800" }],
-                        "body-md": ["16px", { "lineHeight": "1.5", "fontWeight": "400" }],
-                        "headline-lg": ["48px", { "lineHeight": "1.2", "fontWeight": "800" }],
-                        "body-lg": ["18px", { "lineHeight": "1.5", "fontWeight": "500" }]
-                    }
-                }
-            }
-        }
-    </script>
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>진열대 사진 속 스티커 숨기기</title>
 <style>
-        .brutalist-border { border: 3px solid #131313; }
-        .brutalist-shadow { box-shadow: 4px 4px 0px #000000; }
-        .brutalist-shadow-sm { box-shadow: 2px 2px 0px #000000; }
-        .card-border { border: 2px solid #1c1b1b; }
-    </style>
-</head>
-<body class="bg-background text-on-background min-h-screen flex flex-col font-body-md selection:bg-primary-fixed selection:text-on-primary-fixed">
-<!-- TopNavBar -->
-<header class="bg-surface dark:bg-surface text-primary dark:text-primary w-full border-b-2 border-on-tertiary-fixed-variant shadow-[4px_4px_0px_#000000] z-50">
-<div class="flex justify-between items-center px-margin-mobile md:px-margin-desktop py-4 w-full">
-<div class="flex items-center gap-4">
-<span class="material-symbols-outlined text-4xl" data-icon="token">token</span>
-<h1 class="font-headline-md text-headline-md-mobile md:text-headline-md text-primary uppercase tracking-tighter">Camouflage Shelf Sprint</h1>
-</div>
-<div class="flex items-center gap-6">
-<div class="hidden md:flex items-center gap-2 bg-surface-container py-2 px-4 rounded-full card-border">
-<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Room Code</span>
-<span class="font-headline-md text-headline-md-mobile text-primary-fixed tracking-wider">XJ92</span>
-</div>
-<div class="flex gap-4">
-<button class="w-12 h-12 flex items-center justify-center bg-surface-container rounded-full card-border hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all active:translate-x-[4px] active:translate-y-[4px] active:shadow-none brutalist-shadow-sm group">
-<span class="material-symbols-outlined text-on-surface group-hover:text-primary-fixed transition-colors" data-icon="group">group</span>
-</button>
-<button class="w-12 h-12 flex items-center justify-center bg-surface-container rounded-full card-border hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all active:translate-x-[4px] active:translate-y-[4px] active:shadow-none brutalist-shadow-sm group">
-<span class="material-symbols-outlined text-on-surface group-hover:text-primary-fixed transition-colors" data-icon="qr_code">qr_code</span>
-</button>
-</div>
-</div>
-</div>
-<!-- Mobile Room Code -->
-<div class="md:hidden flex justify-center py-2 bg-surface-container-high border-t-2 border-on-tertiary-fixed-variant">
-<span class="font-label-sm text-label-sm text-on-surface-variant uppercase mr-2">Room:</span>
-<span class="font-headline-md text-xl text-primary-fixed tracking-wider">XJ92</span>
-</div>
-</header>
-<!-- Main Content Grid -->
-<main class="flex-grow w-full max-w-[1440px] mx-auto px-margin-mobile md:px-margin-desktop py-8 md:py-12 grid grid-cols-4 md:grid-cols-12 gap-gutter">
-<!-- Center Lobby Rule Card (Spans 8 cols on desktop) -->
-<section class="col-span-4 md:col-span-8 flex flex-col gap-stack-gap">
-<div class="bg-surface-container-high rounded-xl p-6 md:p-10 card-border relative overflow-hidden flex-grow flex flex-col justify-center">
-<!-- Background decorative element -->
-<div class="absolute -right-20 -top-20 opacity-10 pointer-events-none transform rotate-12 scale-150">
-<span class="material-symbols-outlined text-[300px]" data-icon="category">category</span>
-</div>
-<div class="relative z-10 space-y-6 max-w-2xl">
-<div class="inline-flex items-center gap-2 bg-primary-fixed text-on-primary-fixed px-3 py-1 rounded-full border-2 border-on-primary-fixed brutalist-shadow-sm">
-<span class="material-symbols-outlined text-sm" data-icon="campaign" style="font-variation-settings: 'FILL' 1;">campaign</span>
-<span class="font-label-sm text-label-sm uppercase font-bold">How to Play</span>
-</div>
-<h2 class="font-display-lg text-display-lg text-primary leading-tight">
-                        BLEND IN. <br/>
-<span class="text-primary-fixed">DON'T GET FOUND.</span>
-</h2>
-<p class="font-body-lg text-body-lg text-on-surface-variant max-w-xl">
-                        You are a highly detailed sticker in a cluttered room. Find a spot on the shelf that matches your aesthetic and stay perfectly still. The Seeker is scanning the room. If they spot a sticker out of place, you're out.
-                    </p>
-<div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4 border-t-2 border-surface-variant mt-4">
-<div class="flex flex-col gap-2">
-<span class="material-symbols-outlined text-primary-fixed text-3xl" data-icon="search">search</span>
-<h3 class="font-headline-md text-xl text-primary">1. Find Cover</h3>
-<p class="font-body-md text-sm text-on-surface-variant">Locate an environment that matches your texture.</p>
-</div>
-<div class="flex flex-col gap-2">
-<span class="material-symbols-outlined text-primary-fixed text-3xl" data-icon="visibility_off">visibility_off</span>
-<h3 class="font-headline-md text-xl text-primary">2. Camouflage</h3>
-<p class="font-body-md text-sm text-on-surface-variant">Lock your position before the timer runs out.</p>
-</div>
-<div class="flex flex-col gap-2">
-<span class="material-symbols-outlined text-primary-fixed text-3xl" data-icon="sprint">sprint</span>
-<h3 class="font-headline-md text-xl text-primary">3. Survive</h3>
-<p class="font-body-md text-sm text-on-surface-variant">Hold still while the Seeker inspects the shelf.</p>
-</div>
-</div>
-</div>
-</div>
-</section>
-<!-- Sidebar Player List (Spans 4 cols on desktop) -->
-<section class="col-span-4 md:col-span-4 flex flex-col gap-stack-gap">
-<div class="bg-surface-container rounded-xl card-border p-6 flex flex-col h-full max-h-[600px]">
-<div class="flex justify-between items-center mb-6 pb-4 border-b-2 border-surface-variant">
-<h3 class="font-headline-md text-2xl text-primary">Lobby</h3>
-<div class="bg-surface-variant px-3 py-1 rounded-full flex items-center gap-2">
-<span class="material-symbols-outlined text-primary-fixed text-sm" data-icon="person">person</span>
-<span class="font-label-sm text-label-sm">4/8</span>
-</div>
-</div>
-<!-- Player List -->
-<ul class="flex-grow overflow-y-auto space-y-3 pr-2 scrollbar-hide">
-<!-- Player 1 (You) -->
-<li class="flex items-center justify-between p-3 bg-surface-bright rounded-lg card-border brutalist-shadow-sm hover:rotate-2 transition-transform cursor-default">
-<div class="flex items-center gap-3">
-<div class="w-10 h-10 rounded-full bg-primary-fixed border-2 border-surface flex items-center justify-center overflow-hidden">
-<img class="w-full h-full object-cover" data-alt="A small, stylized avatar image of a chaotic cartoon character with bright neon colors and thick black outlines, fitting a brutalist indie game aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDhZoNPtvux5zgYkoZPpk9W5OYOThOe_NIJmgOFVAHqS_l813qmdx5pLXdOQC-MJxjWikcY7j2o4IHvv5mjFFbE5JPQvN3yWCNOf6IpLN-TmDgkbh1MReiB7jOFtUSUzdjGrGus8sMtnhBffuIxz4A3RTfcpz4A8sdszzBa5n2L8ZVckwRv39N1VieXQxZPTiRwEdMu-wda1TxfT8GWyoNAlDQGFCTCe4T26ic4rOckZu5xQ4NYV1Nobjj2yARwQI1M29cgq0LXCG0"/>
-</div>
-<div class="flex flex-col">
-<span class="font-headline-md text-lg text-primary leading-none">StickyFingers</span>
-<span class="font-label-sm text-[10px] text-primary-fixed uppercase">(You)</span>
-</div>
-</div>
-<span class="bg-primary-fixed text-on-primary-fixed font-label-sm text-xs px-2 py-1 rounded border border-on-primary-fixed">READY</span>
-</li>
-<!-- Player 2 -->
-<li class="flex items-center justify-between p-3 bg-surface rounded-lg card-border hover:rotate-2 transition-transform cursor-default">
-<div class="flex items-center gap-3">
-<div class="w-10 h-10 rounded-full bg-surface-variant border-2 border-surface flex items-center justify-center overflow-hidden">
-<img class="w-full h-full object-cover" data-alt="A stylized avatar image of a mysterious character wearing sunglasses, rendered in a high-contrast brutalist art style with dark gritty colors." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAxh3RnMEb2BsLKlSvoyPV26NlGAXY-iuTgxXc3yqs8csjWLv9c0yGFw9-5ANvxxx9qk_XQdTLnUTVSLHTVR-zkL14dkLPsOmfpuCW1P5jWV7qgZaYtEEokg2cCWJ5x-PyjY3TnPDRF7bzs0NqeTIkVbQS4xIOarlTwguSH5vaAd3g59VwtKUUrMPZ8Xg68SgAvXCK6rlQyKLEpTUMDLzCJUWv1u1gM4KKzzYbZbEMiYJlN6e3scM66VLKwlkHJypbhc3WTuA4nDT0"/>
-</div>
-<span class="font-headline-md text-lg text-on-surface-variant leading-none">CamoKing</span>
-</div>
-<span class="bg-surface-variant text-on-surface-variant font-label-sm text-xs px-2 py-1 rounded border border-surface-variant">WAITING</span>
-</li>
-<!-- Player 3 -->
-<li class="flex items-center justify-between p-3 bg-surface-bright rounded-lg card-border brutalist-shadow-sm hover:rotate-2 transition-transform cursor-default">
-<div class="flex items-center gap-3">
-<div class="w-10 h-10 rounded-full bg-error border-2 border-surface flex items-center justify-center overflow-hidden">
-<span class="material-symbols-outlined text-on-error" data-icon="sentiment_dissatisfied">sentiment_dissatisfied</span>
-</div>
-<span class="font-headline-md text-lg text-primary leading-none">GlitchVoid</span>
-</div>
-<span class="bg-primary-fixed text-on-primary-fixed font-label-sm text-xs px-2 py-1 rounded border border-on-primary-fixed">READY</span>
-</li>
-<!-- Player 4 -->
-<li class="flex items-center justify-between p-3 bg-surface rounded-lg card-border hover:rotate-2 transition-transform cursor-default">
-<div class="flex items-center gap-3">
-<div class="w-10 h-10 rounded-full bg-surface-variant border-2 border-surface flex items-center justify-center overflow-hidden">
-<span class="material-symbols-outlined text-on-surface-variant" data-icon="robot_2">robot_2</span>
-</div>
-<span class="font-headline-md text-lg text-on-surface-variant leading-none">ShelfBot_99</span>
-</div>
-<span class="bg-surface-variant text-on-surface-variant font-label-sm text-xs px-2 py-1 rounded border border-surface-variant">WAITING</span>
-</li>
-</ul>
-<!-- Action Area -->
-<div class="mt-6 pt-4 border-t-2 border-surface-variant flex flex-col gap-4">
-<button class="w-full bg-primary-fixed text-on-primary-fixed font-label-sm text-xl py-5 uppercase font-bold brutalist-border brutalist-shadow rounded hover:translate-x-[4px] hover:translate-y-[4px] hover:shadow-none transition-all active:bg-primary-fixed-dim">
-                        Start Game
-                    </button>
-<p class="text-center font-label-sm text-xs text-on-surface-variant uppercase">Waiting for host to start...</p>
-</div>
-</div>
-</section>
+:root{--red:#bc283e;--ink:#432522;--ivory:#fff9ea;--line:#e7c9a1;--pine:#23654f}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#fff3d4;color:var(--ink);font:16px/1.5 system-ui,sans-serif;letter-spacing:-.045em;word-break:keep-all}
+main{max-width:1150px;margin:0 auto;padding:clamp(12px,4vw,46px) 24px}
+button,input{font:inherit;letter-spacing:inherit;accent-color:var(--red)}
+button{border:0;cursor:pointer;background:none;color:inherit;padding:0;font-weight:750;touch-action:manipulation}
+button:disabled{cursor:default}
+:focus-visible{outline:3px solid #216aa5;outline-offset:3px}
+header,.heading,.actions,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{margin-bottom:24px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(17px,3.2vw,28px);font-weight:900;letter-spacing:-.065em}
+#reset{font-size:14px;color:#75483b;padding:9px 0}
+.layout{display:grid;grid-template-columns:2.2fr 1fr;align-items:start;gap:24px}
+.heading{margin:0 0 17px}
+h2{font-size:clamp(21px,3.5vw,32px);line-height:1.25;letter-spacing:-.065em}
+.heading strong{font-size:14px;white-space:nowrap;border-radius:24px;padding:7px 14px;color:var(--red);border:1px solid #dd957c;background:var(--ivory);font-variant-numeric:tabular-nums}
+#hint{font-size:15px;margin-top:12px;color:#775542;min-height:24px}
+.case{position:relative;border:6px solid #753828;border-top:0;background:#753828;border-radius:16px 16px 10px 10px;box-shadow:0 5px 0 #54271e,0 12px 20px #63310d18}
+.awning{height:clamp(25px,4vw,46px);display:flex;margin:0 -9px -5px;position:relative;z-index:1;pointer-events:none;filter:drop-shadow(0 4px 2px #67230840)}
+.awning span{background:linear-gradient(#f05759,#d52542 76%,#ac293d);flex:1;border-radius:0 0 48% 48%}
+.awning span:nth-child(even){background:linear-gradient(#fff,#fff1c4 76%,#e7c88d)}
+.awning span:first-child{border-top-left-radius:12px}.awning span:last-child{border-top-right-radius:12px}
+#shelf{display:grid;grid-template-columns:repeat(4,1fr);background-size:cover;background-position:center;aspect-ratio:12/7.6;box-shadow:inset 0 10px 20px #6c331a21}
+.spot{position:relative;min-width:0;overflow:hidden;display:block;background:linear-gradient(#b76c3d,#f8c992 50%,#fdd3a3 90%,#f7a757 90%,#f4b169 93%,#b75e31 94%,#8c4525)}
+.stock{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;filter:drop-shadow(2px 4px 2px #5b291f42)}
+.photo .spot{background:none;box-shadow:inset 0 0 0 1px #ffffff55}
+.photo .stock{display:none}
+.spot:focus-visible,.spot:enabled:hover,.selected{outline:3px solid white;outline-offset:-5px;z-index:1}
+.spot:enabled:hover{background-color:#fffcce;filter:brightness(1.05)}
+.mark{position:absolute;top:57%;left:65%;width:25%;transform:translate(-50%,-50%) rotate(var(--angle)) scale(var(--size));filter:drop-shadow(1px 2px 1px #76432d55);pointer-events:none}
+.missed::after,.found::after{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(24px,4.5vw,58px);background:#48272477;color:white;content:'×'}
+.found::after{background:#fff5ab33;box-shadow:inset 0 0 0 5px #fff8bd;content:''}
+.found .mark{width:44%;z-index:2;filter:drop-shadow(0 4px 5px #73252188);animation:pop .4s ease-out}
+@keyframes pop{50%{scale:1.14}}
+@media(prefers-reduced-motion:reduce){.found .mark{animation:none}}
+aside{padding:22px;background:var(--ivory);border:1px solid var(--line);box-shadow:0 4px 0 #eecfa3;border-radius:20px}
+#target{display:flex;align-items:center;gap:15px;margin-bottom:20px}
+#sample{width:74px;flex:none;line-height:0;filter:drop-shadow(0 4px 3px #882b2424)}
+#target small,aside p,details{color:#775542;font-size:14px}
+#target b{display:block;font-size:20px}
+#result{color:var(--red);border-block:2px dashed var(--line);padding:15px 0;line-height:1.35}
+#result strong{display:block;font-size:clamp(21px,2.1vw,27px);letter-spacing:-.055em}
+#result span{display:block;font-size:15px;color:var(--ink);margin-top:4px}
+#play p{margin:19px 0}
+.btn{width:100%;display:block;min-height:45px;border:1px solid var(--line);font-size:15px;border-radius:11px;padding:10px 5px;background:white}
+.primary{color:#fff;background:var(--red);border:0;box-shadow:0 3px 0 #83172c}
+.btn:enabled:hover{filter:brightness(.95)}
+.btn:disabled{opacity:.6}
+.btn+.btn{margin-top:11px}
+#cover{position:absolute;inset:0;z-index:3;display:grid;place-content:center;text-align:center;background:var(--red);color:white;border-radius:8px;gap:14px}
+#cover b{font-size:clamp(18px,2.3vw,28px)}#cover .btn{color:var(--red);width:auto;padding:8px 18px}
+#editor h3,#vote h3{margin:0 0 10px}
+.actions{gap:6px}
+.actions button{flex:1;min-height:42px;border:1px solid var(--line);border-radius:10px;font-size:14px;padding:4px 1px}
+.actions [aria-pressed=true]{background:#ffe2dc;border-color:var(--red);color:var(--red)}
+.row{font-size:14px;margin:10px 0}
+.row input{width:58%;min-width:0}
+#photo{width:100%;font-size:13px;margin:5px 0}
+#photo::file-selector-button{padding:8px;border:1px solid var(--line);background:white;color:var(--ink);border-radius:6px}
+#notice{color:var(--red);margin:4px 0 12px}
+#vote{margin-top:15px}#vote small{display:block;font-size:13px}
+#vote p{min-height:23px;margin:8px 0}
+#next{margin-bottom:12px}
+#hide{margin-top:15px}
+details{padding:18px 0 0}
+summary{cursor:pointer;font-weight:bold}
+details p{margin-top:6px}
+@media(max-width:900px){
+ main{max-width:680px;padding:20px 16px}
+ .layout{grid-template-columns:minmax(0,1fr);gap:14px}
+ header{margin-bottom:18px;gap:6px}
+ #reset{font-size:13px;flex:none}
+ .heading{margin-bottom:12px}
+ .heading strong{font-size:12px;padding:5px 9px}
+ .mark{width:30%}
+ #hint{font-size:13px}
+ aside{padding:14px}
+ #sample{width:48px}#target{gap:8px;margin-bottom:0}
+ #target b{font-size:15px}#target small{font-size:12px}
+ #result{padding:0 0 0 10px;border:0;border-left:2px dashed var(--line)}
+ #result strong{font-size:17px}#result span{font-size:13px}
+ #stats{display:flex;justify-content:space-between;align-items:center;gap:6px}
+ #play p{margin:12px 0}
+ #editor{margin-top:10px}
+ .btn{font-size:14px}
+ .spot:focus-visible,.spot:enabled:hover,.selected{outline-width:2px;outline-offset:-2px}
+}
+@media(max-width:380px){main{padding:14px 10px}#sample{width:40px}#target b{font-size:14px}#result strong{font-size:16px}#target small{display:none}h1{max-width:186px}#target{max-width:45%}}
+</style>
+<main>
+  <header><h1>진열대 사진 속 스티커 숨기기</h1><button id="reset">↻ 예시로 초기화</button></header>
+  <div class="layout">
+    <section>
+      <div class="heading"><h2 id="title"></h2><strong id="time"></strong></div>
+      <div class="case">
+        <div class="awning" aria-hidden="true"></div>
+        <div id="shelf" role="group" aria-label="진열대 12칸"></div>
+        <div id="cover" hidden><b>찾을 친구에게 건네주세요</b><button id="start" class="btn">준비됐어요! 20초 시작</button></div>
+      </div>
+      <p role="status" id="hint"></p>
+    </section>
+    <aside>
+      <div id="stats">
+        <div id="target"><div id="sample"></div><div><small>오늘의 스티커</small><b id="name"></b></div></div>
+        <div id="result" role="status"></div>
+      </div>
+      <div id="play"><p>열두 칸 중 딸기 스티커가 숨어 있는 칸을 눌러 보세요. 시간 제한 없이 연습할 수 있어요.</p>
+        <button id="answer" class="btn">정답 보기</button>
+      </div>
+      <div id="editor" hidden>
+        <h3>스티커 고르기</h3>
+        <div id="stickers" class="actions"></div>
+        <label class="row">색 바꾸기<input type="range" min="0" max="320" step="10" value="0" id="tint"></label>
+        <label class="row">크기<input type="range" min="65" max="145" value="100" id="size"></label>
+        <label class="row">기울기<input type="range" min="-60" max="60" value="-10" id="angle"></label>
+        <label for="photo">내 진열대 사진으로 바꾸기</label>
+        <input type="file" accept="image/jpeg,image/png,image/webp" id="photo">
+        <p>사진은 이 기기에서만 보여요.</p>
+        <p id="notice" role="alert"></p>
+        <button id="pass" class="btn primary">숨기고 친구에게 넘기기</button>
+      </div>
+      <div id="vote" hidden>
+        <h3>이번 숨김, 어땠어요?</h3>
+        <div class="actions" id="votes"></div>
+        <p id="message" role="status"></p>
+        <button class="btn" id="next" hidden>다음 친구 투표</button>
+      </div>
+      <button id="hide" class="btn primary">내가 숨겨 볼래요</button>
+      <details><summary>15초 만에 배우는 놀이 방법</summary><p>① 한 사람이 사진이나 그림에서 숨길 칸을 골라요.<br>② 같은 기기를 건네고 친구가 20초 안에 찾아요.<br>③ 찾기가 끝나면 한 명씩 돌아가며 투표해요.</p></details>
+    </aside>
+  </div>
 </main>
-<!-- Footer -->
-<footer class="bg-surface-container-lowest dark:bg-surface-container-lowest w-full border-t-2 border-on-tertiary-fixed-variant mt-auto">
-<div class="flex flex-col md:flex-row justify-between items-center px-margin-mobile md:px-margin-desktop py-8 gap-stack-gap">
-<div class="font-headline-md text-headline-md text-primary">
-                © 2024 Camouflage Shelf Sprint
-            </div>
-<div class="flex flex-wrap justify-center gap-6">
-<a class="font-label-sm text-label-sm uppercase text-on-surface-variant hover:text-primary-fixed transition-colors cursor-pointer" href="#">Share Room</a>
-<a class="font-label-sm text-label-sm uppercase text-on-surface-variant hover:text-primary-fixed transition-colors cursor-pointer" href="#">Leave Game</a>
-<a class="font-label-sm text-label-sm uppercase text-on-surface-variant hover:text-primary-fixed transition-colors cursor-pointer" href="#">Help</a>
-<a class="font-label-sm text-label-sm uppercase text-on-surface-variant hover:text-primary-fixed transition-colors cursor-pointer" href="#">Privacy</a>
-</div>
-</div>
-</footer>
-<style>
-        /* Hide scrollbar for cleaner look in the player list */
-        .scrollbar-hide::-webkit-scrollbar {
-            display: none;
-        }
-        .scrollbar-hide {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
-    </style>
-</body></html>
+<script>
+const $ = id => document.getElementById(id)
+const accents = ['#de3446','#427558','#f69023','#346d91','#985881','#fff3cb']
+const icons = [
+  '<path fill="#ea334a" d="M17 28Q29 14 50 24Q75 14 84 33Q92 59 59 88Q50 98 38 87Q7 57 17 28Z"/><path fill="#40835b" d="M47 22L51 5 60 6 57 21Q75 9 87 20L63 31 73 45 49 35 26 44 34 30 13 21Q24 11 47 22Z"/><path d="M31 51l1 4m16-9 1 4m18-2-1 4M43 65l1 4m15-6-1 4m-8 10v3" stroke="#ffe5a0" stroke-width="5" stroke-linecap="round"/>',
+  '<path fill="#f69520" d="M54 23Q96 17 88 65Q80 99 44 91Q4 90 10 48Q14 18 48 23Z"/><path fill="#297753" d="M53 25Q45 1 23 9Q31 29 53 25Q75 25 78 8Q57 4 53 25"/><path d="M24 50Q24 37 39 35" fill="none" stroke="#fff6bb" stroke-width="6" stroke-linecap="round"/>',
+  '<path fill="#ffbf1b" d="M50 5 65 32 96 38 74 61 78 92 50 78 22 92 26 61 4 38 35 32Z"/><path d="M48 25 40 43 24 46" stroke="#fff2b6" stroke-width="6" fill="none" stroke-linecap="round"/>'
+]
+const names = ['딸기','귤','별']
+function sticker() {
+  return `<svg viewBox="0 0 100 100" aria-hidden="true" style="display:block;filter:hue-rotate(${$('tint').value}deg)"><g stroke="white" stroke-linejoin="round" stroke-width="5" paint-order="stroke">${icons[kind]}</g></svg>`
+}
+// Every pack is drawn locally. Vary the labels while keeping the same shelf perspective.
+function pack(type,x,width,h,shade,motif) {
+  const color = accents[shade], ink = shade===5 ? '#b25a34' : '#fff2d3'
+  const label = [
+    '<path d="M15 41q7-18 14 0t14 0" stroke-width="6" fill="none"/>',
+    '<path d="M12 51l13-24 13 24Z"/>',
+    '<circle cx="25" cy="40" r="10"/>',
+    '<path d="M11 35q0-13 14-5 14-8 14 5 0 8-14 19-14-11-14-19"/>'
+  ][motif]
+  const vessel = [
+   `<rect x="1" y="13" width="48" height="86" rx="7" fill="${color}"/><rect x="3" y="8" width="44" height="11" rx="3" fill="#79432d"/><path d="M8 11h33" stroke="#bd7e50" stroke-width="3"/>`,
+   `<path d="M15 10H35V27Q47 31 47 43V92Q47 99 39 99H11Q3 99 3 92V43Q3 31 15 27Z" fill="${color}"/><rect x="12" y="2" width="26" height="12" rx="3" fill="#ffcf6d"/>`,
+   `<path fill="${color}" d="M3 12L14 2H39L47 12V99H3Z"/><path fill="#ffffff57" d="M3 12L14 2H39L33 12Z"/><path fill="#54271233" d="M33 12L39 2L47 12V99H33Z"/><path d="M14 2H39" stroke="#fff1cf" stroke-width="4"/>`,
+   `<path d="M1 7H49Q42 48 49 99H1Q9 50 1 7Z" fill="${color}"/><path d="M3 11H47M4 94H46" stroke="#fff9da80" stroke-width="5"/>`
+  ][type]
+  return `<g transform="translate(${x} ${124-h}) scale(${width/50} ${h/100})">
+    ${vessel}<rect x="4" y="${type===1?45:28}" width="42" height="${type===1?39:53}" rx="5" fill="${ink}"/>
+    <g transform="translate(0 ${type===1?20:10})" fill="${color}" stroke="${color}">${label}</g>
+    <path d="M13 71h24m-19 5h14" stroke="${color}" stroke-width="2.5"/>
+    <path d="M9 42V86" stroke="#ffffff40" stroke-width="4" stroke-linecap="round"/>
+    <path d="M43 47V91" stroke="#5729181c" stroke-width="6" stroke-linecap="round"/>
+  </g>`
+}
+const stock = [
+  [2,0,5,1],[1,3,1,4],[0,2,0,2],[3,1,5,0],
+  [1,2,3,2],[3,4,0,4],[0,0,0,0],[2,3,5,3],
+  [3,3,0,2],[0,1,2,1],[2,5,0,5],[1,0,4,1]
+]
+document.querySelector('.awning').innerHTML = '<span></span>'.repeat(17)
+const spots = stock.map(([type,a,b,c],i)=>{
+  const spot = document.createElement('button')
+  spot.id = 'spot'+(i+1)
+  spot.className='spot'
+  spot.setAttribute('aria-label', (1+Math.floor(i/4))+'번째 줄 '+(1+i%4)+'번째 칸')
+  const height = [87,109,102,90][type]
+  spot.innerHTML = `<svg class="stock" viewBox="0 0 180 140" preserveAspectRatio="none" aria-hidden="true">
+    ${pack(type,4,55,height,a,i%4)}
+    ${pack(type,62,56,height-(i%3)*5,b,i%4)}
+    ${pack(type,122,53,height,c,(i+1)%4)}
+    <rect x="74" y="126" width="36" height="10" rx="1" fill="#fff2cb"/>
+    <path stroke="#915331" stroke-width="2" d="M78 130h11m-11 3h8m9-2h8"/>
+  </svg>`
+  spot.onclick=()=>choose(i)
+  $('shelf').append(spot)
+  return spot
+})
+const mark=document.createElement('span')
+mark.className='mark'
+let kind, hiddenAt, phase, misses, timer, deadline, picture, upload=0
+function setScore(total,note) {
+  $('result').innerHTML='<strong>찾은 스티커 '+total+'개</strong><span>'+note+'</span>'
+}
+function showSticker(){
+  $('name').textContent=names[kind]+' 스티커'
+  $('sample').innerHTML=mark.innerHTML=sticker()
+  mark.style.setProperty('--size',$('size').value/100)
+  mark.style.setProperty('--angle',$('angle').value+'deg')
+  $('stickers').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',kind===i))
+  if(hiddenAt!==null)spots[hiddenAt].append(mark)
+}
+names.forEach((name,i)=>{
+  const b=document.createElement('button')
+  b.textContent=name
+  b.onclick=()=>{kind=i;showSticker()}
+  $('stickers').append(b)
+})
+for(const id of ['tint','size','angle']) $(id).oninput=showSticker
+function enter(mode) {
+  phase=mode
+  const finding=mode==='example'||mode==='find'
+  $('cover').hidden=mode!=='pass'
+  $('editor').hidden=mode!=='hide'
+  $('vote').hidden=mode!=='done'
+  $('result').hidden=!finding&&mode!=='done'
+  $('play').hidden=mode!=='example'
+  $('hide').hidden=!['example','done'].includes(mode)
+  for(const b of spots){
+    b.disabled=!(mode==='hide'||finding)
+    b.classList.remove('selected')
+  }
+  $('title').textContent={example:'딸기를 찾아볼까요?',find:names[kind]+' 스티커를 찾아요!',pass:'친구 차례예요',hide:'어디에 숨길까요?',done:'찾았어요!'}[mode]
+  $('time').textContent={example:'연습 문제',find:'20초',pass:'준비 중',hide:'12칸',done:'찾기 끝'}[mode]
+  $('hint').textContent={example:'그림을 보고 딸기 스티커가 붙은 칸을 눌러요.',hide:'스티커를 붙일 칸을 고르고 색과 크기를 바꿔 보세요.',pass:'사진과 스티커 위치를 가렸어요.',find:'시간이 지나면 스티커 위치가 드러나요.',done:''}[mode]
+  if(finding)setScore(0,'남은 스티커 1개')
+}
+function fresh(mode){
+  clearInterval(timer)
+  upload++
+  $('pass').disabled=true
+  $('notice').textContent=''
+  $('photo').value=''
+  $('shelf').classList.remove('photo')
+  $('shelf').style.backgroundImage=''
+  if(picture)URL.revokeObjectURL(picture)
+  picture=null
+  kind=0
+  hiddenAt=mode==='example'?6:null
+  misses=0
+  mark.remove()
+  spots.forEach(b=>b.classList.remove('missed','found'))
+  for(const id of ['tint','size','angle'])$(id).value=$(id).defaultValue
+  enter(mode)
+  showSticker()
+}
+function choose(i){
+  if(phase==='hide'){
+    if(hiddenAt!==null)spots[hiddenAt].classList.remove('selected')
+    hiddenAt=i
+    showSticker()
+    spots[i].classList.add('selected')
+    $('pass').disabled=false
+    $('hint').textContent=spots[i].getAttribute('aria-label')+'에 붙였어요. 다른 칸을 눌러 옮길 수 있어요.'
+  }else if(phase==='find'&&Date.now()>=deadline) finish(false)
+  else if(i===hiddenAt)finish(true)
+  else{
+    spots[i].classList.add('missed')
+    spots[i].disabled=true
+    $('hint').textContent='여기는 아니에요. 남은 '+(12- ++misses)+'칸을 살펴봐요.'
+  }
+}
+$('photo').onchange=async()=>{
+  const file=$('photo').files[0]
+  if(!file)return
+  const version=++upload
+  $('photo').value=''
+  if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>10000000){
+    $('notice').textContent='10MB 이내의 JPG, PNG, WebP 사진을 골라 주세요.'
+    return
+  }
+  const img=new Image()
+  const url=URL.createObjectURL(file)
+  img.src=url
+  try{
+    await img.decode()
+    if(upload!==version||phase!=='hide')return
+    if(picture)URL.revokeObjectURL(picture)
+    picture=url
+    $('shelf').classList.add('photo')
+    $('shelf').style.backgroundImage='url('+url+')'
+    $('notice').textContent='사진 가운데를 기준으로 맞췄어요.'
+  }catch{
+    if(version===upload)$('notice').textContent='열 수 없는 사진이에요. 다른 사진을 골라 주세요.'
+  }finally{
+    if(picture!==url)URL.revokeObjectURL(url)
+  }
+}
+$('hide').onclick=()=>fresh('hide')
+$('reset').onclick=()=>fresh('example')
+$('pass').onclick=()=>{enter('pass');$('start').focus()}
+$('start').onclick=()=>{
+  enter('find')
+  deadline=Date.now()+20000
+  timer=setInterval(()=>{
+    const left=Math.ceil((deadline-Date.now())/1000)
+    if(left<=0)finish(false)
+    else $('time').textContent=left+'초'
+  },200)
+}
+function finish(found){
+  clearInterval(timer)
+  const example=phase==='example'
+  enter('done')
+  spots[hiddenAt].classList.add('found')
+  const location=spots[hiddenAt].getAttribute('aria-label')
+  $('title').textContent=found?'찾았어요!':example?'여기 숨어 있었어요!':'시간이 다 됐어요!'
+  $('hint').textContent=location+'에 '+names[kind]+' 스티커가 있었어요.'
+  setScore(found?1:0,found?(misses+1)+'번 만에 성공!':'정답 공개')
+  $('message').textContent='한 명당 한 표씩 골라요.'
+  $('next').hidden=true
+  $('votes').replaceChildren()
+  for(const label of ['감쪽같아','웃겨요','엉뚱해']){
+    const b=document.createElement('button')
+    let votes=0
+    b.innerHTML=label+'<small>0표</small>'
+    b.onclick=()=>{
+      b.lastChild.textContent=++votes+'표'
+      b.setAttribute('aria-pressed','true')
+      for(const button of $('votes').children)button.disabled=true
+      $('message').textContent='투표했어요. 친구에게 건네주세요.'
+      $('next').hidden=false
+    }
+    $('votes').append(b)
+  }
+}
+$('answer').onclick=()=>finish(false)
+$('next').onclick=()=>{
+  for(const button of $('votes').children){button.disabled=false;button.removeAttribute('aria-pressed')}
+  $('next').hidden=true
+  $('message').textContent='한 표를 골라 주세요.'
+}
+fresh('example')
+</script>
+</html>

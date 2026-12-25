@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>각목을 덜 사는 재단 순서</title>
+<style>
+:root{--paper:#fffdf6;--wood:#412918;--soft:#77634e;--line:#ddd0b8;--accent:#a34310;--gold:#f7bb56}
+*{box-sizing:border-box}
+body{margin:0;color:var(--wood);font:16px/1.5 "Pretendard","Malgun Gothic",system-ui,sans-serif;letter-spacing:-.025em;word-break:keep-all;background-color:#f5efe1;background-image:radial-gradient(#83633521 1px,transparent 1px);background-size:16px 16px;font-variant-numeric:tabular-nums}
+main{max-width:1176px;margin:auto;padding:36px 28px}
+header,.row,button,h1,.field,.actions,.meter,.board,.summary{display:flex;align-items:center}
+header,.row,.actions,.summary{justify-content:space-between;gap:10px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(22px,2.3vw,32px);letter-spacing:-.055em;line-height:1.3;gap:14px}
+h1 svg{flex:none;width:53px}
+h2{font-size:19px;letter-spacing:-.04em}
+button,input,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+button{min-height:44px;justify-content:center;gap:7px;font-size:14px;font-weight:750;background:none;border:none;padding:8px;cursor:pointer;border-radius:8px}
+button:hover{background:#6135000c}
+button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+button:disabled{opacity:.48;cursor:default}
+:focus-visible,.field:focus-within{outline:3px solid #c66024;outline-offset:2px}
+.work{display:grid;grid-template-columns:minmax(300px,33%) minmax(0,1fr);margin-top:26px;background:var(--paper);border:1px solid var(--line);border-radius:18px;box-shadow:0 7px 18px #6940050b}
+form,article{min-width:0;padding:29px}
+form{background:#fcf7eb;border-right:1px solid var(--line);border-radius:18px 0 0 18px}
+#mode{font-size:12px;background:#ede3cd;border-radius:5px;padding:3px 7px;font-weight:700}
+label{display:block;font-weight:700;font-size:15px;margin:20px 0 7px}
+.field,textarea{width:100%;border:1px solid #ccbca1;border-radius:8px;background:white;padding:10px 14px;min-height:48px}
+.field{color:var(--soft);font-size:14px;gap:8px}
+input,textarea{font-weight:650;font-size:18px;color:var(--wood);letter-spacing:.01em}
+input{padding:0;border:0;background:none;min-width:0;width:100%;outline:0!important}
+textarea{display:block;resize:vertical}
+.subtle{color:var(--soft);font-size:13px;line-height:1.6}
+form .subtle{margin:7px 0 0}
+#arrange{width:100%;min-height:54px;margin-top:24px;background:var(--accent);color:white;font-size:17px;border-radius:10px}
+#arrange:hover{background:#80320c}
+#error{font-size:14px;color:#a0260b;font-weight:700;margin-top:14px}
+article{display:flex;flex-direction:column;justify-content:space-between}
+#result{padding:6px}
+.summary{flex-wrap:wrap;margin-bottom:7px}
+h2#count{font-size:19px;font-weight:650}
+#count b{font-size:37px;line-height:1.2;letter-spacing:-.065em;vertical-align:-3px}
+#delta{font-size:15px;padding:6px 12px;border-radius:7px;font-weight:800;background:#ede7da}
+#delta.ready{background:#ffe3ad;color:#743906}
+#stats{font-size:14px;color:var(--soft)}
+.meter{margin:21px 0 0;justify-content:space-between;background:repeating-linear-gradient(90deg,#b4a181 0 1px,transparent 1px 2.5%) bottom/100% 6px no-repeat,repeating-linear-gradient(90deg,#8b775b 0 1px,transparent 1px 10%) bottom/100% 11px no-repeat;border-bottom:1px solid #b1a188;box-shadow:1px 0 0 -0.1px #b1a188;padding-bottom:13px;font-size:12px;color:var(--soft)}
+#boards{margin-bottom:20px}
+.plank{margin:16px 0 0;break-inside:avoid}
+.plank .row{font-size:14px;gap:10px;margin-bottom:6px}
+.plank strong{overflow-wrap:anywhere;word-break:normal}
+.plank small{flex:none;font-size:13px;color:var(--soft)}
+.board{height:46px;border-radius:4px;background:repeating-linear-gradient(130deg,#ece4d4 0 2px,#f7f1e5 2px 8px);position:relative;box-shadow:inset 0 0 0 1px #ded5c4;overflow:hidden}
+.piece,.cut{height:100%;flex:none}
+.piece{display:grid;place-items:center;overflow:hidden;font-weight:800;letter-spacing:0;background-color:var(--gold);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='46'%3E%3Cg stroke='%23924a13' stroke-opacity='.24' fill='none'%3E%3Cpath d='M0 6 Q54 12 130 6 T260 6 M0 13 Q56 6 96 16 T215 13 Q245 10 260 13 M0 26 Q68 9 124 24 Q160 32 207 26 T260 26 M0 39 Q72 31 139 39 T260 39 M0 34 L260 34'/%3E%3Cellipse cx='90' cy='22' rx='23' ry='6'/%3E%3Cellipse cx='90' cy='22' rx='13' ry='3'/%3E%3C/g%3E%3C/svg%3E"),linear-gradient(#ffffff36,transparent 64%,#a553121c);box-shadow:inset 0 -5px #9e530838,inset 0 2px #ffffff7d,inset 0 0 0 1px #8c50044f}
+.piece:nth-child(4n+3){background-color:#ffda97;background-position:90px 0}
+.cut{background:#673613}
+#print{border:1px solid var(--line);padding-inline:14px;flex:none}
+.actions{border-top:1px dashed var(--line);margin-top:12px;padding-top:18px}
+.actions p{max-width:40ch}
+footer{font-size:13px;color:var(--soft);margin:15px 5px 0}
+@media(max-width:880px){form,article{padding:20px}main{padding:20px 14px}.work{grid-template-columns:minmax(275px,35%) minmax(0,1fr)}}
+@media(max-width:735px){
+  main{max-width:590px;padding:16px 12px}
+  .work{display:block;margin-top:15px}
+  header{flex-wrap:wrap}
+  h1{gap:8px;font-size:20px}h1 svg{width:34px}
+  #reset{font-size:13px;padding:4px}
+  form{border:0;border-radius:18px 18px 0 0;border-bottom:1px solid var(--line)}
+  form,article{padding:18px}
+  .sizes{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+  .field{padding:9px;font-size:13px;gap:4px}
+  input,textarea{font-size:16px}
+  textarea{min-height:58px}
+  label{font-size:14px;margin:14px 0 6px}
+  .actions{flex-wrap:wrap}#print{width:100%}
+  #arrange{margin-top:16px;min-height:48px}
+  #result{padding:0}#count b{font-size:30px}#delta{font-size:13px;padding:4px 8px}
+  h2#count{font-size:16px}.meter{margin-top:13px}
+  .plank{margin-top:12px}.board{height:40px}
+  #boards{margin-bottom:13px}
+  .piece{font-size:14px}
+}
+@media(max-width:370px){
+  header{gap:4px}h1{font-size:17px}h1 svg{display:none}
+  #reset svg{display:none}#reset{padding:0}
+  form,article{padding:14px}
+  input{font-size:16px}
+}
+@media print{
+  *{print-color-adjust:exact}
+  body{background:white}
+  main{max-width:none;padding:0}
+  form,button{display:none}
+  .work{display:block;border:0;box-shadow:none}
+  article{display:block;padding:0}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>
+    <svg viewBox="0 0 58 50" aria-hidden="true">
+      <path fill="#b96526" d="M3 29 34 12l20 10v11L23 49 3 39z"/>
+      <path fill="#ffcd79" d="M3 29 34 12l20 10-31 16z"/>
+      <path fill="#713714" d="M23 38 54 22v11L23 49z"/>
+      <path fill="#e7a052" d="M6 14 34 0l13 6v12L19 33 6 26z"/>
+      <path fill="#ffd78e" d="M6 14 34 0l13 6-28 15z"/>
+      <path fill="#995025" d="M19 21 47 6v12L19 33z"/>
+      <g stroke="#713714" fill="none" stroke-width="1.2"><path d="M9 19q7 2 7 8M9 22q3 1 4 5M6 34l13 7M11 15 35 3M24 24l15-8M25 28l18-10"/></g>
+    </svg>
+    각목을 덜 사는 재단 순서
+  </h1>
+  <button type="reset" form="inputs" id="reset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M4 10a8.5 8.5 0 1 1 2 8"/></svg>예시로 초기화</button>
+</header>
+<div class="work">
+  <form id="inputs" novalidate>
+    <div class="row"><h2>재단할 길이</h2><span id="mode">예시</span></div>
+    <div class="sizes">
+      <div><label for="stock">각목 한 개 길이</label><div class="field"><input type="number" min="1" max="100000" id="stock" value="1000" required aria-label="각목 한 개 길이 (mm)">mm</div></div>
+      <div><label for="kerf">톱날 두께</label><div class="field"><input type="number" min="0" max="1000" id="kerf" value="3" required aria-label="톱날 두께 (mm)">mm</div></div>
+    </div>
+    <label for="pieces">자를 조각 길이 (mm)</label>
+    <textarea id="pieces" rows="2" required maxlength="900" aria-describedby="hint">600, 600, 390, 390</textarea>
+    <p id="hint" class="subtle">같은 길이도 개수만큼 써 주세요. 쉼표나 줄바꿈으로 나눠요.</p>
+    <p role="alert" id="error" hidden></p>
+    <button type="submit" id="arrange"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16m-4-4 4 4-4 4M20 17H4l4-4m-4 4 4 4"/></svg>긴 조각부터 배치하기</button>
+  </form>
+  <article aria-label="재단표">
+    <div id="result">
+      <div class="summary"><h2 id="count" aria-live="polite"></h2><span id="delta"></span></div>
+      <p id="stats"></p>
+      <div class="meter"><span>0</span><span id="middle"></span><span id="end"></span></div>
+      <div id="boards"></div>
+    </div>
+    <div class="actions">
+      <p class="subtle" id="tip"></p>
+      <button id="print"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6zM17 12h1"/></svg>재단표 인쇄</button>
+    </div>
+  </article>
+</div>
+<footer>조각마다 톱날 두께를 한 번 더해요. 빗금은 남는 부분이에요. 긴 조각부터 놓는 방식이 항상 각목을 가장 적게 쓰는 건 아니에요.</footer>
+</main>
+<script>
+const el = id => document.getElementById(id);
+const fmt = n => n.toLocaleString('ko-KR');
+let arranged = false;
+
+// 입력 순서는 직전에 쓰던 각목만, 길이 순서는 앞서 쓴 각목도 다시 확인한다.
+function pack(parts, stock, kerf, sort) {
+  const boards = [];
+  const order = sort ? [...parts].sort((a,b) => b-a) : parts;
+  for (const length of order) {
+    const required = length + kerf;
+    let board = sort ? boards.find(b => b.left >= required) : boards.at(-1);
+    if (!board || board.left < required) {
+      board = { parts: [], left: stock };
+      boards.push(board);
+    }
+    board.parts.push(length);
+    board.left -= required;
+  }
+  return boards;
+}
+
+function draw(board, index, stock, kerf) {
+  const line = document.createElement('div');
+  line.className = 'plank';
+  const header = document.createElement('div');
+  header.className = 'row';
+  const sequence = document.createElement('strong');
+  sequence.textContent = (index + 1) + '번 · ' + board.parts.join(' + ') + ' mm';
+  const remaining = document.createElement('small');
+  remaining.textContent = fmt(board.left) + ' mm 남음';
+  header.append(sequence, remaining);
+  const bar = document.createElement('div');
+  bar.className = 'board';
+  bar.setAttribute('aria-hidden', 'true');
+  for (const length of board.parts) {
+    const piece = document.createElement('span');
+    piece.className = 'piece';
+    piece.style.width = length / stock * 100 + '%';
+    if (length / stock > .22) piece.textContent = length;
+    const cut = document.createElement('span');
+    cut.className = 'cut';
+    cut.style.width = kerf / stock * 100 + '%';
+    bar.append(piece, cut);
+  }
+  line.append(header, bar);
+  return line;
+}
+
+function render() {
+  const stock = el('stock').valueAsNumber;
+  const kerf = el('kerf').valueAsNumber;
+  const lengths = el('pieces').value.trim().split(/\s*[,，\n]\s*/);
+  const parts = lengths.map(Number);
+  let message = '';
+  if (!el('stock').validity.valid) message = '각목 길이는 1에서 100,000mm 사이의 정수로 입력해 주세요.';
+  else if (!el('kerf').validity.valid) message = '톱날 두께는 0에서 1,000mm 사이의 정수로 입력해 주세요.';
+  else if (parts.length > 60) message = '한 번에 60조각까지 배치할 수 있어요.';
+  else if (lengths.some(s => !/^\d+$/.test(s)) || parts.some(n => n < 1 || !Number.isSafeInteger(n))) message = '조각 길이는 1mm 이상의 정수로 적어 주세요. 예) 600, 390';
+  else if (parts.some(n => n + kerf > stock)) message = '조각 길이에 톱날 두께를 더하면 각목보다 길어요. 길이를 확인해 주세요.';
+  el('error').hidden = !message;
+  el('error').textContent = message;
+  el('print').disabled = el('arrange').disabled = !!message;
+  el('result').hidden = !!message;
+  if (message) {
+    el('tip').textContent = '길이를 고치면 재단표가 다시 나와요.';
+    return;
+  }
+  const original = pack(parts, stock, kerf, false);
+  const boards = arranged ? pack(parts, stock, kerf, true) : original;
+  const saving = original.length - boards.length;
+  const leftover = boards.reduce((sum,board) => sum + board.left, 0);
+  el('count').innerHTML = '필요한 각목 <b>' + boards.length + '개</b>';
+  el('delta').classList.toggle('ready', arranged);
+  el('delta').textContent = !arranged ? '입력 순서' : saving > 0 ? saving + '개 절약' : saving < 0 ? -saving + '개 더 필요' : '수량 같음';
+  el('stats').textContent = fmt(stock) + ' mm 각목 · ' + parts.length + '조각 · 톱날 ' + kerf + ' mm · 총 ' + fmt(leftover) + ' mm 남음';
+  el('middle').textContent = fmt(stock / 2);
+  el('end').textContent = fmt(stock) + ' mm';
+  el('boards').replaceChildren(...boards.map((board,i) => draw(board,i,stock,kerf)));
+  el('tip').textContent = arranged
+    ? '입력 순서 ' + original.length + '개 → 긴 조각부터 ' + boards.length + '개. ' + (saving < 0 ? '입력 순서가 더 나아요.' : '앞의 빈자리까지 다시 채웠어요.')
+    : '입력한 순서대로 각목을 하나씩 채웠어요. 남은 자리에 짧은 조각을 넣어 볼까요?';
+}
+function setOrder(value) {
+  arranged = value;
+  el('arrange').lastChild.textContent = arranged ? '입력 순서로 돌아가기' : '긴 조각부터 배치하기';
+  render();
+}
+el('inputs').oninput = () => { el('mode').textContent = '내 입력'; render(); };
+el('inputs').onsubmit = event => { event.preventDefault(); setOrder(!arranged); };
+el('inputs').onreset = event => {
+  event.preventDefault();
+  for (const id of ['stock','kerf','pieces']) el(id).value = el(id).defaultValue;
+  el('mode').textContent = '예시';
+  setOrder(false);
+};
+el('print').onclick = () => window.print();
+setOrder(false);
+</script>
+</body>
+</html>

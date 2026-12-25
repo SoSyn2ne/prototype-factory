@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>복식 경기 짝 골고루 바꾸기</title>
+<style>
+:root{--field:#176247;--ink:#143f33;--paper:#f3f5ec;--lime:#d6f76a;--muted:#596c60;--line:#d6e0d4;--white:#fff;--soft:#ebf3df;--error:#9d361c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 system-ui,"Malgun Gothic",sans-serif;letter-spacing:-.035em;word-break:keep-all}
+main{max-width:1120px;margin:auto;padding:30px}
+button,input,textarea{font:inherit;letter-spacing:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer;font-weight:700;padding:0}
+button:disabled{opacity:.5;cursor:default}
+button:not(:disabled):hover{filter:brightness(.93)}
+:focus-visible{outline:3px solid #285eb7;outline-offset:2px}
+header,.row,.break,.panel-title,.name,.action{display:flex;align-items:center}
+header,.row,.panel-title{justify-content:space-between;gap:10px}
+header{margin-bottom:22px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(20px,3vw,30px);line-height:1.32;display:flex;gap:10px;align-items:center;letter-spacing:-.065em}
+h2{font-size:19px;letter-spacing:-.055em}
+.small,#reset{color:var(--muted);font-size:13px;font-weight:600}
+#reset{padding:8px 0;flex-shrink:0}
+.layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(340px,1fr);gap:22px;align-items:start}
+section{min-width:0}
+#court-panel{background:var(--ink);padding:18px 22px 14px;border-radius:20px;color:var(--white)}
+#court-panel .row span{color:#e3f0d9;font-size:13px;font-weight:550}
+.court{margin:16px 0 12px;position:relative;isolation:isolate;padding:8% 3%;display:grid;grid-template-columns:1fr 1fr;row-gap:28px;border-radius:10px;overflow:hidden;background:repeating-linear-gradient(90deg,#ffffff06 0 7%,transparent 7% 14%),var(--field)}
+.court svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.badge{min-width:0;margin:auto;display:flex;align-items:center;gap:7px;background:var(--lime);color:var(--ink);padding:9px 15px 9px 9px;border-radius:40px;font-size:18px;font-weight:800;box-shadow:0 4px 0 #0c3a2c70}
+.badge:nth-child(odd){background:white}
+.badge b,.name b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--white);font:700 13px system-ui;letter-spacing:0}
+.break{gap:12px;padding:4px 0}
+.break span{color:#dae7d7;font-size:14px}
+#schedule{margin-top:17px}
+#schedule h2{font-size:17px}
+#schedule .small{font-weight:500}
+.round{width:100%;display:grid;grid-template-columns:auto 1fr auto 1fr;gap:8px;align-items:center;text-align:center;border:1px solid transparent;min-height:49px;padding:7px 14px;margin-top:4px;border-radius:10px;font-size:15px;overflow-wrap:anywhere}
+.round strong{font-size:13px;color:var(--muted)}
+.round em{font:700 10px system-ui;letter-spacing:.04em;color:var(--muted)}
+.round[aria-pressed=true]{background:var(--white);border-color:var(--field)}
+.round[aria-pressed=true] strong{color:var(--field)}
+.round:not([aria-pressed=true]):hover{background:var(--soft)}
+#controls{padding:23px;border:1px solid var(--line);border-radius:20px;background:var(--white)}
+#players{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:14px 0 10px}
+.name{gap:9px;padding:7px 9px;border-radius:10px;border:1px solid var(--line)}
+.name b{background:var(--soft);color:var(--field);flex:none}
+.name input{width:100%;min-width:0;border:none;outline:0;font-size:16px;padding:2px 0;background:transparent;font-weight:650}
+.name:focus-within{border-color:var(--field);box-shadow:0 0 0 1px var(--field)}
+.name:has([aria-invalid=true]){border-color:var(--error)}
+#hint{font-size:13px;color:var(--muted);min-height:20px}
+#hint.error{color:var(--error)}
+.action{justify-content:center;gap:8px;width:100%;min-height:50px;border-radius:12px;font-size:16px}
+#shuffle{background:var(--lime);margin:17px 0 12px}
+#result{padding:15px 16px;background:var(--paper);border-radius:13px}
+#result h2{font-size:23px}
+#result p{font-size:14px;margin-top:5px;color:var(--muted)}
+#result b{color:var(--field)}
+.stripes{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin:10px 0}
+.stripes i{border-radius:2px;height:8px;background:var(--line)}
+.stripes i.on{background:var(--field)}
+#copy{background:var(--ink);color:var(--white);margin-top:14px}
+#copied{display:block;text-align:center;font-size:14px;margin-top:8px}
+#copied:empty{display:none}
+textarea{width:100%;resize:vertical;margin-top:8px}
+@media(max-width:800px){
+ main{padding:16px;max-width:620px}
+ .layout{grid-template-columns:1fr;gap:16px}
+ header{margin-bottom:14px}
+ #court-panel{padding:13px 14px 8px}
+ .badge{font-size:15px;gap:4px;padding:7px 10px 7px 6px;max-width:96%;word-break:break-all}
+ .badge b{font-size:11px;width:19px;height:19px;flex:none}
+ .court{padding:7% 2%;margin:10px 0 6px;row-gap:20px}
+ #controls{padding:15px}
+ #schedule{margin-top:12px}
+ .round{padding:6px;gap:6px;font-size:14px;min-height:40px;word-break:break-all}
+ #players{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:10px}
+ .name{padding:7px 5px;gap:5px}
+ .name b{width:20px;height:20px;font-size:11px}
+ #shuffle{margin:11px 0}
+ #result{padding:12px}
+}
+@media(max-width:440px){
+ main{padding:12px}
+ h1 svg{display:none}
+ header{gap:5px}
+ h1{font-size:19px}
+ #reset{font-size:12px}
+ .small{font-size:12px}
+ .name{gap:3px}
+ .name input{font-size:15px}
+ #players{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #controls{padding:13px}
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1><svg width="37" height="37" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#176247"/><path d="M1 21Q24 24 21 1M19 39Q16 16 39 19" fill="none" stroke="#d6f76a" stroke-width="3"/></svg>복식 경기 짝 골고루 바꾸기</h1>
+    <button id="reset">↻ 예시로 초기화</button>
+  </header>
+  <div class="layout">
+    <section aria-label="경기 순서와 선수 배치">
+      <div id="court-panel">
+        <div class="row"><h2 id="roundTitle"></h2><span>코트 1개 · 6명 · 3경기</span></div>
+        <div class="court">
+          <svg viewBox="0 0 600 240" preserveAspectRatio="none" aria-hidden="true">
+            <defs><pattern id="mesh" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 0H5V5" fill="none" stroke="#c6dbcd" stroke-width="1.4"/></pattern></defs>
+            <g fill="none" stroke="#e3f5c9" stroke-width="2.3" opacity=".78"><rect x="23" y="14" width="554" height="212"/><path d="M23 34H577M23 206H577M195 34V206M405 34V206M195 120H405"/></g>
+            <path d="M298 7V233" stroke="#103e30" stroke-width="14"/><rect x="292" y="7" width="12" height="226" fill="url(#mesh)"/><path d="M304 7V233" stroke="#fff" stroke-width="2.5"/><path d="M298 8V9M298 231V232" stroke="white" stroke-linecap="round" stroke-width="13"/>
+          </svg>
+          <div class="badge"></div><div class="badge"></div><div class="badge"></div><div class="badge"></div>
+        </div>
+        <div class="break"><span>이번에 쉬는 선수</span><strong id="rest"></strong></div>
+      </div>
+      <div id="schedule">
+        <div class="panel-title"><h2>전체 대진표</h2><span class="small">경기를 누르면 코트에 보여요</span></div>
+        <button class="round" id="round1"></button>
+        <button class="round" id="round2"></button>
+        <button class="round" id="round3"></button>
+      </div>
+    </section>
+    <section id="controls" aria-label="선수와 짝 조정">
+      <div class="panel-title"><h2>선수 이름</h2><span class="small" id="sample">예시 명단</span></div>
+      <div id="players"></div>
+      <p id="hint" role="status"></p>
+      <button class="action" id="shuffle">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6H6C11 6 13 18 18 18H21M17 14L21 18L17 22M3 18H6Q8 18 10 15M14 9Q16 6 18 6H21M17 2L21 6L17 10"/></svg>
+        짝 다시 섞기
+      </button>
+      <div id="result" role="status">
+        <h2 id="total"></h2>
+        <div class="stripes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <p id="summary"></p><p id="counts"></p>
+      </div>
+      <button class="action" id="copy">대진표 복사</button>
+      <span id="copied" role="status"></span>
+      <textarea hidden rows="5" readonly id="share" aria-label="복사할 대진표"></textarea>
+    </section>
+  </div>
+</main>
+<script>
+'use strict'
+const el = id => document.getElementById(id)
+const initial = ['지우','윤호','민서','도현','하린','수빈']
+const letters = 'ABCDEF'
+const preset = [[0,1,2,3],[2,3,4,5],[4,5,0,1]]
+// A player appears in two games with different partners. Rotate the starting
+// order to change who plays or rests first without changing those constraints.
+const rotation = [[0,1,2,3],[0,4,1,5],[2,4,3,5]]
+const inputs = initial.map((name,i)=>{
+  const label=document.createElement('label')
+  const letter=document.createElement('b')
+  letter.textContent=letters[i]
+  const input=document.createElement('input')
+  input.id='player'+(i+1)
+  input.value=name
+  input.maxLength=6
+  input.setAttribute('aria-label','선수 '+letters[i]+' 이름')
+  input.addEventListener('input',update)
+  label.className='name'
+  label.append(letter,input)
+  el('players').append(label)
+  return input
+})
+let names=initial.slice(), turn=-1, selected=1, rounds=preset
+function write(parent,tag,text){
+  const node=document.createElement(tag)
+  node.textContent=text
+  parent.append(node)
+}
+const pair = (a,b)=>names[a]+' · '+names[b]
+const resting = match=>names.filter((_,i)=>!match.includes(i)).join(' · ')
+function draw(){
+  const current=rounds[selected]
+  el('roundTitle').textContent=(selected+1)+'경기'
+  el('rest').textContent=resting(current)
+  const spots=document.querySelectorAll('.badge')
+  for(const [i,pos] of [current[0],current[2],current[1],current[3]].entries()){
+    spots[i].replaceChildren()
+    write(spots[i],'b',letters[pos])
+    write(spots[i],'span',names[pos])
+  }
+  document.querySelectorAll('.round').forEach((button,i)=>{
+    const [a,b,c,d]=rounds[i]
+    button.setAttribute('aria-pressed',i===selected)
+    button.replaceChildren()
+    for(const [tag,text] of [['strong',(i+1)+'경기'],['span',pair(a,b)],['em','VS'],['span',pair(c,d)]]){
+      write(button,tag,text)
+    }
+  })
+  const unique=new Set()
+  const plays=names.map(()=>0)
+  for(const [a,b,c,d] of rounds){
+    for(const [p,q] of [[a,b],[c,d]]){
+      unique.add([p,q].sort().join('-'))
+      plays[p]++
+      plays[q]++
+    }
+  }
+  el('total').textContent='서로 다른 짝 '+unique.size+'쌍'
+  document.querySelectorAll('.stripes i').forEach((bar,i)=>bar.classList.toggle('on',i<unique.size))
+  el('summary').textContent=unique.size===6?'모든 선수가 매번 다른 짝과 뛰어요.':'같은 짝으로 두 번씩 뛰어요.'
+  el('counts').textContent='한 사람당 '+plays[0]+'경기 출전 · '+(rounds.length-plays[0])+'번 휴식'
+}
+function update(){
+  const next=inputs.map(input=>input.value.trim().normalize('NFC'))
+  el('share').hidden=true
+  el('copied').textContent=''
+  el('sample').textContent=next.every((v,i)=>v===initial[i])?'예시 명단':'내 명단'
+  const invalid=next.map(v=>!v||next.indexOf(v)!==next.lastIndexOf(v))
+  const blocked=invalid.some(Boolean)
+  inputs.forEach((input,i)=>input.setAttribute('aria-invalid',invalid[i]))
+  el('shuffle').disabled=el('copy').disabled=blocked
+  el('hint').classList.toggle('error',blocked)
+  el('hint').textContent=blocked
+    ? (!next.every(Boolean)?'빈 이름을 채워 주세요.':'같은 이름에는 번호를 붙여 구분해 주세요.')
+    : '이름은 한 명당 여섯 글자까지 적을 수 있어요.'
+  el('result').hidden=blocked
+  if(blocked){
+    el('sample').textContent='수정 중 · 이전 대진표 유지'
+    return
+  }
+  names=next
+  rounds=turn<0?preset:rotation.map(match=>match.map(i=>(i+turn)%6))
+  draw()
+}
+document.querySelectorAll('.round').forEach((button,i)=>button.onclick=()=>{selected=i;draw()})
+el('shuffle').onclick=()=>{
+  turn=(turn+1)%6
+  selected=1
+  update()
+}
+el('reset').onclick=()=>{
+  inputs.forEach((input,i)=>input.value=initial[i])
+  turn=-1
+  selected=1
+  update()
+}
+el('copy').onclick=async()=>{
+  const text=['복식 대진표 · 한 코트',...rounds.map((match,i)=>{
+    const [a,b,c,d]=match
+    return (i+1)+'경기  '+pair(a,b)+' vs '+pair(c,d)+'  / 쉬는 선수 '+resting(match)
+  })].join('\n')
+  try{
+    await navigator.clipboard.writeText(text)
+    el('copied').textContent='세 경기의 짝과 쉬는 선수를 복사했어요.'
+  }catch{
+    el('share').value=text
+    el('share').hidden=false
+    el('share').select()
+    el('copied').textContent='아래 대진표를 길게 눌러 복사해 주세요.'
+  }
+}
+update()
+</script>
+</body>
+</html>

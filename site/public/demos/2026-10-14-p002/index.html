@@ -1,441 +1,294 @@
-<!DOCTYPE html>
-
-<html class="light" lang="ko"><head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>중고폰 봉인 리플레이 (Seal Replay)</title>
-<!-- Material Symbols Outlined -->
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
-<!-- Google Fonts: Space Grotesk, JetBrains Mono, Public Sans -->
-<link href="https://fonts.googleapis.com" rel="preconnect"/>
-<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&amp;family=Public+Sans:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
-<!-- Tailwind CSS -->
-<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-<script id="tailwind-config">
-    tailwind.config = {
-      darkMode: "class",
-      theme: {
-        extend: {
-          "colors": {
-            "on-secondary-fixed": "#001945",
-            "secondary-container": "#236eed",
-            "primary-container": "#1d4ed8",
-            "primary": "#0037b0",
-            "primary-fixed": "#dce1ff",
-            "outline-variant": "#c4c5d7",
-            "on-primary-fixed": "#001551",
-            "surface-container": "#eaedff",
-            "inverse-primary": "#b7c4ff",
-            "on-error-container": "#93000a",
-            "on-secondary-container": "#fefcff",
-            "on-tertiary-fixed-variant": "#930013",
-            "surface-container-highest": "#dae2fd",
-            "secondary": "#0055c7",
-            "surface-bright": "#faf8ff",
-            "surface-tint": "#2151da",
-            "surface-variant": "#dae2fd",
-            "background": "#faf8ff",
-            "on-primary": "#ffffff",
-            "on-tertiary-fixed": "#410004",
-            "surface-container-high": "#e2e7ff",
-            "on-secondary-fixed-variant": "#00419c",
-            "surface-container-lowest": "#ffffff",
-            "tertiary-fixed-dim": "#ffb3ad",
-            "tertiary": "#8f0012",
-            "on-primary-fixed-variant": "#0039b5",
-            "on-primary-container": "#cad3ff",
-            "on-error": "#ffffff",
-            "surface": "#faf8ff",
-            "error": "#ba1a1a",
-            "outline": "#747686",
-            "on-tertiary": "#ffffff",
-            "surface-container-low": "#f2f3ff",
-            "on-tertiary-container": "#ffc8c3",
-            "on-secondary": "#ffffff",
-            "secondary-fixed": "#d9e2ff",
-            "surface-dim": "#d2d9f4",
-            "inverse-on-surface": "#eef0ff",
-            "tertiary-fixed": "#ffdad7",
-            "on-surface": "#131b2e",
-            "on-background": "#131b2e",
-            "secondary-fixed-dim": "#b0c6ff",
-            "on-surface-variant": "#434655",
-            "inverse-surface": "#283044",
-            "primary-fixed-dim": "#b7c4ff",
-            "error-container": "#ffdad6",
-            "tertiary-container": "#b61722"
-          },
-          "borderRadius": {
-            "DEFAULT": "0.125rem",
-            "lg": "0.25rem",
-            "xl": "0.5rem",
-            "full": "0.75rem"
-          },
-          "spacing": {
-            "gutter": "0.75rem",
-            "margin-desktop": "2rem",
-            "space-xs": "0.25rem",
-            "margin": "1rem",
-            "space-lg": "1.25rem",
-            "space-sm": "0.5rem",
-            "space-md": "0.75rem",
-            "space-xl": "2rem",
-            "gutter-desktop": "1.25rem"
-          },
-          "fontFamily": {
-            "headline-md": ["Space Grotesk"],
-            "headline-xl-mobile": ["Space Grotesk"],
-            "label-technical": ["JetBrains Mono"],
-            "headline-lg-mobile": ["Space Grotesk"],
-            "body-sm": ["Public Sans"],
-            "headline-xl": ["Space Grotesk"],
-            "label-md": ["JetBrains Mono"],
-            "headline-lg": ["Space Grotesk"],
-            "body-lg": ["Public Sans"],
-            "label-sm": ["JetBrains Mono"],
-            "body-md": ["Public Sans"],
-            "label-lg": ["JetBrains Mono"],
-            "headline-sm": ["Space Grotesk"]
-          },
-          "fontSize": {
-            "headline-md": ["20px", { "lineHeight": "26px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
-            "headline-xl-mobile": ["28px", { "lineHeight": "34px", "letterSpacing": "-0.015em", "fontWeight": "700" }],
-            "label-technical": ["11px", { "lineHeight": "14px", "letterSpacing": "0.06em", "fontWeight": "600" }],
-            "headline-lg-mobile": ["24px", { "lineHeight": "30px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
-            "body-sm": ["12px", { "lineHeight": "18px", "letterSpacing": "0.005em", "fontWeight": "400" }],
-            "headline-xl": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
-            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.03em", "fontWeight": "500" }],
-            "headline-lg": ["30px", { "lineHeight": "38px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
-            "body-lg": ["16px", { "lineHeight": "24px", "letterSpacing": "-0.005em", "fontWeight": "400" }],
-            "label-sm": ["10px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "500" }],
-            "body-md": ["14px", { "lineHeight": "20px", "letterSpacing": "0em", "fontWeight": "400" }],
-            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.02em", "fontWeight": "500" }],
-            "headline-sm": ["16px", { "lineHeight": "22px", "letterSpacing": "0em", "fontWeight": "600" }]
-          }
-        }
-      }
-    }
-  </script>
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>중고폰 수리 전후 사진 비교</title>
 <style>
-    .material-symbols-outlined {
-      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
-      display: inline-block;
-      vertical-align: middle;
-      line-height: 1;
-    }
-    /* Metrology Grid Texture */
-    .bg-cad-grid {
-      background-size: 16px 16px;
-      background-image: 
-        linear-gradient(to right, rgba(196, 197, 215, 0.2) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(196, 197, 215, 0.2) 1px, transparent 1px);
-    }
-    /* Shutter Custom Glow/State */
-    .shutter-active:active {
-      transform: scale(0.94);
-    }
-  </style>
-<style>
-    body {
-      min-height: max(884px, 100dvh);
-    }
-  </style>
-  </head>
-<body class="bg-surface text-on-surface antialiased font-body-md select-none min-h-screen flex justify-center items-start">
-<!-- Mobile Viewport Container (390px locked frame simulation for workbench) -->
-<div class="w-full max-w-[390px] min-h-screen bg-surface-container-lowest flex flex-col relative pb-20 shadow-xl overflow-hidden border-x border-outline-variant">
-<!-- TopAppBar (from Shared Components JSON) -->
-<header class="flex justify-between items-center w-full px-4 py-2 border-b border-outline-variant bg-surface sticky top-0 z-40">
-<div class="flex items-center gap-2">
-<span class="material-symbols-outlined text-primary text-[20px]" data-icon="biometric_setup">animated_images</span>
-<div>
-<h1 class="text-headline-sm font-headline-sm font-semibold text-on-surface">봉인 리플레이 [SM-S928N]</h1>
+:root{--ink:#132f2c;--teal:#006e5e;--muted:#526e68;--line:#d4e2dc;--mint:#d5f6e9;--white:#fff;--paper:#f5f9f7;--focus:#00a487}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:15px/1.55 "Pretendard","Noto Sans KR",system-ui,sans-serif;letter-spacing:-.035em;word-break:keep-all}
+h1,h2,p{margin:0}
+button,input{font:inherit;letter-spacing:inherit}
+button,.load{cursor:pointer;background:var(--white);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-weight:650}
+button:disabled{cursor:default;opacity:.5}
+button:not(:disabled):hover,.load:hover{border-color:var(--teal)}
+button:focus-visible,input:focus-visible,.load:focus-within{outline:3px solid var(--focus);outline-offset:3px}
+main{max-width:1140px;margin:auto;padding:30px 24px}
+header,.row,.filebar,.tools{display:flex;align-items:center;gap:10px}
+header{justify-content:space-between;margin-bottom:23px}
+h1{font-size:clamp(20px,2.45vw,32px);line-height:1.22;letter-spacing:-.055em}
+#reset{font-size:14px;color:var(--muted);background:transparent;flex:none}
+.layout{display:grid;grid-template-columns:1.65fr 1fr;gap:28px}
+.panel{min-width:0}
+.view{position:relative;aspect-ratio:1.52;overflow:hidden;border-radius:19px;background:#122c2d;isolation:isolate;--pos:53%}
+canvas{display:block;width:100%;height:100%}
+#split{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:ew-resize;direction:ltr}
+.view:focus-within{box-shadow:0 0 0 3px var(--focus)}
+.handle{position:absolute;left:var(--pos);top:0;bottom:0;width:2px;background:white;box-shadow:0 0 3px #0007;pointer-events:none}
+.handle span{position:absolute;top:50%;background:white;border-radius:50%;width:38px;height:38px;transform:translate(-50%,-50%);display:grid;place-content:center;font-size:17px;letter-spacing:1px;font-weight:bold;box-shadow:0 1px 12px #0004}
+[hidden]{display:none!important}.handle.blend{background:transparent;box-shadow:none}
+.badges{position:absolute;left:15px;top:14px;right:15px;display:flex;justify-content:space-between;pointer-events:none}
+.badges b{font-size:13px;padding:5px 10px;border-radius:6px;background:#0d2425dc;color:#fff}
+.badges b:last-child{color:#173a34;background:var(--mint)}
+.tools{font-size:13px;margin:13px 0;gap:7px;flex-wrap:wrap}
+.tools button{padding:8px 12px}
+.tools output{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums}
+.tools button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
+.filebar{margin:12px 0}
+.load{flex:1;text-align:center;position:relative;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}
+.load input{position:absolute;width:1px;height:1px;opacity:0}
+#status,.guide,.hint,footer{font-size:14px;color:var(--muted)}
+#status.bad{color:#9e3019}
+aside{display:flex;flex-direction:column;gap:14px}
+h2{font-size:20px;letter-spacing:-.05em}
+.list{display:grid;gap:8px}
+.list button{display:flex;justify-content:space-between;align-items:center;text-align:left;font-size:16px;gap:10px;border-radius:12px;padding:13px 15px;min-height:58px}
+.list button i{width:24px;height:24px;border:1px solid #c1d4ce;border-radius:50%;font-style:normal;color:var(--muted);font-weight:500;font-size:13px;display:grid;place-items:center}
+.list button[aria-pressed=true]{color:var(--teal);background:var(--mint);border-color:var(--teal)}
+.list button[aria-pressed=true] i{background:var(--teal);color:white;border:none;font-size:0}
+.list button[aria-pressed=true] i:before{content:"✓";font-size:16px;line-height:24px}
+.list button small{font-size:13px;color:var(--muted);font-weight:500}
+.list button[aria-pressed=true] small{color:var(--teal);font-weight:700}
+.pair{display:flex;align-items:center;gap:7px}
+.pair svg{width:28px;height:28px}
+#result{background:#123f39;color:white;padding:18px 20px;border-radius:15px;min-height:112px;display:flex;flex-direction:column;justify-content:center}
+#result b{font-size:24px}
+#result p{color:var(--mint);font-size:14px}
+#save{background:var(--teal);color:white;border:0;padding:13px}
+footer{border-top:1px solid var(--line);padding-top:13px;margin-top:18px;font-size:13px}
+a{color:var(--teal)}
+@media(max-width:840px){main{max-width:660px;padding:18px 16px}.layout{grid-template-columns:minmax(0,1fr);gap:20px}header{margin-bottom:17px}.view{aspect-ratio:1.45}.handle span{width:30px;height:30px}.badges{left:8px;top:8px;right:8px}.badges b{font-size:11px;padding:3px 6px}.tools{margin:9px 0;gap:5px}.tools button{padding:9px}.filebar{margin:9px 0}.load{font-size:14px;padding:10px 6px}.list button{min-height:50px;padding:10px 12px}aside{gap:10px}}
+@media(max-width:420px){main{padding:16px 12px}#reset{padding:8px;font-size:12px}.tools output{font-size:12px}.tools button{padding:8px}.list button{font-size:15px}.hint,.guide,#status{font-size:13px}.pair{gap:4px}#result{min-height:90px;padding:12px 16px}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>중고폰 수리 전후 사진 비교</h1><button id="reset">↺ 예시로 초기화</button></header>
+<div class="layout">
+<section class="panel" aria-label="수리 전후 사진">
+<div class="view">
+  <canvas width="1360" height="900" aria-label="수리 전후 비교. 예시 그림의 오른쪽 아래 나사는 십자 홈이 사라졌어요."></canvas>
+  <div class="badges"><b>수리 전</b><b>수리 후</b></div>
+  <div class="handle"><span>‹ ›</span></div>
+  <input type="range" id="split" min="0" max="100" value="53" aria-label="수리 전 사진을 보여 줄 비율">
 </div>
+<div class="tools">
+  <button id="blend" aria-pressed="false">겹쳐 보기</button>
+  <button id="grid" aria-pressed="false">격자</button>
+  <button id="light" aria-pressed="false">밝게</button>
+  <output id="position" for="split">수리 전 53%</output>
 </div>
-<button aria-label="Settings" class="w-8 h-8 flex items-center justify-center rounded text-on-surface-variant hover:bg-surface-container-high transition-all active:scale-95">
-<span class="material-symbols-outlined text-[20px]" data-icon="tune">tune</span>
-</button>
-</header>
-<!-- Sub-Bench Hardware Identity Ledger Bar -->
-<div class="bg-surface-container-low px-4 py-2 border-b border-outline-variant flex items-center justify-between text-label-sm font-label-sm">
-<div class="flex items-center gap-1.5 text-on-surface-variant">
-<span class="material-symbols-outlined text-[14px] text-primary" data-icon="smartphone">smartphone</span>
-<span class="font-semibold text-on-surface">Galaxy S24 Ultra</span>
-<span class="text-outline">|</span>
-<span class="tracking-tight text-on-surface-variant">IMEI: 358291-04-928104-2</span>
+<p class="hint" id="help">가운데 선을 좌우로 밀어 두 그림의 오른쪽 아래 나사를 비교해 보세요.</p>
+<div class="filebar">
+  <label class="load">＋ 수리 전 사진<input type="file" id="before" accept="image/jpeg,image/png,image/webp" aria-label="수리 전 사진 선택"></label>
+  <label class="load">＋ 수리 후 사진<input type="file" id="after" accept="image/jpeg,image/png,image/webp" aria-label="수리 후 사진 선택"></label>
 </div>
-<div class="flex items-center gap-1 bg-surface-container px-1.5 py-0.5 rounded border border-outline-variant">
-<span class="w-1.5 h-1.5 rounded-full bg-secondary-container animate-pulse"></span>
-<span class="text-label-technical font-label-technical text-primary font-bold">#KOR-8821</span>
+<p role="status" id="status">예시 그림입니다. 직접 고른 사진은 이 기기에서만 열어요.</p>
+</section>
+<aside class="panel">
+  <div><h2>어디가 달라 보이나요?</h2><p class="guide">눈에 띄는 부위를 누르세요. 다시 누르면 지워져요.</p></div>
+  <div class="list" role="group" aria-label="차이가 보이는 부위">
+    <button id="seal" aria-pressed="false"><span class="row"><i>1</i>봉인 스티커</span><small>표시하기</small></button>
+    <button id="board" aria-pressed="false"><span class="row"><i>2</i>메인 기판</span><small>표시하기</small></button>
+    <button id="battery" aria-pressed="false"><span class="row"><i>3</i>배터리</span><small>표시하기</small></button>
+    <button id="screw" aria-pressed="false"><span class="row"><i>4</i>아래쪽 나사</span><span class="pair" id="example" aria-label="수리 전에는 십자 홈, 수리 후에는 빈 구멍">
+      <svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="#364c50"/><circle cx="15" cy="15" r="11" fill="#c1d1d3"/><path d="M9 15h12M15 9v12" stroke="#354749" stroke-width="4"/></svg>→
+      <svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14" fill="#364c50"/><circle cx="15" cy="15" r="11" fill="#071618"/></svg>
+    </span><small hidden>표시하기</small></button>
+  </div>
+  <div id="result" role="status"><b>표시한 차이 0곳</b><p>네 부위 중 달라 보이는 곳을 골라 주세요.</p></div>
+  <button id="save">비교 기록 저장하기 ↓</button>
+  <p class="guide">현재 비교 화면과 표시한 부위를 한 장의 그림으로 저장해요.</p>
+</aside>
 </div>
-</div>
-<!-- 7대 필수 증적 가이드 인디케이터 (7 Evidence Check Carousel/Badges) -->
-<div class="bg-surface-container-lowest px-3 py-2.5 border-b border-outline-variant">
-<div class="flex items-center justify-between mb-1.5">
-<div class="flex items-center gap-1.5">
-<span class="text-label-technical font-label-technical text-primary tracking-wider uppercase font-bold">7대 증적 필수 HUD</span>
-<span class="px-1.5 py-0.2 bg-primary-container text-on-primary font-label-sm text-[10px] rounded font-bold">진행 4/7</span>
-</div>
-<span class="text-label-sm font-label-sm text-outline">±0.05mm 광학 허용오차</span>
-</div>
-<!-- Horizontal Scrollable Step Badges -->
-<div class="flex gap-1.5 overflow-x-auto no-scrollbar py-0.5">
-<!-- 1. 전면 글래스 (완료) -->
-<div class="flex-shrink-0 flex items-center gap-1 px-2 py-1 rounded bg-[#ECFDF5] border border-[#A7F3D0] text-[#059669]">
-<span class="material-symbols-outlined text-[13px]" data-icon="check_circle" style="font-variation-settings: 'FILL' 1;">check_circle</span>
-<span class="text-label-technical font-label-technical whitespace-nowrap">1.전면글래스</span>
-</div>
-<!-- 2. 하단 나사 2P (완료) -->
-<div class="flex-shrink-0 flex items-center gap-1 px-2 py-1 rounded bg-[#ECFDF5] border border-[#A7F3D0] text-[#059669]">
-<span class="material-symbols-outlined text-[13px]" data-icon="check_circle" style="font-variation-settings: 'FILL' 1;">check_circle</span>
-<span class="text-label-technical font-label-technical whitespace-nowrap">2.하단나사2P</span>
-</div>
-<!-- 3. 배터리 봉인 라벨 (완료) -->
-<div class="flex-shrink-0 flex items-center gap-1 px-2 py-1 rounded bg-[#ECFDF5] border border-[#A7F3D0] text-[#059669]">
-<span class="material-symbols-outlined text-[13px]" data-icon="check_circle" style="font-variation-settings: 'FILL' 1;">check_circle</span>
-<span class="text-label-technical font-label-technical whitespace-nowrap">3.배터리봉인</span>
-</div>
-<!-- 4. 메인보드 쉴드 (진행중 4/7) -->
-<div class="flex-shrink-0 flex items-center gap-1 px-2.5 py-1 rounded bg-primary-container text-on-primary border border-primary shadow-sm ring-1 ring-primary/40">
-<span class="w-1.5 h-1.5 rounded-full bg-surface-bright animate-ping"></span>
-<span class="text-label-technical font-label-technical whitespace-nowrap font-bold">4.메인보드쉴드</span>
-</div>
-<!-- 5. 방수 실링 가스켓 (대기) -->
-<div class="flex-shrink-0 flex items-center gap-1 px-2 py-1 rounded bg-surface-container-low border border-outline-variant text-on-surface-variant opacity-70">
-<span class="text-label-sm font-label-sm">5</span>
-<span class="text-label-technical font-label-technical whitespace-nowrap">방수가스켓</span>
-</div>
-<!-- 6. 후면 백글래스 (대기) -->
-<div class="flex-shrink-0 flex items-center gap-1 px-2 py-1 rounded bg-surface-container-low border border-outline-variant text-on-surface-variant opacity-70">
-<span class="text-label-sm font-label-sm">6</span>
-<span class="text-label-technical font-label-technical whitespace-nowrap">후면글래스</span>
-</div>
-<!-- 7. 카메라 범프 코너 (대기) -->
-<div class="flex-shrink-0 flex items-center gap-1 px-2 py-1 rounded bg-surface-container-low border border-outline-variant text-on-surface-variant opacity-70">
-<span class="text-label-sm font-label-sm">7</span>
-<span class="text-label-technical font-label-technical whitespace-nowrap">카메라범프</span>
-</div>
-</div>
-</div>
-<!-- MAIN CENTRAL VIEWPORT: 고정밀 카메라 뷰파인더 & 고스트 HUD -->
-<main class="relative w-full aspect-[4/4.8] bg-[#0A0F1D] overflow-hidden flex items-center justify-center border-b border-outline-variant">
-<!-- Metrology Cleanroom Camera Stream Background Grid -->
-<div class="absolute inset-0 bg-cad-grid opacity-25 pointer-events-none"></div>
-<!-- Realtime Hardware Subject (Simulated Macro Camera Feed under Cleanroom lighting) -->
-<div class="absolute inset-0 w-full h-full opacity-45 mix-blend-screen pointer-events-none flex items-center justify-center">
-<div class="w-[84%] h-[90%] border border-primary/30 rounded-xl bg-surface-container/5 relative overflow-hidden flex items-center justify-center">
-<div class="w-[72%] h-[80%] rounded-lg border border-primary/20 bg-primary/10 flex flex-col items-center justify-center p-3 text-center">
-<span class="material-symbols-outlined text-primary/40 text-6xl mb-2" data-icon="memory">memory</span>
-<span class="text-label-sm font-label-sm text-primary/60 tracking-wider">PCB MAIN SHIELD CAN #B4</span>
-<span class="text-label-technical text-outline/50 mt-1">LOT-24S-K0992</span>
-</div>
-</div>
-</div>
-<!-- Before State Ghost Overlay (Semi-translucent Replay Frame) -->
-<div class="absolute inset-0 w-full h-full pointer-events-none flex items-center justify-center opacity-50 transition-opacity duration-150" id="ghostOverlay">
-<!-- Replay Ghost Wireframe & Alignment Target -->
-<div class="w-[82%] h-[88%] border-2 border-dashed border-secondary-container rounded-xl relative flex items-center justify-center">
-<div class="absolute -top-3 left-3 bg-secondary text-on-secondary px-1.5 py-0.5 rounded text-[9px] font-label-technical font-bold">
-            GHOST FACTORY SEAL REF
-          </div>
-<div class="w-full h-full border border-secondary/30 rounded-lg flex items-center justify-center">
-<div class="w-24 h-24 border border-secondary-container/40 rounded-full flex items-center justify-center">
-<span class="text-[10px] font-label-technical text-secondary-container">1:1 MATCH AREA</span>
-</div>
-</div>
-</div>
-</div>
-<!-- Live Inspection Blueprint HUD Overlay (Cobalt Blue Wireframe & Reticles) -->
-<div class="absolute inset-0 pointer-events-none p-3 flex flex-col justify-between">
-<!-- Top HUD Line: Telemetry & Angle Lock Status -->
-<div class="flex items-center justify-between">
-<div class="flex items-center gap-1.5 bg-inverse-surface/90 text-inverse-on-surface px-2 py-1 rounded border border-primary/40 backdrop-blur-sm">
-<span class="w-2 h-2 rounded-full bg-[#10B981] animate-pulse"></span>
-<span class="text-label-technical font-label-technical text-[#10B981] font-bold">각도 일치: 99.4%</span>
-</div>
-<div class="flex items-center gap-2 bg-inverse-surface/90 text-inverse-on-surface px-2 py-1 rounded border border-outline/50 backdrop-blur-sm">
-<span class="text-label-sm font-label-sm text-outline-variant">PITCH <strong class="text-inverse-on-surface font-label-technical">0.1°</strong></span>
-<span class="text-outline">/</span>
-<span class="text-label-sm font-label-sm text-outline-variant">ROLL <strong class="text-inverse-on-surface font-label-technical">0.0°</strong></span>
-</div>
-</div>
-<!-- Central Caliper Crosshair and Corner Reticles -->
-<div class="relative w-full h-full my-auto flex items-center justify-center">
-<!-- 4 Corner L-Brackets -->
-<div class="absolute top-4 left-4 w-6 h-6 border-t-2 border-l-2 border-secondary-container"></div>
-<div class="absolute top-4 right-4 w-6 h-6 border-t-2 border-r-2 border-secondary-container"></div>
-<div class="absolute bottom-4 left-4 w-6 h-6 border-b-2 border-l-2 border-secondary-container"></div>
-<div class="absolute bottom-4 right-4 w-6 h-6 border-b-2 border-r-2 border-secondary-container"></div>
-<!-- Central Precision Reticle -->
-<div class="w-16 h-16 border border-primary-container/70 rounded-full flex items-center justify-center relative">
-<div class="w-1 h-3 bg-secondary-container absolute -top-1.5"></div>
-<div class="w-1 h-3 bg-secondary-container absolute -bottom-1.5"></div>
-<div class="w-3 h-1 bg-secondary-container absolute -left-1.5"></div>
-<div class="w-3 h-1 bg-secondary-container absolute -right-1.5"></div>
-<div class="w-2 h-2 bg-secondary-container rounded-full ring-2 ring-primary"></div>
-</div>
-<!-- Gyroscopic Level Horizontal Line -->
-<div class="absolute w-44 h-[1px] bg-secondary-container/80 flex justify-between items-center px-1">
-<span class="w-1 h-2 bg-secondary-container"></span>
-<span class="w-1 h-2 bg-secondary-container"></span>
-</div>
-<!-- 7-Point Evidence Pin Markers Overlay on Smartphone Blueprint -->
-<!-- Pin 1: Front Glass (Checked) -->
-<div class="absolute top-6 left-12 flex items-center gap-1">
-<div class="w-5 h-5 rounded-full bg-[#059669] text-white flex items-center justify-center text-[10px] font-bold border border-white/60 shadow">✓</div>
-<span class="text-[9px] font-label-technical text-white/80 bg-black/50 px-1 rounded">#1 GLASS</span>
-</div>
-<!-- Pin 2: Bottom Screws 2P (Checked) -->
-<div class="absolute bottom-6 left-14 flex items-center gap-1">
-<div class="w-5 h-5 rounded-full bg-[#059669] text-white flex items-center justify-center text-[10px] font-bold border border-white/60 shadow">✓</div>
-<span class="text-[9px] font-label-technical text-white/80 bg-black/50 px-1 rounded">#2 SCREW</span>
-</div>
-<!-- Pin 3: Battery Seal (Checked) -->
-<div class="absolute bottom-16 right-10 flex items-center gap-1">
-<div class="w-5 h-5 rounded-full bg-[#059669] text-white flex items-center justify-center text-[10px] font-bold border border-white/60 shadow">✓</div>
-<span class="text-[9px] font-label-technical text-white/80 bg-black/50 px-1 rounded">#3 BATT</span>
-</div>
-<!-- Pin 4: Mainboard Shield (ACTIVE TARGET) -->
-<div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-10 flex flex-col items-center animate-bounce">
-<div class="px-2 py-0.5 rounded bg-primary-container text-white text-[10px] font-label-technical font-bold flex items-center gap-1 shadow-md border border-white">
-<span class="w-1.5 h-1.5 rounded-full bg-white animate-ping"></span>
-              #4 현장 검증 포인트
-            </div>
-<div class="w-7 h-7 rounded-full bg-secondary-container text-white flex items-center justify-center text-[12px] font-bold border-2 border-white shadow-lg ring-4 ring-primary/40 mt-1">
-              4
-            </div>
-</div>
-<!-- Pin 5: Waterproof Gasket (Pending) -->
-<div class="absolute top-10 right-10 flex items-center gap-1 opacity-60">
-<div class="w-4 h-4 rounded-full bg-outline text-white flex items-center justify-center text-[9px] font-bold">5</div>
-</div>
-<!-- Pin 6: Rear Back Glass (Pending) -->
-<div class="absolute bottom-28 left-8 flex items-center gap-1 opacity-60">
-<div class="w-4 h-4 rounded-full bg-outline text-white flex items-center justify-center text-[9px] font-bold">6</div>
-</div>
-<!-- Pin 7: Camera Bump Corner (Pending) -->
-<div class="absolute top-14 left-24 flex items-center gap-1 opacity-60">
-<div class="w-4 h-4 rounded-full bg-outline text-white flex items-center justify-center text-[9px] font-bold">7</div>
-</div>
-</div>
-<!-- Bottom Viewfinder HUD Calibration Telemetry -->
-<div class="flex items-center justify-between text-[10px] font-label-technical text-outline-variant bg-black/40 backdrop-blur px-2.5 py-1 rounded">
-<span>MACRO 3.0X • ISO 80 • 1/120s</span>
-<span class="text-secondary-fixed">CALIBRATED: 5500K RING-LIGHT</span>
-</div>
-</div>
+<footer>직접 관찰한 내용을 정리해요. 사진만으로 부품 교체 여부나 책임을 판정할 수 없어요. 공유하기 전에는 개인정보가 보이지 않는지 확인하세요.</footer>
 </main>
-<!-- Calibration & Optical HUD Quick Controls Bar -->
-<div class="bg-surface px-4 py-2 border-b border-outline-variant flex items-center justify-between gap-3">
-<!-- Ghost Opacity Slider -->
-<div class="flex-1 flex flex-col gap-1">
-<div class="flex justify-between items-center text-label-sm font-label-sm text-on-surface-variant">
-<span class="flex items-center gap-1">
-<span class="material-symbols-outlined text-[14px]" data-icon="opacity">opacity</span>
-            고스트 반투명도
-          </span>
-<span class="text-label-technical font-label-technical font-bold text-primary" id="opacityLabel">50%</span>
-</div>
-<input class="w-full h-1.5 bg-surface-container-high rounded-lg appearance-none cursor-pointer accent-primary" id="ghostSlider" max="100" min="0" oninput="document.getElementById('ghostOverlay').style.opacity = this.value / 100; document.getElementById('opacityLabel').innerText = this.value + '%';" type="range" value="50"/>
-</div>
-<!-- Quick Toggles -->
-<div class="flex items-center gap-1.5 pl-2 border-l border-outline-variant">
-<!-- Calibration Ring Light Toggle -->
-<button class="p-2 rounded bg-surface-container text-primary hover:bg-surface-container-high border border-outline-variant flex items-center justify-center active:scale-95 transition-all" id="ringLightBtn" onclick="this.classList.toggle('bg-primary'); this.classList.toggle('text-white');" title="캘리브레이션 링 조명 토글">
-<span class="material-symbols-outlined text-[18px]" data-icon="light_mode">light_mode</span>
-</button>
-<!-- Grid Calibration Toggle -->
-<button class="p-2 rounded bg-primary text-white hover:bg-primary-container border border-primary flex items-center justify-center active:scale-95 transition-all" id="gridBtn" onclick="this.classList.toggle('bg-primary'); this.classList.toggle('text-white'); this.classList.toggle('bg-surface-container'); this.classList.toggle('text-primary');" title="그리드 보정 토글">
-<span class="material-symbols-outlined text-[18px]" data-icon="grid_on">grid_on</span>
-</button>
-</div>
-</div>
-<!-- PRIMARY TACTILE CAPTURE / CONTROLS SECTION -->
-<div class="bg-surface-container-lowest p-4 flex flex-col gap-3">
-<!-- Tactile Shutter Assembly Control Row -->
-<div class="flex items-center justify-between px-2">
-<!-- Re-center Reticle -->
-<button class="flex flex-col items-center gap-1 text-on-surface-variant hover:text-primary transition-colors active:scale-90">
-<div class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center border border-outline-variant">
-<span class="material-symbols-outlined text-[20px]" data-icon="crop_free">crop_free</span>
-</div>
-<span class="text-label-sm font-label-sm">영점 조절</span>
-</button>
-<!-- Mechanical Tactile Shutter (Concentric 76px Outer Ring + 60px Inner Shutter) -->
-<div class="relative flex items-center justify-center">
-<button aria-label="Capture Seal Replay Evidence" class="w-[76px] h-[76px] rounded-full border-2 border-outline-variant bg-surface-container flex items-center justify-center p-1.5 shadow-md active:scale-95 transition-transform shutter-active" id="shutterTrigger" onclick="triggerCaptureEffect()">
-<div class="w-[60px] h-[60px] rounded-full bg-primary flex flex-col items-center justify-center text-white shadow-inner relative overflow-hidden group">
-<span class="material-symbols-outlined text-[26px] group-hover:scale-110 transition-transform" data-icon="photo_camera" style="font-variation-settings: 'FILL' 1;">photo_camera</span>
-<span class="text-[9px] font-label-technical tracking-tighter uppercase font-bold mt-0.5">REC 4</span>
-</div>
-</button>
-</div>
-<!-- Magnification / Lens Mode -->
-<button class="flex flex-col items-center gap-1 text-on-surface-variant hover:text-primary transition-colors active:scale-90">
-<div class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center border border-outline-variant">
-<span class="material-symbols-outlined text-[20px]" data-icon="zoom_in">zoom_in</span>
-</div>
-<span class="text-label-sm font-label-sm">접사 3.0X</span>
-</button>
-</div>
-<!-- Action Button: 증적 4번 메인보드 쉴드 캡처 [REC] -->
-<button class="w-full bg-primary-container hover:bg-primary text-on-primary py-3 px-4 rounded font-headline-sm text-headline-sm flex items-center justify-center gap-2 shadow-sm active:scale-[0.98] transition-all border border-primary" onclick="triggerCaptureEffect()">
-<span class="material-symbols-outlined text-[20px]" data-icon="verified" style="font-variation-settings: 'FILL' 1;">verified</span>
-<span>증적 4번 메인보드 쉴드 캡처 [REC]</span>
-</button>
-<!-- Inspection Note Card & Monospace Evidentiary Block -->
-<div class="bg-surface-container-low rounded border border-outline-variant p-2.5 flex items-start gap-2.5">
-<span class="material-symbols-outlined text-primary text-[18px] mt-0.5" data-icon="shield_lock">shield_lock</span>
-<div class="flex-1">
-<div class="flex items-center justify-between">
-<span class="text-label-technical font-label-technical font-bold text-on-surface">봉인 일치성 암호학 해시</span>
-<span class="text-label-sm font-label-sm text-[#059669] font-bold">MATCH: 0.994</span>
-</div>
-<p class="text-[11px] font-label-technical text-on-surface-variant truncate mt-0.5">
-            SHA256: e8b9f12d4a51e6027a4b8849c30c89a712...
-          </p>
-</div>
-</div>
-</div>
-<!-- BottomNavBar (from Shared Components JSON) -->
-<!-- Active navigation determination: Screen intent is verification feed and live alignment capture -> "검증 피드" matches closest to active capture feed -->
-<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-2 py-1.5 border-t border-outline-variant bg-surface-container-lowest">
-<!-- 1. 검증 피드 (Active) -->
-<button class="flex flex-col items-center justify-center bg-primary-container text-on-primary-container rounded-lg px-3 py-1.5 active:scale-96 transition-all duration-150">
-<span class="material-symbols-outlined text-[20px]" data-icon="photo_camera" style="font-variation-settings: 'FILL' 1;">photo_camera</span>
-<span class="text-label-technical font-label-technical font-semibold mt-0.5">검증 피드</span>
-</button>
-<!-- 2. 봉인 핀 -->
-<button class="flex flex-col items-center justify-center text-on-surface-variant px-3 py-1.5 hover:bg-surface-container hover:text-on-surface active:scale-96 transition-all duration-150">
-<span class="material-symbols-outlined text-[20px]" data-icon="verified_user">verified_user</span>
-<span class="text-label-technical font-label-technical mt-0.5">봉인 핀</span>
-</button>
-<!-- 3. 재생 기록 -->
-<button class="flex flex-col items-center justify-center text-on-surface-variant px-3 py-1.5 hover:bg-surface-container hover:text-on-surface active:scale-96 transition-all duration-150">
-<span class="material-symbols-outlined text-[20px]" data-icon="replay">replay</span>
-<span class="text-label-technical font-label-technical mt-0.5">재생 기록</span>
-</button>
-<!-- 4. 최종 승인 -->
-<button class="flex flex-col items-center justify-center text-on-surface-variant px-3 py-1.5 hover:bg-surface-container hover:text-on-surface active:scale-96 transition-all duration-150">
-<span class="material-symbols-outlined text-[20px]" data-icon="signature">signature</span>
-<span class="text-label-technical font-label-technical mt-0.5">최종 승인</span>
-</button>
-</nav>
-<!-- Visual Flash Feedback Overlay for Shutter Capture (Triggered by JS) -->
-<div class="fixed inset-0 bg-white pointer-events-none opacity-0 transition-opacity duration-150 z-50" id="captureFlash"></div>
-</div>
 <script>
-    // Shutter Trigger Haptic & Visual Flash Simulation
-    function triggerCaptureEffect() {
-      const flash = document.getElementById('captureFlash');
-      if (flash) {
-        flash.style.opacity = '0.85';
-        setTimeout(() => {
-          flash.style.opacity = '0';
-        }, 100);
-      }
+const $ = id => document.getElementById(id);
+const canvas = document.querySelector('canvas');
+const layer = document.createElement('canvas');
+layer.width=canvas.width;layer.height=canvas.height;
+const ctx = layer.getContext('2d');
+const W = canvas.width, H = canvas.height;
+const controls = [...document.querySelectorAll('.list button')];
+const pressed = button => button.getAttribute('aria-pressed') === 'true';
+const files = {before:null, after:null};
+const manual = () => files.before || files.after;
+const incomplete = () => !!files.before !== !!files.after;
+const selected = () => controls.filter(pressed).map(b => b.querySelector('.row').lastChild.textContent);
+function panel(x,y,w,h,r,color){
+  ctx.fillStyle=color;
+  ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();
+}
+function oval(x,y,r,color){
+  ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+}
+function screw(x,y,hole=false){
+  oval(x,y,25,'#0b1b20');oval(x,y,21,hole?'#081317':'#c5d6d8');
+  if (!hole) {panel(x-13,y-4,26,8,2,'#384749');panel(x-4,y-13,8,26,2,'#384749');}
+}
+function illustration(after){
+  const halo=ctx.createRadialGradient(700,360,10,690,420,760);
+  halo.addColorStop(0,'#366261');halo.addColorStop(1,'#0f292c');
+  panel(0,0,W,H,0,halo);
+  // A phone lying on its side on the repair mat.
+  panel(93,150,1174,620,96,'#071d20');
+  panel(90,136,1180,610,92,'#b2c7ca');
+  panel(97,144,1166,594,86,'#496366');
+  panel(104,153,1152,572,80,'#132427');
+  panel(138,188,307,505,48,'#23716a');
+  panel(165,202,185,228,40,'#12272e');
+  for(const [x,y] of [[223,266],[290,357],[222,377]]){
+    oval(x,y,50,'#111e22');oval(x,y,43,'#536769');oval(x,y,40,'#07191f');
+    oval(x,y,28,'#203e54');oval(x,y,21,'#0d1c35');oval(x-8,y-13,8,'#c6eeff');
+  }
+  for(let k=0;k<7;k++){
+    panel(374,237+k*30,52,16,4,'#e7bf77');
+    panel(161,478+k*25,38,11,3,'#d9b375');
+  }
+  panel(212,457,198,175,12,'#c5d3d2');panel(222,467,178,155,7,'#93acac');
+  for(let k=0;k<8;k++) panel(237+k*20,482,11,54,1,'#4f6467');
+  panel(455,195,548,490,29,'#071515');panel(463,202,532,472,24,'#354446');
+  panel(468,207,522,458,21,'#293537');
+  panel(648,348,162,102,16,'#92aaa7');panel(808,377,14,42,5,'#92aaa7');
+  panel(656,356,146,86,10,'#293537');panel(666,366,94,66,6,'#7ddbc2');
+  for(let k=0;k<4;k++)panel(615,493+k*21,k===3?140:230,9,4,'#526966');
+  panel(1018,214,189,455,30,'#235f5a');
+  panel(1032,250,153,335,20,'#162427');
+  for(let k=0;k<9;k++) panel(1050,275+k*34,113,12,6,'#395155');
+  panel(965,475,139,76,6,'#bba153');panel(970,482,128,62,4,'#f6bf6c');
+  panel(140,407,201,48,5,'#c3f4da');
+  for(let k=0;k<9;k++)panel(152+k*20,411,8,40,2,'#2c9983');
+  for(const [x,y] of [[141,223],[392,660],[968,180],[1170,212]])screw(x,y);
+  screw(1140,630,after);
+}
+function paintLayer(key){
+  const img=files[key];
+  if(!manual()) return illustration(key==='after');
+  panel(0,0,W,H,0,'#112a29');
+  if(img){
+    const scale=Math.min(W/img.width,H/img.height);
+    ctx.drawImage(img,(W-img.width*scale)/2,(H-img.height*scale)/2,img.width*scale,img.height*scale);
+  }
+}
+function draw(){
+  const ctx=canvas.getContext('2d');
+  const drawSide=key=>{
+    paintLayer(key);
+    ctx.drawImage(layer,0,0);
+  };
+  const ratio=Number($('split').value)/100;
+  const blend=pressed($('blend'));
+  document.querySelector('.view').style.setProperty('--pos',$('split').value+'%');
+  document.querySelector('.handle').classList.toggle('blend',blend);
+  $('position').textContent=(blend?'불투명도 ':'수리 전 ')+$('split').value+'%';
+  canvas.style.filter=pressed($('light'))?'brightness(1.28)':'none';
+  ctx.save();
+  if(incomplete())drawSide(files.before?'before':'after');
+  else{
+    drawSide('after');
+    if(blend)ctx.globalAlpha=ratio;
+    else {ctx.beginPath();ctx.rect(0,0,ratio*W,H);ctx.clip();}
+    drawSide('before');
+  }
+  ctx.restore();
+  if(pressed($('grid'))){
+    ctx.fillStyle='#fff6';
+    for(let i=1;i<6;i++){ctx.fillRect(W*i/6,0,2,H);ctx.fillRect(0,H*i/6,W,2);}
+  }
+  if(!manual()) {
+    const pins=[[240,430,121],[315,542,139],[732,438,162],[1140,630,52]];
+    controls.forEach((b,i)=>{
+      if(!pressed(b))return;
+      const [x,y,r]=pins[i];
+      ctx.strokeStyle='#72ffda';ctx.lineWidth=9;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.stroke();
+      ctx.fillStyle='#72ffda';ctx.beginPath();ctx.arc(x+r*.8,y-r*.8,28,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#073d34';ctx.font='bold 37px sans-serif';ctx.textAlign='center';ctx.fillText(i+1,x+r*.8,y-r*.8+12);
+    });
+  }
+}
+function render(){
+  const picked=selected();
+  for(const b of controls){
+    b.disabled=incomplete();
+    b.querySelector('small').textContent=pressed(b)?'표시됨':'표시하기';
+  }
+  $('result').firstElementChild.textContent='표시한 차이 '+picked.length+'곳';
+  $('result').lastElementChild.textContent=incomplete()?'사진 두 장을 모두 골라 주세요.':picked.length?picked.join(' · '):'네 부위 중 달라 보이는 곳을 골라 주세요.';
+  $('example').style.display=manual()?'none':'flex';
+  $('screw').querySelector('small').hidden=!manual();
+  $('save').disabled=$('split').disabled=$('blend').disabled=incomplete();
+  document.querySelector('.handle').hidden=incomplete();
+  document.querySelector('.badges').hidden=incomplete();
+  $('help').textContent=incomplete()?'같은 각도의 나머지 사진을 골라 주세요.':pressed($('blend'))?'손잡이로 수리 전 사진의 불투명도를 바꿔 보세요.':manual()?'가운데 선을 밀어 비교해요. 흐리거나 각도가 다르면 다시 촬영하세요.':'가운데 선을 좌우로 밀어 두 그림의 오른쪽 아래 나사를 비교해 보세요.';
+  canvas.setAttribute('aria-label',manual()?'직접 선택한 사진 비교':'예시 그림의 오른쪽 아래 나사는 십자 홈이 사라졌어요.');
+  draw();
+}
+function clearMarks(){
+  controls.forEach(b=>b.setAttribute('aria-pressed','false'));
+  $('split').value=53;
+}
+function status(text,bad=false){$('status').textContent=text;$('status').classList.toggle('bad',bad);}
+for(const button of [...controls,$('grid'),$('light'),$('blend')]){
+  button.onclick=()=>{
+    button.setAttribute('aria-pressed',String(!pressed(button)));
+    render();
+  };
+}
+$('split').oninput=draw;
+const versions={before:0,after:0};
+for(const key of ['before','after']){
+  $(key).onchange=async event=>{
+    const f=event.target.files[0];
+    if(!f)return;
+    const version=++versions[key];
+    event.target.value='';
+    if(!['image/png','image/jpeg','image/webp'].includes(f.type)||f.size>20*1024*1024){
+      status('20MB 이하의 JPG, PNG, WebP 사진을 골라 주세요.',true);return;
     }
-  </script>
-</body></html>
+    const img=new Image();
+    const src=URL.createObjectURL(f);
+    img.src=src;
+    try{
+      await img.decode();
+      if(versions[key]!==version)return;
+      files[key]=img;
+      $(key).parentNode.firstChild.textContent=key==='before'?'✓ 수리 전 바꾸기':'✓ 수리 후 바꾸기';
+      clearMarks();render();
+      if(incomplete())status('다른 사진을 고르면 비교를 시작해요.');
+      else {
+        const a=files.before,b=files.after;
+        const mismatch=Math.abs(a.width/a.height-b.width/b.height)>.02;
+        status(mismatch?'두 사진의 가로세로 비율이 달라요. 같은 구도로 다시 찍어 주세요.':'두 사진은 여기서만 열려요. 사진을 바꾸면 표시가 초기화돼요.',mismatch);
+      }
+    }catch{if(versions[key]===version)status('이 사진을 읽을 수 없어요. 다른 사진을 골라 주세요.',true);}
+    finally{URL.revokeObjectURL(src);}
+  };
+}
+$('reset').onclick=()=>{
+  for(const key of ['before','after']){
+    versions[key]++;files[key]=null;
+    $(key).parentNode.firstChild.textContent=key==='before'?'＋ 수리 전 사진':'＋ 수리 후 사진';
+  }
+  clearMarks();
+  for(const tool of ['grid','blend','light'])$(tool).setAttribute('aria-pressed','false');
+  status('예시 그림입니다. 직접 고른 사진은 이 기기에서만 열어요.');render();
+};
+$('save').onclick=()=>{
+  const shot=document.createElement('canvas');shot.width=W;shot.height=H+182;
+  const pen=shot.getContext('2d');
+  pen.fillStyle='white';pen.fillRect(0,0,shot.width,shot.height);
+  pen.filter=canvas.style.filter;pen.drawImage(canvas,0,0);pen.filter='none';
+  if(!pressed($('blend')))pen.fillRect(W*Number($('split').value)/100,0,4,H);
+  pen.fillStyle='#113632';pen.font='bold 34px sans-serif';
+  pen.fillText((manual()?'':'예시 · ')+$('result').firstElementChild.textContent+'   '+selected().join(' · '),32,H+65,W-60);
+  pen.font='29px sans-serif';
+  pen.fillText((pressed($('blend'))?'겹쳐 보기':'왼쪽 수리 전 · 오른쪽 수리 후')+'   '+$('position').textContent+'   |   직접 표시한 관찰 기록',32,H+128);
+  const a=document.createElement('a');
+  a.href=shot.toDataURL('image/png');a.download='수리-전후-비교.png';a.click();
+};
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>화면 두 장에서 달라진 곳 찾기</title>
+<style>
+:root{--ink:#241a3e;--dim:#675e7e;--violet:#6029cb;--light:#eee7ff;--line:#ded9ea;--paper:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:#f7f6fb;color:var(--ink);font:15px/1.5 'Malgun Gothic',system-ui,sans-serif;letter-spacing:-.035em;word-break:keep-all}
+main{max-width:1140px;margin:0 auto;padding:clamp(14px,3.6vw,40px)}
+h1,h2,p{margin:0}
+h1{font-size:clamp(21px,2.6vw,30px);letter-spacing:-.065em;line-height:1.3}
+h2{font-size:27px;line-height:1.3;letter-spacing:-.055em}
+button{color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 15px;font:inherit;font-size:14px;font-weight:700;letter-spacing:inherit;background:var(--paper);cursor:pointer}
+button:focus-visible{outline:3px solid #9e7be8;outline-offset:2px}
+button:hover:not(:disabled){filter:brightness(.96)}
+button:disabled{opacity:.52;cursor:default}
+.primary{background:var(--violet);color:white;border-color:transparent}
+header,.row,.actions,.tabs{display:flex;align-items:center;gap:10px}
+header{justify-content:space-between;flex-wrap:wrap;margin:0 0 24px}
+.mark{background:var(--ink);padding:7px;border-radius:12px;height:43px;width:43px;flex:none}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(310px,32%);background:var(--paper);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 6px 24px #39206207}
+.work{min-width:0;padding:20px 24px;background:radial-gradient(#cfc6e6 1px,transparent 1px) 0 0/16px 16px,#edeaf6}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.tabs{gap:0;background:#dfdaec;border-radius:10px;padding:3px}
+.tabs button{padding:8px 14px;font-size:13px;background:transparent;color:#574974;border:none;border-radius:8px}
+.tabs button[aria-pressed=true]{background:var(--paper);color:var(--violet);box-shadow:0 2px 3px #17133012}
+#tag{font-weight:700;color:var(--dim);font-size:12px;overflow-wrap:anywhere}
+.stage{display:grid;place-items:center;min-height:320px;margin:20px 0}
+canvas{display:block;max-width:100%;max-height:460px;border-radius:13px;box-shadow:0 10px 20px #32214b16;background:white;outline:1px solid #3a214917}
+canvas.drawing{touch-action:none;cursor:crosshair}
+.hint{text-align:center;font-size:13px;color:var(--dim)}
+aside{padding:24px;display:flex;flex-direction:column;gap:17px;min-width:0}
+#result{padding-top:4px}
+#summary{font-size:14px;color:var(--dim);margin-top:7px}
+#clock,#save{width:100%;min-height:46px}
+#clock[aria-pressed=true]{background:var(--light);border-color:var(--light);color:var(--violet)}
+.tools{display:grid;grid-template-columns:1fr auto;gap:7px;margin-top:8px}
+#draw[aria-pressed=true]{background:var(--ink);color:white}
+#zones{padding:0;margin:0;list-style:none;max-height:220px;overflow:auto}
+li{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #eeeaf6}
+li b{display:grid;place-items:center;background:var(--violet);color:white;border-radius:50%;min-width:25px;height:25px;font-size:13px}
+li strong{font-size:14px}
+li span{margin-left:auto;text-align:right;color:var(--dim);font-size:13px;overflow-wrap:anywhere}
+.note{font-size:13px;color:var(--dim)}
+#save{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:auto;color:var(--violet);border-color:#bda2f1}
+#message:not(:empty){margin:0 0 15px;color:#893223;overflow-wrap:anywhere}
+footer{display:flex;justify-content:space-between;margin-top:16px;gap:12px;flex-wrap:wrap;align-items:start}
+footer .note{max-width:640px}
+footer details{font-size:13px;color:var(--dim);max-width:100%}
+summary{cursor:pointer}
+@media(max-width:820px){
+  .layout{grid-template-columns:1fr}.work{padding:13px 14px}.stage{margin:12px 0;min-height:0}
+  aside{padding:17px;gap:14px}header{margin-bottom:16px}.tools{margin-top:7px}
+  .actions{width:100%}.actions button{flex:1}h2{font-size:23px}
+  .mark{height:34px;width:34px;padding:5px;border-radius:9px}
+}
+@media(max-width:480px){
+  .tabs{width:100%;justify-content:space-between}.tabs button{padding:7px 5px;flex:1}
+  .toolbar{gap:6px}#tag{order:-1}.work{padding:12px}.hint{font-size:12px}
+  aside{padding:14px}.tools button{padding:10px 6px}.row{gap:7px}
+  h1{font-size:clamp(18px,5.45vw,22px)}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="row">
+    <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="3" width="19" height="19" rx="4" fill="#b594ff"/><rect x="10" y="10" width="19" height="19" rx="4" fill="none" stroke="white" stroke-width="3"/><path d="M16 12v8M12 16h8" stroke="white" stroke-width="2"/></svg>
+    <h1>화면 두 장에서 달라진 곳 찾기</h1>
+  </div>
+  <div class="actions">
+    <button id="reset">예시로 초기화</button>
+    <button id="open" class="primary">＋ 화면 2장 열기</button>
+    <input type="file" id="files" multiple accept="image/png,image/jpeg,image/webp" hidden>
+  </div>
+</header>
+<p role="alert" id="message"></p>
+<div class="layout">
+  <div class="work">
+    <div class="toolbar">
+      <div class="tabs" role="group" aria-label="비교 방법">
+        <button id="before">수정 전</button><button id="after">수정 후</button><button id="both">겹쳐 보기</button>
+      </div>
+      <span id="tag"></span>
+    </div>
+    <div class="stage"><canvas id="picture" role="img" aria-label="수정 전후를 겹친 화면"></canvas></div>
+    <p class="hint" id="hint"></p>
+  </div>
+  <aside>
+    <div id="result" aria-live="polite">
+      <h2 id="count"></h2>
+      <p id="summary"></p>
+      <ol id="zones"></ol>
+    </div>
+    <div>
+      <button id="clock" class="primary" aria-pressed="false">시각 표시 제외</button>
+      <div class="tools">
+        <button id="draw" aria-pressed="false">제외할 곳 그리기</button><button id="undo" disabled>되돌리기</button>
+      </div>
+    </div>
+    <p class="note" id="instructions">매번 달라지는 시각은 빼고, 실제 수정한 곳만 살펴보세요.</p>
+    <button id="save"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2"><path d="M12 3v12M6 10l6 6 6-6M4 16v5h16v-5"/></svg>비교 결과 이미지 저장</button>
+  </aside>
+</div>
+<footer>
+  <p class="note">크기가 같은 PNG, JPG, WebP 두 장을 선택하세요. 이미지는 이 기기 안에서만 비교해요.</p>
+  <details><summary>달라진 곳을 세는 방법</summary>
+    배경을 흰색으로 맞춘 뒤 빨강·초록·파랑 중 한 값이라도 255단계 중 16 이상 다른 점을 찾습니다.
+    화면을 작은 칸으로 나눠 차이가 있는 칸을 가로·세로·대각선으로 묶습니다. 가까운 부분은 한 곳으로, 멀리 떨어진 글자는 여러 곳으로 셀 수 있어요.
+    제외는 판정에만 적용돼요. 저장할 때 민감한 정보가 없는지 확인하세요.
+  </details>
+</footer>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const canvas = $('picture'), pen = canvas.getContext('2d');
+let pair, beforePixels, afterPixels, sample, mode, regions, ignoreTime, masks, drag, drawing, revision = 0;
+const clockArea = {x:808, y:10, w:175, h:66};
+const violet = '#652dd2';
+const teal = '#253f3a';
+const rounded = (p,x,y,w,h,r,color) => {
+  p.fillStyle = color;
+  p.beginPath(); p.roundRect(x,y,w,h,r); p.fill();
+};
+
+function shop(changed) {
+  const screen = document.createElement('canvas');
+  screen.width = 1000; screen.height = 624;
+  const p = screen.getContext('2d');
+  function text(s,x,y,size,color='#191b28',bold=700) {
+    p.font=bold+' '+size+'px "Malgun Gothic",sans-serif';
+    p.fillStyle=color; p.fillText(s,x,y);
+  }
+  function shape(d,color) {p.fillStyle=color;p.fill(new Path2D(d))}
+  p.fillStyle='#fff'; p.fillRect(0,0,1000,624);
+  p.fillStyle='#f5f4f2';p.fillRect(0,0,1000,83);
+  text('✳',39,59,48,'#844ada');
+  text('하루 상점',99,54,31);
+  text(changed?'09:15':'09:00',860,54,32);
+  // A small still life for the sample shop, drawn identically in both captures.
+  const linen=p.createLinearGradient(45,110,450,590);
+  linen.addColorStop(0,'#e8efd1');linen.addColorStop(1,'#b7d4ae');
+  rounded(p,34,113,452,476,21,linen);
+  p.save();p.translate(259,342);p.rotate(-.13);
+  p.save();p.filter='blur(13px)';
+  p.fillStyle='#26432455';p.beginPath();p.ellipse(10,155,139,14,.1,0,Math.PI*2);p.fill();p.restore();
+  p.strokeStyle='#673d9e';p.lineWidth=27;
+  p.stroke(new Path2D('M-71 -50 C-78 -225 75 -225 72 -50'));
+  p.lineWidth=12;p.strokeStyle='#a77be3';
+  p.stroke(new Path2D('M-74 -50 C-81 -225 72 -225 69 -50'));
+  const bag=p.createLinearGradient(-153,-90,120,100);
+  bag.addColorStop(0,'#c39afa');bag.addColorStop(.45,'#9465da');bag.addColorStop(1,'#6232aa');
+  rounded(p,-150,-80,300,236,39,'#582991');
+  rounded(p,-151,-89,300,237,39,bag);
+  for(let x=-127;x<145;x+=18){
+    p.fillStyle='#ffffff19';p.fillRect(x,-80,3,219);
+  }
+  rounded(p,-91,-18,182,126,16,'#7443b9');
+  rounded(p,-92,-25,182,126,16,'#a77ce2');
+  for(let n=0;n<8;n++){
+    p.save();p.translate(0,37);p.rotate(n*Math.PI/4);
+    p.beginPath();p.ellipse(0,-24,11,20,0,0,Math.PI*2);p.fillStyle='#fff5df';p.fill();p.restore();
+  }
+  p.beginPath();p.arc(0,37,17,0,Math.PI*2);p.fillStyle='#ffcb42';p.fill();
+  shape('M-175 -147l8 25 22 6 -22 7 -8 25 -6 -25 -20 -7 20 -6Z','#fffde7');
+  shape('M162 -128l6 18 16 5 -16 7 -6 17 -6 -17 -17 -7 17 -5Z','#fffde7');
+  p.restore();
+  text('봄 한정 상품',536,176,24,teal);
+  text('꽃무늬 미니백',536,244,50);
+  text(changed?'24,000원':'28,000원',536,327,49,'#44226c',800);
+  text('라일락  /  작은 크기',536,414,28,'#5f5867',500);
+  rounded(p,536,470,423,98,19,changed?teal:'#e9e6eb');
+  p.textAlign='center';
+  text(changed?'담기':'찜하기',747,532,37,changed?'#fff':'#332842');
+  return screen;
+}
+
+function start(images,isSample) {
+  pair=images; sample=isSample;
+  canvas.width=images[0].width; canvas.height=images[0].height;
+  [beforePixels,afterPixels]=images.map(img=>img.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data);
+  mode='both'; ignoreTime=false; masks=[]; drag=null; drawing=false;
+  $('clock').hidden=!sample;
+  $('tag').textContent=sample?'예시 · 하루 상점':canvas.width+' × '+canvas.height+' px';
+  $('message').textContent='';
+  compare();
+}
+function compare() {
+  const {width:w,height:h}=canvas;
+  const step=Math.max(1,Math.ceil(Math.max(w,h)/42));
+  const cols=Math.ceil(w/step), rows=Math.ceil(h/step);
+  const grid=new Uint8Array(cols*rows);
+  const excluded=ignoreTime?[clockArea,...masks]:masks;
+  const skip=new Uint8Array(w*h);
+  for(const b of excluded)for(let y=b.y;y<b.y+b.h;y++)skip.fill(1,y*w+b.x,y*w+b.x+b.w);
+  for(let k=0;k<w*h;k++){
+    if(skip[k]) continue;
+    const j=k*4;
+    if(Math.abs(beforePixels[j]-afterPixels[j])>=16 || Math.abs(beforePixels[j+1]-afterPixels[j+1])>=16 ||
+        Math.abs(beforePixels[j+2]-afterPixels[j+2])>=16){
+      grid[Math.floor(Math.floor(k/w)/step)*cols+Math.floor((k%w)/step)]=1;
+    }
+  }
+  regions=[];
+  // Count connected changed cells once, even when their bounding boxes intersect.
+  for(let k=0;k<grid.length;k++){
+    if(!grid[k]) continue;
+    let x1=cols,x2=0,y1=rows,y2=0;
+    const stack=[k]; grid[k]=0;
+    while(stack.length){
+      const i=stack.pop(), x=i%cols,y=Math.floor(i/cols);
+      x1=Math.min(x1,x);x2=Math.max(x2,x); y1=Math.min(y1,y);y2=Math.max(y2,y);
+      for(let a=Math.max(y-1,0);a<=Math.min(rows-1,y+1);a++)
+        for(let b=Math.max(x-1,0);b<=Math.min(cols-1,x+1);b++){
+          const key=a*cols+b;
+          if(grid[key]){grid[key]=0;stack.push(key)}
+        }
+    }
+    regions.push({x:x1*step,y:y1*step,w:Math.min(w,(x2+1)*step)-x1*step,h:Math.min(h,(y2+1)*step)-y1*step});
+  }
+  $('count').textContent='달라진 곳 '+regions.length+'곳';
+  $('summary').textContent=regions.length?'그림의 번호와 아래 목록을 맞춰 보세요.':'제외한 곳 외에는 차이를 찾지 못했어요.';
+  $('zones').replaceChildren();
+  regions.forEach((b,i)=>{
+    const li=document.createElement('li');
+    let label='위치 '+b.x+', '+b.y, desc=b.w+' × '+b.h+' px';
+    if(sample){
+      [label,desc]=b.y<100?['시각','09:00 → 09:15']:b.y<415?['가격','28,000원 → 24,000원']:['버튼','찜하기 → 담기'];
+    }
+    for(const [tag,s] of [['b',i+1],['strong',label],['span',desc]]){
+      const el=document.createElement(tag); el.textContent=s; li.append(el);
+    }
+    $('zones').append(li);
+  });
+  $('clock').textContent=ignoreTime?'✓ 시각 제외 중 · 다시 포함':'시각 표시 제외';
+  $('clock').setAttribute('aria-pressed',String(ignoreTime));
+  $('undo').disabled=!masks.length;
+  render();
+}
+function render(){
+  pen.drawImage(pair[mode==='before'?0:1],0,0);
+  for(const key of ['both','before','after'])$(key).setAttribute('aria-pressed',String(mode===key));
+  $('draw').setAttribute('aria-pressed',String(drawing));
+  $('draw').textContent=drawing?'그리기 취소':'제외할 곳 그리기';
+  canvas.classList.toggle('drawing',drawing);
+  const name=sample?'예시':pair[mode==='before'?0:1].title;
+  $('hint').textContent=drawing?'그림에서 제외할 곳을 꾹 누르고 끌어 주세요.':
+    mode==='both'?'보라색은 달라진 곳, 회색은 뺀 곳이에요.':$(mode).textContent+' · '+name;
+  $('instructions').textContent=drawing?'사각형을 그리면 바로 비교해요.':sample?'매번 달라지는 시각은 빼고, 실제 수정한 곳만 살펴보세요.':'가까운 변화는 한 곳으로 묶어요. 제외할 부분은 직접 그려 주세요.';
+  canvas.setAttribute('aria-label',$(mode).textContent+' · '+$('count').textContent);
+  if(mode!=='both')return;
+  pen.globalAlpha=.21; pen.drawImage(pair[0],0,0); pen.globalAlpha=1;
+  const scale=canvas.width/1000;
+  pen.lineWidth=4*scale;
+  regions.forEach((b,i)=>{
+    const x=Math.max(3*scale,b.x-6*scale), y=Math.max(3*scale,b.y-6*scale);
+    const right=Math.min(canvas.width-3*scale,b.x+b.w+6*scale);
+    const bottom=Math.min(canvas.height-3*scale,b.y+b.h+6*scale);
+    pen.strokeStyle=violet; pen.strokeRect(x,y,right-x,bottom-y);
+    if(regions.length<=40){
+      const px=Math.max(20*scale,x), py=Math.max(20*scale,y);
+      pen.fillStyle=violet;pen.beginPath();pen.arc(px,py,19*scale,0,Math.PI*2);pen.fill();
+      pen.font='bold '+21*scale+'px sans-serif';pen.textAlign='center';pen.textBaseline='middle';
+      pen.fillStyle='white';pen.fillText(String(i+1),px,py);
+    }
+  });
+  for(const b of [...(ignoreTime?[clockArea]:[]),...masks,...(drag?[drag.box]:[])]){
+    pen.fillStyle='#aaa6bbab';pen.fillRect(b.x,b.y,b.w,b.h);
+    pen.strokeStyle='#6b6582';pen.strokeRect(b.x,b.y,b.w,b.h);
+  }
+}
+$('clock').onclick=()=>{ignoreTime=!ignoreTime;mode='both';drawing=false;compare()};
+$('draw').onclick=()=>{mode='both';drawing=!drawing;render()};
+$('undo').onclick=()=>{masks.pop();mode='both';drawing=false;compare()};
+for(const key of ['before','after','both'])$(key).onclick=()=>{mode=key;drawing=false;render()};
+function position(e){
+  const r=canvas.getBoundingClientRect();
+  return [Math.round(canvas.width*Math.min(1,Math.max(0,(e.clientX-r.left)/r.width))),
+          Math.round(canvas.height*Math.min(1,Math.max(0,(e.clientY-r.top)/r.height)))];
+}
+canvas.onpointerdown=e=>{
+  if(!drawing || drag)return;
+  const [x,y]=position(e);
+  canvas.setPointerCapture(e.pointerId); drag={id:e.pointerId,x,y,box:{x,y,w:0,h:0}};
+};
+canvas.onpointermove=e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  const [x,y]=position(e);
+  drag.box={x:Math.min(x,drag.x),y:Math.min(y,drag.y),w:Math.abs(x-drag.x),h:Math.abs(y-drag.y)};
+  render();
+};
+canvas.onpointerup=e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  canvas.onpointermove(e);
+  if(drag.box.w&&drag.box.h){masks.push(drag.box);drawing=false}
+  drag=null; compare();
+};
+canvas.onpointercancel=()=>{drag=null;render()};
+$('save').onclick=()=>{
+  mode='both';drawing=false;render();
+  canvas.toBlob(blob=>{
+    if(!blob){$('message').textContent='저장하지 못했어요. 더 작은 이미지로 시도하세요.';return}
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);a.download='화면-비교-'+regions.length+'곳.png';a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+  });
+};
+$('open').onclick=()=>$('files').click();
+$('files').onchange=async event=>{
+  const batch=++revision;
+  const files=[...event.target.files];event.target.value='';
+  try{
+    if(files.length!==2)throw Error('비교할 이미지 두 장을 함께 선택하세요.');
+    const images=[];
+    for(const file of files){
+      if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>12*1024*1024)
+        throw Error('한 장에 12MB 이하인 PNG, JPG, WebP만 열 수 있어요.');
+      const bitmap=await createImageBitmap(file);
+      const {width,height}=bitmap;
+      try{
+        if(width*height>6000000||Math.max(width,height)>5000)throw Error('이미지 한 장은 600만 화소, 긴 쪽 5,000px까지 지원해요.');
+        if(images.length&&(width!==images[0].width||height!==images[0].height))throw Error('두 이미지의 가로와 세로 크기를 맞춰 주세요.');
+        const img=document.createElement('canvas');img.width=width;img.height=height;img.title=file.name;
+        const ctx=img.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,width,height);ctx.drawImage(bitmap,0,0);
+        images.push(img);
+      }finally{bitmap.close()}
+    }
+    if(batch===revision)start(images,false);
+  }catch(error){
+    if(batch===revision)$('message').textContent=error.name==='Error'?error.message:'이미지를 열 수 없어요. 파일을 다시 확인하세요.';
+  }
+};
+function reset(){revision++;start([shop(false),shop(true)],true)}
+$('reset').onclick=reset;
+reset();
+</script>
+</body>
+</html>
