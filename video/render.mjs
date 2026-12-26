@@ -49,6 +49,9 @@ async function stage(browser,cfg,base,record=false,scene=1) {
   if (['timber','market'].includes(cfg.art)) scripts.push('workshop-covers.js')
   if (['doubles','cheer'].includes(cfg.art)) scripts.push('sports-covers.js')
   if (['stitchart','seatview'].includes(cfg.art)) scripts.push('fandom-covers.js')
+  if (cfg.art==='lanternhunt') scripts.push('lantern-cover.js')
+  if (['citrusshare','pantrymerge'].includes(cfg.art)) scripts.push('produce-covers.js')
+  if (['wedrefit','choretrade'].includes(cfg.art)) scripts.push('memento-covers.js')
   if (cfg.art==='peel') scripts.push('peel.js')
   for (const file of scripts) await page.addScriptTag({path:join(root,file)})
   const shots=record ? null : {}

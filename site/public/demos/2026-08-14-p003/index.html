@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>주방 재고 합쳐서 주문표 만들기</title>
+  <style>
+    :root {
+      --ink: #183b32;
+      --muted: #62716a;
+      --jade: #096449;
+      --deep: #074835;
+      --mint: #e2f2e8;
+      --lime: #d3ee85;
+      --cream: #f8f5ea;
+      --paper: #fffefa;
+      --line: #d9ded3;
+      --oat: #fcedcc;
+      --ochre: #894817;
+      --error: #a02b1a;
+      --gap: 20px;
+      --shadow: 0 4px 12px #41361509, 0 1px 2px #41361508;
+    }
+    * {box-sizing: border-box}
+    body {
+      margin: 0;
+      color: var(--ink);
+      background-color: var(--cream);
+      background-image: linear-gradient(#88653308 1px, transparent 1px), linear-gradient(90deg, #88653308 1px, transparent 1px);
+      background-size: 24px 24px;
+      font: 16px/1.5 "Noto Sans KR", "Malgun Gothic", sans-serif;
+      letter-spacing: -.03em;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+      font-variant-numeric: tabular-nums;
+    }
+    [hidden] {display: none !important}
+    h1, h2, h3, p {margin: 0}
+    button, input, textarea {font: inherit; color: inherit; letter-spacing: inherit}
+    button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: none;
+      border-radius: 10px;
+      min-height: 44px;
+      padding: 8px 16px;
+      font-weight: 700;
+      background: transparent;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    button:hover:enabled {background: var(--mint)}
+    button:disabled {cursor: default; color: var(--muted); background: #eef0e9}
+    button:active:enabled {transform: translateY(1px)}
+    input {width: 100%; min-width: 0; border: 1px solid var(--line); border-radius: 8px; padding: 8px}
+    input[type=number] {text-align: center; appearance: textfield; font-weight: 750; padding-inline: 0}
+    input::-webkit-inner-spin-button, input::-webkit-outer-spin-button {-webkit-appearance: none; margin: 0}
+    :focus-visible {outline: 3px solid #2789c4; outline-offset: 2px}
+    input[aria-invalid=true] {outline: 3px solid var(--error)}
+    svg {width: 21px; height: 21px; flex-shrink: 0; vertical-align: middle}
+    .icons {position: absolute; width: 0; height: 0}
+    .flex {display: flex; align-items: center; justify-content: space-between; gap: 12px}
+    main {max-width: 1248px; margin: 0 auto; padding: 48px 32px}
+    header {margin-bottom: 36px}
+    .brand {display: flex; align-items: center; gap: 20px}
+    .brand > svg {width: 86px; height: 86px}
+    h1 {font-size: clamp(26px, 3vw, 36px); line-height: 1.3; letter-spacing: -.055em; font-weight: 850}
+    header p {margin-top: 6px; color: var(--muted)}
+    .outline {background: var(--paper); border: 1px solid var(--line)}
+    .workspace {display: grid; grid-template-columns: 2fr minmax(362px, 1fr); gap: 28px; align-items: start}
+    .workspace > *, .zones > * {min-width: 0}
+    h2 {font-size: 23px; letter-spacing: -.045em}
+    h2 small {font-size: 15px; font-weight: 600; margin-left: 6px; color: var(--jade)}
+    .tip, .empty, .note, .hint {color: var(--muted); font-size: 14px}
+    .zones {display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); margin: 16px 0 var(--gap)}
+    .zone, .ticket {border-radius: 18px; background: var(--paper); box-shadow: var(--shadow)}
+    .zone {border: 1px solid var(--line); display: flex; flex-direction: column; overflow: hidden}
+    .zone-title {background: var(--mint); padding: 16px 20px; color: var(--jade)}
+    #b .zone-title {background: var(--oat); color: var(--ochre)}
+    .zone-title h3 {font-size: 21px; display: flex; gap: 10px; align-items: center}
+    .zone-title svg {width: 28px; height: 28px}
+    .lines {padding: 0 16px; flex: 1}
+    .line {padding: 16px 0; border-bottom: 1px dashed var(--line); gap: 6px}
+    .line.long-name {flex-wrap: wrap}
+    .long-name .stepper {margin-left: auto}
+    .ingredient {min-width: 0; padding: 0 4px 0 0; font-size: 18px; gap: 8px; text-align: left}
+    .ingredient .art {width: 52px; height: 52px}
+    .ingredient .pencil {width: 15px; height: 15px; color: var(--muted)}
+    .stepper {flex-shrink: 0; display: grid; grid-template-columns: 40px 60px 40px; align-items: center}
+    .stepper button {padding: 0; font-size: 22px; color: var(--jade)}
+    .stepper input {background: var(--ink); color: var(--paper); border: 0; height: 44px; font-size: 20px}
+    .stepper input:placeholder-shown {background: var(--error)}
+    .stepper input::placeholder {color: var(--paper)}
+    .ingredient small {display: block; color: var(--muted); font-size: 13px; font-weight: 500}
+    .lines input.long, .target input.long {font-size: 14px}
+    .add {margin: 8px 12px; color: var(--jade)}
+    .empty {padding: 28px 4px; text-align: center}
+    .primary {background: var(--jade); color: var(--paper)}
+    .primary:hover:enabled {background: var(--deep)}
+    #merge {height: 64px; width: 100%; font-size: 21px; gap: 12px; border-radius: 14px}
+    #merge svg {width: 25px; height: 25px; color: var(--lime)}
+    .ticket {position: relative; border-radius: 16px 16px 0 0; padding: 0 22px 24px; scroll-margin: 20px}
+    .ticket::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 -8px;
+      height: 9px;
+      background: linear-gradient(135deg, var(--paper) 49%, transparent 50%) 0 0 / 16px 16px,
+                  linear-gradient(225deg, var(--paper) 49%, transparent 50%) 0 0 / 16px 16px;
+    }
+    .ticket-top {margin: 0 -22px; padding: 22px; background: var(--ink); color: var(--paper); border-radius: 16px 16px 0 0}
+    .ticket-top h2 {display: flex; align-items: center; gap: 8px}
+    .ticket-top svg {width: 28px; height: 28px}
+    #result {font-size: 16px; color: var(--lime); font-weight: 700}
+    .columns {display: grid; grid-template-columns: minmax(0, 1fr) 24% 22% 24%; align-items: center; text-align: right; gap: 4px}
+    .columns > :first-child {text-align: left}
+    .labels {padding: 20px 0 10px; font-size: 14px; font-weight: 600; color: var(--muted); border-bottom: 2px solid var(--ink)}
+    .order-line {min-height: 76px; font-size: 17px; padding: 8px 0; border-bottom: 1px dashed var(--line)}
+    .target {display: flex; justify-content: flex-end; align-items: center; gap: 4px; font-size: 15px}
+    .target.wide {flex-direction: column; align-items: end}
+    .target input {width: 52px; flex-shrink: 1; min-width: 38px; background: var(--cream); font-size: 17px; height: 44px}
+    .target input:placeholder-shown {border: 1px dashed var(--ochre); background: var(--oat)}
+    .needed {font-weight: 850; font-size: 21px; color: var(--jade)}
+    .needed:empty::before, .total:empty::before {content: "–"; color: var(--muted); font-weight: 400}
+    .enough {color: var(--muted); font-size: 15px}
+    .note {padding: 16px 0; min-height: 78px; display: flex; align-items: center}
+    #copy {width: 100%; min-height: 54px; font-size: 17px}
+    #copy:enabled {background: var(--lime); color: var(--deep)}
+    #copy:enabled:hover {filter: brightness(.94)}
+    #manual {width: 100%; min-height: 110px; margin-top: 12px}
+    .error {color: var(--error); font-size: 15px; font-weight: 600}
+    .error:not(:empty), .hint:not(:empty) {margin: 12px 0}
+    dialog {background: var(--paper); color: var(--ink); width: min(400px, calc(100% - 24px)); padding: 24px; border: none; border-radius: 16px}
+    dialog::backdrop {background: #102e256b}
+    dialog label {display: block; font-weight: 600; margin-top: 14px; flex: 1}
+    dialog input {display: block; margin-top: 6px}
+    dialog .actions {margin-top: 24px}
+    #remove {color: var(--error)}
+    @media (max-width: 1160px) {
+      main {padding: 32px 20px}
+      .workspace {gap: 16px}
+      .zones {gap: 12px}
+      .lines {padding: 0 10px}
+      .ingredient {font-size: 16px; gap: 4px}
+      .ingredient .art {width: 40px; height: 40px}
+      .line {padding-block: 18px}
+      .pencil {display: none}
+      .stepper {grid-template-columns: 36px 48px 36px}
+    }
+    @media (max-width: 980px) {
+      main {max-width: 780px}
+      .workspace {grid-template-columns: 1fr; gap: 24px}
+      header {margin-bottom: 24px}
+      .brand {gap: 12px}
+      .brand > svg {width: 64px; height: 64px}
+      #reset {flex-shrink: 0; font-size: 14px}
+      .target input {width: 64px}
+      .ticket-top {padding-block: 16px}
+      .order-line {min-height: 64px}
+      .pencil {display: block}
+    }
+    @media (max-width: 660px) {
+      main {padding: 24px 14px 36px}
+      .zones {grid-template-columns: 1fr; margin: 12px 0}
+      header {position: relative; align-items: flex-start; margin-bottom: 14px}
+      .brand {display: block}
+      .brand > svg {height: 50px; width: 50px; margin-bottom: 8px}
+      h1 {font-size: clamp(21px,6vw,26px)}
+      header p {font-size: 14px}
+      #reset {position: absolute; top: 2px; right: 0; padding: 6px 12px}
+      .intro {align-items: start; flex-direction: column; gap: 2px}
+      h2 {font-size: 20px}
+      .zone-title {padding: 10px 14px}
+      .zone-title h3 {font-size: 18px}
+      .line {padding-block: 8px}
+      .stepper {grid-template-columns: 42px 56px 42px}
+      .add {margin: 2px 10px}
+      #merge {height: 54px}
+      .ticket {padding-inline: 14px}
+      .ticket-top {margin-inline: -14px; padding: 14px}
+      .target input {width: 46px; font-size: 16px}
+      .order-line, #result {font-size: 15px}
+      .needed {font-size: 18px}
+      .note {min-height: 64px}
+      dialog {padding: 16px}
+    }
+  </style>
+</head>
+<body>
+  <svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="basket" viewBox="0 0 96 96">
+      <g stroke="#204b3c" stroke-linecap="round" stroke-width="3" stroke-linejoin="round">
+        <path fill="#95c38b" d="M27 60C3 47 5 21 10 19c4-3 6 0 10 3 3-16 15-11 17 0 13-8 18 5 6 22Z"/>
+        <path d="M19 27l16 24m-17-14 10 3m3-13-2 14" fill="none"/>
+        <path d="M64 64C57 50 53 28 65 16c8-9 20-8 22 1 3 14-9 28-17 43Z" fill="#ffbf61"/>
+        <path d="m66 24 10 5m-17 4 9 4" fill="none"/>
+        <circle cx="49" cy="43" r="15" fill="#f98352"/>
+        <path d="m42 31 7 2 7-5m-7 5-3-9" fill="none"/>
+        <path d="m10 51 7 30q1 5 7 5h48q5 0 7-5l7-30" fill="#17805e"/>
+        <rect x="6" y="47" width="84" height="10" rx="5" fill="#cbea88"/>
+        <path d="m30 66 2 11m16-11v11m18-11-2 11" stroke="#f5f4d8" stroke-width="5"/>
+      </g>
+    </symbol>
+    <symbol id="onion" viewBox="0 0 60 60">
+      <g stroke="#764119" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8">
+        <path d="m28 15-7-9 7 2 3-6 1 7 7-3-6 10" fill="#a3b654"/>
+        <path d="M27 12c-1 8-17 8-19 23-1 12 9 19 22 19 15 0 24-8 22-20-2-14-16-14-19-22Z" fill="#f4ad46"/>
+        <path d="M26 18c-14 9-17 24-4 31M31 17c13 12 15 24 4 34" fill="none" stroke="#bc6e2f"/>
+        <path d="M24 24c-6 7-7 13-4 17" fill="none" stroke="#ffe29a" stroke-width="5"/>
+        <path d="m26 54-3 2m7-2v3m4-3 3 2" fill="none"/>
+      </g>
+    </symbol>
+    <symbol id="milk" viewBox="0 0 60 60">
+      <g stroke="#244e61" stroke-width="1.8" stroke-linejoin="round">
+        <path d="M18 6h25v7l7 10v29l-14 4-25-3V22l7-9Z" fill="#fffdf2"/>
+        <path d="M18 6h25v7H18Z" fill="#85c3d4"/>
+        <path d="M43 13 36 24v32l14-4V23Z" fill="#c4e6ec"/>
+        <path d="m11 22 25 2 14-1M18 13h25" fill="none"/>
+        <path d="M11 45q8-5 14-1t11-1l14-3v12l-14 4-25-3Z" fill="#6daabd"/>
+        <path d="M24 28c-1 3-5 6-5 9a5 5 0 0 0 10 0c0-3-4-6-5-9Z" fill="#68b2cf"/>
+      </g>
+    </symbol>
+    <symbol id="egg" viewBox="0 0 60 60">
+      <g stroke="#72442a" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8">
+        <path d="M43 40c-11 3-19-4-17-15C28 10 39 3 45 10c9 10 12 27-2 30Z" fill="#e9a467"/>
+        <path d="M20 47C7 48 3 36 8 24c4-11 11-15 17-8 10 11 9 30-5 31Z" fill="#f7c782"/>
+        <path d="M13 28q1-6 5-8" stroke="#ffe5ba" stroke-width="4" fill="none"/>
+        <path d="M18 43c0-9 11-11 19-13 14-4 26 14 14 21-11 8-33 3-33-8Z" fill="#fffbe3"/>
+        <circle cx="38" cy="42" r="8" fill="#ffb321"/>
+      </g>
+    </symbol>
+    <symbol id="jar" viewBox="0 0 60 60">
+      <g stroke="#254c3f" stroke-width="2" stroke-linejoin="round">
+        <rect x="12" y="14" width="36" height="40" rx="9" fill="#d9ebc5"/>
+        <rect x="13" y="6" width="34" height="10" rx="4" fill="#79b083"/>
+        <path d="M12 26h36v17H12Z" fill="#fffdea"/>
+        <path d="M21 34h18" fill="none"/>
+      </g>
+    </symbol>
+    <symbol id="shelf" viewBox="0 0 24 24">
+      <path d="M3 4v17M21 4v17M3 10h18M3 19h18M6 10V4h5v6m3 0V6h4v4M6 19v-5h6v5m3 0v-6h3v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="pencil" viewBox="0 0 24 24">
+      <path d="m4 15 12-12 5 5L9 20l-6 1Zm9-9 5 5" stroke="currentColor" fill="none" stroke-width="2" stroke-linejoin="round"/>
+    </symbol>
+  </svg>
+  <main>
+    <header class="flex">
+      <div class="brand">
+        <svg aria-hidden="true"><use href="#basket"/></svg>
+        <div>
+          <h1>주방 재고 합쳐서 주문표 만들기</h1>
+          <p>선반마다 남은 수량을 적으면 목표 수량에서 모자란 만큼만 주문표에 담아요.</p>
+        </div>
+      </div>
+      <button id="reset" class="outline">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 11a8 8 0 1 1 2 7M4 5v6h6"/>
+        </svg>
+        예시로 초기화
+      </button>
+    </header>
+    <div class="workspace">
+      <section>
+        <div class="intro flex">
+          <h2>선반별 재고 <small id="rows"></small></h2>
+          <p class="tip">이름과 단위가 같은 재료만 합쳐요.</p>
+        </div>
+        <div class="zones">
+          <section id="a" class="zone">
+            <div class="zone-title flex">
+              <h3><svg aria-hidden="true"><use href="#shelf"/></svg>A 선반</h3>
+              <span class="size"></span>
+            </div>
+            <div class="lines"></div>
+            <button class="add" aria-label="A 선반 재료 추가">＋ 재료 추가</button>
+          </section>
+          <section id="b" class="zone">
+            <div class="zone-title flex">
+              <h3><svg aria-hidden="true"><use href="#shelf"/></svg>B 선반</h3>
+              <span class="size"></span>
+            </div>
+            <div class="lines"></div>
+            <button class="add" aria-label="B 선반 재료 추가">＋ 재료 추가</button>
+          </section>
+        </div>
+        <p id="error" class="error" role="alert"></p>
+        <button id="merge" class="primary">
+          <svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true">
+            <path d="M3 5h2c6 0 6 7 11 7h5m-18 7h2c6 0 6-7 11-7m0-5 5 5-5 5"/>
+          </svg>
+          재고 합치기
+        </button>
+      </section>
+      <section class="ticket" id="ticket" tabindex="-1">
+        <div class="ticket-top flex">
+          <h2>
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+              <path d="M4 3h16v19l-4-3-4 3-4-3-4 3ZM8 8h8m-8 5h8"/>
+            </svg>
+            주문표
+          </h2>
+          <strong id="result" aria-live="polite"></strong>
+        </div>
+        <div class="columns labels"><span>재료</span><span>목표</span><span>재고</span><span>주문</span></div>
+        <div id="orders"></div>
+        <p id="note" class="note" role="status"></p>
+        <button id="copy" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16H3V3h13v1"/>
+          </svg>주문표 복사
+        </button>
+        <textarea id="manual" readonly hidden aria-label="주문표 직접 복사"></textarea>
+      </section>
+    </div>
+  </main>
+  <dialog id="editor" aria-labelledby="editorTitle">
+    <form id="form" novalidate>
+      <h2 id="editorTitle"></h2>
+      <label>재료 이름<input id="name" autocomplete="off" required maxlength="30" placeholder="예) 두부" autofocus></label>
+      <div class="flex">
+        <label>남은 수량<input type="number" inputmode="numeric" id="count" min="0" max="9999" required></label>
+        <label>단위<input id="unit" required maxlength="6" placeholder="예) 모"></label>
+      </div>
+      <p class="hint">같은 선반의 재료는 한 번씩만 적어 주세요.</p>
+      <p id="issue" role="alert" class="error"></p>
+      <div class="flex actions">
+        <button id="remove" type="button">삭제</button>
+        <button id="cancel" type="button" class="outline">취소</button>
+        <button class="primary" type="submit">저장</button>
+      </div>
+    </form>
+  </dialog>
+  <template id="line">
+    <div class="line flex">
+      <button class="ingredient">
+        <svg class="art" aria-hidden="true"><use/></svg>
+        <span><span class="name"></span><small></small></span>
+        <svg class="pencil" aria-hidden="true"><use href="#pencil"/></svg>
+      </button>
+      <div class="stepper">
+        <button class="less">−</button>
+        <input type="number" inputmode="numeric" min="0" max="9999" required placeholder="?">
+        <button class="more">＋</button>
+      </div>
+    </div>
+  </template>
+  <template id="order">
+    <div class="columns order-line">
+      <strong></strong>
+      <div class="target"><input type="number" inputmode="numeric" min="0" max="9999" placeholder="?" required><span></span></div>
+      <span class="total"></span>
+      <span class="needed"></span>
+    </div>
+  </template>
+  <script>
+    const $ = selector => document.querySelector(selector);
+    const zones = [$('#a'), $('#b')];
+    const dialog = $('#editor');
+    const ingredients = new Map([['양파', 'onion'], ['우유', 'milk'], ['달걀', 'egg']]);
+    const key = item => JSON.stringify([item.name, item.unit]);
+    let shelves, editing, orderText;
+    const targets = new Map();
+
+    function reset() {
+      const sample = [
+        { name: '양파', unit: '개', amounts: [3, 2], goal: 8 },
+        { name: '우유', unit: '팩', amounts: [2, 1], goal: 5 },
+        { name: '달걀', unit: '개', amounts: [6, 4], goal: 12 }
+      ];
+      targets.clear();
+      for (const item of sample) targets.set(key(item), item.goal);
+      shelves = zones.map((zone, i) => sample.map(({ name, unit, amounts }) => ({ name, unit, count: amounts[i] })));
+      render();
+    }
+
+    function quantity(input, value, label, save) {
+      input.value = value;
+      input.setAttribute('aria-label', label);
+      input.classList.toggle('long', input.value.length > 3);
+      input.oninput = () => {
+        input.classList.toggle('long', input.value.length > 3);
+        input.removeAttribute('aria-invalid');
+        save(input.value);
+        clearResult();
+      };
+    }
+
+    function render() {
+      const groups = new Map();
+      zones.forEach((zone, i) => {
+        const lines = zone.querySelector('.lines');
+        const items = shelves[i];
+        zone.querySelector('.size').textContent = items.length + '줄';
+        lines.replaceChildren();
+        if (!items.length) {
+          const empty = document.createElement('p');
+          empty.className = 'empty';
+          empty.textContent = '선반이 비었어요. 재료를 추가하세요.';
+          lines.append(empty);
+        }
+        items.forEach((item, j) => {
+          const id = key(item);
+          if (!groups.has(id)) groups.set(id, item);
+          const line = $('#line').content.firstElementChild.cloneNode(true);
+          line.classList.toggle('long-name', item.name.length > 6 || item.unit.length > 3);
+          const label = zone.id.toUpperCase() + ' 선반 ' + item.name + ' (' + item.unit + ')';
+          line.querySelector('.art use').setAttribute('href', '#' + (ingredients.get(item.name) || 'jar'));
+          line.querySelector('.name').textContent = item.name;
+          line.querySelector('small').textContent = '단위 ' + item.unit;
+          line.querySelector('.ingredient').setAttribute('aria-label', label + ' 수정');
+          line.querySelector('.ingredient').onclick = () => edit(i, j);
+          const input = line.querySelector('input');
+          input.id = zone.id + j;
+          quantity(input, item.count, label + ' 수량', value => item.count = value);
+          for (const step of [-1, 1]) {
+            const button = line.querySelector(step < 0 ? '.less' : '.more');
+            button.setAttribute('aria-label', label + (step < 0 ? ' 빼기' : ' 더하기'));
+            button.onclick = () => {
+              input.stepUp(step);
+              input.dispatchEvent(new Event('input'));
+            };
+          }
+          lines.append(line);
+        });
+      });
+      $('#rows').textContent = '입력 ' + shelves.flat().length + '줄';
+      $('#orders').replaceChildren();
+      for (const [id, item] of groups) {
+        const row = $('#order').content.firstElementChild.cloneNode(true);
+        row.querySelector('strong').textContent = item.name;
+        row.querySelector('.target').classList.toggle('wide', item.unit.length > 1);
+        row.querySelector('.target span').textContent = item.unit;
+        const input = row.querySelector('input');
+        input.id = 'goal' + $('#orders').children.length;
+        quantity(input, targets.get(id) ?? '', item.name + ' 목표 수량 (' + item.unit + ')', value => targets.set(id, value));
+        $('#orders').append(row);
+      }
+      for (const id of targets.keys()) {
+        if (!groups.has(id)) targets.delete(id);
+      }
+      clearResult();
+    }
+
+    function clearResult() {
+      orderText = '';
+      $('#manual').hidden = true;
+      $('#copy').disabled = true;
+      $('#error').textContent = '';
+      $('#result').textContent = '합치기 전';
+      for (const cell of document.querySelectorAll('.total, .needed')) cell.textContent = '';
+      const items = shelves.flat();
+      let hint = '원하는 목표 수량을 적고 재고 합치기를 누르세요.';
+      if (!items.length) hint = '먼저 선반에 재료를 추가하세요.';
+      else if (items.some(item => !targets.has(key(item)))) hint = '새로 추가한 재료의 목표 수량을 입력하세요.';
+      if (new Set(items.map(key)).size > new Set(items.map(item => item.name)).size) {
+        hint = '같은 이름이라도 단위가 다르면 따로 계산해요. 목표를 각각 입력하세요.';
+      }
+      $('#note').textContent = hint;
+    }
+
+    function report(field, message) {
+      (dialog.open ? $('#issue') : $('#error')).textContent = message;
+      field.setAttribute('aria-invalid', 'true');
+      field.focus();
+    }
+
+    function edit(zone, index) {
+      editing = { zone, index };
+      const item = shelves[zone][index];
+      $('#editorTitle').textContent = zones[zone].id.toUpperCase() + ' 선반 재료 ' + (item ? '수정' : '추가');
+      $('#name').value = item?.name || '';
+      $('#unit').value = item?.unit || '';
+      $('#count').value = item?.count ?? '';
+      $('#remove').hidden = !item;
+      $('#issue').textContent = '';
+      for (const input of dialog.querySelectorAll('input')) input.removeAttribute('aria-invalid');
+      dialog.showModal();
+    }
+
+    function saveItem(item) {
+      const { zone, index } = editing;
+      if (item) shelves[zone][index] = item;
+      else shelves[zone].splice(index, 1);
+      dialog.close();
+      render();
+      zones[zone].querySelector('.add').focus({ preventScroll: true });
+    }
+
+    $('#form').oninput = event => event.target.removeAttribute('aria-invalid');
+    $('#form').onsubmit = event => {
+      event.preventDefault();
+      const item = { name: $('#name').value.trim(), unit: $('#unit').value.trim(), count: $('#count').value };
+      if (!item.name) return report($('#name'), '재료 이름을 입력하세요.');
+      if (!$('#count').validity.valid) return report($('#count'), '수량은 0부터 9999까지 정수로 입력하세요.');
+      if (!item.unit || /\s/.test(item.unit)) return report($('#unit'), '단위를 띄어쓰기 없이 입력하세요. 예) 개, 팩, g');
+      if (shelves[editing.zone].some((other, i) => i !== editing.index && key(item) === key(other))) {
+        return report($('#name'), '이 선반에 이미 있어요. 기존 재료의 수량을 수정하세요.');
+      }
+      saveItem(item);
+    };
+    $('#remove').onclick = () => saveItem(null);
+    $('#cancel').onclick = () => dialog.close();
+    zones.forEach((zone, i) => zone.querySelector('.add').onclick = () => edit(i, shelves[i].length));
+
+    $('#merge').onclick = () => {
+      clearResult();
+      const items = shelves.flat();
+      if (!items.length) {
+        $('#error').textContent = '합칠 재료가 없어요. 선반에 재료를 추가하세요.';
+        return;
+      }
+      const invalid = $('main input:invalid');
+      if (invalid) {
+        const label = invalid.getAttribute('aria-label');
+        return report(invalid, label + '을 확인하세요. 0부터 9999까지 정수로 입력하세요.');
+      }
+      const groups = new Map();
+      for (const item of items) {
+        const id = key(item);
+        if (!groups.has(id)) groups.set(id, { ...item, total: 0, goal: Number(targets.get(id)) });
+        groups.get(id).total += Number(item.count);
+      }
+      const order = [];
+      let index = 0;
+      for (const {name, unit, total, goal} of groups.values()) {
+        const row = $('#orders').children[index++];
+        const quantity = Math.max(0, goal - total);
+        row.querySelector('.total').textContent = total + unit;
+        const needed = row.querySelector('.needed');
+        needed.classList.toggle('enough', !quantity);
+        needed.textContent = quantity ? quantity + unit : '충분';
+        if (quantity) order.push(name + ' ' + quantity + unit);
+      }
+      $('#result').textContent = '합친 재료 ' + groups.size + '종';
+      $('#note').textContent = order.length ? '부족한 재료 ' + order.length + '종만 주문표에 담았어요.' : '모든 재료가 충분해요. 주문할 재료가 없어요.';
+      $('#copy').disabled = !order.length;
+      orderText = ['[주방 주문표]', ...order].join('\n');
+      if (matchMedia('(max-width: 980px)').matches) $('#ticket').scrollIntoView({block: 'start'});
+    };
+
+    $('#copy').onclick = async () => {
+      const text = orderText;
+      try {
+        await navigator.clipboard.writeText(text);
+        if (text === orderText) $('#note').textContent = '주문표를 복사했어요.';
+      } catch {
+        if (text !== orderText) return;
+        $('#note').textContent = '아래 주문표를 선택해 직접 복사하세요.';
+        $('#manual').value = text;
+        $('#manual').hidden = false;
+        $('#manual').select();
+      }
+    };
+    $('#reset').onclick = reset;
+    reset();
+  </script>
+</body>
+</html>

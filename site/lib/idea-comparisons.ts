@@ -9,6 +9,55 @@ type Comparison = {
 
 export function ideaComparison(id: string, input?: number): Comparison | undefined {
   switch (id) {
+    case '2026-08-13-p007': {
+      const control = { label: '찾은 단서', min: 0, max: 3, initial: 1, unit: '개' };
+      const found = input ?? control.initial;
+      const left = 3 - found;
+      return {
+        control, rows: [['찾은 단서', found], ['남은 단서', left]], unit: '개',
+        headline: left ? '찾을 단서가 ' + left + '개 남았어요' : '단서 세 개를 다 찾았어요',
+        note: '방 그림에 단서 세 개를 숨긴 예시예요. 책상 위 전등을 비추면 첫 단서가 보여요. 같은 곳을 여러 번 비춰도 한 번만 세요.',
+      };
+    }
+    case '2026-09-03-p004': {
+      const control = { label: '내가 가져갈 귤', min: 1, max: 11, initial: 6, unit: '개' };
+      const mine = input ?? control.initial;
+      const theirs = 12 - mine;
+      return {
+        control, rows: [['내가 낼 돈', mine * 1000], ['이웃이 낼 돈', theirs * 1000]], unit: '원',
+        headline: '나는 ' + mine + '개, 이웃은 ' + theirs + '개를 가져가요',
+        note: '귤 12개가 든 한 상자가 12,000원인 예시예요. 가져가는 귤 한 개마다 1,000원씩 내요.',
+      };
+    }
+    case '2026-10-19-p005': {
+      const control = { label: '견적에서 뺀 앨범', min: 0, max: 1, initial: 1, unit: '권' };
+      const removed = input ?? control.initial;
+      const price = 150 - removed * 40;
+      return {
+        control, rows: [['처음 견적', 150], ['새 견적', price]], unit: '만원',
+        headline: removed ? '앨범을 빼면 예산 110만원에 딱 맞아요' : '앨범을 넣으면 예산보다 40만원 비싸요',
+        note: '기본 촬영 90만원에 보정 20만원, 앨범 한 권 40만원을 더한 예시예요. 촬영과 보정은 그대로 남겨요.',
+      };
+    }
+    case '2026-08-14-p003': {
+      const control = { label: 'A 선반의 양파', min: 0, max: 8, initial: 3, unit: '개' };
+      const stock = (input ?? control.initial) + 2;
+      const shortage = Math.max(0, 8 - stock);
+      return {
+        control, rows: [['두 선반의 양파', stock], ['주문할 양파', shortage]], unit: '개',
+        headline: shortage ? '양파를 ' + shortage + '개 더 주문해요' : '양파는 더 주문할 필요가 없어요',
+        note: '양파 8개가 필요한 예시예요. A 선반의 양파에 B 선반의 2개를 더하고, 8개에서 모자란 만큼만 주문해요.',
+      };
+    }
+    case '2026-08-26-p005': {
+      const control = { label: '수락한 당번 교환', min: 0, max: 1, initial: 1, unit: '건' };
+      const accepted = input ?? control.initial;
+      return {
+        control, rows: [['처음 겹친 시간', 30], ['지금 겹친 시간', accepted ? 0 : 30]], unit: '분',
+        headline: accepted ? '준호가 아이를 데리러 가면 민지의 회의와 겹치지 않아요' : '교환을 기다리는 동안에는 30분이 겹쳐요',
+        note: '민지의 회의(17:00~18:00)와 아이 데리러 가기(17:30~18:00)가 겹친 예시예요. 둘이 동의하면 민지는 대신 준호의 설거지(19:00~19:30)를 맡아요.',
+      };
+    }
     case '2026-10-14-p002': {
       const control = { label: '직접 표시한 차이', min: 0, max: 4, initial: 1, unit: '곳' };
       const marked = input ?? control.initial;

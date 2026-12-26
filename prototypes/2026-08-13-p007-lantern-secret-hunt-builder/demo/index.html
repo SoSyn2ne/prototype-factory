@@ -1,0 +1,826 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>손전등으로 숨은 단서 찾기</title>
+<style>
+:root {
+  color-scheme: dark;
+  --sky: #101026;
+  --paper: #fff6e2;
+  --dim: #c3bfdb;
+  --gold: #ffda79;
+  --night: #282743;
+  --edge: #565377;
+  --ink: #35263a;
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body {
+  margin: 0;
+  min-height: 100svh;
+  background: radial-gradient(ellipse at 50% 42%, #2c2348, var(--sky) 76%);
+  font: 16px/1.5 system-ui, "Malgun Gothic", sans-serif;
+  color: var(--paper);
+  word-break: keep-all;
+}
+main { width: min(1120px, 94%, max(820px, 200svh - 382px)); margin: auto }
+header, footer, .row, button, #result, #stars { display: flex; align-items: center }
+header, footer { justify-content: space-between; gap: 16px }
+header { min-height: 96px }
+.row { gap: 10px; flex-wrap: wrap }
+h1 { margin: 0; font-size: clamp(23px, 2.6vw, 34px); letter-spacing: -.055em; line-height: 1.3 }
+h1 span, #message, #result b { color: var(--gold) }
+button {
+  cursor: pointer;
+  justify-content: center;
+  gap: 7px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--paper);
+  min-height: 44px;
+  border: 1px solid var(--edge);
+  background: var(--night);
+  border-radius: 14px;
+  padding: 9px 16px;
+}
+button:hover { border-color: var(--gold) }
+button:active { transform: scale(.98) }
+button:disabled { opacity: .55; cursor: default }
+.primary { color: var(--ink); background: var(--gold); border-color: transparent }
+.primary:hover { background: var(--paper) }
+button svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px }
+#room {
+  isolation: isolate;
+  position: relative;
+  aspect-ratio: 2;
+  background: var(--night);
+  border-radius: 26px;
+  overflow: hidden;
+  touch-action: none;
+  cursor: crosshair;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+#room::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px #dfc2ff26;
+  pointer-events: none;
+}
+canvas { width: 100%; height: 100%; display: block }
+.spot {
+  position: absolute;
+  translate: -50% -50%;
+  padding: 0;
+  width: max(44px, 8%);
+  aspect-ratio: 1;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+}
+#tip {
+  position: absolute;
+  bottom: calc(100% + 18px);
+  border-radius: 14px;
+  padding: 7px 16px;
+  white-space: nowrap;
+  font-size: 16px;
+  background: var(--gold);
+  color: var(--ink);
+  box-shadow: 0 3px 14px #2a102766;
+}
+#tip::after {
+  content: "";
+  position: absolute;
+  top: 100%; left: 50%; margin-left: -9px;
+  border: 9px solid transparent;
+  border-top-color: var(--gold);
+}
+footer { padding: 20px 4px 26px; min-height: 98px }
+#message { margin: 0; font-weight: 750; font-size: clamp(17px, 1.7vw, 21px); letter-spacing: -.035em }
+#guide { color: var(--dim); font-size: 14px; margin: 3px 0 0 }
+#result { gap: 12px; white-space: nowrap; font-size: 21px; font-weight: 700; letter-spacing: -.025em }
+#result small { color: var(--dim); font-size: 15px }
+#stars { gap: 5px }
+#stars svg { width: 32px; height: 32px; stroke: var(--edge); stroke-width: 1.5; fill: var(--night) }
+#stars .won { stroke: var(--gold); fill: var(--gold); filter: drop-shadow(0 0 7px #ffc6546b) }
+#catch { margin: 0; border: none; padding: 0; position: absolute; inset: 0; width: 100%; height: 100%; text-align: center; color: var(--paper); background: #100d29d9; max-height: none; max-width: none }
+#catch[open] { display: grid; place-items: center }
+#catch h2 { margin: 0; font-size: clamp(24px, 3.2vw, 42px); letter-spacing: -.04em }
+#catch p { color: var(--dim); margin: 9px 0 20px }
+#catch .row { justify-content: center }
+#prize { width: min(160px, 23vw); display: block; margin: 0 auto 12px }
+#room:has(#catch[open]) { cursor: default }
+#hideTools { justify-content: flex-end }
+@media (max-width: 880px) {
+  header { min-height: 82px }
+  button { font-size: 14px; padding-inline: 12px }
+  #stars svg { width: 24px; height: 24px }
+  #result { font-size: 18px; gap: 8px }
+  #guide { font-size: 13px }
+  #tip { font-size: 14px; padding: 6px 12px; bottom: calc(100% + 12px) }
+  footer { flex-wrap: wrap }
+}
+@media (max-width: 700px) {
+  main { max-width: 520px; width: 92%; padding-top: clamp(0px, 100svh - 92vw - 333px, 46px) }
+  header { padding: 22px 0 14px; flex-direction: column; align-items: flex-start; gap: 14px }
+  header .row, #hideTools { gap: 8px; justify-content: flex-start }
+  #room { border-radius: 19px }
+  footer { flex-direction: column-reverse; align-items: stretch; padding: 16px 0; gap: 13px }
+  #playTools { justify-content: space-between }
+  #guide { font-size: 14px }
+  #catch { padding: 10px }
+  #catch .row { gap: 6px }
+  #catch p { margin: 4px 0 12px; font-size: 14px }
+  #prize { margin-bottom: 4px }
+  button { padding-inline: 10px }
+  #tip { font-size: 13px; bottom: calc(100% + 3px) }
+  #stars { gap: 3px }
+}
+@media (max-width: 370px) {
+  #playTools, #hideTools { gap: 6px }
+  #stars svg { width: 19px; height: 19px }
+  #result, #message { font-size: 16px }
+  #hideTools, #guide { font-size: 13px }
+  #hideTools button { font-size: 13px; padding-inline: 7px }
+  footer { gap: 10px; padding-block: 12px }
+}
+@media (pointer:coarse) { .keys { display:none } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1><span>손전등으로</span> 숨은 단서 찾기</h1>
+    <div class="row" id="actions">
+      <button id="reset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1.8 8M4 4v6h6"/></svg><span>다시 시작</span></button>
+      <button id="host"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18"/></svg>단서 숨기기</button>
+    </div>
+    <div class="row" id="setup" hidden>
+      <input type="file" id="photo" hidden accept="image/jpeg,image/webp,image/png">
+      <button id="choose">방 사진 선택</button>
+      <button id="default" hidden>그림으로</button>
+      <button id="cancel">취소</button>
+    </div>
+  </header>
+  <div id="room" tabindex="0" role="application" aria-label="별 단서가 숨은 방" aria-describedby="guide">
+    <canvas id="scene" width="1120" height="560"></canvas>
+    <button id="lamp" class="spot" tabindex="-1" aria-label="스탠드 살피기"><span id="tip">여기를 눌러요!</span></button>
+    <button id="globe" class="spot" tabindex="-1" aria-label="지구본 살피기"></button>
+    <button id="cat" class="spot" tabindex="-1" aria-label="고양이 살피기"></button>
+    <dialog id="catch" aria-labelledby="headline">
+      <div>
+        <svg id="prize" viewBox="0 0 160 110" aria-hidden="true">
+          <defs><radialGradient id="sun"><stop stop-color="#ffdf7c" stop-opacity=".75"/><stop offset="1" stop-color="#c26946" stop-opacity="0"/></radialGradient></defs>
+          <ellipse cx="80" cy="56" rx="80" ry="54" fill="url(#sun)"/>
+          <path d="M40 89L28 36 58 56 80 19 102 56 132 36 120 89Z" fill="#ffbe55" stroke="#ffe794" stroke-width="5" stroke-linejoin="round"/>
+          <path d="M41 90H119M80 44v24M68 56h24" stroke="#fff6c2" stroke-linecap="round" stroke-width="7"/>
+          <path d="M23 6l3 9 9 3-9 3-3 9-3-9-9-3 9-3ZM139 66l4 10 9 3-9 3-4 9-3-9-9-3 9-3Z" fill="#fff5a1"/>
+        </svg>
+        <h2 id="headline">별빛 왕관을 얻었어요!</h2>
+        <p id="tally"></p>
+        <div class="row">
+          <button id="again" class="primary">한 번 더</button>
+          <button id="replay">다시 보기</button>
+          <button id="save">영상 저장</button>
+        </div>
+      </div>
+    </dialog>
+  </div>
+  <footer>
+    <div>
+      <p id="message" role="status">손전등을 움직여 반짝이는 곳을 눌러요.</p>
+      <p id="guide">숨은 별 3개를 모두 찾으면 왕관을 받아요.<span class="keys">　방향키로 이동 · Enter로 확인</span></p>
+    </div>
+    <div class="row" id="playTools">
+      <div id="result" aria-live="polite">
+        <div id="stars" aria-hidden="true"></div>
+        <div><b id="count">찾은 단서 0개</b> <small>/ 3개</small></div>
+      </div>
+      <button id="hint">힌트</button>
+    </div>
+    <div id="hideTools" class="row" hidden>
+      <b id="placed"></b>
+      <button id="undo">되돌리기</button>
+      <button id="start" class="primary">친구에게 넘기기</button>
+    </div>
+  </footer>
+</main>
+<!-- The window, furniture and floor share one coordinate system with the torch. -->
+<template id="bedroom">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 560" width="1120" height="560" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <linearGradient id="wall" x2="0" y2="1">
+      <stop stop-color="#322456"/><stop offset=".52" stop-color="#725999"/><stop offset="1" stop-color="#493265"/>
+    </linearGradient>
+    <linearGradient id="sky" x2=".1" y2="1">
+      <stop stop-color="#242171"/><stop offset=".55" stop-color="#5757c0"/><stop offset="1" stop-color="#ff99a2"/>
+    </linearGradient>
+    <linearGradient id="wood" x2="0" y2="1">
+      <stop stop-color="#b76e73"/><stop offset="1" stop-color="#573557"/>
+    </linearGradient>
+    <linearGradient id="night" x2="0" y2="1">
+      <stop stop-color="#4a2c57"/><stop offset="1" stop-color="#201b44"/>
+    </linearGradient>
+    <linearGradient id="sea" x1=".2" x2=".8" y2="1">
+      <stop stop-color="#82dfd1"/><stop offset="1" stop-color="#386898"/>
+    </linearGradient>
+    <linearGradient id="seat" x1=".35" x2=".63" y2="1">
+      <stop stop-color="#b874b5"/><stop offset=".56" stop-color="#844f92"/><stop offset="1" stop-color="#5e356f"/>
+    </linearGradient>
+    <linearGradient id="fur" x2=".9" y2=".35">
+      <stop stop-color="#ffde9f"/><stop offset="1" stop-color="#ea8853"/>
+    </linearGradient>
+    <linearGradient id="shade" x2=".15" y2="1">
+      <stop stop-color="#ff9646"/><stop offset="1" stop-color="#ffed96"/>
+    </linearGradient>
+    <linearGradient id="beam" x2="0" y2="1">
+      <stop stop-color="#fff9a3" stop-opacity=".9"/><stop offset="1" stop-color="#ffbb56" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop stop-color="#fffca9" stop-opacity=".8"/><stop offset=".33" stop-color="#ffd46a" stop-opacity=".35"/><stop offset="1" stop-color="#ff8845" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="paper" width="54" height="80" patternUnits="userSpaceOnUse">
+      <path d="M0 0V80M27 11L13 40 27 69 41 40Z" stroke="#8069a4" stroke-width="1.8" fill="none"/>
+      <path d="M27 32l3 6 5 2-5 2-3 7-3-7-5-2 5-2Z" fill="#d791ac"/>
+    </pattern>
+    <pattern id="floor" width="304" height="60" patternUnits="userSpaceOnUse">
+      <rect width="304" height="60" fill="#684166"/>
+      <path d="M0 0H304M0 30H304M0 60H304M66 0l-20 30m210 0-20 30" stroke="#352344" stroke-width="3"/>
+      <path d="M95 9h113m12 0h26M32 40h87m11 11h64" stroke="#c1828c" stroke-width="3" opacity=".28"/>
+    </pattern>
+    <g id="star">
+      <path d="M0 -9L2 -2 8 0 2 2 0 9 -2 2 -8 0 -2 -2Z" fill="#fff6ba"/>
+    </g>
+    <g id="light">
+      <circle r="33" fill="url(#glow)"/><rect x="-4" y="-13" width="8" height="10" rx="2" fill="#634050"/>
+      <ellipse rx="5" ry="7" fill="#ffe7a4"/>
+    </g>
+    <g id="books">
+      <rect width="22" height="65" rx="3" y="-65" fill="#e28679"/>
+      <rect width="18" x="23" height="77" rx="3" y="-77" fill="#bb78aa"/>
+      <rect width="28" x="43" height="62" rx="3" y="-62" fill="#5fb5b1"/>
+      <rect width="16" x="72" height="72" rx="3" y="-72" fill="#7763ae"/>
+      <g transform="rotate(-13 107 0)">
+        <rect x="107" y="-68" width="23" height="68" rx="3" fill="#e2a05c"/>
+        <path d="M109 -12h19m-19-45h19" stroke="#9d586d" stroke-width="4"/>
+      </g>
+      <path d="M4 -51h14m-14 40h14m9 -56h10m-10 59h10m11-43h17m-17 32h17m-17 7h17M76-61h8" stroke="#ffd4a0" stroke-width="3"/>
+    </g>
+    <g id="leaf">
+      <path d="M0 0Q-38 -4-34 -38Q-3 -30 0 0" fill="#5dbe9f"/>
+      <path d="M0 0l-23 -27" stroke="#c3d890" stroke-width="2"/>
+    </g>
+    <g id="plant">
+      <path d="M0 0v-56Q0-71-12-87M3 -12Q20-43 31-50M-5 -13l-21-24" fill="none" stroke="#6bb198" stroke-width="4"/>
+      <use href="#leaf" transform="translate(-19 -29) rotate(-18)"/>
+      <use href="#leaf" transform="translate(0 -44) rotate(-4) scale(.85)"/>
+      <use href="#leaf" transform="translate(0 -59) rotate(22) scale(.8)"/>
+      <use href="#leaf" transform="translate(0 -43) scale(-1 1) rotate(21)"/>
+      <use href="#leaf" transform="translate(14 -27) scale(-1 1) rotate(-15)"/>
+      <path d="M-35 -14H35L24 35Q1 42 -24 35Z" fill="#cb746c"/>
+      <rect x="-39" y="-22" width="78" height="17" rx="6" fill="#f5aa76"/>
+      <path d="M-26 8H26M-24 16H24" stroke="#ffd68c" stroke-width="4"/>
+    </g>
+    <clipPath id="arch"><path d="M405 330V163A155 155 0 0 1 715 163V330Z"/></clipPath>
+    <clipPath id="sphere"><circle r="53"/></clipPath>
+  </defs>
+  <rect y="-55" width="1120" height="528" fill="url(#wall)"/>
+  <rect y="-55" width="1120" height="443" fill="url(#paper)" opacity=".27"/>
+  <rect y="362" width="1120" height="85" fill="url(#night)"/>
+  <path d="M0 364H1120M0 440H1120" stroke="#ad6d83" stroke-width="9"/>
+  <rect y="446" width="1120" height="220" fill="url(#floor)"/>
+  <path d="M427 330L265 613L768 571L697 324Z" fill="#a1a0ff" opacity=".18"/>
+  <g clip-path="url(#arch)">
+    <rect x="400" y="0" width="320" height="339" fill="url(#sky)"/>
+    <circle cx="610" cy="109" r="97" fill="url(#glow)" opacity=".52"/>
+    <path d="M627 69A48 48 0 1 0 659 142A46 46 0 0 1 627 69" fill="#fff4ba"/>
+    <use href="#star" x="510" y="97"/><use href="#star" x="482" y="159"/>
+    <use href="#star" x="665" y="91"/><use href="#star" x="582" y="58"/>
+    <use href="#star" x="598" y="223"/><use href="#star" x="534" y="198"/>
+    <path d="M479 115l42-49" stroke="#fff1db" opacity=".64" stroke-width="2"/>
+    <path d="M479 115l17-20" stroke="#fff1db" stroke-width="4"/>
+    <path d="M392 214Q403 195 443 201Q472 164 502 203Q534 205 547 218H390M619 237Q644 210 667 221Q699 179 745 219V240Z" fill="#dcabef" opacity=".4"/>
+    <path d="M390 293Q476 214 568 278Q662 216 730 252V335H390" fill="#584aa5"/>
+    <path d="M390 287L473 273 532 312 639 266 730 303V339H390" fill="#343770"/>
+    <g fill="#252852">
+      <path d="M440 328V305L459 290L478 305V328M526 329V279L545 254L562 278V329M581 329V303L602 286L625 303V329M645 331V301L673 274L700 301V331"/>
+      <path d="M498 334v-29l-20 0 15-19h-8l17-31 14 31h-7l15 19h-19v29"/>
+    </g>
+    <path d="M453 308v8m11-8v8m77-36v10m9-10v10m46 14v8m11-8v8m60-13v10m10-10v10" stroke="#ffdf8e" stroke-width="5"/>
+  </g>
+  <path d="M405 330V163A155 155 0 0 1 715 163V330ZM560 12V330M410 181H710" stroke="#392451" stroke-width="17" fill="none"/>
+  <path d="M414 328V163A146 146 0 0 1 706 163V328M567 18V329M418 190H703" stroke="#dda899" stroke-width="3" fill="none"/>
+  <path d="M374 0H505Q499 141 405 238Q453 267 454 410L364 421Z" fill="#6f4b98"/>
+  <path d="M404 0Q422 131 385 223M460 0Q466 122 402 225M403 247Q433 328 420 396M376 248Q390 335 382 408" stroke="#493576" stroke-width="15" fill="none"/>
+  <path d="M502 0Q491 153 401 233Q462 301 451 410" stroke="#bc80b0" stroke-width="6" fill="none"/>
+  <path d="M747-8H622Q635 157 716 236Q660 307 668 410L752 418Z" fill="#85559d"/>
+  <path d="M711 -8Q711 131 737 221M665 -8Q670 131 719 224M713 247Q686 327 693 398M736 248Q728 335 732 412" stroke="#533779" stroke-width="15" fill="none"/>
+  <path d="M627 0Q641 138 718 233Q665 297 669 410" stroke="#c183ac" stroke-width="6" fill="none"/>
+  <path d="M376 233l32 6M714 236l36-8" stroke="#f3be72" stroke-width="10"/>
+  <rect x="416" y="327" width="284" height="16" rx="7" fill="url(#wood)"/>
+  <use href="#plant" transform="translate(637 302) scale(.62)"/>
+  <path d="M455 326h72m-64-10h75m-86-10h54" stroke="#af6a91" stroke-width="9"/>
+  <path d="M464 322h52m-46-10h60" stroke="#ffd7a5" stroke-width="3"/>
+  <g id="bunting">
+    <path d="M-10 -16Q191 137 393 26Q555 83 746 19Q936 131 1130 -16" stroke="#39233e" stroke-width="4" fill="none"/>
+    <use href="#light" x="61" y="40"/><use href="#light" x="145" y="72"/>
+    <use href="#light" x="228" y="80"/><use href="#light" x="310" y="70"/>
+    <use href="#light" x="398" y="38"/><use href="#light" x="467" y="56"/>
+    <use href="#light" x="561" y="63"/><use href="#light" x="650" y="55"/>
+    <use href="#light" x="746" y="31"/><use href="#light" x="830" y="66"/>
+    <use href="#light" x="920" y="80"/><use href="#light" x="1004" y="66"/>
+    <use href="#light" x="1083" y="28"/>
+  </g>
+  <ellipse cx="553" cy="515" rx="340" ry="72" fill="#38234e"/>
+  <ellipse cx="553" cy="510" rx="338" ry="69" fill="#a0578b" stroke="#d28aa4" stroke-width="5"/>
+  <ellipse cx="553" cy="510" rx="300" ry="55" fill="#754778" stroke="#f1ab90" stroke-width="13" stroke-dasharray="5 13"/>
+  <ellipse cx="553" cy="510" rx="264" ry="47" fill="none" stroke="#c987aa" stroke-width="3"/>
+  <path d="M361 509L553 486 745 509 553 534ZM464 509L553 468 642 509 553 546Z" fill="#c2799c" opacity=".68"/>
+  <g id="pictures">
+    <g transform="translate(852 165) rotate(7)">
+      <path d="M-47 -42L0-73 47-42" fill="none" stroke="#4b3058" stroke-width="4"/>
+      <rect x="-64" y="-44" width="128" height="100" rx="4" fill="#f1ad78" stroke="#472b4c" stroke-width="6"/>
+      <rect x="-54" y="-34" width="108" height="80" fill="#6e6db7" stroke="#ffe8af" stroke-width="4"/>
+      <circle cy="-8" r="13" fill="#ffcf88"/>
+      <path d="M-52 14L-25-10 12 42H-52M-13 44L26 -1 52 21V44" fill="#464687"/>
+      <path d="M-52 29Q-27 26 3 35Q26 24 52 27V44H-52" fill="#303365"/>
+    </g>
+    <g transform="translate(1018 144)">
+      <circle r="53" fill="#ad6981" stroke="#4a2a48" stroke-width="7"/>
+      <circle r="43" fill="#ffe3aa" stroke="#e89c72" stroke-width="5"/>
+      <path d="M0-35v4M0 35v-4M-35 0h4M35 0h-4M-20 -11L0 0 11-25" stroke="#674467" stroke-width="5" fill="none"/>
+      <circle r="4" fill="#bc5969"/>
+    </g>
+  </g>
+  <g id="bookcase">
+    <ellipse cx="135" cy="463" rx="160" ry="21" fill="#241836" opacity=".6"/>
+    <rect x="27" y="126" width="222" height="342" rx="8" fill="url(#wood)" stroke="#41264a" stroke-width="6"/>
+    <rect x="42" y="138" width="192" height="244" fill="url(#night)"/>
+    <rect x="16" y="112" width="244" height="22" rx="6" fill="url(#wood)" stroke="#562d4f" stroke-width="5"/>
+    <path d="M24 115H252M30 272H247M30 379H247" stroke="#df8879" stroke-width="4"/>
+    <path d="M39 278H237M39 384H237" stroke="#a96370" stroke-width="9"/>
+    <use href="#books" transform="translate(51 374) scale(1.05)"/>
+    <use href="#books" transform="translate(189 374) scale(.35 1.19)"/>
+    <use href="#books" transform="translate(51 268) scale(.31 1.2)"/>
+    <rect x="45" y="397" width="185" height="52" rx="6" fill="#794059" stroke="#d3887e" stroke-width="3"/>
+    <circle cx="138" cy="422" r="9" fill="#f1b86c"/>
+    <use href="#plant" transform="translate(74 85) scale(.8)"/>
+    <path d="M146 106h83m-71-11h82m-92-11h62" stroke="#745e9c" stroke-width="10"/>
+    <path d="M148 102h69m-56-11h64m-74-11h51" stroke="#f7b18c" stroke-width="4"/>
+    <g transform="translate(149 204) rotate(-19)">
+      <circle r="53" fill="url(#sea)" stroke="#b5cbcf" stroke-width="3"/>
+      <g clip-path="url(#sphere)">
+        <path d="M-44-40L-20-31-13-37 3-29-6-13-24-15-20-4-37-3-31 12-44 9-58 2ZM-33 11L-18 4-1 14 5 27-15 39-27 58-27 20ZM21-49L57-46 69 2 49 13 39-4 18-8 8 -25ZM12-5L37 4 44 14 27 43 16 30 16 17 7 11Z" fill="#b8d98b"/>
+        <ellipse rx="21" ry="54" stroke="#faf3b6" stroke-width="2" fill="none" opacity=".45"/>
+        <path d="M-57 0Q0 8 58 0M-45-26Q0-19 45-26M-45 25Q0 33 45 25" fill="none" stroke="#faf3b6" stroke-width="2" opacity=".45"/>
+      </g>
+      <path d="M0-60A60 60 0 0 1 0 60" fill="none" stroke="#f5c179" stroke-width="6"/>
+    </g>
+    <path d="M149 264v-5m-26 9h51" stroke="#e2a15f" stroke-width="8"/>
+  </g>
+  <g id="chair">
+    <ellipse cx="874" cy="486" rx="197" ry="30" fill="#261b3d" opacity=".56"/>
+    <path d="M762 428l-10 57h20l19-54m156 3 15 53h21l-4-63" fill="url(#wood)" stroke="#422749" stroke-width="5"/>
+    <path d="M749 385Q687 223 798 228Q861 210 925 225Q1030 227 977 391Z" fill="url(#seat)" stroke="#4a2d59" stroke-width="7"/>
+    <path d="M758 346Q719 246 807 244Q859 230 919 241Q1004 248 967 340" fill="none" stroke="#efb2c7" stroke-width="3"/>
+    <path d="M788 270l33 30-37 15m58-50-21 35 26 22m29-58 27 33-25 27m60-57-35 30 42 19" stroke="#8a5289" stroke-width="4" fill="none"/>
+    <circle cx="821" cy="300" r="6" fill="#64416d"/><circle cx="903" cy="297" r="6" fill="#64416d"/>
+    <path d="M746 380L719 300Q719 289 732 293L796 310Q818 310 829 302L838 377Z" fill="#f9b457" stroke="#954d5e" stroke-width="6"/>
+    <path d="M736 318L769 355 785 324 812 348" fill="none" stroke="#ffe3a7" stroke-width="5"/>
+    <path d="M735 392V453Q867 477 993 453V392Z" fill="url(#seat)" stroke="#412748" stroke-width="6"/>
+    <rect x="735" y="369" width="252" height="49" rx="22" fill="#c97fa7" stroke="#5e356f" stroke-width="5"/>
+    <path d="M772 388H949" stroke="#e89bb3" stroke-width="3"/>
+    <path d="M705 446Q696 394 689 380A42 42 0 1 1 759 369L761 440Q753 464 705 446ZM973 446L973 368A41 41 0 1 1 1042 379L1030 448Q992 464 973 446Z" fill="url(#seat)" stroke="#492756" stroke-width="6"/>
+    <path d="M746 364A25 25 0 1 0 720 374M989 364A25 25 0 1 1 1015 374" fill="none" stroke="#efa3b5" stroke-width="4"/>
+    <g transform="translate(864 351)">
+      <ellipse cx="9" cy="23" rx="83" ry="12" fill="#734265"/>
+      <path d="M-42 21Q-44-45 30-46Q84-47 86 5Q85 27 49 27Z" fill="url(#fur)" stroke="#9b5251" stroke-width="4"/>
+      <path d="M14-42q18 1 18 18M35-43q16 1 20 17" stroke="#bf5e46" stroke-width="9" fill="none"/>
+      <path d="M72-9Q83 22 27 17Q-3 10 -8 25" stroke="#e38b4b" stroke-width="22" fill="none"/>
+      <path d="M-80-13L-81-44L-58-32Q-44-39-29-34L-8-48L-7-17Q12 21-34 27H-56Q-98 22-80-13" fill="url(#fur)" stroke="#9b5251" stroke-width="4"/>
+      <path d="M-68-7q6 9 14 0m18 0q7 9 14 0M-48 4h6M-45 6q-7 9-12 3m12-3q5 9 11 3" stroke="#583343" stroke-width="3.5" fill="none"/>
+      <path d="M-76 1l-18-3m19 10-17 5M-14 1l18-3m-19 10 17 5" stroke="#ffe8ba" stroke-width="2"/>
+      <path d="M-53-30l3 10m9-11 2 9" stroke="#b85444" stroke-width="5"/>
+    </g>
+  </g>
+  <g id="desk">
+    <ellipse cx="349" cy="473" rx="118" ry="20" fill="#302044" opacity=".59"/>
+    <path d="M270 378L265 472H281L301 382M393 379L416 470H431L424 378" fill="url(#wood)" stroke="#492645" stroke-width="6"/>
+    <rect x="266" y="354" width="166" height="64" rx="6" fill="#854752" stroke="#5e384a" stroke-width="5"/>
+    <rect x="282" y="369" width="134" height="36" rx="6" fill="#ad5d57" stroke="#f39268" stroke-width="3"/>
+    <circle cx="348" cy="385" r="7" fill="#ffcc76"/>
+    <rect x="247" y="343" width="206" height="19" rx="9" fill="url(#wood)" stroke="#613744" stroke-width="4"/>
+    <rect x="251" y="343" width="196" height="6" rx="3" fill="#ffce87"/>
+    <circle cx="350" cy="279" r="162" fill="url(#glow)"/>
+    <path d="M292 282H409L455 365H244Z" fill="url(#beam)"/>
+    <path d="M350 276V335M316 338H384" stroke="#873e33" stroke-width="12"/>
+    <path d="M349 276V335M320 336H382" stroke="#f4ae53" stroke-width="6"/>
+    <path d="M329 333Q347 292 370 333" fill="#f7b258" stroke="#ad5745" stroke-width="4"/>
+    <circle cx="350" cy="215" r="9" fill="#ffc265"/>
+    <path d="M292 280L315 222Q350 213 385 222L408 280Z" fill="url(#shade)" stroke="#a4503f" stroke-width="5"/>
+    <path d="M330 222l-12 54m52-54 12 54" stroke="#ffe8a0" stroke-width="6"/>
+    <ellipse cx="350" cy="280" rx="58" ry="9" fill="#fff4ab" stroke="#df8c4b" stroke-width="4"/>
+    <path d="M388 285v30" stroke="#945d44" stroke-width="3"/>
+    <circle cx="388" cy="317" r="5" fill="#ef924b"/>
+    <path d="M399 313h25v24q-1 6-12 6t-13-6Z" fill="#90d2ba" stroke="#734752" stroke-width="3"/>
+    <path d="M425 317q18-1 11 10-2 4-11 4" fill="none" stroke="#90d2ba" stroke-width="5"/>
+  </g>
+  <g id="floorbook" transform="translate(527 493) rotate(-8)">
+    <path d="M-96 15L-75-24H82L98 18Q50 7 3 33Q-55 9 -96 15" fill="#673454" stroke="#472448" stroke-width="7"/>
+    <path d="M-89 6L-69-35Q-32-38 0-14Q29-33 73-32L92 7Q60 1 3 25Q-38 5-89 6Z" fill="#ffcd97" stroke="#c8806d" stroke-width="4"/>
+    <path d="M0-14L3 25M12-7Q40-22 63-21M15 2Q39-10 68-12M18 11Q40 0 57-1M-15-6Q-41-22-66-21M-15 3Q-45-10-65-11M-17 11Q-39 0-54 0" stroke="#ad6866" stroke-width="3" fill="none"/>
+    <path d="M26 11l7 24 6-8 9 4-10-25" fill="#d55769"/>
+  </g>
+  <use id="bigplant" href="#plant" transform="translate(1090 423) scale(1.8)"/>
+</svg>
+</template>
+<script>
+const byId = id => document.getElementById(id);
+const room = byId('room');
+const scene = byId('scene');
+const ctx = scene.getContext('2d');
+const prize = byId('catch');
+const targets = [...document.querySelectorAll('.spot')];
+const portrait = matchMedia('(max-width: 700px)');
+const star = new Path2D('M0 -21L6 -7 21 -6 10 5 13 20 0 13 -13 20 -10 5 -21 -6 -6 -7Z');
+const medals = Array.from({ length: 3 }, () => {
+  byId('stars').insertAdjacentHTML('beforeend','<svg viewBox="0 0 36 36"><path d="M18 2L23 12 34 14 26 22 28 33 18 28 8 33 10 22 2 14 13 12Z"/></svg>');
+  return byId('stars').lastChild;
+});
+const say = text => byId('message').textContent = text;
+const defaultMessage = byId('message').textContent;
+const defaultGuide = byId('guide').innerHTML;
+const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+const center = () => ({x: scene.width / 2, y: scene.height / 2});
+const aim = () => Math.max(40, Math.round(scene.width * 20 / room.clientWidth));
+const reach = () => Math.max(aim() + 14, scene.width * .094);
+
+function roomArt(compact) {
+  const svg = byId('bedroom').content.firstElementChild.cloneNode(true);
+  if (compact) {
+    svg.setAttribute('viewBox', '220 -35 680 680');
+    svg.setAttribute('width', '1020');
+    svg.setAttribute('height', '1020');
+    const layout = {
+      bookcase: 'translate(226 28) scale(.69)',
+      chair: 'translate(92 90) scale(.77)',
+      desk: 'translate(137 80) scale(.86)',
+      pictures: 'translate(167 20) scale(.67)',
+      floorbook: 'translate(530 548) rotate(-8) scale(1.12)',
+      bigplant: 'translate(905 439) scale(1.5)'
+    };
+    for (const [key, transform] of Object.entries(layout)) {
+      svg.querySelector('#' + key).setAttribute('transform', transform);
+    }
+  }
+  const picture = new Image();
+  picture.onload = () => paint();
+  picture.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.outerHTML);
+  return {
+    picture, compact, sample: true,
+    spots: compact ? [{x:218,y:334}, {x:109,y:204}, {x:537,y:395}]
+                   : [{x:350,y:255}, {x:149,y:204}, {x:864,y:351}]
+  };
+}
+
+const rooms = [roomArt(false), roomArt(true)];
+const sample = () => rooms[Number(portrait.matches)];
+let game = sample();
+let draft = null;
+let found = [], attempts = [];
+let cursor, busy = false;
+const current = () => draft ?? game;
+
+function arrange() {
+  const {compact, spots, sample} = current();
+  scene.width = compact ? 680 : 1120;
+  scene.height = compact ? 680 : 560;
+  room.style.aspectRatio = scene.width + ' / ' + scene.height;
+  targets.forEach((button,i) => {
+    button.hidden = !sample || !!draft;
+    if (button.hidden) return;
+    button.style.left = spots[i].x * 100 / scene.width + '%';
+    button.style.top = spots[i].y * 100 / scene.height + '%';
+  });
+  cursor = draft || !sample ? center() : spots[0];
+  paint();
+}
+
+function drawStar(p, size, collected) {
+  ctx.save();
+  ctx.translate(p.x, p.y);
+  ctx.scale(size, size);
+  ctx.lineWidth = 3;
+  ctx.lineJoin = 'round';
+  ctx.fillStyle = collected ? '#ffcc50' : '#fffdd2';
+  ctx.strokeStyle = collected ? '#fff7bf' : '#ca7941';
+  ctx.shadowColor = '#ffdc61';
+  ctx.shadowBlur = 17;
+  ctx.fill(star);
+  ctx.stroke(star);
+  ctx.restore();
+}
+
+function paint(at = cursor, claims = found) {
+  const {width: w, height: h} = scene;
+  const {picture, spots} = current();
+  if (!picture.naturalWidth) return;
+  const scale = Math.max(w / picture.width, h / picture.height);
+  const sw = picture.width * scale, sh = picture.height * scale;
+  ctx.fillStyle = '#242046';
+  ctx.fillRect(0,0,w,h);
+  ctx.drawImage(picture,(w-sw)/2,(h-sh)/2,sw,sh);
+  if (draft) {
+    spots.forEach(p => drawStar(p,1.2,true));
+    ctx.beginPath();
+    ctx.arc(at.x,at.y,25,0,2*Math.PI);
+    ctx.strokeStyle = '#fff4bf';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    return;
+  }
+  const radius = reach() * 1.48;
+  const light = ctx.createRadialGradient(at.x,at.y,0,at.x,at.y,radius);
+  light.addColorStop(0,'#fff8b533');
+  light.addColorStop(.56,'#ffdb7728');
+  light.addColorStop(.73,'#fbc98542');
+  light.addColorStop(.83,'#38205a48');
+  light.addColorStop(1,'#080d3689');
+  ctx.fillStyle = light;
+  ctx.fillRect(0,0,w,h);
+  ctx.beginPath();
+  ctx.arc(at.x,at.y,radius*.74,0,2*Math.PI);
+  ctx.strokeStyle = '#fff5b359';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  spots.forEach((p,i) => {
+    if (claims.includes(i)) {
+      drawStar(p,1.4,true);
+    } else if (distance(p,at) <= reach()) {
+      drawStar(p,.86,false);
+      drawStar({x:p.x-26,y:p.y+16},.34,false);
+      drawStar({x:p.x+26,y:p.y-18},.4,false);
+    }
+  });
+  byId('tip').hidden = !game.sample || attempts.length > 0 || distance(at,spots[0]) > reach();
+}
+
+function update() {
+  byId('count').textContent = '찾은 단서 ' + found.length + '개';
+  medals.forEach((badge,i) => badge.classList.toggle('won', i < found.length));
+  if (draft) {
+    byId('undo').disabled = !draft.spots.length;
+    byId('placed').textContent = '숨긴 단서 ' + draft.spots.length + ' / 3';
+    byId('default').hidden = !draft.photo;
+  }
+  paint();
+}
+
+function restart() {
+  prize.close();
+  found = [];
+  attempts = [];
+  say(defaultMessage);
+  byId('guide').innerHTML = defaultGuide;
+  byId('reset').querySelector('span').textContent = game.sample ? '다시 시작' : '기본 방으로';
+  byId('hint').disabled = false;
+  arrange();
+  update();
+}
+
+function sparkle(p) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  for (let n=0; n<10; n++) {
+    const spark = document.createElement('span');
+    spark.setAttribute('aria-hidden','true');
+    spark.textContent = '✦';
+    spark.style.cssText = 'position:absolute;pointer-events:none;color:#fff1ad;font-size:24px;';
+    spark.style.left = p.x * 100 / scene.width + '%';
+    spark.style.top = p.y * 100 / scene.height + '%';
+    room.append(spark);
+    const angle = n * Math.PI / 5;
+    const end = 'translate(' + (Math.cos(angle)*90-10) + 'px,' + (Math.sin(angle)*90-14) + 'px) scale(.55)';
+    spark.animate([{transform: 'translate(-50%, -50%)'}, {transform: end, opacity: 0}], {duration: 600, easing: 'ease-out'}).onfinish = () => spark.remove();
+  }
+}
+
+function finish() {
+  say('단서 3개를 모두 찾았어요!');
+  byId('guide').textContent = '마지막 여섯 번까지의 시도를 다시 볼 수 있어요.';
+  byId('hint').disabled = true;
+  byId('tally').textContent = attempts.length === 3 ? '세 번 만에 성공! 한 번도 놓치지 않았어요.' :
+    '시도 ' + attempts.length + '번 · 놓친 단서 ' + (attempts.length - 3) + '번';
+  prize.show();
+  byId('again').focus({preventScroll: true});
+}
+
+function look(p) {
+  if (busy || prize.open) return;
+  if (draft) {
+    if (draft.spots.length === 3) return say('이미 3개를 숨겼어요. 위치를 바꾸려면 되돌려요.');
+    const point = {x: clamp(p.x,30,scene.width-30), y: clamp(p.y,30,scene.height-30)};
+    if (draft.spots.some(s => distance(point,s) < 105)) return say('단서가 너무 가까워요. 더 먼 곳을 눌러요.');
+    draft.spots.push(point);
+    cursor = point;
+    say(draft.spots.length === 3 ? '준비 끝! 친구에게 넘기면 단서가 사라져요.' : '다른 곳에도 별을 숨겨요.');
+    update();
+    return;
+  }
+  cursor = p;
+  const i = game.spots.findIndex(s => distance(s,p) <= aim());
+  if (found.includes(i)) return say('이미 찾은 별이에요. 다른 곳을 비춰요.');
+  attempts.push({p, i});
+  if (i < 0) {
+    say(game.spots.some((s,k) => !found.includes(k) && distance(s,p) <= reach())
+      ? '아까워요! 빛나는 별을 바로 눌러요.' : '여기는 비었어요. 다른 곳을 비춰요.');
+  } else {
+    found.push(i);
+    sparkle(game.spots[i]);
+    const name = game.sample ? ['스탠드에서','지구본에서','고양이 옆에서'][i] + ' ' : '';
+    say(name + '별을 찾았어요! ' + (3-found.length) + '개 남았어요.');
+  }
+  update();
+  if (found.length === 3) finish();
+}
+
+function pointer(e) {
+  const rect = room.getBoundingClientRect();
+  return {
+    x:clamp((e.clientX-rect.left) * scene.width / rect.width, 0, scene.width),
+    y:clamp((e.clientY-rect.top) * scene.height / rect.height, 0, scene.height)
+  };
+}
+room.onpointermove = e => {
+  if (busy || prize.open) return;
+  cursor = pointer(e);
+  paint();
+};
+room.onclick = e => {
+  if (e.target.closest('dialog')) return;
+  const i = targets.indexOf(e.target.closest('button'));
+  look(i < 0 ? pointer(e) : game.spots[i]);
+};
+room.onkeydown = e => {
+  if (busy || prize.open || e.target.closest('dialog')) return;
+  const steps = {ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]};
+  const move = steps[e.key];
+  if (move) {
+    e.preventDefault();
+    cursor = {x:clamp(cursor.x + move[0]*30,0,scene.width), y:clamp(cursor.y + move[1]*30,0,scene.height)};
+    paint();
+  } else if (e.key === 'Enter' || e.key === ' ') {
+    e.preventDefault();
+    look(cursor);
+  }
+};
+byId('hint').onclick = () => {
+  const i = game.spots.findIndex((s,k) => !found.includes(k));
+  cursor = game.spots[i];
+  say('손전등 안에 별이 보여요. 반짝이는 곳을 눌러요!');
+  paint();
+  room.focus({preventScroll:true});
+};
+byId('again').onclick = restart;
+byId('reset').onclick = () => {
+  game = sample();
+  restart();
+};
+portrait.onchange = () => {
+  if (!draft && game.sample && !busy) {
+    game = sample();
+    arrange();
+  }
+};
+
+function setup(next) {
+  draft = next;
+  byId('actions').hidden = byId('playTools').hidden = !!draft;
+  byId('setup').hidden = byId('hideTools').hidden = !draft;
+  byId('guide').innerHTML = draft ? '사진은 이 기기에서만 사용해요.<span class="keys">　방향키로 이동 · Enter로 숨기기</span>' : defaultGuide;
+  if (game.sample) game = sample();
+  arrange();
+  update();
+}
+byId('host').onclick = byId('default').onclick = () => {
+  prize.close();
+  setup({...sample(), sample: false, spots: []});
+  say('별을 숨길 곳 3개를 차례로 눌러요.');
+};
+byId('undo').onclick = () => {
+  draft.spots.pop();
+  say('별 하나를 뺐어요. 새 위치를 정해요.');
+  update();
+};
+byId('cancel').onclick = () => {
+  setup(null);
+  if (found.length === 3) finish();
+  else say(defaultMessage);
+};
+byId('start').onclick = () => {
+  if (draft.spots.length !== 3) return say('단서를 ' + (3 - draft.spots.length) + '개 더 숨겨야 해요.');
+  game = draft;
+  setup(null);
+  restart();
+  say('친구 차례예요! 손전등으로 별 3개를 찾아요.');
+  room.focus({preventScroll:true});
+};
+const photo = byId('photo');
+byId('choose').onclick = () => photo.click();
+photo.onchange = async () => {
+  const file = photo.files[0];
+  if (!file) return;
+  photo.value = '';
+  if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 12*1024*1024) {
+    return say('12MB 이하의 JPG, PNG, WebP 사진을 골라요.');
+  }
+  const owner = draft;
+  const picture = new Image();
+  const url = URL.createObjectURL(file);
+  say('사진을 여는 중이에요…');
+  try {
+    picture.src = url;
+    await picture.decode();
+    if (owner !== draft) return;
+    setup({picture, photo: true, compact: portrait.matches, spots:[]});
+    say('사진에서 별을 숨길 곳 3개를 눌러요.');
+  } catch {
+    if (owner === draft) say('사진을 열 수 없어요. 다른 사진을 골라요.');
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+};
+
+// Recreate the most recent misses and finds without recording the screen or camera.
+const canRecord = window.MediaRecorder && scene.captureStream && MediaRecorder.isTypeSupported('video/webm');
+byId('save').hidden = !canRecord;
+async function playBack(save) {
+  if (busy) return;
+  busy = true;
+  prize.close();
+  byId('host').disabled = byId('reset').disabled = true;
+  say(save ? '마지막 장면을 영상으로 저장하고 있어요…' : '마지막 장면을 다시 보고 있어요.');
+  let stream, recording, error = false;
+  const parts = [];
+  try {
+    if (save) {
+      stream = scene.captureStream(24);
+      recording = new MediaRecorder(stream,{mimeType:'video/webm'});
+      recording.ondataavailable = e => parts.push(e.data);
+      recording.start();
+    }
+    const recent = attempts.slice(-6);
+    const hits = attempts.slice(0, -recent.length).filter(a => a.i !== -1).map(a => a.i);
+    for (const {p,i} of recent) {
+      const pos = i === -1 ? p : game.spots[i];
+      paint(pos,hits);
+      await new Promise(resolve => setTimeout(resolve,300));
+      if (i >= 0) hits.push(i);
+      paint(pos,hits);
+      ctx.fillStyle = '#171331ed';
+      ctx.fillRect(0,scene.height-57,scene.width,57);
+      ctx.font = 'bold 25px system-ui';
+      ctx.fillStyle = '#ffe8a9';
+      ctx.textAlign = 'center';
+      ctx.fillText((i === -1 ? '여기는 꽝!' : '별 발견!') + '    ' + hits.length + ' / 3', scene.width/2, scene.height-21);
+      await new Promise(resolve => setTimeout(resolve,520));
+    }
+    if (save) {
+      await new Promise((resolve,reject) => {
+        recording.onstop = resolve;
+        recording.onerror = reject;
+        recording.stop();
+      });
+      const video = new Blob(parts, {type:'video/webm'});
+      if (!video.size) throw Error('Empty clip');
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(video);
+      link.download = '별빛-단서-찾기.webm';
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href),30000);
+    }
+  } catch {
+    error = true;
+  } finally {
+    stream?.getTracks().forEach(track => track.stop());
+    busy = false;
+    byId('host').disabled = byId('reset').disabled = false;
+    paint();
+    finish();
+    if (error) say('영상을 만들지 못했어요. 다시 보기를 이용해요.');
+    else if (save) say('영상 파일을 만들었어요. 다운로드를 확인해요.');
+  }
+}
+byId('save').onclick = () => playBack(true);
+byId('replay').onclick = () => playBack(false);
+restart();
+</script>
+</body>
+</html>

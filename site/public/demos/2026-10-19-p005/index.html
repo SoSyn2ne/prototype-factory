@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>예산에 맞춰 웨딩 촬영 견적 바꾸기</title>
+  <style>
+    :root {
+      --linen: #f0ece5;
+      --paper: #fffdf8;
+      --cover: #f6e9e3;
+      --ink: #322829;
+      --muted: #736663;
+      --rule: #dfd6cc;
+      --wine: #80384a;
+      --dark: #602537;
+      --tint: #f8eeed;
+      --serif: Georgia, "Noto Serif KR", Batang, serif;
+    }
+    * { box-sizing: border-box }
+    [hidden] { display: none !important }
+    body {
+      margin: 0;
+      background: var(--linen);
+      color: var(--ink);
+      font: 16px/1.55 "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      letter-spacing: -.035em;
+      word-break: keep-all;
+      accent-color: var(--wine);
+    }
+    h1, h2, p, ul, fieldset { margin: 0; padding: 0 }
+    button, input, textarea { color: inherit; font: inherit; letter-spacing: inherit }
+    button, summary, label, input[type="range"], input[type="checkbox"] { cursor: pointer }
+    button { background: none; border: 0; padding: 0; min-height: 40px }
+    button:hover, summary:hover { color: var(--wine) }
+    :focus-visible, label:has(input[type="radio"]:focus-visible) { outline: 3px solid var(--wine); outline-offset: 3px }
+    .icon { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle }
+    .row, .brand, .line, .link, .primary { display: flex; align-items: center; gap: 8px }
+    .row { justify-content: space-between }
+    main { width: min(1100px, 94%); margin: auto }
+    header { height: 78px; border-bottom: 1px solid #d6ccc1 }
+    .brand { color: var(--wine); font: italic 27px/1 var(--serif); letter-spacing: -.05em }
+    .brand svg { width: 36px; height: 40px }
+    .link { color: var(--muted); font-size: 14px; justify-content: center }
+    .link .icon { width: 17px }
+    h1 { font: 600 clamp(27px, 2.7vw, 38px)/1.4 var(--serif); text-align: center; letter-spacing: -.065em; margin: 30px 0 32px }
+    .book {
+      background: var(--paper);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-radius: 5px;
+      box-shadow: 0 1px 0 #cfc4b9, 0 4px 0 var(--paper), 0 5px 0 #d4cbc0, 0 14px 32px #46352112;
+    }
+    .sheet { padding: 36px clamp(24px, 3.7vw, 54px); min-width: 0 }
+    .quote { background: linear-gradient(to left, #60412812, #60412804 5%, transparent 15%) }
+    .controls { border-left: 1px solid var(--rule); background: linear-gradient(to right, #6041280f, transparent 10%); display: flex; flex-direction: column; justify-content: center }
+    .cover { display: block; width: 100%; background: var(--cover); color: var(--wine) }
+    ul { margin-top: 16px }
+    .line { gap: 14px; min-height: 55px; border-bottom: 1px solid var(--rule) }
+    .line .icon { color: var(--wine); width: 23px; height: 23px }
+    .line span { margin-left: auto; font-weight: 600 }
+    .line small, .hint, .note, .private, .ticks, footer { font-size: 14px; color: var(--muted) }
+    .line.excluded, .excluded .icon { color: var(--muted) }
+    .excluded b, .excluded small { text-decoration: line-through }
+    .excluded span { color: var(--wine) }
+    #result { padding-top: 15px; font: 600 20px/1.5 var(--serif); color: var(--wine) }
+    #result strong { font-size: 31px; letter-spacing: -.055em }
+    #difference { text-align: right; margin-top: 3px; min-height: 22px }
+    .revised #difference { color: var(--wine); font-weight: 600 }
+    fieldset { border: 0; min-inline-size: 0 }
+    legend, .budget-label, h2 { font: 600 22px/1.55 var(--serif); letter-spacing: -.055em }
+    legend { width: 100%; padding: 0 }
+    .private { float: right; font: 13px/34px "Noto Sans KR", sans-serif; letter-spacing: -.025em }
+    .private svg { width: 15px; margin-right: 4px }
+    .choices { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 15px; gap: 8px }
+    .choices label { position: relative; text-align: center; padding: 10px 0; border: 1px solid var(--rule); border-radius: 4px; font-size: 15px }
+    .choices label:has(:checked) { color: var(--wine); font-weight: 700; border-color: var(--wine); background: var(--tint) }
+    .choices label:hover { border-color: var(--wine) }
+    .choices input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer }
+    #adjust, #ask { margin-top: 28px }
+    .amount { display: flex; align-items: baseline; font-weight: 600; gap: 6px; color: var(--wine) }
+    #budget { appearance: textfield; width: 88px; height: 48px; text-align: center; font: 600 30px/1 var(--serif); border: 1px solid var(--rule); border-radius: 4px; background: var(--paper) }
+    #budget::-webkit-inner-spin-button { appearance: none }
+    #slider { width: 100%; margin: 16px 0 0; height: 22px; display: block }
+    .ticks { font-size: 13px }
+    .custom { margin: 21px 0 0; padding-top: 16px; border-top: 1px solid var(--rule) }
+    .custom label { display: inline-flex; align-items: center; gap: 7px; font-size: 15px; min-height: 32px }
+    .custom input { width: 17px; height: 17px; margin: 0 }
+    #options { justify-content: flex-start; gap: 20px; padding: 6px 0 }
+    .hint { padding-top: 6px; min-height: 28px }
+    #error { color: var(--wine); font-weight: 600 }
+    .primary { justify-content: center; width: 100%; min-height: 56px; background: var(--wine); color: var(--paper); border-radius: 4px; font-size: 17px; font-weight: 600; margin-top: 21px; gap: 14px }
+    .primary:hover { color: var(--paper); background: var(--dark) }
+    .primary:disabled { background: var(--muted); cursor: default }
+    .actions { justify-content: center; gap: 24px; margin-top: 9px }
+    .actions .link { text-decoration: underline; text-underline-offset: 4px }
+    textarea { width: 100%; resize: vertical; padding: 14px; border-radius: 4px; border: 1px solid var(--rule); background: var(--paper); margin: 14px 0 4px }
+    footer { margin: 24px 0 12px; align-items: flex-start !important; font-size: 13px }
+    footer details { text-align: right; max-width: 60% }
+    footer p { margin-top: 6px }
+    #status { text-align: center; color: var(--wine); font-size: 14px }
+    #manual { font-size: 14px }
+    @media (max-width: 950px) {
+      .choices { gap: 4px }
+      .choices label { font-size: 14px }
+      .line { gap: 9px }
+      .sheet { padding: 28px 24px }
+    }
+    @media (max-width: 760px) {
+      main { width: min(520px, 94%) }
+      header { height: 57px }
+      .brand { font-size: 22px }
+      .brand svg { width: 29px; height: 32px }
+      h1 { font-size: clamp(20px, 5.9vw, 27px); margin: 16px 8px 20px }
+      .book { display: block }
+      .sheet { padding: 18px 5% }
+      .quote { background: linear-gradient(to top, #60412809, transparent 5%) }
+      .controls { border: 0; border-top: 1px solid var(--rule); background: none }
+      ul { margin-top: 8px }
+      .line { font-size: 15px; min-height: 41px }
+      .line .icon { width: 19px; height: 19px }
+      #result { padding-top: 7px; font-size: 18px }
+      #result strong { font-size: 25px }
+      .line small, .hint, .note { font-size: 13px }
+      legend, .budget-label, h2 { font-size: 19px }
+      .private { line-height: 29px }
+      .choices { margin-top: 10px }
+      .choices label { font-size: 13px; padding: 10px 0 }
+      #adjust, #ask { margin-top: 16px }
+      #budget { height: 42px; font-size: 25px; width: 74px }
+      #slider { margin-top: 8px }
+      .custom { margin-top: 10px; padding-top: 8px }
+      .primary { margin-top: 12px; min-height: 49px }
+      footer { flex-wrap: wrap; font-size: 12px }
+      footer details { text-align: left; max-width: 100% }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="row">
+      <div class="brand">
+        <svg viewBox="0 0 38 42" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.3">
+          <path d="M19 2Q6 13 19 29Q32 13 19 2ZM19 28Q16 10 2 10Q2 26 19 28Q36 26 36 10Q22 10 19 28ZM19 20V41M6 36Q9 30 19 30Q29 30 32 36Q26 37 19 30Q12 37 6 36Z"/>
+        </svg>
+        Iris Studio
+      </div>
+      <button class="link" id="reset"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3 10a9 9 0 1 1 1.5 7"/></svg>처음으로</button>
+    </header>
+    <h1>예산에 맞춰 웨딩 촬영 견적 바꾸기</h1>
+    <div class="book">
+      <section class="sheet quote" aria-label="웨딩 촬영 견적 예시">
+        <svg class="cover" viewBox="0 0 440 176" aria-hidden="true">
+          <defs>
+            <path id="leaf" d="M0 0Q-6-21 4-40Q16-17 0 0M0 0Q4-20 4-38"/>
+            <g id="flower" fill="#fdf6ed" stroke-linejoin="round">
+              <path d="M0 1Q-17-1-24-15Q-29-28-22-32Q-15-33-12-37Q-2-43 8-35Q14-27 0 1Z"/>
+              <path d="M0 1Q-4-22 11-30Q17-34 22-28Q26-22 31-22Q39-18 32-10Q21 3 0 1Z"/>
+              <path d="M0 1Q-24-19-36-13Q-44-7-36 3Q-39 14-29 17Q-11 19 0 1Z"/>
+              <path d="M0 1Q18-10 35-1Q39 4 33 9Q37 23 25 24Q9 23 0 1Z"/>
+              <path d="M0 1Q-14 4-21 19Q-26 32-12 31Q-5 42 6 34Q15 34 14 24Q12 9 0 1Z"/>
+              <path d="M0 1Q-17-6-17-18M0 1L-8-29M0 1Q5-11 21-19M0 1L-27-4M0 1Q-19 10-26 7M0 1L26 12M0 1Q2 14-8 24M0 1L7 24" fill="none" opacity=".55"/>
+              <circle r="6" fill="#ac7753"/><path d="M0-9V9M-9 0H9M-7-6L6 7M-7 7L6-7"/>
+            </g>
+            <g id="sprig" stroke="#817151" stroke-width="1" fill="#ede6cc">
+              <path d="M10 171Q57 137 56 67M24 157Q72 130 102 81M39 147Q29 100 19 90M65 126Q79 119 125 123M55 98Q71 66 70 21" fill="none"/>
+              <use href="#leaf" transform="translate(49 119) rotate(-41)"/>
+              <use href="#leaf" transform="translate(41 136) rotate(-77) scale(.8)"/>
+              <use href="#leaf" transform="translate(48 142) rotate(94) scale(1.25)"/>
+              <use href="#leaf" transform="translate(62 84) rotate(28) scale(.95)"/>
+              <use href="#leaf" transform="translate(69 49) rotate(-25) scale(.7)"/>
+              <use href="#leaf" transform="translate(88 122) rotate(61) scale(.9)"/>
+              <use href="#leaf" transform="translate(98 122) rotate(112) scale(.65)"/>
+              <use href="#leaf" transform="translate(61 161) rotate(72) scale(1.2)"/>
+              <path d="M11 171Q62 158 93 161M29 109Q12 106 14 84Q25 90 29 109Z" fill="none"/>
+              <g stroke="#8f5360">
+                <use href="#flower" transform="translate(49 67) rotate(-25) scale(1.16)"/>
+                <use href="#flower" transform="translate(99 82) rotate(24) scale(.58)"/>
+                <use href="#flower" transform="translate(30 136) rotate(-16) scale(.52)"/>
+              </g>
+            </g>
+          </defs>
+          <rect x="9" y="9" width="422" height="158" fill="none" stroke="#bb967d"/>
+          <use href="#sprig"/>
+          <use href="#sprig" transform="translate(440 176) rotate(180)"/>
+          <g text-anchor="middle" fill="currentColor" font-family="Georgia, serif">
+            <text x="220" y="51" font-size="11" letter-spacing="3">THE WEDDING</text>
+            <text x="220" y="101" font-style="italic" font-size="42" letter-spacing="-2">Collection</text>
+            <path d="M187 130H212M228 130H253M220 125L223 130L220 135L217 130Z" fill="none" stroke="currentColor"/>
+          </g>
+        </svg>
+        <ul>
+          <li class="line">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h4l2-3h4l2 3h4q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V8q0-2 2-2Z"/><circle cx="12" cy="13" r="4"/></svg>
+            <b>기본 촬영</b><small>2시간</small><span>90만원</span>
+          </li>
+          <li class="line" id="editRow">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="9" r="1.5"/><path d="M3 17l5-4 3 2 5-5 5 6"/></svg>
+            <b>보정</b><small>20장</small><span>20만원</span>
+          </li>
+          <li class="line" id="albumRow">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5q5-2 9 1 4-3 9-1v15q-5-2-9 1-4-3-9-1ZM12 6v15"/></svg>
+            <b>앨범</b><small>1권</small><span>40만원</span>
+          </li>
+        </ul>
+        <div aria-live="polite">
+          <h2 class="row" id="result"><span>처음 견적</span> <strong>150만원</strong></h2>
+          <p class="note" id="difference">예시 금액 · 기본 촬영은 항상 포함돼요.</p>
+        </div>
+      </section>
+      <form class="sheet controls" novalidate>
+        <fieldset>
+          <legend>어떤 점이 고민이세요?
+            <span class="private"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3M12 14v3"/></svg>비공개</span>
+          </legend>
+          <div class="choices">
+            <label><input type="radio" name="reason" value="price" checked>예산</label>
+            <label><input type="radio" name="reason" value="date">촬영 날짜</label>
+            <label><input type="radio" name="reason" value="style">사진 스타일</label>
+            <label><input type="radio" name="reason" value="skip">건너뛰기</label>
+          </div>
+        </fieldset>
+        <section id="adjust">
+          <div class="row">
+            <label class="budget-label" for="budget">최대 예산</label>
+            <div class="amount"><input type="number" id="budget" min="0" max="200" value="110" required inputmode="numeric" aria-describedby="unit error"><span id="unit">만원</span></div>
+          </div>
+          <input type="range" min="0" max="200" value="110" id="slider" aria-label="최대 예산 조절 (만원)">
+          <div class="row ticks"><span>0만원</span><span>100만원</span><span>200만원</span></div>
+          <div class="custom">
+            <label><input type="checkbox" id="custom">추가 항목 직접 고르기</label>
+            <div id="options" class="row" hidden>
+              <label><input type="checkbox" id="edit" checked>보정 20만원</label>
+              <label><input type="checkbox" id="album">앨범 40만원</label>
+            </div>
+          </div>
+          <p class="hint" id="hint"></p>
+          <p class="hint" id="error" role="alert" hidden></p>
+          <button class="primary" id="refit">예산에 맞춰 견적 바꾸기
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg>
+          </button>
+          <button class="primary" type="button" id="copy" hidden>새 견적 복사하기</button>
+          <div class="row actions">
+            <button type="button" class="link" id="undo" hidden>원래 견적으로</button>
+            <button type="button" class="link" id="decline">이번엔 거절할게요</button>
+          </div>
+        </section>
+        <section id="ask" hidden>
+          <h2><label for="message" id="subject"></label></h2>
+          <textarea id="message" rows="4"></textarea>
+          <p class="note">문구만 복사돼요. 스튜디오에 전송되지 않아요.</p>
+          <button type="button" class="primary" id="copyMessage">문구 복사하기</button>
+          <div class="row actions">
+            <button type="button" class="link" id="back">견적 조정으로 돌아가기</button>
+            <button type="button" class="link" id="pass">거절하기</button>
+          </div>
+        </section>
+        <p id="status" role="status"></p>
+        <textarea id="manual" rows="4" aria-label="직접 복사할 내용" readonly hidden></textarea>
+      </form>
+    </div>
+    <footer class="row">
+      <span>견적 예시 · 입력한 내용은 이 화면에서만 사용해요.</span>
+      <details>
+        <summary>스튜디오용 월간 통계 예시</summary>
+        <p>지난달 익명 응답 12건 중 예산 7건, 촬영 날짜 3건, 사진 스타일 2건</p>
+      </details>
+    </footer>
+  </main>
+  <script>
+    const $ = id => document.getElementById(id);
+    const input = id => /** @type {HTMLInputElement} */ ($(id));
+    const form = document.querySelector('form');
+    const quote = document.querySelector('.quote');
+    const budget = input('budget');
+    const slider = input('slider');
+    const custom = input('custom');
+    const draft = /** @type {HTMLTextAreaElement} */ ($('message'));
+    const manual = /** @type {HTMLTextAreaElement} */ ($('manual'));
+    const refit = /** @type {HTMLButtonElement} */ ($('refit'));
+    const copyMessage = /** @type {HTMLButtonElement} */ ($('copyMessage'));
+    const reasons = /** @type {RadioNodeList} */ (form.elements.namedItem('reason'));
+    const extras = [
+      { id: 'edit', label: '보정', count: '20장', price: 20 },
+      { id: 'album', label: '앨범', count: '1권', price: 40 }
+    ];
+    const minimum = 90;
+
+    function clearStatus() {
+      $('status').textContent = '';
+      manual.hidden = true;
+      manual.value = '';
+    }
+
+    function draw(selected = extras, total = 150, revised = false) {
+      quote.classList.toggle('revised', revised);
+      for (const item of extras) {
+        const row = $(item.id + 'Row');
+        const removed = !selected.includes(item);
+        row.classList.toggle('excluded', removed);
+        row.querySelector('span').textContent = removed ? '제외' : item.price + '만원';
+      }
+      $('result').querySelector('span').textContent = revised ? '새 견적' : '처음 견적';
+      $('result').querySelector('strong').textContent = total + '만원';
+      $('difference').textContent = !revised ? '예시 금액 · 기본 촬영은 항상 포함돼요.'
+        : total === 150 ? '처음 견적이 예산 안에 들어요.' : '처음 견적보다 ' + (150 - total) + '만원 줄었어요.';
+      refit.hidden = revised;
+      $('copy').hidden = $('undo').hidden = !revised;
+    }
+
+    function calculate() {
+      const limit = budget.valueAsNumber;
+      let error = '';
+      if (!budget.validity.valid) error = '0부터 200까지 만원 단위로 입력해 주세요.';
+      else if (limit < minimum) error = '기본 촬영에 최소 90만원이 필요해요.';
+      budget.setAttribute('aria-invalid', String(!!error));
+      if (!custom.checked) {
+        input('album').checked = limit >= 130;
+        input('edit').checked = limit >= 150 || (limit >= 110 && limit < 130);
+      }
+      const selected = extras.filter(item => input(item.id).checked);
+      const total = selected.reduce((sum, item) => sum + item.price, minimum);
+      if (!error && total > limit) error = '선택한 구성은 예산보다 ' + (total - limit) + '만원 비싸요.';
+      $('error').hidden = !error;
+      $('error').textContent = error;
+      $('hint').hidden = !!error;
+      $('hint').textContent = '기본 촬영 90만원' + selected.map(item => ' + ' + item.label + ' ' + item.price + '만원').join('');
+      refit.disabled = !!error;
+      return { selected, total, error };
+    }
+
+    function adjust() {
+      clearStatus();
+      $('adjust').hidden = false;
+      $('ask').hidden = true;
+      $('options').hidden = !custom.checked;
+      draw();
+      calculate();
+    }
+
+    function message(kind) {
+      const templates = {
+        date: ['다른 날짜 문의하기', '안녕하세요. 제안해 주신 날짜에 촬영이 어려워요. 다른 날 예약 가능한 시간을 알려주실 수 있을까요?'],
+        style: ['촬영 스타일 문의하기', '안녕하세요. 조금 더 자연스러운 느낌으로 촬영하고 싶어요. 비슷한 분위기의 사진을 볼 수 있을까요?'],
+        decline: ['정중히 거절하기', '안녕하세요. 정성껏 견적을 보내 주셔서 감사합니다. 이번에는 촬영을 진행하지 않기로 했어요.']
+      };
+      clearStatus();
+      $('adjust').hidden = true;
+      $('ask').hidden = false;
+      $('pass').hidden = kind === 'decline';
+      [$('subject').textContent, draft.value] = templates[kind];
+      copyMessage.disabled = false;
+    }
+
+    async function copy(text) {
+      clearStatus();
+      try {
+        await navigator.clipboard.writeText(text);
+        $('status').textContent = '복사했어요. 원하는 대화창에 붙여 넣으세요.';
+      } catch {
+        manual.value = text;
+        manual.hidden = false;
+        manual.select();
+        $('status').textContent = '아래 선택된 글을 직접 복사해 주세요.';
+      }
+    }
+
+    $('adjust').addEventListener('input', event => {
+      if (event.target === slider) budget.value = slider.value;
+      if (event.target === budget && budget.validity.valid) slider.value = budget.value;
+      adjust();
+    });
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      const { selected, total, error } = calculate();
+      if (error || $('adjust').hidden) return;
+      draw(selected, total, true);
+      $('copy').focus({ preventScroll: true });
+      if (matchMedia('(max-width: 760px)').matches) $('result').scrollIntoView({ block: 'center' });
+    });
+    form.addEventListener('change', event => {
+      if (!(event.target instanceof HTMLInputElement) || event.target.name !== 'reason') return;
+      if (['date', 'style'].includes(event.target.value)) message(event.target.value);
+      else adjust();
+    });
+    $('copy').onclick = () => {
+      const { selected, total, error } = calculate();
+      if (!error) copy(['아이리스 스튜디오 · 웨딩 촬영 견적 예시', '기본 촬영 2시간 90만원',
+        ...selected.map(item => [item.label, item.count, item.price + '만원'].join(' ')), '합계 ' + total + '만원'].join('\n'));
+    };
+    draft.oninput = () => { clearStatus(); copyMessage.disabled = !draft.value.trim() };
+    copyMessage.onclick = () => copy(draft.value.trim());
+    $('decline').onclick = $('pass').onclick = () => { message('decline'); draft.focus() };
+    $('back').onclick = () => {
+      if (['date', 'style'].includes(reasons.value)) reasons.value = 'skip';
+      clearStatus();
+      $('ask').hidden = true;
+      $('adjust').hidden = false;
+      budget.focus();
+    };
+    $('undo').onclick = () => { adjust(); budget.focus() };
+    $('reset').onclick = () => { form.reset(); adjust() };
+    adjust();
+  </script>
+</body>
+</html>
