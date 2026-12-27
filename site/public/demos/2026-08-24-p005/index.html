@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>가게 출입구가 바뀌면 안내문 만들기</title>
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #143531; --green: #006e57; --mint: #dff5eb; --paper: #fff;
+    --line: #d5e1db; --muted: #506b64; --alert: #a43e16; --orange: #ff994f;
+    font-family: "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; color: var(--ink);
+    background: #f6f8f4; letter-spacing: -.035em;
+  }
+  * {box-sizing: border-box}
+  body, h1, h2, p, figure {margin: 0}
+  body {line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere}
+  main {width: min(1120px, 93%); margin-inline: auto; padding-bottom: 32px}
+  header, .row, .brand, button, .verified, .counts {display: flex; align-items: center}
+  header, .row {justify-content: space-between; gap: 8px}
+  header {height: 72px; border-bottom: 1px solid var(--line)}
+  .brand {font-size: 19px; font-weight: 800; gap: 10px}
+  .brand small {font-size: 13px; color: var(--muted); font-weight: 500; padding-left: 10px; border-left: 1px solid var(--line)}
+  button, input, select, textarea {font: inherit; color: inherit; letter-spacing: inherit; min-width: 0}
+  button, select, input[type=checkbox], .verified {cursor: pointer}
+  button {border: none; background: none; font-weight: 700; padding: 0; gap: 7px; justify-content: center; min-height: 46px; font-size: 14px}
+  button:hover {color: var(--green)}
+  :focus-visible {outline: 3px solid var(--green); outline-offset: 2px}
+  .icon {width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.9; fill: none; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0}
+  .intro {margin: 28px 0}
+  h1 {font-size: clamp(25px, 3vw, 34px); line-height: 1.3; letter-spacing: -.055em}
+  .intro p {margin-top: 7px; color: var(--muted)}
+  .workspace {display: grid; grid-template-columns: 40fr 60fr; gap: 24px; align-items: start}
+  .sheet, #result {background: var(--paper); border: 1px solid var(--line); border-radius: 20px; min-width: 0}
+  .sheet {padding: 24px}
+  h2 {font-size: 21px; line-height: 1.35; letter-spacing: -.045em}
+  .counts {font-size: 14px; color: var(--green); gap: 6px; font-weight: bold}
+  .doors {margin: 12px 0 18px}
+  .door {display: grid; grid-template-columns: 1fr 1.5fr 1.15fr; align-items: center; gap: 6px; min-height: 75px; border-bottom: 1px solid var(--line)}
+  .name {font-weight: 700; font-size: 17px}
+  .name small {display: block; font-weight: normal; color: var(--muted); font-size: 13px}
+  select, .field input, textarea {width: 100%; border: 1px solid #bacbc4; border-radius: 9px; background: var(--paper)}
+  select, .field input {height: 46px; padding: 0 10px; font-size: 15px}
+  select {font-weight: 700}
+  .door[data-state=open] select {color: var(--green)}
+  .door[data-state=closed] select {color: var(--alert)}
+  .verified {gap: 6px; justify-self: end; min-height: 48px; font-size: 14px; font-weight: 600}
+  .verified input {margin: 0; width: 21px; height: 21px; accent-color: var(--green); flex-shrink: 0}
+  .verified:has(:disabled) {color: var(--muted); cursor: default}
+  .field {display: grid; grid-template-columns: 92px minmax(0,1fr); align-items: center; gap: 8px; font-size: 15px; font-weight: 600; margin-top: 10px}
+  .field input {font-weight: 500}
+  #feedback {min-height: 21px; margin: 12px 0 18px; color: var(--muted); font-size: 14px}
+  #feedback.error {color: var(--alert); font-weight: 700}
+  #publish {border-radius: 11px; color: #342313; background: var(--orange); width: 100%; font-size: 17px; height: 54px; gap: 12px}
+  #publish:hover {background: #ffac68}
+  #result {overflow: hidden; scroll-margin: 8px}
+  .map {width: 100%; display: block; background: #d9eee0}
+  .map text {font-family: "Malgun Gothic", sans-serif; font-size: 17px; font-weight: 700; letter-spacing: -.04em}
+  .tag rect {fill: #fff; stroke: #b2c7c0; stroke-width: 1.5}
+  .tag text {fill: #435f59}
+  .tag[data-state=open] rect {fill: var(--green); stroke: white}
+  .tag[data-state=closed] rect {fill: #a93f17; stroke: white}
+  .tag[data-state=open] text, .tag[data-state=closed] text {fill: #fff}
+  .path {display: none}
+  .path.show {display: inline}
+  .path.show path {stroke-dasharray: 1; animation: draw .5s ease-out}
+  @keyframes draw {from {stroke-dashoffset: 1} to {stroke-dashoffset: 0}}
+  @media (prefers-reduced-motion: reduce) {.path.show path {animation: none}}
+  .note {padding: 16px 24px 14px; min-height: 162px}
+  .note h2 {font-size: 25px}
+  .note .eyebrow {font-size: 14px; font-weight: bold; color: var(--green); margin-bottom: 4px}
+  .note p {font-size: 15px; color: var(--muted); margin-top: 8px}
+  .note .eyebrow, .note #receipt {margin-top: 0}
+  #copy {background: var(--green); color: white; border-radius: 10px; padding-inline: 16px; white-space: nowrap}
+  #copy:hover {background: var(--ink)}
+  #notice {font-size: 15px; padding: 6px 10px; margin: 8px 0 5px; display: block; height: 61px; resize: vertical}
+  #receipt, #copyState {font-size: 13px; color: var(--muted)}
+  #copyState {font-weight: 700; color: var(--green)}
+  .channels {display: flex; flex-wrap: wrap; gap: 4px 15px; font-size: 14px; color: var(--muted); align-items: center; margin: 8px 4px}
+  .channels label {display: flex; align-items: center; min-height: 40px; gap: 5px}
+  .channels input {margin: 0; width: 18px; height: 18px; accent-color: var(--green)}
+  [hidden] {display: none !important}
+  @media (max-width: 1020px) {
+    .workspace {grid-template-columns: minmax(370px, 43fr) 57fr; gap: 16px}
+    .sheet, .note {padding: 18px}
+    .field {grid-template-columns: 84px minmax(0, 1fr)}
+    select, .field input {font-size: 14px; padding-inline: 7px}
+  }
+  @media (max-width: 835px) {
+    main {width: min(640px, 94%)}
+    header {height: 62px}
+    .intro {margin: 18px 0}
+    .intro p {font-size: 14px}
+    .workspace {grid-template-columns: minmax(0, 1fr)}
+    .door {min-height: 66px}
+    .verified {font-size: 15px}
+    button, select, .field input {min-height: 48px}
+    .note h2 {font-size: 21px}
+    .map text {font-size: 19px}
+  }
+  @media (max-width: 400px) {
+    .brand {gap: 5px; font-size: 16px}
+    .brand small {font-size: 11px; border: 0; padding: 0}
+    .brand svg {width: 26px}
+    .sheet, .note {padding: 14px}
+    #reset {font-size: 13px}
+    .verified {font-size: 13px; gap: 4px}
+    .door {grid-template-columns: minmax(48px,1fr) minmax(107px,2fr) auto}
+    .field {grid-template-columns: 76px minmax(0,1fr); font-size: 14px}
+    #copy {padding: 0 10px}
+    #notice {height: 98px}
+  }
+  @media (max-width: 335px) {
+    header {height: 54px}
+    .intro {margin: 12px 0}
+    h1 {font-size: 22px}
+    .brand {display: block}
+    .brand small {display: block}
+    .brand svg {display: none}
+    h2 {font-size: 17px}
+    .counts {font-size: 13px}
+    .field {display: block}
+    .field input {margin-top: 4px}
+    .doors {margin: 6px 0 10px}
+    .door {grid-template-columns: 1fr auto; padding: 4px 0; gap: 2px 8px}
+    .name {grid-column: 1/-1; font-size: 15px}
+    .name small {display: inline; margin-left: 8px}
+    #feedback {font-size: 13px; margin: 8px 0}
+    .map text {font-size: 22px; word-spacing: -4px}
+    .note .row {align-items: start; flex-direction: column}
+    #copy {width: 100%}
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand">
+      <svg width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+        <rect width="36" height="36" rx="11" fill="#006e57"/>
+        <path d="M8 14 v6a8 8 0 0 0 16 0v-6Z" fill="#fff9e5"/>
+        <path d="M24 16h1a4 4 0 0 1 0 8h-2M14 6q-2 2 0 5m5-5q-2 2 0 5" stroke="#fff9e5" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      카페 느티나무 <small>가상 매장 예시</small>
+    </div>
+    <button id="reset" type="button">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3.5 9A9 9 0 1 1 4 16"/></svg>
+      예시 초기화
+    </button>
+  </header>
+  <div class="intro">
+    <h1>가게 출입구가 바뀌면 안내문 만들기</h1>
+    <p>직원이 직접 확인한 출입구만 골라 손님에게 보낼 길 안내문을 만들어요.</p>
+  </div>
+  <div class="workspace">
+    <form id="checks" class="sheet" novalidate>
+      <div class="row">
+        <h2>출입구 상태</h2>
+        <span class="counts" id="count" aria-live="polite"></span>
+      </div>
+      <div class="doors"></div>
+      <label class="field">확인한 직원 <input id="staff" value="김하늘" required maxlength="20" autocomplete="off"></label>
+      <label class="field">안내 종료 <input id="expires" type="datetime-local" required></label>
+      <p id="feedback" role="status"></p>
+      <button id="publish" type="submit">손님 안내문 만들기
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
+      </button>
+    </form>
+    <section>
+      <div id="result">
+        <figure>
+          <svg class="map" viewBox="0 0 640 354" role="img" aria-labelledby="drawing">
+            <title id="drawing">카페 느티나무 출입구 안내도</title>
+            <defs>
+              <pattern id="brick" width="27" height="20" patternUnits="userSpaceOnUse">
+                <path d="M0 0h27M0 10h27M14 0v10M0 10v10" fill="none" stroke="#c68b52" opacity=".26" stroke-width="2"/>
+              </pattern>
+              <pattern id="awning" width="36" height="26" patternUnits="userSpaceOnUse">
+                <rect width="18" height="26" fill="#00846a"/><rect x="18" width="18" height="26" fill="#fff3d6"/>
+              </pattern>
+              <g id="tree" stroke-linecap="round">
+                <ellipse cx="3" cy="20" rx="25" ry="7" fill="#508067" opacity=".18"/>
+                <path d="M0 18V-16" stroke="#724f36" stroke-width="7"/>
+                <path d="M-15 1C-34 1-41-21-28-33Q-31-49-15-50C-6-72 28-62 26-41Q43-32 31-16Q34 6 12 4Q1 12-15 1" fill="#519e66"/>
+                <path d="M-13-9C-39-11-34-33-27-34Q-29-52-14-50C-4-69 20-62 21-45Q34-41 26-28Q16-11 5-20Q-6-6-13-9" fill="#88c479"/>
+                <path d="M-21-32q0-9 9-9m4-8q5-7 12-5" stroke="#c3e797" stroke-width="5" fill="none"/>
+                <path d="M0 11v-38m0 22-13-12m13 6 11-12" stroke="#73593a" stroke-width="3.5" fill="none"/>
+              </g>
+              <g id="flowers">
+                <path d="M0 0q-8-14 9-14Q17-30 26-14Q40-18 40 0" fill="#51975e"/>
+                <circle cx="9" cy="-7" r="3" fill="#ffdd82"/><circle cx="19" cy="-13" r="3" fill="#fff1b5"/><circle cx="30" cy="-7" r="3" fill="#ffbb83"/>
+              </g>
+              <g id="glass">
+                <rect width="66" height="50" fill="#245451" rx="3"/>
+                <path d="M4 4h58v42H4z" fill="#90c7be"/>
+                <path d="M4 4h58v9H4z" fill="#5ba29a"/>
+                <path d="M11 31 28 14m10 17L55 14" stroke="white" stroke-width="5" opacity=".5"/>
+                <path d="M33 4v42" stroke="#245451" stroke-width="4"/>
+                <path d="M-4 52h74" stroke="#a65a35" stroke-linecap="round" stroke-width="5"/>
+              </g>
+              <g id="cone">
+                <path d="M-9 0 0-23 9 0" fill="#db5821"/><path d="M-4-12h8l2 6H-6" fill="#fff6df"/>
+                <rect x="-12" y="-2" width="24" height="5" rx="2" fill="#8b451f"/>
+              </g>
+              <g id="plant">
+                <path d="M0-9Q-17-16-15-28Q-4-29 0-16Q-5-32 3-38Q13-30 5-15Q9-25 17-25Q18-11 0-9" fill="#307550"/>
+                <path d="M-11-13h23L9 0H-8Z" fill="#be6034"/><path d="M-12-14h25" stroke="#e49251" stroke-width="5"/>
+              </g>
+            </defs>
+            <!-- The lane turns behind the cafe. The stop on the main road is the starting point. -->
+            <rect width="640" height="354" fill="#c5e6c9"/>
+            <path d="M0 18h413q25 0 25 25V282h-456" fill="#acdbb9"/>
+            <path d="M190 51H449q26 0 26 26V274M475 196h165" stroke="#d4c7a7" stroke-width="61" fill="none"/>
+            <path d="M190 51H449q26 0 26 26V274M475 196h165" stroke="#fcf4d9" stroke-width="55" fill="none"/>
+            <path d="M92 0v127q0 22 23 22h84M22 232h73v34" stroke="#f7ebcd" stroke-width="34" fill="none"/>
+            <rect x="145" y="81" width="298" height="180" rx="20" fill="#f6e7bd"/>
+            <path d="M0 254h640v46H0" fill="#fff2cf"/>
+            <path d="M0 300h640" stroke="#fff" stroke-width="10"/>
+            <path d="M0 303h640v51H0" fill="#899f9e"/>
+            <path d="M0 330h640" stroke="#f5f3d9" stroke-width="3" stroke-dasharray="25 18"/>
+            <path d="M100 309v45m14-45v45m14-45v45m14-45v45m14-45v45m14-45v45" stroke="#fffced" stroke-width="9"/>
+            <text x="273" y="336" fill="#fff" stroke="#607a7a" stroke-width="6" paint-order="stroke">큰길</text>
+            <path d="M535 0v60q0 24 24 24h90V0M12-5v65h38V-5" fill="#ecd3a5"/>
+            <path d="M524 19h122v43H524zM-8 20h64v24H-8z" fill="#d78a62"/>
+            <path d="M524-8h122v56H524zM-8 0h64v34H-8z" fill="#f4ad7d"/>
+            <path d="M525 28h119M0 13h54" stroke="#ce7853" stroke-width="4"/>
+            <use href="#tree" transform="translate(76 105) scale(.75)"/><use href="#tree" transform="translate(23 138) scale(1.28)"/>
+            <use href="#tree" transform="translate(17 222) scale(1.1)"/><use href="#tree" transform="translate(118 210) scale(1.12)"/>
+            <use href="#tree" transform="translate(418 11) scale(.87)"/><use href="#tree" transform="translate(374 8) scale(.62)"/>
+            <use href="#tree" transform="translate(541 102) scale(.8)"/><use href="#tree" transform="translate(617 129) scale(1.1)"/>
+            <use href="#tree" transform="translate(620 247) scale(.75)"/>
+            <use href="#flowers" x="22" y="248"/><use href="#flowers" x="122" y="134"/><use href="#flowers" x="543" y="120"/>
+            <use href="#flowers" x="373" y="99"/><use href="#flowers" x="511" y="247"/><use href="#flowers" x="5" y="152"/>
+            <!-- Cafe with a striped canopy and a brick facade. -->
+            <rect x="192" y="124" width="224" height="117" rx="10" fill="#946243" opacity=".25"/>
+            <rect x="276" y="77" width="50" height="34" rx="4" fill="#6c5237"/>
+            <rect x="282" y="81" width="38" height="25" fill="#21806b"/>
+            <rect x="181" y="108" width="223" height="119" rx="4" fill="#ffdc9c"/>
+            <rect x="181" y="108" width="223" height="119" fill="url(#brick)"/>
+            <path d="M403 111l16 5v101l-16 10z" fill="#d69957"/>
+            <path d="M405 164l12-1v48l-12 5z" fill="#225751"/>
+            <path d="M185 85h215l22 34H163z" fill="#25695d"/>
+            <path d="M185 85h215l11 17H174z" fill="#358776"/>
+            <path d="M163 119h259" stroke="#204e43" stroke-width="7" stroke-linecap="round"/>
+            <rect x="238" y="89" width="111" height="33" rx="6" fill="#fff3d2" stroke="#194e40" stroke-width="3"/>
+            <path d="M251 102h16v4a8 8 0 0 1-16 0Zm16 1q8-1 4 5h-5" fill="#246554"/>
+            <text x="278" y="112" fill="#184d41" style="letter-spacing:2px;font:bold 18px Georgia">CAFE</text>
+            <use href="#glass" x="194" y="160"/><use href="#glass" x="326" y="160"/>
+            <rect x="271" y="156" width="45" height="71" rx="3" fill="#1d4945"/>
+            <rect x="276" y="161" width="35" height="42" fill="#7bb4ab"/>
+            <path d="M293 161v42m-17-21h35" stroke="#1d4945" stroke-width="3"/>
+            <circle cx="307" cy="209" r="2.8" fill="#f5c979"/>
+            <path d="M179 123h226l10 24H169z" fill="url(#awning)"/>
+            <rect x="169" y="145" width="246" height="9" rx="4.5" fill="url(#awning)"/>
+            <rect x="169" y="145" width="246" height="9" rx="4.5" fill="#1c4a45" opacity=".2"/>
+            <use href="#plant" x="187" y="230"/><use href="#plant" x="391" y="230"/>
+            <use href="#flowers" x="338" y="226"/>
+            <g id="barrier">
+              <use href="#cone" x="251" y="253"/><use href="#cone" x="338" y="253"/>
+              <path d="M275 235v19m37-19v19" stroke="#675244" stroke-width="5"/>
+              <rect x="263" y="231" width="61" height="14" rx="2" fill="#df5f22"/>
+              <path d="m267 245 10-14m6 14 10-14m6 14 10-14m6 14 8-11" stroke="#fff8da" stroke-width="6"/>
+            </g>
+            <g id="bus">
+              <rect x="538" y="280" width="68" height="6" rx="3" fill="#abac81" opacity=".55"/>
+              <path d="M573 233v48" stroke="#405e57" stroke-width="5"/>
+              <rect x="555" y="211" width="36" height="33" rx="9" fill="#22584d" stroke="white" stroke-width="3"/>
+              <rect x="562" y="216" width="22" height="21" rx="5" fill="#fffbe2"/>
+              <path d="M565 219h16v9h-16z" fill="#4f9785"/>
+              <path d="M567 233v1m12-1v1" stroke="#22584d" stroke-width="3" stroke-linecap="round"/>
+              <text x="572" y="266" text-anchor="middle" stroke="#fff2cf" stroke-width="6" paint-order="stroke" fill="#244f47">정류장</text>
+              <g transform="translate(510 311)">
+                <rect width="94" height="34" rx="8" fill="#ffd17c" stroke="#637c73" stroke-width="2"/>
+                <rect x="4" y="4" width="86" height="16" rx="4" fill="#325a53"/>
+                <path d="M22 3v18m17-18v18M56 3v18m17-18v18" stroke="#ffd17c" stroke-width="3"/>
+                <circle cx="18" cy="33" r="7" fill="#334542"/><circle cx="77" cy="33" r="7" fill="#334542"/>
+                <circle cx="18" cy="33" r="3" fill="#fef7dd"/><circle cx="77" cy="33" r="3" fill="#fef7dd"/>
+              </g>
+            </g>
+            <g fill="none" stroke="#006e57" stroke-linecap="round" stroke-width="8">
+              <g id="backPath" class="path">
+                <path pathLength="1" d="M548 279H492Q475 279 475 262V71Q475 51 454 51H320Q299 51 299 68"/>
+                <path d="m289 62 10 10 10-10M465 161l10-10 10 10M393 41l-10 10 10 10"/>
+              </g>
+              <g id="sidePath" class="path">
+                <path pathLength="1" d="M548 279H492Q475 279 475 262V205Q475 189 456 189H430"/>
+                <path d="M438 179l-10 10 10 10"/>
+              </g>
+              <g id="frontPath" class="path">
+                <path pathLength="1" d="M548 279H312Q294 279 294 263V237"/>
+                <path d="M284 245l10-10 10 10M405 269l-10 10 10 10"/>
+              </g>
+              <circle id="start" cx="548" cy="279" r="8" fill="white" stroke-width="5"/>
+            </g>
+            <g text-anchor="middle">
+              <g class="tag" id="backTag" transform="translate(123 29)"><rect width="134" height="40" rx="12"/><text x="67" y="27"/></g>
+              <g class="tag" id="frontTag" transform="translate(89 233)"><rect width="134" height="40" rx="12"/><text x="67" y="27"/></g>
+              <g class="tag" id="sideTag" transform="translate(503 127)"><rect width="130" height="40" rx="12"/><text x="65" y="27"/></g>
+            </g>
+          </svg>
+        </figure>
+        <div class="note" aria-live="polite">
+          <div class="row">
+            <div>
+              <p class="eyebrow" id="eyebrow">정류장에서 오는 길</p>
+              <h2 id="headline"></h2>
+            </div>
+            <button type="button" id="copy" hidden>
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 4V3H5a2 2 0 0 0-2 2v10h1"/></svg>
+              글 복사
+            </button>
+          </div>
+          <p id="hint"></p>
+          <textarea id="notice" rows="2" aria-label="안내문 본문 수정" maxlength="300" hidden></textarea>
+          <p id="receipt"></p>
+          <span id="copyState" role="status"></span>
+        </div>
+      </div>
+      <div class="channels" id="channels" hidden>
+        <strong>직접 붙여 넣은 곳</strong>
+        <label><input type="checkbox">매장 공지</label>
+        <label><input type="checkbox">손님 문자</label>
+      </div>
+    </section>
+  </div>
+</main>
+<script>
+  const $ = id => document.getElementById(id);
+  const doors = [
+    {id: 'front', name: '정문', place: '큰길', state: 'works', way: '정류장에서 큰길을 따라 왼쪽으로 걸어오세요. 초록색 차양 아래가 입구예요.'},
+    {id: 'back', name: '후문', place: '뒤뜰', state: 'open', way: '정류장 왼편 골목 끝에서 왼쪽으로 꺾으면 카페 뒤뜰이 나와요.'},
+    {id: 'side', name: '옆문', place: '골목', state: 'unknown', way: '정류장 왼편 골목으로 들어오세요. 왼쪽 벽에 있는 문을 이용해 주세요.'}
+  ];
+  const options = {open: '열림', works: '공사로 막힘', closed: '닫힘', unknown: '미확인'};
+  const form = $('checks');
+  for (const door of doors) {
+    const row = document.createElement('div');
+    row.className = 'door';
+    row.innerHTML = `
+      <label class="name" for="${door.id}">${door.name}<small>${door.place}</small></label>
+      <select id="${door.id}"></select>
+      <label class="verified"><input type="checkbox" id="${door.id}Check" aria-label="${door.name} 직접 확인">직접 확인</label>`;
+    form.querySelector('.doors').append(row);
+    door.select = $(door.id);
+    door.check = $(door.id + 'Check');
+    for (const [key, label] of Object.entries(options)) {
+      door.select.add(new Option(label, key, key === door.state, key === door.state));
+    }
+    door.check.defaultChecked = door.state !== 'unknown';
+    door.select.addEventListener('input', () => {door.check.checked = false});
+  }
+
+  const expiry = () => new Date($('expires').value);
+  const isExpired = () => expiry().getTime() <= Date.now();
+  const when = () => expiry().toLocaleString('ko-KR', {month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit'});
+  let stale = false;
+  function render(create = false) {
+    const expired = isExpired();
+    stale = expired;
+    const staff = $('staff').value.trim();
+    const problem = !staff ? '확인한 직원 이름을 입력해 주세요.' :
+      !$('expires').value ? '안내 종료 날짜와 시간을 입력해 주세요.' :
+      expired ? '안내가 끝났어요. 시간을 바꾸고 출입구를 다시 확인해 주세요.' : '';
+    const verified = [];
+    for (const door of doors) {
+      const state = door.select.value;
+      door.check.disabled = state === 'unknown' || expired;
+      if (door.check.disabled) door.check.checked = false;
+      const checked = door.check.checked && staff;
+      if (checked) verified.push(door);
+      const tag = $(door.id + 'Tag');
+      tag.dataset.state = !checked ? 'unknown' : state === 'open' ? 'open' : 'closed';
+      tag.querySelector('text').textContent = door.name + ' · ' + (!checked ? '미확인' : state === 'works' ? '공사 중' : options[state]);
+      door.select.parentElement.dataset.state = state === 'works' ? 'closed' : state;
+    }
+    // Nearest first along the illustrated walk.
+    const route = [doors[2], doors[0], doors[1]].find(d => verified.includes(d) && d.select.value === 'open');
+    const show = create && !problem;
+    $('count').textContent = '3곳 중 ' + verified.length + '곳 확인';
+    $('feedback').classList.toggle('error', !!problem);
+    $('feedback').textContent = problem || (verified.length === 3 && route ? '세 곳 모두 확인했어요. 가장 가까운 열린 문을 안내해요.' : '확인한 곳만 손님에게 알려요.');
+    for (const d of doors) $(d.id + 'Path').classList.toggle('show', !problem && route === d);
+    $('start').style.display = !problem && route ? '' : 'none';
+    $('barrier').style.display = verified.some(d => d.id === 'front' && d.select.value === 'works') ? '' : 'none';
+    $('drawing').textContent = '가상 매장 안내도. ' + (problem || (route ? '정류장에서 ' + route.name + '까지의 길' : '확인된 길 없음'));
+    $('copy').hidden = $('notice').hidden = $('channels').hidden = !show;
+    $('channels').querySelectorAll('input').forEach(input => {input.checked = false});
+    $('copyState').textContent = '';
+    $('receipt').textContent = '';
+    $('notice').value = '';
+    $('hint').hidden = show;
+    $('eyebrow').textContent = show ? '카페 느티나무 · 손님 안내문' : '정류장에서 오는 길';
+    if (!show) {
+      $('headline').textContent = expired ? '안내 시간이 지났어요' : problem ? '입력 내용을 확인해 주세요' : route ? route.name + '까지 가는 길이에요' : '확인된 길이 없어요';
+      $('hint').textContent = problem || (route ? '안내문을 만들면 길 설명을 편집하고 복사할 수 있어요.' : '열린 문을 확인하거나 방문 전 문의를 부탁하는 글을 만들어 보세요.');
+      return;
+    }
+    const blocked = verified.filter(d => d.select.value !== 'open')
+      .map(d => d.name + (d.select.value === 'works' ? '은 공사 중이에요.' : '은 닫혀 있어요.'));
+    $('headline').textContent = route ? route.name + '으로 오세요' : '이용할 수 있는 출입구를 확인 중이에요';
+    $('notice').value = [...blocked, route ? route.way : '방문 전에 매장에 문의해 주세요.'].join(' ');
+    $('receipt').textContent = when() + '까지 · 본문을 고쳐 쓸 수 있어요.';
+  }
+
+  function reset() {
+    form.reset();
+    const end = new Date(Date.now() + 30 * 60000);
+    $('expires').value = new Date(end.getTime() - end.getTimezoneOffset() * 60000).toISOString().slice(0,16);
+    render();
+  }
+  $('reset').addEventListener('click', reset);
+  form.addEventListener('input', event => {
+    if (event.target === $('staff')) doors.forEach(d => {d.check.checked = false});
+    render();
+  });
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    render(true);
+    if (!$('staff').value.trim()) $('staff').focus();
+    else if (!$('expires').value || isExpired()) $('expires').focus();
+    else if (matchMedia('(max-width:835px)').matches) $('result').scrollIntoView({block: 'start'});
+  });
+  $('notice').addEventListener('input', () => {
+    $('copyState').textContent = '';
+    $('channels').querySelectorAll('input').forEach(input => {input.checked = false});
+  });
+  $('copy').addEventListener('click', async () => {
+    if (isExpired()) return render();
+    const body = $('notice').value.trim();
+    if (!body) {
+      $('copyState').textContent = '복사할 본문을 입력해 주세요.';
+      $('notice').focus();
+      return;
+    }
+    const text = ['[카페 느티나무] ' + $('headline').textContent, body, when() + '까지'].join('\n');
+    try {
+      await navigator.clipboard.writeText(text);
+      $('copyState').textContent = '복사했어요. 필요한 곳에 직접 붙여 넣어 주세요.';
+    } catch {
+      const manual = document.createElement('textarea');
+      manual.value = text;
+      manual.setAttribute('aria-label', '직접 복사할 안내문 전체');
+      $('copyState').replaceChildren('전체 글을 선택했어요. 직접 복사해 주세요.', manual);
+      manual.focus();
+      manual.select();
+    }
+  });
+  setInterval(() => {if (stale !== isExpired()) render()}, 1000);
+  reset();
+</script>
+</body>
+</html>

@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>깨지기 쉬운 물건 포장 상자 고르기</title>
+<style>
+  :root {
+    --ink:#30251c; --sub:#75665a; --line:#ded6ca; --paper:#fffefa;
+    --accent:#ac4310; --tint:#fff1dd; --plan:#fbf5e9; --ok:#17664d;
+    font:16px/1.5 "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    letter-spacing:-.03em; color:var(--ink); background:var(--paper);
+    font-variant-numeric:tabular-nums;
+  }
+  * { box-sizing:border-box }
+  [hidden] { display:none!important }
+  body,h1,h2,p,fieldset { margin:0 }
+  body { padding:0 4vw 32px; word-break:keep-all; overflow-wrap:anywhere }
+  main,header { max-width:1112px; margin:auto }
+  header,.row,.choice,.counter,.checks,.photo-label,.attachment { display:flex; align-items:center; gap:10px }
+  header,.row { justify-content:space-between }
+  header { padding:20px 0; border-bottom:2px solid var(--ink) }
+  h1 { display:flex; align-items:center; gap:14px; font-size:clamp(20px,2.2vw,28px); line-height:1.35; letter-spacing:-.065em }
+  h1 svg { width:42px; flex:none }
+  h2,legend { font-size:18px; font-weight:800; letter-spacing:-.045em; padding:0 }
+  button,input,.photo-label { color:inherit; font:inherit; letter-spacing:inherit; border:none; background:transparent; min-width:0; padding:0 }
+  button,label,input[type=checkbox] { cursor:pointer }
+  button:hover,.photo-label:hover { color:var(--accent) }
+  button:focus-visible,input:focus-visible,.photo-label:focus-within,a:focus-visible { outline:3px solid var(--accent); outline-offset:3px }
+  button, .photo-label { min-height:40px }
+  #reset { display:flex; align-items:center; gap:7px; color:var(--sub); font-size:14px; font-weight:700; flex:none }
+  #reset:hover { color:var(--accent) }
+  .studio { display:grid; grid-template-columns:minmax(304px,32%) 1fr; align-items:start; gap:clamp(20px,3.2vw,48px); margin:24px 0 }
+  .studio>*,fieldset { min-width:0 }
+  fieldset { padding:0; border:0 }
+  .sizes { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:12px }
+  small,.sizes label,.hint { font-size:14px; color:var(--sub) }
+  .sizes label { font-weight:600 }
+  input[type=number],.counter {
+    width:100%; text-align:center; border:1px solid var(--line); border-radius:8px;
+    background:white; color:var(--ink); height:47px; font:bold 20px/1.2 Arial,sans-serif;
+    appearance:textfield; margin-top:5px;
+  }
+  input::-webkit-inner-spin-button,input::-webkit-outer-spin-button { appearance:none }
+  input[type=number]:invalid,.counter:has(:invalid) { border-color:var(--accent); background:var(--tint) }
+  .cushion-row { padding:20px 0 22px; border-bottom:1px solid var(--line); margin-bottom:20px }
+  .cushion-row label { font-size:16px; font-weight:bold }
+  .counter { width:149px; gap:0; margin:0; flex:none }
+  .counter button { width:40px; font:23px Arial; flex:none }
+  .counter input[type=number] { height:36px; background:none; border:0; margin:0 }
+  .counter span { font-size:14px; font-weight:500; color:var(--sub); flex:none; white-space:nowrap }
+  #options { margin:13px 0 6px; display:grid; gap:9px }
+  .choice { width:100%; border:1px solid var(--line); border-radius:9px; padding:12px; min-height:63px; font-weight:bold; text-align:left }
+  .choice svg { width:34px; flex:none }
+  .choice span { margin-left:auto; color:var(--sub); font:15px Arial,sans-serif; white-space:nowrap }
+  .choice::after { content:""; aspect-ratio:1; width:17px; flex:none; border:1.5px solid var(--line); border-radius:50%; background:white }
+  .choice:hover { border-color:var(--accent) }
+  .choice[aria-pressed=true] { background:var(--tint); border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent); color:var(--accent) }
+  .choice[aria-pressed=true]::after { background:var(--accent); border-color:var(--accent); box-shadow:inset 0 0 0 4px var(--tint) }
+  .choice[aria-pressed=true] span { color:inherit; font-weight:bold }
+  #customSizes { margin-bottom:12px }
+  input[type=checkbox] { accent-color:var(--accent); width:19px; height:19px; margin:0; flex:none }
+  .check { display:flex; align-items:center; gap:8px; min-height:40px; font-size:15px }
+  .damage { color:var(--sub) }
+  .damage:has(:checked) { color:var(--accent); font-weight:bold }
+  #result {
+    background:radial-gradient(#bba07842 .8px,transparent .9px) center / 16px 16px, var(--plan);
+    padding:24px 28px; border-radius:16px; display:flex; flex-direction:column; --status:var(--accent);
+  }
+  #result.ready { --status:var(--ok) }
+  #headline { font-size:clamp(23px,2.2vw,30px); line-height:1.35; letter-spacing:-.06em }
+  #headline strong { color:var(--status); font:bold 1.3em/1 Arial,sans-serif; letter-spacing:-.04em }
+  #badge { color:var(--status); padding:4px 10px; border:1px solid currentColor; border-radius:6px; font-weight:bold; font-size:14px; flex:none }
+  #advice { margin-top:6px; font-size:16px; font-weight:600; color:var(--status) }
+  #drawing { width:100%; height:337px; display:block; overflow:visible }
+  #drawing text { font:bold 17px Arial,sans-serif; letter-spacing:0; fill:var(--ink); text-anchor:middle; paint-order:stroke; stroke-width:8px; stroke:var(--plan); stroke-linejoin:round }
+  #gaps { display:grid; grid-template-columns:repeat(3,1fr); padding:14px 0; border-radius:10px; background:var(--paper) }
+  #gaps>div { padding:0 18px; display:flex; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap; line-height:1.25 }
+  #gaps>div+div { border-left:1px solid var(--line) }
+  #gaps span { color:var(--sub); font-weight:600; font-size:14px }
+  #gaps b { font-size:21px; letter-spacing:-.04em }
+  #gaps .short { color:var(--accent) }
+  #empty { min-height:260px; display:grid; align-content:center; justify-items:center; gap:16px; color:var(--sub) }
+  .packing { border-top:1px solid var(--line); padding-top:20px; display:flex; align-items:start; justify-content:space-between; gap:12px }
+  #progress { font:600 16px Arial,sans-serif; color:var(--accent); margin-left:8px }
+  #steps { flex:1 }
+  .checks { gap:12px 24px; flex-wrap:wrap; margin-top:6px }
+  .check:has(input:disabled) { color:var(--sub); cursor:default }
+  .checks .check:has(:checked) { color:var(--ok); text-decoration:line-through }
+  .photo-label,.attachment a,#remove { border:1px solid var(--line); border-radius:8px; font-size:15px; font-weight:bold; padding:9px 16px; text-decoration:none; color:inherit }
+  .photo-label { position:relative; justify-content:center; min-height:48px; margin-top:3px }
+  .photo-label input { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer }
+  .proof { display:flex; flex-direction:column; gap:6px; align-items:end }
+  .proof small { font-size:13px; max-width:260px }
+  .attachment { flex-wrap:wrap }
+  .attachment img { object-fit:contain; width:62px; height:62px; border-radius:6px }
+  #warning,#photoMessage { color:var(--accent); font-size:14px }
+  .hint { margin-top:10px }
+  @media(max-width:1050px) {
+    #result { padding:21px 18px }
+    #drawing { height:315px }
+    #gaps>div { gap:5px; padding:0 8px; flex-direction:column }
+    .checks { gap:2px 16px }
+    .choice { gap:8px }
+  }
+  @media(max-width:840px) {
+    main,header { max-width:620px }
+    .studio { grid-template-columns:100%; margin:20px 0; gap:12px }
+    .packing { flex-direction:column; gap:16px }
+    .proof { align-items:start }
+    .checks { align-items:start; flex-direction:column }
+    #drawing { height:auto; margin:8px auto }
+    .choice { min-height:52px; padding:7px 13px }
+    #options { gap:6px; margin:10px 0 3px }
+    .sizes { margin-top:7px }
+    .cushion-row { padding:13px 0; margin-bottom:14px }
+    header { padding:18px 0 }
+    h1 { gap:8px }
+    h1 svg { width:34px }
+  }
+  @media(max-width:500px) {
+    #reset span { display:none }
+    #reset { min-width:34px; justify-content:center }
+    #result { padding:16px 12px }
+    #headline { font-size:21px }
+    #advice { font-size:14px }
+    #badge { font-size:12px; padding:3px 6px }
+    #gaps b { font-size:18px }
+    #gaps span { font-size:13px }
+    #drawing text { font-size:22px }
+    .counter { width:150px }
+    .counter button { width:36px }
+    .sizes { gap:6px }
+  }
+  @media(max-width:360px) {
+    h1 { font-size:18px }
+    h2 { font-size:16px }
+    .choice { gap:6px; font-size:14px; padding:7px 8px }
+    .choice span { font-size:13px; white-space:normal; text-align:right }
+    .choice svg { width:24px }
+    .cushion-row label { font-size:14px }
+    .counter { width:135px }
+    .counter input[type=number] { font-size:16px }
+    #result .row { flex-wrap:wrap; gap:6px }
+    #gaps>div { padding:0 3px }
+    #drawing text { font-size:25px }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="parcel" viewBox="0 0 42 40">
+    <g stroke="#82451e" stroke-width="1.4" stroke-linejoin="round">
+      <path d="M3 11 21 2 39 11 39 29 21 38 3 29Z" fill="#eaba78"/>
+      <path d="M3 11 21 2 39 11 21 20Z" fill="#ffe3af"/>
+      <path d="M21 20 39 11 39 29 21 38Z" fill="#cc8e49"/>
+      <path d="M9 8 15 5 33 14 33 22 27 25 27 17Z" fill="#e07431" stroke="none"/>
+      <path d="m7 24 7 3.5m-7-7 5 2.5" fill="none"/>
+    </g>
+  </symbol>
+</svg>
+<header>
+  <h1><svg viewBox="0 0 42 40" aria-hidden="true"><use href="#parcel"/></svg>깨지기 쉬운 물건 포장 상자 고르기</h1>
+  <button id="reset" aria-label="예시로 초기화" title="예시로 초기화"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" aria-hidden="true"><path d="M3 4v6h6M4 10a8 8 0 1 1 .9 6"/></svg><span>예시로 초기화</span></button>
+</header>
+<main>
+  <div class="studio">
+    <section id="controls" aria-label="포장 조건">
+      <div class="row"><h2>물건 크기</h2><small>유리잔 세트 예시 · cm</small></div>
+      <div class="sizes" id="itemSizes">
+        <label>가로<input id="itemW" type="number" aria-label="물건 가로 cm" value="20" min=".1" max="999" step=".1" required inputmode="decimal"></label>
+        <label>세로<input id="itemD" type="number" aria-label="물건 세로 cm" value="14" min=".1" max="999" step=".1" required inputmode="decimal"></label>
+        <label>높이<input id="itemH" type="number" aria-label="물건 높이 cm" value="12" min=".1" max="999" step=".1" required inputmode="decimal"></label>
+      </div>
+      <div class="row cushion-row">
+        <label for="cushion">한쪽 완충재 두께</label>
+        <div class="counter">
+          <button id="less" aria-label="완충재 두께 0.5cm 줄이기">−</button>
+          <input id="cushion" type="number" value="2" min=".1" max="999" step=".1" required inputmode="decimal">
+          <span>cm</span><button id="more" aria-label="완충재 두께 0.5cm 늘리기">+</button>
+        </div>
+      </div>
+      <div class="row"><h2>상자 안쪽 크기</h2><small>가로 × 세로 × 높이 · cm</small></div>
+      <div id="options" role="group" aria-label="상자 선택">
+        <button class="choice" id="small" aria-pressed="true"><svg viewBox="-5 -5 52 50" aria-hidden="true"><use href="#parcel" width="42" height="40"/></svg>작은 상자<span>22 × 18 × 16</span></button>
+        <button class="choice" id="large" aria-pressed="false"><svg viewBox="0 0 42 40" aria-hidden="true"><use href="#parcel"/></svg>큰 상자<span>26 × 20 × 18</span></button>
+        <button class="choice" id="custom" aria-pressed="false" aria-controls="customSizes"><svg viewBox="0 0 42 40" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 18-9 18 9v18l-18 9-18-9Z" stroke-dasharray="4 3"/><path d="M13 20h16m-8-8v16"/></svg>직접 입력<span>30 × 24 × 22</span></button>
+      </div>
+      <div class="sizes" id="customSizes" hidden>
+        <label>가로<input id="boxW" type="number" aria-label="상자 가로 cm" value="30" min=".1" max="999" step=".1" required inputmode="decimal"></label>
+        <label>세로<input id="boxD" type="number" aria-label="상자 세로 cm" value="24" min=".1" max="999" step=".1" required inputmode="decimal"></label>
+        <label>높이<input id="boxH" type="number" aria-label="상자 높이 cm" value="22" min=".1" max="999" step=".1" required inputmode="decimal"></label>
+      </div>
+      <label class="check damage"><input type="checkbox" id="damaged">이 상자에 찢어지거나 젖은 곳이 있어요</label>
+    </section>
+    <section id="result" aria-label="선택한 상자에 남는 공간">
+      <div aria-live="polite" aria-atomic="true">
+        <div class="row"><h2 id="headline"></h2><span id="badge"></span></div>
+        <p id="advice"></p>
+      </div>
+      <svg id="drawing" viewBox="0 0 640 336" role="img" aria-label="상자 안쪽 치수와 가운데 놓은 유리잔 예시">
+        <defs>
+          <linearGradient id="front" x2="0" y2="1"><stop stop-color="#f5c98a"/><stop offset="1" stop-color="#dba45c"/></linearGradient>
+          <linearGradient id="side" x2=".8" y2="1"><stop stop-color="#d1944b"/><stop offset="1" stop-color="#b97839"/></linearGradient>
+          <linearGradient id="inside" x2=".1" y2="1"><stop stop-color="#b57335"/><stop offset="1" stop-color="#754321"/></linearGradient>
+          <linearGradient id="flap" x2=".25" y2="1"><stop stop-color="#ffe3ab"/><stop offset="1" stop-color="#e1a65d"/></linearGradient>
+          <linearGradient id="glass" x2="1" y2="0">
+            <stop stop-color="#408580"/><stop offset=".07" stop-color="#9bdae2"/><stop offset=".17" stop-color="#dbfaf9"/>
+            <stop offset=".35" stop-color="#85bdc3"/><stop offset=".61" stop-color="#51989f"/><stop offset=".85" stop-color="#3b747e"/><stop offset=".94" stop-color="#95d1d4"/><stop offset="1" stop-color="#4e8888"/>
+          </linearGradient>
+          <pattern id="flutes" patternUnits="userSpaceOnUse" width="5" height="8"><path d="M2 0v8" stroke="#57320b" stroke-opacity=".1"/></pattern>
+          <pattern id="wrap" patternUnits="userSpaceOnUse" width="28" height="17"><path d="M2 10q-3-8 7-7t3 7q-8 7-10 0M16 13q-4-8 5-7t4 8q-8 5-9-1" stroke="#cfaa74" fill="#fff8dd" stroke-width="1.2"/></pattern>
+          <filter id="shadow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8"/></filter>
+        </defs>
+        <g id="scene"></g>
+      </svg>
+      <div id="empty" hidden><svg width="80" height="76" viewBox="0 0 42 40" aria-hidden="true"><use href="#parcel"/></svg>입력을 마치면 그림이 보여요.</div>
+      <div id="gaps"></div>
+    </section>
+  </div>
+  <section class="packing" aria-label="포장 확인">
+    <div id="steps">
+      <h2>포장 순서<span id="progress">0 / 3</span></h2>
+      <div class="checks">
+        <label class="check"><input type="checkbox">바닥에 완충재 깔기</label>
+        <label class="check"><input type="checkbox">가운데 놓고 빈틈 채우기</label>
+        <label class="check"><input type="checkbox">윗면도 덮고 흔들림 확인하기</label>
+      </div>
+      <p id="warning" role="status"></p>
+    </div>
+    <div class="proof">
+      <label class="photo-label"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 6h3l2-3h6l2 3h3q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V8q0-2 2-2Z"/><circle cx="12" cy="13" r="4"/></svg>포장 사진 남기기<input id="photo" type="file" accept="image/jpeg,image/png,image/webp" aria-label="포장 사진 남기기"></label>
+      <small>선택 사항 · 이 화면에서만 미리 봐요.</small>
+      <div id="proof" class="attachment" hidden>
+        <img id="preview" alt="선택한 포장 사진"><a id="save" download>사진 저장</a><button id="remove">지우기</button>
+      </div>
+      <p id="photoMessage" role="status"></p>
+    </div>
+  </section>
+  <p class="hint">물건을 돌리지 않고 상자 가운데에 놓았을 때 각 면에 남는 공간이에요. 그림은 예시이며 파손 여부를 예측하지 않아요.</p>
+</main>
+<script>
+  const $ = id => document.getElementById(id);
+  const inputs = id => [...$(id).querySelectorAll('input')];
+  const item = inputs('itemSizes'), carton = inputs('customSizes'), steps = inputs('steps');
+  const presets = { small:[22,18,16], large:[26,20,18] };
+  const damaged = new Set();
+  const number = value => Number(value.toFixed(2));
+  const dimensions = fields => fields.map(el => el.valueAsNumber);
+  let selected = 'small';
+
+  // Project the measured box, centred item and the cutaway faces onto the same axes.
+  function illustrate([w,d,h], [iw,id,ih], fits) {
+    const flap = Math.min(w,d,h) * .34;
+    const scale = Math.min(460/(w+d+2*flap), 254/(.35*(w+d)+.68*h+.8*flap));
+    const point = (x,y,z) => [320+scale*(x-y-(w-d)/2), 275-scale*(.35*(w+d-x-y)+.68*z)];
+    const back=point(0,0,h), left=point(0,d,h), right=point(w,0,h), near=point(w,d,h);
+    const l=point(0,d,0), r=point(w,0,0), n=point(w,d,0), b=point(0,0,0);
+    const face = (points, fill, attrs='') => `<polygon points="${points.join(' ')}" fill="${fill}" ${attrs}/>`;
+    const edge = (a,z) => `<path d="M${a}L${z}" stroke="#8c572a" stroke-width="2.6"/><path d="M${a}L${z}" stroke="#ffe2ad" stroke-width="2.4" stroke-dasharray="1 3"/>`;
+    const width = Math.min(iw,w), depth = Math.min(id,d), height = Math.min(ih,h);
+    const gapX=(w-width)/2, gapY=(d-depth)/2, gapZ=(h-height)/2;
+    const outline = z => [point(gapX,gapY,z),point(w-gapX,gapY,z),point(w-gapX,d-gapY,z),point(gapX,d-gapY,z)];
+    const cut = h*.43;
+    let html = face([l,b,r,n], '#5a331e45','filter="url(#shadow)" transform="translate(3 8)"');
+    html += '<g stroke="#865026" stroke-width="1.4" stroke-linejoin="round">';
+    html += face([l,b,r,n], '#d9af71') + face([l,b,back,left], 'url(#side)') + face([b,r,right,back],'url(#inside)');
+    const a=point(-flap,0,h+flap*.55), c=point(-flap,d,h+flap*.55);
+    const e=point(w,-flap,h+flap*.55), f=point(0,-flap,h+flap*.55);
+    html += face([back,left,c,a],'url(#flap)') + face([back,right,e,f],'url(#flap)') + edge(a,c) + edge(f,e);
+    html += face([point(0,0,gapZ),point(w,0,gapZ),point(w,d,gapZ),point(0,d,gapZ)],'url(#wrap)');
+    html += face(outline(gapZ),'#ecce9650','stroke="#956938" stroke-dasharray="5 4"');
+    const radius = Math.min(width*.227,depth*.42);
+    const glassH = height*.68*scale;
+    for (const x of [w/2-width*.25,w/2+width*.25]) {
+      const [cx,cy] = point(x,d/2,h-gapZ);
+      const rx = radius*scale*Math.SQRT2, ry = Math.min(rx*.35,glassH*.28);
+      html += `<g transform="translate(${cx} ${cy}) scale(${rx/60} ${glassH/80})" stroke="#2e6572" stroke-width="1.5">
+        <ellipse cy="80" rx="51" ry="16" fill="#72552f55" stroke="none"/>
+        <path d="M-60 0L-49 80A49 16 0 0 0 49 80L60 0Z" fill="url(#glass)"/>
+        <path d="M-50 69A50 15 0 0 0 50 69" fill="none" stroke="#cdf9f7" stroke-width="3"/>
+        <path d="m-47 8 7 51m10-47 4 33m65-35-5 49" stroke="#fff" stroke-opacity=".8" stroke-width="4" stroke-linecap="round"/>
+      </g><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="url(#glass)" stroke="#336970"/>
+      <ellipse cx="${cx}" cy="${cy}" rx="${rx*.94}" ry="${ry*.87}" fill="#1a59635c" stroke="#e5ffff" stroke-width="2.5"/>`;
+    }
+    const band=point(w,d,cut), bandL=point(0,d,cut), bandR=point(w,0,cut);
+    html += face([left,near,right,bandR,band,bandL],'#fff8de13','stroke="#915421" stroke-dasharray="5 5" opacity=".67"');
+    html += face([l,n,band,bandL],'url(#front)') + face([n,r,bandR,band],'url(#side)');
+    html += face([l,n,band,bandL],'url(#flutes)','stroke="none"') + edge(bandL,band) + edge(band,bandR);
+    const stamp = Math.min(w*scale/145,cut*scale*.68/43,1.2);
+    html += `<g transform="translate(${point(w*.12,d,cut*.5)}) skewY(19.29) scale(${stamp})" stroke="#704224" stroke-width="2.8" fill="none">
+      <path d="M0 10V-11m-6 6 6-7 6 7M17 10V-11m-6 6 6-7 6 7M-7 13h31"/>
+      <path d="M37-12h17q0 14-8.5 14T37-12M45.5 2v11m-7 0h14"/>
+    </g><g transform="translate(${point(w,d*.68,cut*.5)}) skewY(-19.29) scale(${Math.min(stamp,d*scale/105)})" stroke="none">
+      <rect x="-27" y="-14" width="54" height="28" fill="#fff3d5" rx="1"/>
+      <path d="M-22-9V9h3V-9h-3m5 0V9h1V-9h-1m4 0V9h4V-9h-4m7 0V9h2V-9h-2m5 0V9h1V-9h-1m4 0V9h3V-9h-3m7 0V9h2V-9h-2m5 0V9h4V-9h-4m7 0V9h1V-9h-1" fill="#654326"/>
+    </g></g>`;
+    if (!fits) html += face(outline(h-gapZ),'#ff561119','stroke="#bc340c" stroke-width="3" stroke-dasharray="7 4"');
+    function measure(start,end,dx,dy,value) {
+      const mx=(start[0]+end[0])/2+dx, my=(start[1]+end[1])/2+dy;
+      const tx=dx ? Math.min(585,mx+33) : mx;
+      return `<g transform="translate(${dx} ${dy})" stroke="#886947" stroke-width="1.6" fill="#886947">
+        <path d="M${start}L${end}"/><circle cx="${start[0]}" cy="${start[1]}" r="2"/><circle cx="${end[0]}" cy="${end[1]}" r="2"/>
+      </g><text x="${tx}" y="${my+6}">${value}cm</text>`;
+    }
+    html += measure(l,n,0,33,w) + measure(n,r,0,33,d) + measure(right,r,25,0,h);
+    $('scene').innerHTML = html;
+    $('drawing').setAttribute('aria-label', '상자 안쪽 ' + [w,d,h].join(' × ') + 'cm. ' + (fits ? '가운데 놓은 유리잔 세트 예시' : '물건이 커서 맞지 않는 예시'));
+  }
+
+  function updateSteps() {
+    const done = steps.filter(el => el.checked).length;
+    $('progress').textContent = done===3 ? '포장 확인 완료' : done+' / 3';
+  }
+  function update() {
+    const custom = selected==='custom';
+    $('customSizes').hidden = !custom;
+    $('damaged').checked = damaged.has(selected);
+    for (const button of $('options').children) button.setAttribute('aria-pressed',button.id===selected);
+    $('custom').querySelector('span').textContent = carton.map(el=>el.validity.valid ? el.valueAsNumber : '–').join(' × ');
+    const valid = [...item,$('cushion'),...(custom ? carton : [])].every(el=>el.validity.valid);
+    const object = dimensions(item), box = custom ? dimensions(carton) : presets[selected];
+    const pad = $('cushion').valueAsNumber;
+    const gaps = box.map((size,i) => number((size-object[i])/2));
+    const min = Math.min(...gaps);
+    const ready = valid && min>=pad && !damaged.has(selected);
+    $('result').classList.toggle('ready',ready);
+    $('drawing').style.display = valid ? '' : 'none';
+    $('gaps').hidden = !valid;
+    $('empty').hidden = valid;
+    for (const step of steps) {
+      step.disabled = !ready;
+      step.checked = false;
+    }
+    updateSteps();
+    $('warning').textContent = ready ? '' : '물건과 완충재가 들어가는 온전한 상자를 먼저 골라 주세요.';
+    if (!valid) {
+      $('headline').textContent = '크기를 확인해 주세요';
+      $('badge').textContent = '입력 확인';
+      $('advice').textContent = '각 칸에 0.1~999cm 사이의 수를 소수 첫째 자리까지 넣어 주세요.';
+      return;
+    }
+    $('headline').innerHTML = min<0 ? '물건이 들어가지 않아요' : '가장 좁은 틈 <strong>'+min+'cm</strong>';
+    $('badge').textContent = damaged.has(selected) ? '상자 손상' : min<0 ? '크기 초과' : ready ? '공간 충분' : '완충 공간 부족';
+    const required = object.map(side => number(side+2*pad)).join(' × ');
+    $('advice').textContent = damaged.has(selected) ? '손상된 상자는 빼고 다른 상자를 골라 주세요.'
+      : ready ? '각 면에 '+pad+'cm 두께의 완충재를 넣을 수 있어요.'
+      : (min<0 ? '완충재까지 넣으려면 ' : '한쪽에 '+number(pad-min)+'cm가 더 필요해요. ')+'안쪽 '+required+'cm 이상을 골라 주세요.';
+    $('gaps').innerHTML = gaps.map((gap,i) => {
+      const label = gap<0 ? ['가로','세로','높이'][i] : ['좌우','앞뒤','위아래'][i]+' 각각';
+      return '<div><span>'+label+'</span><b class="'+(gap<pad?'short':'')+'">'+(gap<0 ? -gap*2+'cm 초과' : gap+'cm')+'</b></div>';
+    }).join('');
+    illustrate(box,object,min>=0);
+  }
+  for (const button of $('options').children) button.onclick = () => {
+    if (selected===button.id) return;
+    selected=button.id;
+    update();
+  };
+  $('controls').oninput = event => {
+    if (event.target === $('damaged')) {
+      if (event.target.checked) damaged.add(selected);
+      else damaged.delete(selected);
+    }
+    update();
+  };
+  for (const id of ['less','more']) $(id).onclick = () => {
+    const value = $('cushion').valueAsNumber || 0;
+    $('cushion').value = number(Math.max(.1,Math.min(999,value+(id==='more' ? .5 : -.5))));
+    update();
+  };
+  $('steps').onchange = updateSteps;
+  function clearPhoto() {
+    if ($('preview').hasAttribute('src')) URL.revokeObjectURL($('preview').src);
+    $('preview').removeAttribute('src');
+    $('save').removeAttribute('href');
+    $('proof').hidden = true;
+    $('photo').value = '';
+    $('photoMessage').textContent = '';
+  }
+  $('photo').onchange = () => {
+    const file = $('photo').files[0];
+    if (!file) return;
+    clearPhoto();
+    if (!['image/jpeg','image/png','image/webp'].includes(file.type)) {
+      $('photoMessage').textContent = 'JPG, PNG, WebP 사진을 선택해 주세요.';
+      return;
+    }
+    $('photoMessage').textContent = '사진을 여는 중이에요.';
+    $('preview').onerror = () => {
+      if (!$('preview').hasAttribute('src')) return;
+      clearPhoto();
+      $('photoMessage').textContent = '사진을 읽지 못했어요. 다른 사진을 골라 주세요.';
+    };
+    $('preview').onload = () => {
+      $('save').href = $('preview').src;
+      $('save').download = '포장-'+file.name;
+      $('proof').hidden = false;
+      $('photoMessage').textContent = '';
+    };
+    $('preview').src = URL.createObjectURL(file);
+  };
+  $('remove').onclick = clearPhoto;
+  $('reset').onclick = () => {
+    for (const el of [...item,...carton,$('cushion')]) el.value = el.defaultValue;
+    selected='small';
+    damaged.clear();
+    clearPhoto();
+    update();
+  };
+  update();
+</script>
+</body>
+</html>

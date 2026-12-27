@@ -9,6 +9,55 @@ type Comparison = {
 
 export function ideaComparison(id: string, input?: number): Comparison | undefined {
   switch (id) {
+    case '2026-09-03-p005': {
+      const control = { label: '적은 내용', min: 0, max: 3, initial: 3, unit: '가지' };
+      const filled = input ?? control.initial;
+      return {
+        control, rows: [['확인할 내용', 3], ['글에 담은 내용', filled]], unit: '가지',
+        headline: filled === 3 ? '판매 글에 3가지를 모두 담았어요' : '아직 ' + (3 - filled) + '가지를 안 적었어요',
+        note: '중고 카메라의 모서리 흠집, 액정 수리, 빠진 카메라 끈을 하나씩 세요. 비워 둔 칸은 판매 글에서 빼요.',
+      };
+    }
+    case '2026-08-12-p006': {
+      const control = { label: '완충재 두께', min: 1, max: 5, initial: 2, unit: 'cm' };
+      const thickness = input ?? control.initial;
+      const gap = Math.min(26 - 20, 20 - 14, 18 - 12) / 2;
+      const spare = gap - thickness;
+      return {
+        control, rows: [['원하는 두께', thickness], ['가장 좁은 틈', gap]], unit: 'cm',
+        headline: spare === 0 ? '완충재가 딱 맞아요' : '한쪽에 ' + Math.abs(spare) + 'cm ' + (spare > 0 ? '남아요' : '부족해요'),
+        note: '안쪽이 26×20×18cm인 상자 가운데에 20×14×12cm 물건을 둬요. 가로, 세로, 높이 차이를 각각 반으로 나눠 한쪽 틈을 구해요. 파손 여부는 예측하지 않아요.',
+      };
+    }
+    case '2026-07-15-p008': {
+      const control = { label: '한 달 예산', min: 30, max: 70, initial: 50, unit: '만 원' };
+      const budget = input ?? control.initial;
+      const cost = 24 + 8 + 30 / 2;
+      const left = budget - cost;
+      return {
+        control, rows: [['한 달 예산', budget], ['나눠 낸 뒤', cost]], unit: '만 원',
+        headline: left === 0 ? '예산에 딱 맞아요' : '예산 ' + Math.abs(left) + '만 원 ' + (left > 0 ? '남아요' : '부족해요'),
+        note: '결혼식 세 곳의 축의금 24만 원과 교통비 8만 원에 방값 30만 원을 더하면 62만 원이에요. 둘이 방값만 반씩 내면 47만 원이 들고 휴가는 이틀을 써요.',
+      };
+    }
+    case '2026-08-24-p005': {
+      const control = { label: '직원이 확인한 곳', min: 0, max: 3, initial: 2, unit: '곳' };
+      const checked = input ?? control.initial;
+      return {
+        control, rows: [['전체 출입구', 3], ['확인한 곳', checked]], unit: '곳',
+        headline: checked < 2 ? '아직 열린 문을 확인하지 못했어요' : '정문은 공사 중이에요. 후문으로 오세요',
+        note: '가상 가게에서 정문, 후문, 옆문 순서로 확인해요. ' + (checked === 3 ? '옆문도 닫힌 걸 확인한 예시예요.' : '확인하지 않은 문은 손님 안내문에서 빼요.'),
+      };
+    }
+    case '2026-08-11-p008': {
+      const control = { label: '20초 안에 찾은 판', min: 0, max: 3, initial: 2, unit: '판' };
+      const wins = input ?? control.initial;
+      return {
+        control, rows: [['끝낸 게임', 3], ['성공', wins]], unit: '판',
+        headline: wins ? '3판 중 ' + wins + '판에서 머그컵을 찾았어요' : '3판 모두 시간이 다 됐어요',
+        note: '사무실 그림에서 20초 안에 머그컵을 누르면 한 판 성공이에요. 처음 보이는 기록은 앞선 두 판에서 한 번, 마지막 판에서 한 번 찾은 예시예요.',
+      };
+    }
     case '2026-06-30-p001': {
       const control = { label: '우유 수량', min: 1, max: 10, initial: 2, unit: '팩' };
       const quantity = input ?? control.initial;

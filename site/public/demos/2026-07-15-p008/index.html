@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>결혼식 몰린 달 하객 예산 맞추기</title>
+<style>
+:root {
+  --ink:#3f1931; --muted:#775d69; --accent:#a12f5a; --accent-dark:#802145;
+  --blush:#fbe7ed; --paper:#fffdfa; --line:#eadcd9; --white:#fff;
+  --gift:#b94470; --fare:#e99e73; --room:#98aaa0; --outfit:#aa95bd;
+  --good:#216853; --warn:#ae3448; --shadow:0 5px 16px #73334d08;
+  color:var(--ink); background:#faf3ef; font:15px/1.5 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  letter-spacing:-.035em; font-variant-numeric:tabular-nums; word-break:keep-all;
+}
+* {box-sizing:border-box}
+body,h1,h2,p,ul {margin:0}
+button,input,textarea,select {font:inherit; letter-spacing:inherit; color:inherit; min-width:0}
+button,select {cursor:pointer}
+button {background:none; border:0; padding:0}
+button:hover {color:var(--accent)}
+button:disabled {cursor:default; opacity:.65}
+:focus-visible {outline:3px solid var(--accent); outline-offset:3px}
+button svg {width:19px; height:19px; vertical-align:middle; flex:none}
+input,textarea,select {border:1px solid var(--line); background:var(--white); border-radius:8px; padding:8px 10px; width:100%}
+input:invalid {border-color:var(--warn)}
+input[type=number] {appearance:textfield}
+input::-webkit-inner-spin-button {appearance:none}
+main {max-width:1136px; margin:auto; padding:26px 26px 30px}
+header,.row,.line,.invite,.option,.control {display:flex; align-items:center}
+header,.row,.line,.option {justify-content:space-between; gap:10px}
+header {margin-bottom:22px}
+h1 {display:flex; align-items:center; gap:14px; font-size:clamp(21px,2.5vw,31px); letter-spacing:-.065em; line-height:1.3}
+h1 svg {width:58px; height:56px; flex:none; transform:rotate(-9deg)}
+#reset,.secondary {display:inline-flex; align-items:center; gap:6px; font-weight:700; font-size:14px; padding:8px 0; flex:none}
+#reset {color:var(--muted)}
+.pages {display:grid; grid-template-columns:1.3fr 1fr; gap:22px; align-items:start}
+.calendar,.receipt,dialog {background:var(--paper); border:1px solid var(--line); border-radius:20px; box-shadow:var(--shadow); min-width:0}
+.calendar {padding:0 26px 16px}
+.heading {min-height:102px; position:relative}
+.heading h2 {font-family:Georgia,"Batang",serif; font-size:30px; line-height:1.25; letter-spacing:-.045em; margin-bottom:6px}
+.heading p,.note {font-size:14px; color:var(--muted)}
+.swans {width:36%; height:96px; flex:none}
+#days {display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); text-align:center; gap:3px}
+#days b {font-size:13px; font-weight:600; color:var(--muted); padding-bottom:6px}
+.day {border-top:1px solid var(--line); display:flex; align-items:center; justify-content:center; min-height:55px; gap:3px; position:relative; font:16px Georgia,serif; flex-wrap:wrap; padding:0 2px}
+#days :is(b,.day):nth-child(7n+1) {color:var(--accent)}
+#days :is(b,.day):nth-child(7n) {color:var(--good)}
+.filled {background:var(--wash); border-color:transparent; border-radius:10px; padding:3px}
+.day.over {outline:2px dashed var(--accent); outline-offset:-2px}
+.stamp {display:grid; justify-items:center; align-content:center; flex:1; height:48px; line-height:1.1; font-family:"Malgun Gothic",sans-serif; font-size:12px; font-weight:bold; color:var(--ink)}
+.stamp svg {width:33px; height:32px}
+.stamp[aria-pressed=false] {opacity:.55; text-decoration:line-through}
+.stamp:hover svg {transform:rotate(-8deg)}
+.day.multiple {background:var(--blush); font-size:13px}
+.multiple .stamp {height:44px; flex:0 1 auto}
+.multiple .stamp svg {width:22px}
+.multiple .stamp span {display:none}
+.invite:nth-child(1),[data-art="0"] {--wash:#fce6ec}
+.invite:nth-child(2),[data-art="1"] {--wash:#e7efe4}
+.invite:nth-child(3),[data-art="2"] {--wash:#f8ecd5}
+.invites {margin-top:18px; list-style:none; padding:0; border-top:1px dashed #d9bdc7}
+.invite {gap:12px; padding:8px 0; min-height:65px}
+.invite+.invite {border-top:1px solid var(--line)}
+.attendance {display:flex; align-items:center; gap:7px; color:var(--muted); font-size:14px; font-weight:bold; min-height:42px}
+.attendance svg {border:1px solid var(--line); border-radius:5px; padding:2px; width:21px; height:21px; color:transparent}
+.attendance[aria-pressed=true] {color:var(--accent)}
+.attendance[aria-pressed=true] svg {background:var(--accent); color:var(--white); border-color:var(--accent)}
+.art {width:44px; height:44px; border-radius:50%; background:var(--wash); padding:5px; flex:none}
+.edit {display:flex; gap:8px; align-items:center; flex:1; min-width:0; text-align:left; font-size:16px; font-weight:bold; min-height:42px}
+.identity {flex:1; min-width:0}
+.identity span {display:block; overflow:hidden; white-space:nowrap; text-overflow:ellipsis}
+.edit small {display:block; font-size:13px; font-weight:400; color:var(--muted)}
+.edit svg {width:15px; color:var(--muted)}
+.reply {display:inline-flex; gap:6px; align-items:center; font-size:14px; padding:10px 0 10px 12px; color:var(--accent); font-weight:700}
+.receipt {padding:26px 30px 22px; position:relative}
+.limits {display:grid; grid-template-columns:1fr 1fr; gap:20px}
+label {font-size:14px; font-weight:700}
+.control {border:1px solid #d9c5c8; border-radius:10px; background:var(--white); margin-top:6px; padding:0 14px; gap:8px; white-space:nowrap}
+.control input {background:none; border:0; font-size:24px; font-weight:bold; padding:6px 0; text-align:right}
+.control:focus-within {outline:2px solid var(--accent)}
+.control:has(input:invalid) {outline:2px solid var(--warn)}
+.control input:focus {outline:none}
+.control svg {width:20px; height:20px; color:var(--accent); flex:none}
+#result {margin:24px -30px 0; padding:24px 30px 0; position:relative; border-top:1px dashed #d6b4c0}
+#result::before,#result::after {content:""; position:absolute; top:-9px; width:9px; height:18px; background:#faf3ef; border:1px solid var(--line)}
+#result::before {left:-1px; border-left:none; border-radius:0 10px 10px 0}
+#result::after {right:-1px; border-right:none; border-radius:10px 0 0 10px}
+.total {display:flex; align-items:baseline; gap:10px; margin:2px 0 4px; flex-wrap:wrap}
+#amount {font-size:44px; font-weight:800; letter-spacing:-.06em; line-height:1.28}
+#balance {color:var(--warn); font-size:19px; font-weight:700}
+#balance.good {color:var(--good)}
+.meter {display:flex; background:#f0e7e2; height:14px; margin:20px 0 22px; border-radius:6px; gap:0; overflow:hidden}
+.meter span {background:var(--color); border-right:2px solid var(--paper)}
+.ledger .line {font-size:16px; margin-bottom:12px}
+.ledger .line span {display:flex; align-items:center; gap:10px}
+.ledger .line span::before {content:""; width:10px; height:10px; background:var(--color); border-radius:3px}
+.ledger strong {font-size:17px}
+.ledger del {color:var(--muted); font-size:14px; margin-right:8px; font-weight:400}
+.time {border-top:1px solid var(--line); padding-top:16px; margin-top:18px}
+.time svg {width:20px; height:20px; margin-right:6px; vertical-align:middle; color:var(--accent)}
+.time span {display:flex; align-items:center}
+.warning {font-weight:bold; color:var(--warn); margin-top:10px; font-size:14px}
+.primary {display:flex; width:100%; padding:14px 10px; align-items:center; justify-content:center; gap:8px; border-radius:11px; background:var(--accent); color:var(--white); font-weight:700; font-size:17px}
+.primary:hover:not(:disabled) {background:var(--accent-dark); color:var(--white)}
+#share {margin:22px 0 8px}
+#share svg {width:24px; height:24px}
+#share[aria-pressed=true] {background:var(--blush); color:var(--accent)}
+#share[aria-pressed=true]:hover {background:var(--accent-dark); color:var(--white)}
+#savings {text-align:center; font-size:14px}
+dialog {color:var(--ink); width:min(94%,460px); padding:24px; margin:auto}
+dialog::backdrop {background:#33172769}
+dialog h2 {font-size:21px; overflow-wrap:anywhere; min-width:0}
+.close {border-radius:50%; background:var(--blush); width:34px; height:34px; flex:none}
+.close svg {vertical-align:middle}
+.fields {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin:20px 0}
+.fields input,.fields select {margin-top:5px; font-weight:400; font-size:16px}
+textarea {resize:vertical; margin:16px 0 6px; line-height:1.7}
+dialog .primary {margin-top:14px}
+dialog p {overflow-wrap:anywhere}
+@media(max-width:980px) {
+  main {padding:18px}
+  .pages {gap:14px; grid-template-columns:1.2fr 1fr}
+  .calendar {padding:0 16px 12px}
+  .receipt {padding:20px}
+  #result {margin:20px -20px 0; padding:22px 20px 0}
+  .invite,.limits {gap:10px}
+  .art {width:37px; height:37px}
+  .control {padding:0 10px; gap:4px}
+  .reply {padding-left:6px}
+  .reply svg {display:none}
+  .heading h2 {font-size:26px}
+  #amount {font-size:38px}
+  #balance {font-size:17px}
+  .day {padding:2px}
+  .day.filled {gap:1px; font-size:14px}
+  .stamp svg {width:26px; height:26px}
+  .stamp span {max-width:27px; overflow:hidden; white-space:nowrap}
+}
+@media(max-width:780px) {
+  main {max-width:620px; padding:16px 12px}
+  .pages {grid-template-columns:minmax(0,1fr)}
+  header {margin-bottom:14px}
+  h1 {gap:8px; font-size:clamp(18px,4.6vw,25px)}
+  h1 svg {width:40px; height:40px}
+  .limits {gap:14px}
+  .heading {min-height:84px}
+  .swans {height:80px; width:32%}
+  .day {min-height:48px}
+  .art {width:38px; height:38px}
+  .reply svg {display:block}
+  .edit {font-size:15px}
+  .invite {min-height:58px}
+}
+@media(max-width:480px) {
+  .calendar {padding:0 12px 8px}
+  .heading {gap:3px}
+  .heading p {font-size:12px}
+  .heading h2 {font-size:23px}
+  #days {gap:2px}
+  .stamp {height:28px}
+  .stamp span,.art,.reply svg {display:none}
+  .stamp svg {width:27px; height:26px}
+  .day:has(.stamp) {flex-direction:column; gap:0; font-size:13px}
+  .day.multiple {flex-direction:row; gap:1px}
+  .multiple .stamp {height:24px}
+  .multiple .stamp svg {width:17px}
+  .multiple>span {width:100%}
+  .invite {gap:8px}
+  .edit {gap:6px; font-size:14px}
+  .edit small,.attendance,.reply {font-size:13px}
+  .reply {padding:10px 0}
+  .attendance {gap:4px}
+  .limits {gap:10px}
+  .control svg {display:none}
+  dialog {padding:16px}
+}
+@media(max-width:360px) {
+  main {padding:12px 7px}
+  h1 svg {display:none}
+  .calendar {padding:0 8px 8px}
+  .heading {min-height:74px}
+  .heading p {max-width:165px}
+  .heading h2 {font-size:21px}
+  .swans {height:62px}
+  .receipt {padding:14px}
+  #result {margin:18px -14px 0; padding:18px 14px 0}
+  .control {padding:0 6px}
+  .control input {font-size:20px}
+  .invite,.edit {gap:4px}
+  .attendance,.edit small,.reply {font-size:12px}
+  .attendance svg {width:17px; height:17px}
+  .edit svg {width:12px}
+  .edit {font-size:13px}
+  .time {font-size:13px}
+  .primary {font-size:15px}
+  .fields {gap:10px}
+  .fields label {display:flex; flex-direction:column; justify-content:end; font-size:12px}
+  .fields select {padding-inline:4px; font-size:14px}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <symbol id="heart" viewBox="0 0 24 22">
+      <path fill="currentColor" d="M12 21C8 17 0 12 0 6 0-1 8-2 12 4 16-2 24-1 24 6 24 12 16 17 12 21"/>
+    </symbol>
+    <symbol id="art0" viewBox="0 0 64 64">
+      <g stroke="#9b355c" stroke-width="1.8" stroke-linejoin="round">
+        <path fill="#e37694" d="M4 25 29 5Q32 2 35 5L60 25 32 51Z"/>
+        <rect x="11" y="13" width="42" height="38" rx="3" fill="#fff9f0"/>
+        <path fill="#f9b8ca" d="M4 25 32 43 60 25V55Q60 59 56 59H8Q4 59 4 55Z"/>
+        <path fill="#ffdae3" d="M5 58 29 39Q32 37 35 39L59 58Z"/>
+      </g>
+      <use href="#heart" x="23" y="19" width="18" height="17" color="#cc4266"/>
+    </symbol>
+    <symbol id="art1" viewBox="0 0 64 64">
+      <path fill="#50816d" d="M29 44Q3 39 3 18Q25 17 29 44M34 43Q31 21 59 10Q61 33 34 43M33 44Q49 26 63 31Q53 46 33 44"/>
+      <path fill="#fffdf7" stroke="#527461" stroke-width="2" d="m8 30 24 9 24-9-19 29H27Z"/>
+      <g fill="#fffaf0" stroke="#b26d75" stroke-width="1.5">
+        <path d="M26 23C9 27 8 14 15 13 12 2 26 3 26 10 35 2 44 15 34 19 45 23 35 34 26 23"/>
+        <path d="M35 27C25 34 18 23 25 18 20 9 33 6 35 15 39 5 54 13 46 21 55 27 46 35 39 29 39 40 28 36 35 27"/>
+      </g>
+      <circle cx="23" cy="17" r="4" fill="#efb241"/><circle cx="36" cy="22" r="5" fill="#df7686"/>
+      <path d="M32 43Q9 30 17 46Q21 51 32 43Q49 54 49 42Q49 36 32 43L21 56M32 43 44 58" fill="#e2758c" stroke="#bd4868" stroke-width="2"/>
+    </symbol>
+    <symbol id="art2" viewBox="0 0 64 64">
+      <g fill="none" stroke="#a66c36" stroke-width="7">
+        <circle cx="23" cy="33" r="17"/><circle cx="41" cy="38" r="17"/>
+      </g>
+      <g fill="none" stroke="#f9c55d" stroke-width="4">
+        <circle cx="23" cy="33" r="17"/><circle cx="41" cy="38" r="17"/>
+      </g>
+      <path d="m11 10 6-6h12l6 6-12 11Z" fill="#fff" stroke="#a66c36" stroke-width="1.8"/>
+      <path d="M11 10H35M19 4 16 10 23 21 29 10 26 4" stroke="#dd9b74" fill="none"/>
+      <path d="M49 4Q49 13 57 13Q49 13 49 22Q49 13 41 13Q49 13 49 4" fill="#ce6844"/>
+    </symbol>
+    <symbol id="swan" viewBox="0 0 100 100">
+      <g stroke="#9b5265" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <path fill="#fff" d="M80 48Q59 18 83 15Q91 15 92 23L86 27Q79 24 82 31C89 45 102 53 89 69C77 83 34 80 26 54Q38 60 48 52Q59 42 80 48"/>
+        <path fill="#fdf0eb" d="M72 60Q68 40 44 47L20 41Q23 52 37 57Q32 60 27 58Q40 72 66 68"/>
+        <path d="M58 56Q49 58 42 54M60 62Q50 64 43 61" fill="none"/>
+        <path fill="#f2aa67" d="M92 22 99 29 86 27Z"/>
+        <path d="M72 73Q79 72 82 68" fill="none"/>
+      </g>
+      <circle cx="87" cy="21" r="1.8" fill="#4b2339"/>
+      <circle cx="82" cy="24" r="2.7" fill="#f7b9c4"/>
+    </symbol>
+    <g id="sprig" fill="#84a089" stroke="#678b73" stroke-width="1.4">
+      <path fill="none" d="M53 79Q20 71 14 39"/>
+      <path d="M19 54Q7 50 7 38Q18 40 19 54M27 64Q15 53 2 59Q12 69 27 64M39 74Q24 68 17 78Q32 82 39 74"/>
+      <path d="M21 54Q17 43 24 32Q29 45 21 54M14 41Q7 31 12 24Q21 30 14 41"/>
+    </g>
+    <symbol id="tick" viewBox="0 0 24 24"><path d="m4 12 5 5 11-11" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="pen" viewBox="0 0 24 24"><path d="m4 15 12-12 5 5L9 20l-6 1Zm9-9 5 5" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" fill="none"/></symbol>
+    <symbol id="letter" viewBox="0 0 24 24"><g stroke="currentColor" stroke-width="1.8" fill="none"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="m3 6 9 7 9-7"/></g></symbol>
+    <symbol id="date" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4m8-4v4M8 15h3"/></g></symbol>
+    <symbol id="x" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  </defs>
+</svg>
+<main>
+  <header>
+    <h1><svg aria-hidden="true"><use href="#art0"/></svg>결혼식 몰린 달 하객 예산 맞추기</h1>
+    <button id="reset"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 9a8.5 8.5 0 1 1-.3 6M4 3v6h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>예시로 초기화</button>
+  </header>
+  <div class="pages">
+    <section class="calendar" aria-labelledby="month">
+      <div class="heading row">
+        <div><h2 id="month">2026년 11월</h2><p>달력에서 참석할 결혼식을 골라요.</p></div>
+        <svg class="swans" viewBox="0 0 200 100" aria-hidden="true">
+          <use href="#sprig"/><use href="#sprig" transform="translate(200) scale(-1 1)"/>
+          <use href="#swan" width="100" height="100" y="6"/>
+          <use href="#swan" width="100" height="100" y="6" transform="translate(200) scale(-1 1)"/>
+          <use href="#heart" x="92" y="5" width="16" height="15" color="#ca3e6e"/>
+          <use href="#heart" x="48" y="18" width="9" height="9" color="#e68aa0" transform="rotate(-18 52 22)"/>
+          <use href="#heart" x="143" y="18" width="9" height="9" color="#e68aa0" transform="rotate(18 147 22)"/>
+          <path stroke="#cf8799" fill="none" stroke-width="2" stroke-linecap="round" d="M34 86h33m9 0h48m9 0h33M57 93h25m9 0h18m9 0h25"/>
+        </svg>
+      </div>
+      <div id="days"></div>
+      <ul class="invites" id="invites" aria-label="청첩장 세 장"></ul>
+      <p class="note">예시 일정이에요. 연필을 눌러 날짜와 비용을 바꿀 수 있어요.</p>
+    </section>
+    <section class="receipt" aria-label="하객 예산 계산">
+      <div class="limits">
+        <label>한 달 예산
+          <span class="control">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><g stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"><rect x="2" y="6" width="20" height="15" rx="3"/><path d="M3 7 17 3v3m5 5h-6a2.5 2.5 0 0 0 0 5h6"/></g></svg>
+            <input id="budget" type="number" min="0" max="9999" inputmode="numeric" value="50" required>만 원
+          </span>
+        </label>
+        <label>쓸 수 있는 휴가
+          <span class="control"><svg aria-hidden="true"><use href="#date"/></svg>
+            <input id="leave" type="number" min="0" max="31" inputmode="numeric" value="2" required>일
+          </span>
+        </label>
+      </div>
+      <div id="result" role="status" aria-live="polite" aria-atomic="true">
+        <p id="count"></p>
+        <div class="total"><strong id="amount"></strong><span id="balance"></span></div>
+        <div class="meter" id="meter" aria-hidden="true"></div>
+        <div id="ledger" class="ledger"></div>
+        <div class="time row">
+          <span><svg aria-hidden="true"><use href="#date"/></svg>필요한 휴가</span>
+          <strong id="time"></strong>
+        </div>
+        <p class="warning" id="warning" hidden></p>
+      </div>
+      <button id="share" class="primary" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M2 20v-7q0-2 2-2h16q2 0 2 2v7M2 17h20M4 11V6q0-2 2-2h12q2 0 2 2v5M7 11V8h4v3m2 0V8h4v3"/></g></svg>
+        <span id="shareText"></span>
+      </button>
+      <p class="note" id="savings"></p>
+    </section>
+  </div>
+</main>
+<dialog id="editor" aria-labelledby="editTitle">
+  <form id="editForm">
+    <div class="row"><h2 id="editTitle">청첩장 수정</h2><button class="close" aria-label="닫기" type="button"><svg aria-hidden="true"><use href="#x"/></svg></button></div>
+    <div class="fields">
+      <label>이름<input name="person" maxlength="15" required pattern=".*\S.*"></label>
+      <label>지역<input name="city" maxlength="12" required pattern=".*\S.*"></label>
+      <label>11월 예식일<select name="day" id="day"></select></label>
+      <label>필요한 휴가 (일)<input name="pto" type="number" min="0" max="30" inputmode="numeric" required></label>
+      <label>축의금 (만 원)<input name="gift" type="number" min="0" max="999" inputmode="numeric" required></label>
+      <label>왕복 교통비 (만 원)<input name="fare" type="number" min="0" max="999" inputmode="numeric" required></label>
+      <label>방값 전체 (만 원)<input name="room" type="number" min="0" max="999" inputmode="numeric" required></label>
+      <label>새 옷값 (만 원)<input name="outfit" type="number" min="0" max="999" inputmode="numeric" required></label>
+    </div>
+    <p class="note">입던 옷을 입으면 새 옷값은 0으로 두세요. 불참하면 모든 비용과 휴가를 합계에서 빼요.</p>
+    <button type="submit" class="primary">수정한 내용 적용하기</button>
+  </form>
+</dialog>
+<dialog id="message" aria-labelledby="replyTitle">
+  <div class="row"><h2 id="replyTitle">청첩장 답장</h2><button class="close" aria-label="닫기"><svg aria-hidden="true"><use href="#x"/></svg></button></div>
+  <textarea id="draft" aria-label="답장 내용" rows="5" maxlength="500"></textarea>
+  <p class="note" id="feedback" role="status"></p>
+  <button id="copy" class="primary">답장 복사하기</button>
+</dialog>
+<script>
+  const $ = id => document.getElementById(id);
+  const sample = [
+    {person:'민지',city:'서울',day:7,gift:10,fare:1,room:0,pto:0},
+    {person:'지후',city:'대전',day:15,gift:7,fare:2,room:0,pto:1},
+    {person:'수아',city:'부산',day:21,gift:7,fare:5,room:30,pto:1}
+  ];
+  const weekdays = [...'일월화수목금토'];
+  const dateLabel = day => `11월 ${day}일 (${weekdays[(day - 1) % 7]})`;
+  const money = value => value ? value.toLocaleString('ko-KR') + '만 원' : '0원';
+  const icon = name => `<svg aria-hidden="true"><use href="#${name}"/></svg>`;
+  const costs = {gift:'축의금',fare:'왕복 교통비',room:'숙박비',outfit:'새 옷값'};
+  let events, shared, editing;
+
+  for (const day of weekdays) {
+    const label = document.createElement('b');
+    label.textContent = day;
+    $('days').append(label);
+  }
+  for (let day = 1; day <= 30; day++) {
+    const cell = document.createElement('div');
+    cell.className = 'day';
+    cell.id = 'date' + day;
+    cell.innerHTML = `<span>${day}</span>`;
+    $('days').append(cell);
+    $('day').add(new Option(dateLabel(day).slice(4),day));
+    cell.ondragover = e => {e.preventDefault(); cell.classList.add('over')};
+    cell.ondragleave = () => cell.classList.remove('over');
+    cell.ondrop = e => {
+      e.preventDefault();
+      const index = e.dataTransfer.getData('application/x-invite');
+      if (index && events[index]) {
+        events[index].day = day;
+        render();
+      }
+    };
+  }
+
+  function render() {
+    const focused = document.activeElement.id;
+    for (const cell of document.querySelectorAll('.day')) {
+      cell.className = 'day';
+      cell.replaceChildren(cell.firstElementChild);
+    }
+    $('invites').replaceChildren();
+    events.forEach((event,i) => {
+      const {day,person,city,attend} = event;
+      const cell = $('date' + day);
+      cell.classList.toggle('multiple',cell.children.length > 1);
+      cell.classList.add('filled');
+      cell.dataset.art = i;
+      const stamp = document.createElement('button');
+      stamp.className = 'stamp';
+      stamp.id = 'stamp' + i;
+      stamp.innerHTML = icon('art' + i) + '<span></span>';
+      stamp.lastChild.textContent = Array.from(person).slice(0,3).join('');
+      stamp.title = `${dateLabel(day)} ${person} · ${city} 참석`;
+      stamp.setAttribute('aria-label',stamp.title);
+      stamp.setAttribute('aria-pressed',attend);
+      stamp.draggable = true;
+      stamp.ondragstart = e => e.dataTransfer.setData('application/x-invite',i);
+      cell.append(stamp);
+
+      const item = document.createElement('li');
+      item.className = 'invite';
+      item.innerHTML = `
+        <button id="attend${i}" class="attendance" aria-pressed="${attend}">${icon('tick')}${attend ? '참석' : '불참'}</button>
+        <svg class="art" aria-hidden="true"><use href="#art${i}"/></svg>
+        <button id="edit${i}" class="edit">
+          <span class="identity"><span></span><small>${dateLabel(day)}</small></span>
+          <span>${attend ? money(event.gift + event.fare + event.outfit + event.room / (shared ? 2 : 1)) : '0원'}</span>
+          ${icon('pen')}
+        </button>
+        <button id="reply${i}" class="reply">${icon('letter')}답장</button>`;
+      item.querySelector('.identity span').textContent = person + ' · ' + city;
+      $('invites').append(item);
+      $('attend'+i).setAttribute('aria-label',person + ' 결혼식 참석');
+      $('edit'+i).setAttribute('aria-label',person + ' 결혼식 날짜와 비용 수정');
+      $('reply'+i).setAttribute('aria-label',person + '에게 답장');
+      stamp.onclick = $('attend'+i).onclick = () => {
+        event.attend = !event.attend;
+        render();
+      };
+      $('edit'+i).onclick = () => {
+        editing = i;
+        for (const field of $('editForm').querySelectorAll('[name]')) field.value = event[field.name];
+        $('editor').showModal();
+      };
+      $('reply'+i).onclick = () => {
+        $('replyTitle').textContent = person + ' · ' + (attend ? '참석' : '불참') + ' 답장';
+        $('draft').value = '결혼 진심으로 축하해요! 초대해 줘서 고마워요. ' + (attend
+          ? `11월 ${day}일에 꼭 참석해서 두 분의 새 출발을 축하할게요.`
+          : `아쉽게도 11월 ${day}일에는 참석이 어려워요. 멀리서나마 두 분의 앞날을 응원할게요.`);
+        $('feedback').textContent = '문구를 고쳐서 복사한 뒤 직접 보내세요.';
+        $('message').showModal();
+      };
+    });
+    if (focused) $(focused)?.focus({preventScroll:true});
+    calculate();
+  }
+
+  function calculate() {
+    const active = events.filter(event => event.attend);
+    const sum = key => active.reduce((total,event) => total + event[key],0);
+    const room = sum('room');
+    const discount = shared ? room / 2 : 0;
+    const total = sum('gift') + sum('fare') + room - discount + sum('outfit');
+    const budget = $('budget').valueAsNumber;
+    const remaining = budget - total;
+    const pto = sum('pto');
+    const available = $('leave').valueAsNumber;
+    const warnings = [];
+    $('count').textContent = active.length ? `결혼식 ${active.length}곳 참석 · 예상 지출` : '참석할 결혼식을 골라 주세요.';
+    $('amount').textContent = money(total);
+    $('balance').textContent = !$('budget').validity.valid ? '예산을 확인해 주세요' :
+      remaining === 0 ? '예산에 딱 맞아요' : `예산 ${money(Math.abs(remaining))} ${remaining < 0 ? '모자라요' : '남아요'}`;
+    $('balance').classList.toggle('good',$('budget').validity.valid && remaining >= 0);
+    if (!$('budget').validity.valid) warnings.push('예산은 0~9,999만 원 사이의 정수로 입력해 주세요.');
+    $('meter').replaceChildren();
+    $('ledger').replaceChildren();
+    for (const [key,name] of Object.entries(costs)) {
+      const value = sum(key) - (key === 'room' ? discount : 0);
+      if (value) {
+        const segment = document.createElement('span');
+        segment.style.setProperty('--color',`var(--${key})`);
+        segment.style.flex = value;
+        $('meter').append(segment);
+      }
+      const row = document.createElement('div');
+      row.className = 'line';
+      row.style.setProperty('--color',`var(--${key})`);
+      const was = key === 'room' && discount ? `<del>${money(room)}</del>` : '';
+      row.innerHTML = `<span>${name}</span><strong>${was}${money(value)}</strong>`;
+      $('ledger').append(row);
+    }
+    const validLeave = $('leave').validity.valid;
+    $('time').textContent = validLeave ? `${pto}일 / ${available}일` : `${pto}일`;
+    if (!validLeave) warnings.push('쓸 수 있는 휴가는 0~31일 사이의 정수로 입력해 주세요.');
+    else if (pto > available) warnings.push(`휴가 ${pto - available}일이 더 필요해요.`);
+    const overlap = active.find(a => active.some(b => a !== b && a.day === b.day));
+    if (overlap) warnings.push(`11월 ${overlap.day}일에 예식이 겹쳐요. 시간과 이동 거리를 확인하세요.`);
+    $('warning').hidden = !warnings.length;
+    $('warning').textContent = warnings.join(' ');
+    $('share').disabled = !room && !shared;
+    $('share').setAttribute('aria-pressed',shared);
+    $('shareText').textContent = shared ? '숙박비 혼자 내기로 변경' : '숙박비 둘이 나눠 내기';
+    $('savings').textContent = !room ? '참석하는 결혼식에 숙박비가 없어요.' :
+      shared ? `방값을 반씩 내서 ${money(discount)} 아꼈어요.` : `방값 ${money(room)}을 반씩 내면 ${money(room / 2)} 아껴요.`;
+  }
+
+  $('editForm').onsubmit = e => {
+    e.preventDefault();
+    for (const field of e.target.querySelectorAll('[name]')) {
+      events[editing][field.name] = field.type === 'text' ? field.value.trim() : Number(field.value);
+    }
+    $('editor').close();
+    render();
+  };
+  document.querySelectorAll('.close').forEach(button => button.onclick = () => button.closest('dialog').close());
+  $('copy').onclick = async () => {
+    if (!$('draft').value.trim()) {
+      $('feedback').textContent = '복사할 답장을 입력해 주세요.';
+      $('draft').focus();
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText($('draft').value);
+      $('feedback').textContent = '답장을 복사했어요.';
+    } catch {
+      $('draft').focus();
+      $('draft').select();
+      $('feedback').textContent = '선택된 문구를 직접 복사해 주세요.';
+    }
+  };
+  $('share').onclick = () => {shared = !shared; render()};
+  $('budget').oninput = $('leave').oninput = calculate;
+  function reset() {
+    shared = false;
+    events = sample.map(event => ({...event,attend:true,outfit:0}));
+    $('budget').value = 50;
+    $('leave').value = 2;
+    render();
+  }
+  $('reset').onclick = reset;
+  reset();
+</script>
+</body>
+</html>

@@ -1,0 +1,681 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>사무실 사진 속 20초 숨은그림찾기</title>
+<style>
+  :root {
+    --paper:#faf9ff; --ink:#291e4c; --muted:#64597a; --violet:#523caf; --mist:#eae9ff;
+    --lime:#ddfc91; --stroke:#dcd7ec; --alert:#aa343e; --ring:#6846eb;
+    font:16px/1.45 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    color:var(--ink); background:var(--mist); letter-spacing:-.04em; word-break:keep-all;
+  }
+  * { box-sizing:border-box }
+  [hidden] { display:none !important }
+  body { margin:0; background:radial-gradient(#cfcaf470 1.15px,transparent 1.2px) 0 0/17px 17px; min-height:100vh; display:grid; align-content:center }
+  button,select,input { color:inherit; font:inherit; letter-spacing:inherit; cursor:pointer; min-width:0 }
+  button,select,.upload { border:1.5px solid var(--stroke); padding:10px 14px; background:white; border-radius:12px; font-weight:700 }
+  button,.upload { display:inline-flex; align-items:center; justify-content:center; gap:8px; cursor:pointer }
+  button:focus-visible,select:focus-visible,.upload:focus-within,input:focus-visible { outline:3px solid var(--ring); outline-offset:3px }
+  button:disabled { opacity:.55; cursor:default }
+  button:not(:disabled):hover,.upload:hover { border-color:var(--violet) }
+  .primary { background:var(--violet); color:white; border:0; min-height:48px; width:100% }
+  .primary:not(:disabled):hover { background:var(--ink) }
+  .link { font-size:13px; color:var(--muted); background:none; padding:6px 0; border:none; text-decoration:underline; text-underline-offset:3px }
+  p,h1,h2,dl,dd { margin:0 }
+  svg { display:block }
+  .icon { width:22px; height:22px; stroke:currentColor; fill:none; stroke-linecap:round; stroke-linejoin:round; stroke-width:2 }
+  main { width:min(1160px,94vw); margin:36px auto }
+  header,.row,.target,.ticker,.score { display:flex; gap:10px; align-items:center; justify-content:space-between }
+  header { margin-bottom:24px }
+  h1 { font-size:clamp(20px,2.6vw,34px); letter-spacing:-.05em; word-spacing:.07em; line-height:1.17; font-weight:900; display:flex; align-items:center; gap:13px }
+  h1 svg { width:55px; flex:none }
+  #hide { border:2px solid var(--ink); box-shadow:0 3px var(--ink); padding:11px 18px; font-size:16px; flex:none }
+  #hide:hover { background:var(--lime) }
+  .game { display:grid; grid-template-columns:minmax(0,1fr) 302px; gap:20px; align-items:start }
+  #scene,.panel { border:3px solid var(--ink); border-radius:24px; overflow:hidden; background:var(--paper); box-shadow:0 5px var(--ink) }
+  #scene { position:relative; aspect-ratio:860/560; user-select:none; cursor:crosshair; -webkit-tap-highlight-color:transparent }
+  #room,#photo { width:100%; height:100%; pointer-events:none }
+  #cup,#miss { position:absolute; translate:-50% -50%; width:max(5.4%,22px); aspect-ratio:1; border:0; padding:0; background:none; border-radius:50%; color:var(--paint) }
+  #cup { cursor:inherit }
+  #cup svg { width:100%; height:100% }
+  #cup:focus-visible { outline-color:var(--lime); box-shadow:0 0 0 6px var(--ink) }
+  [data-mode=edit] #scene { touch-action:none; cursor:move }
+  [data-mode=done] #scene { cursor:default }
+  [data-mode=done] #cup,[data-mode=edit] #cup { box-shadow:0 0 0 3px var(--ink),0 0 0 7px var(--lime); background:#ffffff97 }
+  #miss { pointer-events:none; background:var(--alert); color:white; width:30px; text-align:center; font:bold 25px/30px sans-serif; box-shadow:0 0 0 2px white }
+  .panel { padding:20px; display:grid; gap:18px }
+  .target { justify-content:start; gap:16px }
+  #token { width:68px; height:68px; background:var(--mist); border-radius:20px; padding:9px; color:var(--paint); flex:none }
+  .caption,dt,.detail { font-size:14px; color:var(--muted); font-weight:600 }
+  .target strong { display:block; font-size:25px; letter-spacing:-.065em }
+  .timer { background:var(--ink); color:white; padding:13px 18px 18px; border-radius:17px }
+  .timer span { display:inline-flex; align-items:center; gap:6px; font-size:15px; font-weight:700 }
+  #time { font:bold 44px/1.2 Arial,sans-serif; color:var(--lime); letter-spacing:-.06em; font-variant-numeric:tabular-nums }
+  #time small { font-size:18px; margin-left:5px }
+  .track { margin-top:10px; background:#544870; height:9px; border-radius:5px; overflow:hidden }
+  #bar { height:100%; background:var(--lime); border-radius:5px; transform-origin:left }
+  .urgent #time { color:#ffb292 }
+  .urgent #bar { background:#ffb292 }
+  h2 { font-size:21px; line-height:1.35; letter-spacing:-.045em; font-weight:900 }
+  .detail { margin-top:5px; line-height:1.6 }
+  .records { border-top:2px dashed var(--stroke); padding-top:13px }
+  .records h3 { margin:0; font-size:16px }
+  .score { text-align:center; padding:12px 0; gap:0 }
+  .score div { flex:1 }
+  .score div + div { border-left:1px solid var(--stroke) }
+  dd { font-size:22px; font-weight:900 }
+  #wins { color:var(--violet) }
+  #example { font-size:13px; color:var(--muted); text-align:center }
+  #challenge { display:grid; gap:20px }
+  #editor { gap:13px }
+  #editor label,#editor .caption { font-weight:700; font-size:14px }
+  #editor select { display:block; margin-top:5px; width:100% }
+  #editor .row { gap:8px }
+  #editor .row>* { flex:1; padding:9px 4px; font-size:14px }
+  #editor .upload { position:relative }
+  #file { opacity:0; position:absolute; inset:0; width:100% }
+  #colors { display:flex; gap:6px; align-items:center; flex-wrap:wrap }
+  #colors button,#color { width:34px; height:34px; background:var(--swatch); padding:0; border:2px solid var(--ink); border-radius:50% }
+  #color { border-radius:6px; background:white }
+  #colors [aria-pressed=true] { box-shadow:0 0 0 2px white,0 0 0 4px var(--violet) }
+  #notice { font-size:13px; color:var(--muted) }
+  #notice.error { color:var(--alert) }
+  @media (min-width:901px) { #result { min-height:494px; align-content:space-between } }
+  @media (max-width:900px) {
+    main { width:min(94vw,750px); margin:24px auto }
+    .game { display:flex; flex-direction:column; gap:16px; align-items:stretch }
+    header { margin-bottom:16px }
+    h1 svg { width:42px }
+    #hide { padding:10px 12px; font-size:14px }
+    .panel,#scene { border-radius:18px; border-width:2px; box-shadow:0 3px var(--ink) }
+    .panel,#challenge { gap:12px }
+    .panel { padding:16px }
+    #challenge { grid-template-columns:1fr 1fr; align-items:center }
+    .timer { padding:8px 14px 12px }
+    #time { font-size:32px }
+    #message { grid-column:1/-1 }
+    .track { margin-top:6px; height:6px }
+    .target strong { font-size:22px }
+    #token { width:56px; height:56px }
+    .score { padding:7px 0 }
+    .records { padding-top:6px }
+    #editor { gap:10px }
+  }
+  @media (max-width:540px) {
+    body { align-content:start }
+    h1 { font-size:17px; gap:7px; line-height:1.35; text-wrap:balance }
+    h1 svg { width:34px }
+    #hide { font-size:13px; padding:8px; gap:4px }
+    #hide svg { width:16px }
+    .timer span { font-size:0; gap:0 }
+    .target { gap:8px }
+    .target strong { font-size:19px }
+    .caption,.detail,dt { font-size:13px }
+    h2 { font-size:19px }
+    #token { width:42px; height:42px; border-radius:10px; padding:5px }
+    #challenge { grid-template-columns:1fr minmax(104px,42%) }
+    #time { font-size:26px }
+    #time small { font-size:14px; margin-left:3px }
+    .timer { padding:7px 10px 10px; border-radius:12px }
+    .panel { padding:13px }
+    dd { font-size:20px }
+  }
+  @media (max-width:350px) {
+    h1 svg,#hide svg { display:none }
+    .panel { padding:11px }
+    #challenge { gap:9px }
+    #token { width:32px; height:32px }
+    .target { gap:5px }
+    .target strong { font-size:16px }
+    #colors { gap:5px }
+    #colors button,#color { width:30px; height:30px }
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    [data-mode=done] #cup { animation:found .45s ease-out }
+    @keyframes found { 0% { scale:.9 } 50% { scale:1.4; rotate:10deg } }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="mug" viewBox="0 0 48 48">
+      <g stroke="#392f4d" stroke-width="2.5" stroke-linejoin="round">
+        <path fill="currentColor" d="M30 14q17-3 15 9t-16 11v-6q11 1 11-5t-10-3Z"/>
+        <path fill="currentColor" d="M4 11h31l-1 25q-1 7-14 7T5 36Z"/>
+        <ellipse cx="19.5" cy="11" rx="15.5" ry="5" fill="#fff1cf"/>
+        <path d="M9 12q10-5 21 0" fill="none"/>
+      </g>
+      <path fill="#fffae0" d="m19 20 3 6 6 1-5 4 1 6-5-3-6 3 2-6-5-4 6-1Z"/>
+    </symbol>
+    <symbol id="clock" viewBox="0 0 48 48">
+      <g stroke="#392f4d" stroke-width="3" stroke-linecap="round">
+        <circle cx="24" cy="24" r="21" fill="currentColor"/><path d="M24 11v13l10 6" fill="none"/>
+      </g>
+    </symbol>
+    <symbol id="mail" viewBox="0 0 48 48"><g stroke="#392f4d" stroke-width="3" stroke-linejoin="round" fill="currentColor"><rect x="3" y="9" width="42" height="30" rx="4"/><path d="m4 12 20 16 20-16"/></g></symbol>
+    <symbol id="camera" viewBox="0 0 48 48"><g stroke="#392f4d" stroke-width="3" stroke-linejoin="round"><path fill="currentColor" d="M3 13h11l3-6h14l3 6h11v28H3Z"/><circle cx="24" cy="26" r="10" fill="#ffe8bb"/></g></symbol>
+    <symbol id="star" viewBox="0 0 48 48"><path d="m24 3 6 13 15 2-11 11 3 15-13-7-13 7 3-15L3 18l15-2Z" fill="currentColor" stroke="#392f4d" stroke-width="3" stroke-linejoin="round"/></symbol>
+    <symbol id="pencil" viewBox="0 0 48 48"><g stroke="#392f4d" stroke-width="3" stroke-linejoin="round"><path d="m5 43 4-15L34 3l11 11-25 25Z" fill="currentColor"/><path d="m5 43 4-15 11 11Z" fill="#fff0c4"/><path d="m28 9 11 11"/></g></symbol>
+  </defs>
+</svg>
+<main data-mode="seek">
+  <header>
+    <h1><svg viewBox="0 0 58 54" aria-hidden="true"><g stroke="currentColor" stroke-width="3.5"><path d="m35 33 16 13" stroke-width="11" stroke-linecap="round"/><circle cx="23" cy="22" r="19" fill="#ddfc91"/><path d="M15 18v7m13-7v7" stroke-width="5" stroke-linecap="round"/><path d="M42 5h11m-5.5-5v11" stroke-linecap="round"/></g></svg>사무실 사진 속 20초 숨은그림찾기</h1>
+    <button id="hide"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg><span>직접 숨기기</span></button>
+  </header>
+  <div class="game">
+    <div id="scene" role="group" aria-label="사무실 그림">
+      <canvas id="photo" width="1720" height="1120" hidden></canvas>
+      <svg id="room" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 560" width="860" height="560" aria-hidden="true" stroke="#3a2b47" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+        <defs>
+          <pattern id="city" width="17" height="21" patternUnits="userSpaceOnUse"><path d="M4 4h7v10H4Z" fill="#fff5da" stroke="none"/></pattern>
+          <pattern id="keys" width="18" height="13" patternUnits="userSpaceOnUse"><rect x="1" y="1" width="15" height="10" fill="#fff4dd" rx="2" stroke-width="1.7"/></pattern>
+          <pattern id="check" width="19" height="19" patternUnits="userSpaceOnUse"><path d="M0 0v19h19" stroke="#cd6a5e" stroke-width="8" opacity=".48" fill="none"/></pattern>
+          <pattern id="board" width="15" height="15" patternUnits="userSpaceOnUse"><path d="M3 5h.3m7 7h.3" stroke="#a76854" opacity=".5" stroke-width="2"/></pattern>
+          <g id="book">
+            <rect width="20" height="86" rx="3" fill="currentColor"/>
+            <rect x="4" y="11" width="12" height="24" rx="2" fill="#fff5d4" stroke-width="2"/>
+            <path d="M2 68h16M2 75h16" fill="none" stroke-width="2"/>
+          </g>
+          <g id="leaf">
+            <path d="M0 0Q-36-21 0-55 33-18 0 0Z" fill="currentColor"/>
+            <path d="M0 6v-42" fill="none" stroke-width="2"/>
+          </g>
+          <g id="vine">
+            <path d="M0 0q-14 26-4 47t-1 40" fill="none"/>
+            <use href="#leaf" transform="translate(-7 19) rotate(33) scale(.5)" color="#82af80"/>
+            <use href="#leaf" transform="translate(-6 32) rotate(-50) scale(.65)" color="#a3bd72"/>
+            <use href="#leaf" transform="translate(-4 49) rotate(65) scale(.6)" color="#6ba485"/>
+            <use href="#leaf" transform="translate(0 64) rotate(-56) scale(.6)" color="#74a881"/>
+            <use href="#leaf" transform="translate(1 67) rotate(153) scale(.6)" color="#b0c876"/>
+          </g>
+          <g id="cloud"><path d="M0 0q-2-17 20-14 12-32 39-11 10-4 16 8 23 0 22 17Z" fill="#fffbdf" stroke="#83b5c0" stroke-width="2"/></g>
+          <g id="spark" fill="#fff9d7" stroke-width="2.1"><path d="M0-12Q1-1 10 0 1 1 0 12-2 2-10 0-2-1 0-12Z"/></g>
+          <g id="daisy" stroke-width="2.4"><path d="M0-10c-8-17-21-3-12 5-14 3-9 16 3 14 0 14 15 16 16 1 15 6 20-10 6-13 9-13-6-19-13-7Z" fill="#fff5d6"/><circle r="6" fill="#fbaa45"/></g>
+          <g id="pin"><circle cy="2" r="5" fill="#ed7c6c" stroke-width="2"/></g>
+          <g id="paper" stroke-width="2.5"><path d="M0 0h62v69L50 81H0Z" fill="currentColor"/><path d="M50 81V69h12M11 18h28M11 28h40M11 38h26" fill="none"/></g>
+          <g id="bottle">
+            <rect x="-12" y="-32" width="24" height="32" rx="7" fill="currentColor"/>
+            <rect x="-8" y="-38" width="16" height="10" rx="2" fill="#fee9c3"/>
+            <path d="M-10-20h20v12h-20Z" stroke-width="2" fill="#fff4d9"/>
+          </g>
+          <g id="note">
+            <path d="M0 0h52v42l-8 8H0Z" fill="currentColor" stroke-width="2.4"/>
+            <path d="M10 14h29M10 23h22M10 32h25M44 50v-8h8" fill="none" stroke-width="2"/>
+          </g>
+        </defs>
+        <!-- Morning light, high-rises and a striped blind -->
+        <path d="M0 0h860v560H0Z" fill="#ffe6bf" stroke="none"/>
+        <path d="M480 0h380v272L715 392H32Z" fill="#fff3cf" stroke="none"/>
+        <g fill="#a2dae1">
+          <rect x="428" y="-10" width="406" height="266" rx="6" fill="#df986b"/>
+          <rect x="439" y="-4" width="384" height="250"/>
+          <circle cx="673" cy="82" r="31" fill="#ffca64" stroke="#ef9957" stroke-width="2"/>
+          <use href="#cloud" x="465" y="110"/><use href="#cloud" x="679" y="119"/><use href="#cloud" x="545" y="73"/>
+          <path d="M440 244V153h31v-30h45v34h44v-26h29v32h67v-29h25v14h44v-42h43v59h54v79Z" fill="#a6b5d3" stroke="#716f9d" stroke-width="2.2"/>
+          <path d="M440 244V165h61v26h41v-13h38v-18h58v27h73v-49h34v36h30v-44h47v114Z" fill="#749eae" stroke="#62678f" stroke-width="2.2"/>
+          <path d="M440 244V165h61v26h41v-13h38v-18h58v27h73v-49h34v36h30v-44h47v114Z" fill="url(#city)" stroke="none"/>
+          <path d="m462 209 107-175h44L506 209Zm260-17 88-145h12v27l-76 118Z" fill="#fffad9" stroke="none" opacity=".36"/>
+          <path d="M439 118h384v10H439ZM616-7h12v253h-12Z" fill="#ffcf94"/>
+          <path d="M426-3h410V9H426Zm2 13h406v12H428Zm2 13h402v12H430Zm2 13h398v12H432Z" fill="#e7b384"/>
+          <path d="M453-5v54m330-54v94" fill="none"/><path d="m783 89-6 12h12Z" fill="#ffe194"/>
+          <rect x="411" y="242" width="440" height="15" rx="4" fill="#dc946d"/>
+          <path d="M424 247h386" stroke="#ffdda7" stroke-width="3.5"/>
+        </g>
+        <!-- Shelves, stationery and a plant trailing over the books -->
+        <rect x="-40" y="-10" width="314" height="185" fill="#e1a072"/>
+        <path d="M0 16h258v58H0Zm0 77h258v58H0Z" fill="#b87562"/>
+        <path d="M0 2h264m-7 0v158H1M0 83h245" stroke="#ffc991" fill="none"/>
+        <g>
+          <use href="#book" transform="translate(7 -11)" color="#a99cd8"/>
+          <use href="#book" transform="translate(28 -11)" color="#ffcb61"/>
+          <use href="#book" transform="translate(51 -11)" color="#7bc0a0"/>
+          <use href="#book" transform="translate(76 -9) rotate(-11)" color="#e98a75"/>
+          <path d="M119 75V4h87v71Z" fill="#ffca81"/><path d="M125 15h75v60h-75Z" fill="#fff1d3"/>
+          <path d="M137 27h52v32h-52Z" fill="#b6d2b1"/>
+          <path d="m137 59 14-18 11 12 14-19 13 25Z" fill="#80ad8f" stroke-width="2"/><circle cx="164" cy="37" r="5" fill="#ffdb60" stroke-width="2"/>
+          <use href="#bottle" x="228" y="74" color="#9eb7d0"/>
+          <rect x="10" y="93" width="78" height="57" fill="#f3bd77" rx="5"/><rect x="7" y="90" width="84" height="12" fill="#ffdd9b" rx="4"/>
+          <rect x="29" y="113" width="42" height="21" rx="3" fill="#ffefcf" stroke-width="2"/><path d="M39 123h21"/>
+          <use href="#bottle" x="155" y="150" color="#ffb56d"/>
+          <use href="#book" transform="translate(175 89) scale(1 .72)" color="#7dc2a0"/>
+          <use href="#book" transform="translate(196 89) scale(1 .72)" color="#f5907f"/>
+          <use href="#book" transform="translate(217 89) scale(1 .72)" color="#b4a2d9"/>
+          <path d="M240 150h45l6-45h-58Z" fill="#eca667"/><rect x="230" y="98" width="64" height="14" rx="4" fill="#ffcf7d"/>
+          <use href="#leaf" transform="translate(262 99) rotate(-44) scale(1.1)" color="#86ae85"/>
+          <use href="#leaf" transform="translate(264 98) rotate(-12) scale(1.15)" color="#b5c86f"/>
+          <use href="#leaf" transform="translate(265 99) rotate(32) scale(1.1)" color="#92be79"/>
+          <use href="#vine" transform="translate(286 89) rotate(-6)"/>
+          <use href="#vine" transform="translate(253 90) rotate(8) scale(.8)"/>
+        </g>
+        <path d="M0 176h273l-22 12H0Z" fill="#e0a36f" stroke="none"/>
+        <rect x="-9" y="196" width="241" height="141" rx="8" fill="#c67c64"/>
+        <rect x="-9" y="205" width="232" height="123" rx="4" fill="#dda073"/>
+        <rect x="-9" y="205" width="232" height="123" rx="4" fill="url(#board)"/>
+        <g transform="translate(17 221) rotate(-9)">
+          <use href="#paper" color="#fff1cb"/><use href="#pin" x="31"/>
+          <path d="m13 58 6 5 9-12" fill="none" stroke="#679972"/>
+        </g>
+        <g transform="translate(104 228) rotate(8)">
+          <path d="M0 0h55v74H0Z" fill="#fff6d8"/><path d="M6 8h43v47H6Z" fill="#a2cfd5"/>
+          <path d="m6 48 15-20 9 10 8-5 11 11v11H6Z" fill="#8ab780" stroke-width="2"/>
+          <circle cx="35" cy="21" r="6" fill="#ffda6e" stroke-width="2"/><use href="#pin" x="27" y="1"/>
+        </g>
+        <use href="#note" transform="translate(167 211) rotate(4) scale(.86)" color="#f8c557"/>
+        <use href="#note" transform="translate(166 270) rotate(-5) scale(.8)" color="#f5a995"/>
+        <use href="#pin" x="81" y="306"/><use href="#pin" x="92" y="226"/>
+        <!-- Wall clock and hanging light -->
+        <g transform="translate(362 98)">
+          <circle r="46" fill="#cc8876" cy="5" stroke="none"/><circle r="46" fill="#f18469"/><circle r="38" fill="#fff1d0"/>
+          <path d="M0-32v5M0 27v5M27 0h5M-27 0h-5M-21-21l2 2m38 38 2 2M21-21l-2 2m-38 38-2 2" stroke-width="3.5"/>
+          <path d="M-17-10 0 0l12-22" fill="none" stroke-width="4"/><circle r="4" fill="#ec8f69"/>
+        </g>
+        <g transform="translate(536 3)">
+          <path d="M0-8v45" stroke-width="5"/><rect x="-12" y="23" width="24" height="27" rx="6" fill="#dc795c"/>
+          <circle cy="88" r="21" fill="#fff4a8"/>
+          <path d="M-57 87q6-49 57-49t57 49Z" fill="#f48f65"/><rect x="-63" y="84" width="126" height="11" rx="5" fill="#ffad6f"/>
+          <path d="M-41 74q5-17 23-23" fill="none" stroke="#ffd097" stroke-width="6"/>
+        </g>
+        <!-- Sleeping cat -->
+        <path d="M617 241q-12-52 45-64 38-13 75 8t13 57Z" fill="#ef9b56"/>
+        <path d="M720 225q33-2 40-13 14 30-17 51-32 23-12 41 14 10 22-4" fill="none" stroke-width="20"/>
+        <path d="M720 225q33-2 40-13 14 30-17 51-32 23-12 41 14 10 22-4" fill="none" stroke="#efa054" stroke-width="14"/>
+        <path d="M757 238l-10-6m-5 24-9-9m-3 30-10-5" stroke="#b75e4b" stroke-width="6"/>
+        <path d="m670 176 6 17 6-19m14 0 4 14 8-11m14 3-2 14 9-10" fill="#c6664d" stroke="none"/>
+        <path d="m582 204 1-29 22 13q14-6 29 0l23-12-4 31q11 30-34 33t-37-36Z" fill="#ffb561"/>
+        <path d="m590 197-1-12 10 7m40 1 10-8-2 14" fill="#e98472" stroke="none"/>
+        <path d="m609 188 4 12 5-13 4 13 6-13" fill="#c87050" stroke="none"/>
+        <path d="M594 226q23-22 45-1l-2 11-42 1Z" fill="#ffedca" stroke="none"/>
+        <path d="M592 212q6 6 12 0m23 0q6 6 12 0m-28 11q4 4 6 0 3 4 6 0m-8-4h4m-31 4-15-3m15 8-16 4m72-8 14-3m-13 7 16 5" fill="none" stroke-width="2.2"/>
+        <path d="M580 242q-7-15 14-13t18 13Zm48 0q-3-16 14-14t17 14Z" fill="#ffdeaa"/>
+        <path d="M588 241v-5m7 5v-5m43 5v-5m6 5v-5" stroke-width="2"/>
+        <path d="M584 156h12l-13 12h13m-34-32h16l-16 16h16" stroke-width="3.5" fill="none"/>
+        <g transform="translate(467 153)">
+          <use href="#leaf" transform="translate(0 42) rotate(-42) scale(.9)" color="#72a17a"/>
+          <use href="#leaf" transform="translate(0 42) rotate(4)" color="#a3bd72"/>
+          <use href="#leaf" transform="translate(4 42) rotate(55)" color="#78ae82"/>
+          <path d="M-22 40h49l-5 44h-38Z" fill="#ccb4dc"/>
+        </g>
+        <use href="#spark" x="797" y="194"/><use href="#spark" x="390" y="165"/>
+        <!-- Desk, monitor and landscape wallpaper -->
+        <path d="M-15 350h890v220H-15Z" fill="#edaa78"/>
+        <path d="M0 357h860v116L38 532H0Z" fill="#ffca8e" stroke="none"/>
+        <g fill="none" stroke="#c57a5a" stroke-width="2" opacity=".72">
+          <path d="M0 424h860M0 523h860m-230-99 10 99M92 350l-31 74M364 523l-3 37M23 391h134m615 13h76M22 540h817M65 547h30m87 0h176m209 0h195"/>
+          <path d="M205 366h194m206 9h134m-409 96h140M521 511h81M720 364h107M13 413h188m428-2h110M374 533h68m345-5h62"/>
+        </g>
+        <ellipse cx="400" cy="415" rx="130" ry="14" fill="#c58563" stroke="none"/>
+        <path d="M381 353h52l8 49h-69Z" fill="#8375a6"/>
+        <rect x="338" y="396" width="135" height="19" rx="8" fill="#b6a5d4"/>
+        <path d="M345 403h121" stroke="#f2dff4"/>
+        <rect x="249" y="184" width="320" height="189" rx="18" fill="#554568" stroke-width="4"/>
+        <rect x="250" y="179" width="320" height="188" rx="17" fill="#b4a2d9" stroke-width="4"/>
+        <rect x="263" y="192" width="294" height="147" rx="8" fill="#86c2d5"/>
+        <circle cx="417" cy="260" r="43" fill="#ffdf87" stroke="#ffd17a"/>
+        <use href="#cloud" transform="translate(288 232) scale(.7)"/><use href="#cloud" transform="translate(464 253) scale(.78)"/>
+        <path d="m264 301 53-48 41 29 35-17 40 23 54-28 69 46v25q0 7-7 7H270q-6 0-6-6Z" fill="#9a92c9"/>
+        <path d="M264 308q36-38 116-15t176-13v51q0 7-7 7H270q-6 0-6-6Z" fill="#77ab89"/>
+        <path d="M264 331q79-29 161-12t131-9v21q0 7-7 7H270q-6 0-6-7Z" fill="#b6ca77"/>
+        <path d="M401 297q33 0 11 12-14 5 15 10 55 6 32 18h-44q20-8-13-14-35-6-12-18 8-6-2-8" fill="#fff2c5" stroke="none"/>
+        <path d="M377 238q5-3 10 2 2-6 9-6m-37-12q6-2 10 3 3-6 8-5m55 8q4-2 9 2 1-5 8-6" fill="none" stroke-width="2"/>
+        <path d="M275 206h14l4 4h13v18h-31Zm0 32h14l4 4h13v18h-31Z" fill="#ffcb70" stroke-width="2"/>
+        <path d="M275 211h30m-30 32h30" stroke-width="2"/>
+        <circle cx="409" cy="353" r="5" fill="#efe9fc"/><circle cx="541" cy="353" r="3" fill="#cbf276"/>
+        <use href="#note" transform="translate(264 317) rotate(8) scale(.78)" color="#ffdc71"/>
+        <use href="#note" transform="translate(305 327) rotate(-4) scale(.76)" color="#f79987"/>
+        <use href="#note" transform="translate(471 323) rotate(-8) scale(.78)" color="#a1ceac"/>
+        <!-- Potted flowers, calendar and stacks of books -->
+        <g transform="translate(66 333)">
+          <path d="M0 2q-1-69 30-79M-4 0q5-52-41-76M0 0l-7-100" fill="none"/>
+          <use href="#leaf" transform="translate(-2 3) rotate(-65) scale(1.22)" color="#92b477"/>
+          <use href="#leaf" transform="translate(0 0) rotate(51) scale(1.27)" color="#7cac7b"/>
+          <use href="#leaf" transform="translate(0 -29) rotate(-20) scale(.85)" color="#b2c875"/>
+          <use href="#daisy" x="-8" y="-99"/><use href="#daisy" x="31" y="-74"/><use href="#daisy" x="-42" y="-74"/>
+          <path d="M-41-5h82l-11 63h-60Z" fill="#e78265"/>
+          <rect x="-46" y="-10" width="92" height="17" rx="5" fill="#fbaa74"/>
+          <path d="m-23 23 10 11 12-11 11 11 12-11" fill="none" stroke="#fff0bd" stroke-width="6"/>
+        </g>
+        <g transform="translate(147 308)">
+          <path d="M96 9 80 62h35Z" fill="#6f608f"/>
+          <path d="M0 0h96l-8 64H-9Z" fill="#fff2d6"/><path d="M0 0h96l-2 18H-3Z" fill="#ec8a73"/>
+          <path d="M15-5v11m17-11v11m18-11v11m18-11v11m14-11v11" stroke-width="5"/>
+          <path d="M10 30h65M9 41h65M8 52h65" stroke="#88667b" stroke-width="5" stroke-dasharray="5 9"/>
+          <circle cx="38" cy="41" r="8" fill="none" stroke="#db6251"/>
+        </g>
+        <g transform="translate(775 325)">
+          <path d="M0 0q-8-87 23-99M12-6q16-58 62-84m-63 68q-14-57-44-74" fill="none"/>
+          <use href="#leaf" transform="translate(19 -75) rotate(19) scale(1.45)" color="#719f79"/>
+          <use href="#leaf" transform="translate(34 -46) rotate(56) scale(1.27)" color="#a8bd73"/>
+          <use href="#leaf" transform="translate(13 -32) rotate(-39) scale(1.2)" color="#7db286"/>
+          <use href="#leaf" transform="translate(10 1) rotate(57) scale(1.33)" color="#77aa7c"/>
+          <path d="M-1-5h76L68 55H6Z" fill="#af9bd1"/><rect x="-5" y="-14" width="85" height="18" rx="5" fill="#c5b3de"/>
+          <path d="M13 16h48M13 28h48" stroke="#eee8fa" stroke-width="5"/>
+        </g>
+        <g transform="translate(708 327)">
+          <path d="M0 0h90v24H0q-10-12 0-24Z" fill="#ee8469"/>
+          <path d="M9 4h81v15H9Z" fill="#fff0bf" stroke-width="2"/>
+          <path d="M-11 24h129q9 12 0 23H-11Z" fill="#8ab9ad"/>
+          <path d="M-10 28h118v14H-10Z" fill="#fff5d0" stroke-width="2"/>
+          <path d="M-6 47h122v28H-6q-13-14 0-28Z" fill="#867eb5"/>
+          <path d="M8 52h108v17H8Z" fill="#ffe9b9" stroke-width="2"/>
+          <path d="M18 11h47M1 34h91M35 57h69" stroke="#cd996f" stroke-width="2"/>
+          <path d="M73 34h15v24l-8-6-7 6Z" fill="#fe8c74" stroke-width="2"/>
+        </g>
+        <!-- Pen pot, bottles and the hidden object on the work surface -->
+        <g transform="translate(609 339)">
+          <path d="m-14 14-24-66 2-17 9 13 23 66Z" fill="#ffcf62"/>
+          <path d="M-38-52l11-4-9-13Z" fill="#ffeec9" stroke-width="2"/>
+          <path d="M-2 17v-76h10v76Z" fill="#8dc6a5"/><path d="m6 8 17-72 12 3-18 72Z" fill="#ef8b76"/>
+          <path d="m12 16 24-62 10 4-23 63Z" fill="#b8a4d5"/>
+          <path d="M-28-10h58l-5 65h-48Z" fill="#e99065"/>
+          <path d="M-26 2h54M-23 43h47" stroke="#ffe2a5" stroke-width="6"/>
+          <use href="#daisy" transform="translate(1 22) scale(.75)"/>
+        </g>
+        <use href="#bottle" x="563" y="402" color="#9387bd"/>
+        <use href="#bottle" x="532" y="404" color="#ffc369"/>
+        <ellipse cx="661" cy="401" rx="24" ry="4" fill="#bc765a" stroke="none"/>
+        <!-- Keyboard, mouse, spiral notebook and a snack -->
+        <path d="M279 444h211l14 52q1 8-6 8H262q-6-1-4-9Z" fill="#746991"/>
+        <path d="M279 438h211l14 51q1 8-6 8H262q-6-1-4-9Z" fill="#c4b2dc"/>
+        <path d="M285 445h198l9 39H272Z" fill="url(#keys)" stroke-width="1.5"/>
+        <rect x="334" y="473" width="93" height="11" rx="3" fill="#ffcb67" stroke-width="2"/>
+        <path d="M542 439h64q10 0 11 9l11 40q3 12-9 12h-80q-9-2-6-12l1-42q0-7 8-7Z" fill="#a1c6ad"/>
+        <use href="#spark" x="607" y="474"/>
+        <path d="M569 445q-16-30 12-29t-1-19" fill="none"/>
+        <rect x="551" y="443" width="39" height="50" rx="18" fill="#e3d5ec" transform="rotate(-8 570 468)"/>
+        <path d="m566 447 2 15m-16 3 34-5" fill="none" stroke-width="2"/><path d="m567 451 1 5" stroke-width="5"/>
+        <g transform="translate(688 417) rotate(10)">
+          <rect width="124" height="113" rx="8" fill="#dd725e"/>
+          <rect y="-6" width="124" height="113" rx="8" fill="#fff1c8"/>
+          <path d="M18-4v108" stroke="#d7846a" stroke-width="2"/>
+          <path d="M7 3v92" stroke-width="12" stroke-dasharray="2 12"/>
+          <path d="M26 20h80M26 34h80M26 48h80M26 62h80M26 76h80M26 90h80" stroke="#90b2bd" fill="none" stroke-width="1.8"/>
+          <path d="m32 16 4-5 4 5 9-5 9 5 8-6 6 5 9-3m-47 16 7-3 13 4 8-6 6 6m-36 15h28" stroke-width="2" fill="none"/>
+          <use href="#daisy" transform="translate(91 73) rotate(10) scale(.8)"/>
+          <path d="m88 9 11-3 22 78-2 15-9-12Z" fill="#ffc962"/>
+          <path d="m110 87 11-3-2 15Z" fill="#fff3cd" stroke-width="2"/>
+        </g>
+        <g transform="translate(825 451)">
+          <ellipse rx="36" ry="23" fill="#b7a8da"/><ellipse rx="25" ry="15" fill="#f1deb6"/>
+          <path d="M-22 3q-4-20 22-22T23 2Q14 19-5 13T-22 3Z" fill="#d99456"/>
+          <path d="m-10-6 2 1m6 10 2-2m9-10 1 2M-3-12l2 2M15 5h2" stroke-width="5"/>
+        </g>
+        <g transform="translate(132 405) rotate(-7)">
+          <use href="#paper" color="#f1abb1"/>
+          <use href="#paper" transform="translate(30 -8) rotate(18)" color="#ffefc1"/>
+          <path d="M23 23h64v11H23L9 28Z" fill="#89b990"/><path d="M23 23v11L9 28Z" fill="#ffe7bf" stroke-width="2"/>
+        </g>
+        <path d="M-30 447q88-38 216 3 34 10 38 42l13 89H-30Z" fill="#8375b6" stroke-width="4"/>
+        <path d="M-30 458q88-38 203 1 27 11 30 39l13 83H-30Z" fill="#aa9bda" stroke-width="4"/>
+        <path d="M-30 473q98-36 192 1 19 7 24 38l6 60" stroke="#7f72af" stroke-width="3" stroke-dasharray="4 8" fill="none"/>
+        <path d="M39 434q56-6 100 6l-11 29-10 91H8Z" fill="#f5a47f"/>
+        <path d="M39 434q56-6 100 6l-11 29-10 91H8Z" fill="url(#check)"/>
+        <path d="m97 442-22 98m-14-87-11 57" stroke="#c56d60" fill="none" stroke-width="2"/>
+        <use href="#spark" x="238" y="419"/>
+      </svg>
+      <button id="cup" aria-label="머그컵"><svg aria-hidden="true"><use href="#mug"/></svg></button>
+      <span id="miss" hidden aria-hidden="true">×</span>
+    </div>
+    <section class="panel" id="result" aria-label="게임 현황">
+      <div id="challenge">
+        <div class="target">
+          <svg id="token" aria-hidden="true"><use href="#mug"/></svg>
+          <div><p class="caption">찾을 물건</p><strong id="item">머그컵</strong></div>
+        </div>
+        <div class="timer">
+          <div class="ticker">
+            <span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14" r="8"/><path d="M10 2h4m-2 0v4m0 4v4m6-6 2-2"/></svg>남은 시간</span>
+            <div id="time" role="timer" aria-label="남은 시간"><b>20</b><small>초</small></div>
+          </div>
+          <div class="track"><div id="bar"></div></div>
+        </div>
+        <div id="message" role="status">
+          <h2>머그컵을 찾아보세요</h2>
+          <p class="detail">그림에서 물건을 눌러요. 기회는 딱 한 번이에요.</p>
+        </div>
+      </div>
+      <button id="replay" class="primary" hidden>한 판 더</button>
+      <section class="records">
+        <div class="row"><h3>내 기록</h3><button class="link" id="reset">기록 지우기</button></div>
+        <dl class="score">
+          <div><dt>전체</dt><dd id="rounds">2판</dd></div>
+          <div><dt>성공</dt><dd id="wins">1판</dd></div>
+          <div><dt>시간 초과</dt><dd id="timeouts">1판</dd></div>
+          <div hidden><dt>실패</dt><dd id="misses">0판</dd></div>
+        </dl>
+        <p id="example">처음 두 판은 예시 기록이에요.</p>
+      </section>
+    </section>
+    <section id="editor" class="panel" hidden aria-label="물건 숨기기">
+      <h2>어디에 숨길까요?</h2>
+      <div class="row">
+        <label class="upload">내 사진 열기<input id="file" type="file" accept="image/jpeg,image/png,image/webp"></label>
+        <button id="office">사무실 그림</button>
+      </div>
+      <p id="notice" role="status">사진은 이 기기에서만 열어요.</p>
+      <label>숨길 물건
+        <select id="object">
+          <option value="mug">머그컵</option><option value="clock">시계</option><option value="mail">편지</option>
+          <option value="pencil">연필</option><option value="camera">카메라</option><option value="star">별</option>
+        </select>
+      </label>
+      <div class="caption">물건 색</div>
+      <div id="colors">
+        <button style="--swatch:#efa450" aria-label="주황색" aria-pressed="true"></button>
+        <button style="--swatch:#ea8375" aria-label="분홍색"></button>
+        <button style="--swatch:#8fba88" aria-label="초록색"></button>
+        <button style="--swatch:#a59bda" aria-label="보라색"></button>
+        <button style="--swatch:#fff0cc" aria-label="크림색"></button>
+        <input id="color" type="color" value="#efa450" aria-label="색 직접 고르기">
+      </div>
+      <button id="sample">놓은 곳의 색 가져오기</button>
+      <p class="detail">화면을 누르거나 물건을 끌어 옮겨요. 물건에 초점을 맞추고 방향키를 써도 돼요.</p>
+      <button id="play" class="primary">친구와 20초 시작</button>
+    </section>
+  </div>
+</main>
+<script>
+  const $ = selector => document.querySelector(selector);
+  const main = $('main'), scene = $('#scene'), cup = $('#cup'), room = $('#room');
+  const photo = $('#photo'), ctx = photo.getContext('2d'), picker = $('#object');
+  const seconds = 20;
+  const spots = [[664,381], [123,128], [524,174], [757,304], [400,497], [206,384]];
+  const score = {wins:1, timeouts:1, misses:0};
+  let x, y, end, timer, spot = 0;
+
+  function place(px, py) {
+    const margin = cup.offsetWidth / 2 + 8;
+    const mx = margin / scene.clientWidth, my = margin / scene.clientHeight;
+    x = Math.min(1-mx, Math.max(mx, px));
+    y = Math.min(1-my, Math.max(my, py));
+    cup.style.left = x*100 + '%';
+    cup.style.top = y*100 + '%';
+  }
+  function paint(color) {
+    $('#color').value = color;
+    main.style.setProperty('--paint', color);
+    for (const swatch of document.querySelectorAll('#colors button')) {
+      swatch.setAttribute('aria-pressed', swatch.style.getPropertyValue('--swatch') === color);
+    }
+  }
+  function choose() {
+    const name = picker.selectedOptions[0].text;
+    $('#item').textContent = name;
+    cup.setAttribute('aria-label', name);
+    for (const icon of document.querySelectorAll('#cup use,#token use')) icon.setAttribute('href', '#' + picker.value);
+  }
+  function say(title, detail) {
+    $('#message h2').textContent = title;
+    $('#message .detail').textContent = detail;
+  }
+  function updateScore() {
+    $('#rounds').textContent = (score.wins + score.timeouts + score.misses) + '판';
+    for (const key of Object.keys(score)) $('#' + key).textContent = score[key] + '판';
+    $('#misses').parentElement.hidden = !score.misses;
+    $('#reset').disabled = !Object.values(score).some(Boolean);
+  }
+  function finish(outcome) {
+    clearInterval(timer);
+    main.dataset.mode = 'done';
+    score[outcome]++;
+    updateScore();
+    $('#replay').hidden = false;
+    cup.tabIndex = -1;
+    if (outcome === 'wins') {
+      say(itemName() + ' 찾았어요!', '초록색 원 안에 쏙 숨어 있었어요.');
+    } else if (outcome === 'timeouts') {
+      say('20초가 지났어요', '초록색 원 안에 정답이 있어요.');
+    } else {
+      say('아깝게 빗나갔어요', '×는 누른 곳, 초록색 원은 정답이에요.');
+    }
+  }
+  function itemName() {
+    return $('#item').textContent + (['mug','pencil','star'].includes(picker.value) ? '을' : '를');
+  }
+  function tick() {
+    const left = Math.max(0, (end - performance.now()) / 1000);
+    $('#time b').textContent = Math.ceil(left);
+    $('#bar').style.transform = 'scaleX(' + left/seconds + ')';
+    $('.timer').classList.toggle('urgent', left <= 5);
+    if (!left) finish('timeouts');
+  }
+  function play() {
+    clearInterval(timer);
+    main.dataset.mode = 'seek';
+    $('#hide span').textContent = '직접 숨기기';
+    $('#editor').hidden = $('#replay').hidden = $('#miss').hidden = true;
+    $('#result').hidden = false;
+    cup.tabIndex = 0;
+    say(itemName() + ' 찾아보세요', (photo.hidden ? '그림' : '사진') + '에서 물건을 눌러요. 기회는 딱 한 번이에요.');
+    end = performance.now() + seconds * 1000;
+    tick();
+    timer = setInterval(tick, 100);
+  }
+  function pointer(e) {
+    const box = scene.getBoundingClientRect();
+    return [(e.clientX - box.left - scene.clientLeft) / scene.clientWidth, (e.clientY - box.top - scene.clientTop) / scene.clientHeight];
+  }
+  scene.onclick = e => {
+    if (main.dataset.mode !== 'seek') return;
+    tick();
+    if (main.dataset.mode === 'done') return;
+    if (cup.contains(e.target)) return finish('wins');
+    const [px,py] = pointer(e);
+    $('#miss').style.left = px*100 + '%';
+    $('#miss').style.top = py*100 + '%';
+    $('#miss').hidden = false;
+    finish('misses');
+  };
+  $('#reset').onclick = () => {
+    score.wins = score.timeouts = score.misses = 0;
+    $('#example').hidden = true;
+    updateScore();
+  };
+  $('#replay').onclick = () => {
+    if (photo.hidden) {
+      spot = (spot + 1 + Math.floor(Math.random() * (spots.length-1))) % spots.length;
+      place(spots[spot][0]/860, spots[spot][1]/560);
+    } else {
+      place(.1 + Math.random()*.8, .1 + Math.random()*.8);
+    }
+    play();
+  };
+  $('#hide').onclick = () => {
+    if (main.dataset.mode === 'edit') {
+      office();
+      picker.value = 'mug';
+      choose();
+      paint('#efa450');
+      spot = 0;
+      place(spots[0][0]/860, spots[0][1]/560);
+      return play();
+    }
+    clearInterval(timer);
+    main.dataset.mode = 'edit';
+    $('#hide span').textContent = '기본 게임';
+    $('#result').hidden = $('#miss').hidden = true;
+    $('#editor').hidden = false;
+    cup.tabIndex = 0;
+  };
+  $('#play').onclick = play;
+  picker.onchange = choose;
+  $('#color').oninput = e => paint(e.target.value);
+  for (const swatch of document.querySelectorAll('#colors button')) {
+    swatch.onclick = () => paint(swatch.style.getPropertyValue('--swatch'));
+  }
+  scene.onpointerdown = e => {
+    if (main.dataset.mode !== 'edit') return;
+    scene.setPointerCapture(e.pointerId);
+    place(...pointer(e));
+  };
+  scene.onpointermove = e => {
+    if (main.dataset.mode === 'edit' && scene.hasPointerCapture(e.pointerId)) place(...pointer(e));
+  };
+  cup.onkeydown = e => {
+    if (main.dataset.mode !== 'edit') return;
+    const arrows = {ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]};
+    const delta = arrows[e.key];
+    if (!delta) return;
+    e.preventDefault();
+    place(x + delta[0]/80, y + delta[1]/52);
+  };
+  function notice(text, error = false) {
+    $('#notice').textContent = text;
+    $('#notice').classList.toggle('error', error);
+  }
+  function office() {
+    $('#file').value = '';
+    photo.hidden = true;
+    room.removeAttribute('hidden');
+    scene.setAttribute('aria-label','사무실 그림');
+    notice('사진은 이 기기에서만 열어요.');
+  }
+  $('#office').onclick = office;
+  $('#file').onchange = async e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    if (!['image/png','image/jpeg','image/webp'].includes(file.type)) {
+      notice('JPG, PNG, WebP 사진을 골라 주세요.', true);
+      return;
+    }
+    const image = new Image();
+    image.src = URL.createObjectURL(file);
+    notice('사진을 여는 중이에요.');
+    try {
+      await image.decode();
+      if ($('#file').files[0] !== file) return;
+      const scale = Math.max(photo.width/image.width, photo.height/image.height);
+      const w = image.width*scale, h = image.height*scale;
+      ctx.fillStyle = '#ffedce';
+      ctx.fillRect(0,0,photo.width,photo.height);
+      ctx.drawImage(image,(photo.width-w)/2,(photo.height-h)/2,w,h);
+      photo.hidden = false;
+      room.setAttribute('hidden','');
+      scene.setAttribute('aria-label','내 사진');
+      notice('사진 가운데를 화면에 맞춰 잘랐어요.');
+    } catch {
+      if ($('#file').files[0] === file) notice('사진을 열 수 없어요. 다른 사진을 골라 주세요.', true);
+    } finally {
+      URL.revokeObjectURL(image.src);
+    }
+  };
+  $('#sample').onclick = async () => {
+    if (photo.hidden) {
+      const image = new Image();
+      image.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(room));
+      await image.decode();
+      if (!photo.hidden) return;
+      ctx.drawImage(image,0,0,photo.width,photo.height);
+    }
+    const pixel = ctx.getImageData(x*photo.width, y*photo.height, 1, 1).data;
+    paint('#'+[...pixel.slice(0,3)].map(n => n.toString(16).padStart(2,'0')).join(''));
+  };
+  place(spots[0][0]/860,spots[0][1]/560);
+  paint($('#color').value);
+  play();
+</script>
+</body>
+</html>

@@ -59,6 +59,9 @@ async function stage(browser,cfg,base,record=false,scene=1) {
   if (['stagecue','spoolcheck'].includes(cfg.art)) scripts.push('stage-spool-covers.js')
   if (['photolimit','quiltlight'].includes(cfg.art)) scripts.push('print-quilt-covers.js')
   if (['retype','cheerwall'].includes(cfg.art)) scripts.push('key-fan-covers.js')
+  if (['resalenote','boxfit'].includes(cfg.art)) scripts.push('camera-box-covers.js')
+  if (['guestmonth','doorcard'].includes(cfg.art)) scripts.push('invite-door-covers.js')
+  if (cfg.art==='hiddenmug') scripts.push('office-hunt-cover.js')
   if (cfg.art==='peel') scripts.push('peel.js')
   for (const file of scripts) await page.addScriptTag({path:join(root,file)})
   const shots=record ? null : {}

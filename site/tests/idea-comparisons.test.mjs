@@ -7,6 +7,11 @@ const values = (slot, input) => example(slot, input).rows.map(([, value]) => val
 
 test('gallery and detail charts reproduce the films and respond to a second input', () => {
   for (const [id, before, oldRows, newRows] of [
+    ['2026-09-03-p005', 2, [3, 2], [3, 3]],
+    ['2026-08-12-p006', 4, [4, 3], [2, 3]],
+    ['2026-07-15-p008', 45, [45, 47], [50, 47]],
+    ['2026-08-24-p005', 3, [3, 3], [3, 2]],
+    ['2026-08-11-p008', 1, [3, 1], [3, 2]],
     ['2026-06-30-p001', 3, [7500, 8700], [5000, 5800]],
     ['2026-07-06-p003', 90, [3, 1], [3, 2]],
     ['2026-07-06-p007', 2, [2, 4], [1, 2]],
@@ -56,6 +61,19 @@ test('gallery and detail charts reproduce the films and respond to a second inpu
   }
   assert.match(ideaComparison('2026-08-26-p002', 7).headline, /35개/);
   assert.match(ideaComparison('2026-08-13-p002', 6).headline, /같아요/);
+});
+
+test('packing and wedding limits distinguish an exact fit from a shortfall', () => {
+  assert.match(ideaComparison('2026-08-12-p006', 3).headline, /딱 맞/);
+  assert.match(ideaComparison('2026-08-12-p006', 4).headline, /1cm 부족/);
+  assert.match(ideaComparison('2026-07-15-p008', 47).headline, /딱 맞/);
+  assert.match(ideaComparison('2026-07-15-p008', 45).headline, /2만 원 부족/);
+});
+
+test('unconfirmed doors are omitted and all three games count even when none are won', () => {
+  assert.doesNotMatch(ideaComparison('2026-08-24-p005', 1).headline, /후문으로 오세요/);
+  assert.match(ideaComparison('2026-08-24-p005').headline, /후문으로 오세요/);
+  assert.deepEqual(ideaComparison('2026-08-11-p008', 0).rows.map(([, n]) => n), [3, 0]);
 });
 
 test('December 27 charts explain shortages, completed tasks and balanced fabric', () => {
