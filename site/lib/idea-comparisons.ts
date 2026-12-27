@@ -9,6 +9,66 @@ type Comparison = {
 
 export function ideaComparison(id: string, input?: number): Comparison | undefined {
   switch (id) {
+    case '2026-06-30-p001': {
+      const control = { label: '우유 수량', min: 1, max: 10, initial: 2, unit: '팩' };
+      const quantity = input ?? control.initial;
+      const shelf = 2500 * quantity;
+      const receipt = 2900 * quantity;
+      return {
+        control, rows: [['매대 합계', shelf], ['결제 합계', receipt]], unit: '원',
+        headline: '우유 ' + quantity + '팩에 ' + (receipt - shelf).toLocaleString('ko-KR') + '원 더 냈어요',
+        note: '우유 한 팩이 매대에는 2,500원, 영수증에는 2,900원으로 찍힌 예시예요. 매장에 행사 조건과 결제 가격을 물어보세요.',
+      };
+    }
+    case '2026-07-06-p003': {
+      const control = { label: '시술 시간', min: 30, max: 90, initial: 60, unit: '분' };
+      const duration = input ?? control.initial;
+      // Available minutes relative to the 15:00 start.
+      const guests = [
+        { name: '김하늘', start: -30, end: 90 },
+        { name: '이서윤', start: 0, end: 60 },
+        { name: '박지우', start: 30, end: 120 },
+      ];
+      const matches = guests.filter(guest => guest.start <= 0 && guest.end >= duration);
+      return {
+        control, rows: [['대기 손님', guests.length], ['시간 맞는 손님', matches.length]], unit: '명',
+        headline: '오후 3시부터 ' + duration + '분 내내 가능한 손님은 ' + matches.length + '명이에요',
+        note: '예시에서 시간을 맞출 수 있는 손님은 ' + matches.map(guest => guest.name).join(', ') + ' 님이에요. 박지우 님은 오후 3시 반부터 올 수 있어요. 문구만 만들고 문자는 보내지 않아요.',
+      };
+    }
+    case '2026-07-06-p007': {
+      const control = { label: '인쇄할 수량', min: 1, max: 10, initial: 1, unit: '세트' };
+      const sets = input ?? control.initial;
+      const cards = sets * 2;
+      return {
+        control, rows: [['CD 라벨', sets], ['글을 담은 카드', cards]], unit: '장',
+        headline: sets + '세트를 인쇄하면 모두 ' + (sets + cards) + '장이에요',
+        note: '가상 프로젝트 Moon Garden의 인쇄 예시예요. 한 세트에 CD 라벨과 추억 카드, 인수인계 메모가 한 장씩 들어가요. 실제 CD는 만들지 않아요.',
+      };
+    }
+    case '2026-06-15-p002': {
+      const control = { label: '영화 구독 쉬기', min: 0, max: 1, initial: 1, unit: '개월' };
+      const pause = input ?? control.initial;
+      const movie = 15000;
+      const total = 8000 + movie + 5000;
+      const next = total - movie * pause;
+      return {
+        control, rows: [['모두 유지', total], [pause ? '영화 제외' : '영화 포함', next]], unit: '원',
+        headline: '다음 달에 ' + next.toLocaleString('ko-KR') + '원을 내요',
+        note: '음악 8,000원과 저장 공간 5,000원은 그대로 두고 영화만 12,000원에서 15,000원으로 오르는 예시예요. 실제 구독은 바뀌지 않아요.',
+      };
+    }
+    case '2026-06-22-p007': {
+      const control = { label: '일행 수', min: 1, max: 6, initial: 3, unit: '명' };
+      const travelers = input ?? control.initial;
+      const tomorrow = 2;
+      const shortage = Math.max(0, travelers - tomorrow);
+      return {
+        control, rows: [['필요한 좌석', travelers], ['내일 남은 좌석', tomorrow]], unit: '석',
+        headline: shortage ? '내일은 ' + shortage + '명이 현금으로 표를 사야 해요' : '내일도 모두 마일리지로 살 수 있어요',
+        note: '마일리지 좌석이 오늘 4석에서 내일 2석으로 줄어드는 가상 여행 예시예요. 한 명당 15,000마일과 40,000원을 내거나 현금으로 290,000원을 내요.',
+      };
+    }
     case '2026-08-13-p007': {
       const control = { label: '찾은 단서', min: 0, max: 3, initial: 1, unit: '개' };
       const found = input ?? control.initial;

@@ -7,6 +7,11 @@ const values = (slot, input) => example(slot, input).rows.map(([, value]) => val
 
 test('gallery and detail charts reproduce the films and respond to a second input', () => {
   for (const [id, before, oldRows, newRows] of [
+    ['2026-06-30-p001', 3, [7500, 8700], [5000, 5800]],
+    ['2026-07-06-p003', 90, [3, 1], [3, 2]],
+    ['2026-07-06-p007', 2, [2, 4], [1, 2]],
+    ['2026-06-15-p002', 0, [28000, 28000], [28000, 13000]],
+    ['2026-06-22-p007', 2, [2, 2], [3, 2]],
     ['2026-08-13-p007', 0, [0, 3], [1, 2]],
     ['2026-09-03-p004', 4, [4000, 8000], [6000, 6000]],
     ['2026-10-19-p005', 0, [150, 150], [150, 110]],
@@ -43,6 +48,14 @@ test('gallery and detail charts reproduce the films and respond to a second inpu
   }
   assert.match(ideaComparison('2026-08-26-p002', 7).headline, /35개/);
   assert.match(ideaComparison('2026-08-13-p002', 6).headline, /같아요/);
+});
+
+test('waitlist guests must be available for the entire slot starting at 15:00', () => {
+  const id = '2026-07-06-p003';
+  const { min, max } = ideaComparison(id).control;
+  assert.deepEqual([min, max], [30, 90]);
+  assert.equal(ideaComparison(id, 30).rows[1][1], 2);
+  assert.equal(ideaComparison(id, 61).rows[1][1], 1);
 });
 
 test('all eight cards start at the same values as their sliders', () => {

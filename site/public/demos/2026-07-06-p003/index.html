@@ -1,346 +1,498 @@
-<!DOCTYPE html>
-
-<html class="dark" lang="en"><head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>Recovery Bench - No-Show Queue</title>
-<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
-<script id="tailwind-config">
-        tailwind.config = {
-            darkMode: "class",
-            theme: {
-                extend: {
-                    "colors": {
-                        "on-secondary-fixed-variant": "#3f465c",
-                        "primary": "#4edea3",
-                        "secondary": "#bec6e0",
-                        "on-primary": "#003824",
-                        "surface-variant": "#26364a",
-                        "surface-tint": "#4edea3",
-                        "primary-fixed": "#6ffbbe",
-                        "primary-fixed-dim": "#4edea3",
-                        "error": "#ffb4ab",
-                        "surface-container": "#102034",
-                        "error-container": "#93000a",
-                        "secondary-fixed-dim": "#bec6e0",
-                        "on-background": "#d3e4fe",
-                        "on-primary-fixed": "#002113",
-                        "on-error-container": "#ffdad6",
-                        "on-tertiary-container": "#711419",
-                        "tertiary-fixed": "#ffdad7",
-                        "inverse-primary": "#006c49",
-                        "on-tertiary-fixed-variant": "#842225",
-                        "inverse-surface": "#d3e4fe",
-                        "surface-container-high": "#1b2b3f",
-                        "on-secondary-container": "#adb4ce",
-                        "surface-dim": "#031427",
-                        "outline-variant": "#3c4a42",
-                        "surface-container-highest": "#26364a",
-                        "outline": "#86948a",
-                        "tertiary": "#ffb3af",
-                        "tertiary-fixed-dim": "#ffb3af",
-                        "surface": "#031427",
-                        "surface-container-lowest": "#000f21",
-                        "secondary-container": "#3f465c",
-                        "on-surface": "#d3e4fe",
-                        "on-secondary-fixed": "#131b2e",
-                        "on-primary-container": "#00422b",
-                        "primary-container": "#10b981",
-                        "secondary-fixed": "#dae2fd",
-                        "on-surface-variant": "#bbcabf",
-                        "on-tertiary": "#650911",
-                        "tertiary-container": "#fc7c78",
-                        "inverse-on-surface": "#213145",
-                        "background": "#031427",
-                        "on-tertiary-fixed": "#410005",
-                        "on-primary-fixed-variant": "#005236",
-                        "on-secondary": "#283044",
-                        "surface-bright": "#2a3a4f",
-                        "surface-container-low": "#0b1c30",
-                        "on-error": "#690005"
-                    },
-                    "borderRadius": {
-                        "DEFAULT": "0.125rem",
-                        "lg": "0.25rem",
-                        "xl": "0.5rem",
-                        "full": "0.75rem"
-                    },
-                    "spacing": {
-                        "row-height-md": "40px",
-                        "margin-mobile": "12px",
-                        "unit": "4px",
-                        "gutter": "16px",
-                        "margin-desktop": "24px",
-                        "row-height-sm": "32px"
-                    },
-                    "fontFamily": {
-                        "label-caps": ["Hanken Grotesk"],
-                        "headline-lg": ["Hanken Grotesk"],
-                        "body-sm": ["Hanken Grotesk"],
-                        "data-tabular": ["JetBrains Mono"],
-                        "headline-md": ["Hanken Grotesk"],
-                        "body-md": ["Hanken Grotesk"]
-                    },
-                    "fontSize": {
-                        "label-caps": ["11px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "700" }],
-                        "headline-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
-                        "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }],
-                        "data-tabular": ["13px", { "lineHeight": "18px", "fontWeight": "500" }],
-                        "headline-md": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
-                        "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }]
-                    }
-                }
-            }
-        }
-    </script>
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>예약이 비면 대기 손님에게 알리기 · 온유헤어</title>
 <style>
-        body { background-color: #020617; color: #d3e4fe; } /* Level 0 */
-        .glass-panel { background-color: #0F172A; border: 1px solid #1E293B; } /* Level 1 */
-        .glass-panel-hover:hover { background-color: #1E293B; border-color: #334155; } /* Level 2 */
-        .status-pip { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
-        .scrollbar-hide::-webkit-scrollbar { display: none; }
-        .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
-    </style>
+:root {
+  --ink: #382c28; --muted: #79675e; --brick: #a33d2e; --hover: #862f23;
+  --paper: #faf7f2; --sheet: #fffefa; --blush: #f7e7dd; --tint: #fff3ec;
+  --line: #e9ddd3; --rim: #d6bfb2; --bar: #b17965; --shadow: #673f2010;
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body {
+  margin: 0; color: var(--ink); background: var(--paper);
+  font: 15px/1.5 "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+  letter-spacing: -.035em; word-break: keep-all; font-variant-numeric: tabular-nums;
+}
+h1, h2, p { margin: 0 }
+h1 { margin: 30px 0 24px; font-size: clamp(26px,3vw,36px); letter-spacing: -.065em; line-height: 1.3 }
+h2 { font-size: 23px; letter-spacing: -.055em; line-height: 1.3 }
+button, input, textarea { font: inherit; color: inherit; letter-spacing: inherit; accent-color: var(--brick) }
+button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  background: none; border: none; padding: 0; min-height: 40px; cursor: pointer; font-weight: 700;
+}
+button:hover { color: var(--brick) }
+button:disabled { opacity: .6; cursor: default }
+:focus-visible { outline: 3px solid var(--brick); outline-offset: 3px }
+svg { display: block }
+.icon { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 12px }
+.wrap { width: min(1100px,92%); margin: auto }
+header { border-bottom: 1px solid var(--line) }
+header .wrap { min-height: 70px }
+.brand { display: flex; align-items: center; gap: 9px; color: var(--brick); font-size: 20px; font-weight: 800; letter-spacing: -.065em }
+.brand .icon { width: 32px; height: 32px; stroke-width: 1.55 }
+.notice { color: var(--muted); margin-left: auto; margin-right: 20px; font-size: 14px }
+#reset, #editTimes { font-size: 14px }
+#editTimes { color: var(--brick) }
+.board {
+  display: grid; grid-template-columns: 36% minmax(0,1fr);
+  background: var(--sheet); border-radius: 20px; overflow: hidden;
+  box-shadow: 0 8px 36px var(--shadow); margin-bottom: 30px;
+}
+.booking { display: flex; flex-direction: column; background: var(--blush); min-width: 0 }
+.salon { width: 100%; height: auto }
+.slot { padding: 40px 30px 32px }
+#duration { font-size: 16px; font-weight: 700; color: var(--brick) }
+.times { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; margin: 20px 0 24px }
+.times label { font-size: 14px; font-weight: 700 }
+input[type=time], textarea {
+  width: 100%; min-width: 0; background: var(--sheet);
+  border: 1px solid var(--rim); border-radius: 10px; padding: 10px;
+}
+input[type=time] { min-height: 44px; font: 600 16px/1.5 Arial, sans-serif; letter-spacing: -.02em }
+.times input { display: block; margin-top: 6px; min-height: 50px; font-size: 18px }
+input[aria-invalid=true] { border-color: var(--brick) }
+.primary, .secondary { padding: 10px 20px; border-radius: 10px }
+.primary { background: var(--brick); color: white }
+.primary:hover { color: white; background: var(--hover) }
+.secondary { color: var(--brick); border: 1px solid var(--rim) }
+.secondary:hover { background: var(--tint) }
+#match, #undo { width: 100%; min-height: 54px; font-size: 17px }
+#match .icon { width: 22px; height: 22px }
+#error, #copyStatus { color: var(--brick); font-weight: 700; font-size: 14px }
+#error:not(:empty), #copyStatus:not(:empty) { margin-top: 12px }
+.waiting { padding: 28px 36px; min-width: 0; --name: 190px }
+.waiting.filtered h2 { color: var(--brick) }
+#tip { margin: 5px 0 18px; color: var(--muted) }
+.legend { display: flex; gap: 18px; color: var(--muted); font-size: 13px; justify-content: end; margin-bottom: 12px }
+.legend span { display: inline-flex; gap: 6px; align-items: center }
+.legend span:before { content: ""; width: 16px; height: 10px; border-radius: 3px; background: var(--bar) }
+.legend span:first-child:before, .gap {
+  background: repeating-linear-gradient(120deg,var(--tint) 0 4px,var(--blush) 4px 6px);
+  border-inline: 1px dashed var(--bar);
+}
+#axis { position: relative; height: 25px; margin-left: var(--name); margin-right: 25px; font-size: 13px; font-family: Arial,sans-serif; color: var(--muted) }
+#axis span { position: absolute; transform: translateX(-50%) }
+.guest {
+  width: 100%; display: grid; grid-template-columns: var(--name) 1fr; align-items: center;
+  border-top: 1px solid var(--line); text-align: left; font-weight: normal; gap: 0;
+  position: relative; padding-right: 25px;
+}
+.guest:last-child { border-bottom: 1px solid var(--line) }
+.person { display: flex; align-items: center; gap: 12px; min-height: 82px }
+.portrait { width: 44px; flex-shrink: 0 }
+.person strong { display: block; font-size: 17px; line-height: 1.4 }
+.person small { display: block; margin-top: 3px; font: 14px/1.3 Arial,sans-serif; color: var(--muted); letter-spacing: 0 }
+.track { position: relative; height: 100%; display: flex; align-items: center }
+.track:before { content: ""; background: var(--line); width: 100%; height: 1px }
+.bar, .gap { position: absolute }
+.bar { height: 17px; background: var(--bar); border-radius: 5px }
+.gap { height: 100%; left: var(--start); width: var(--width) }
+.filtered .person { min-height: 70px }
+.filtered .person:before {
+  content: ""; width: 16px; height: 16px; border-radius: 50%; border: 1px solid var(--rim);
+  background: var(--sheet); flex-shrink: 0;
+}
+.guest[aria-pressed=true] .person:before { border-color: var(--brick); box-shadow: inset 0 0 0 4px var(--sheet); background: var(--brick) }
+.guest[aria-pressed=true] strong { color: var(--brick) }
+.guest[aria-pressed=true] .bar { background: var(--brick) }
+button.guest:hover { background: var(--tint) }
+#hours .guest { padding-right: 0 }
+.edit { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px }
+#letter { padding-top: 20px }
+#letterTitle { font-weight: 700; font-size: 17px }
+.options { display: flex; flex-wrap: wrap; column-gap: 20px; margin-top: 4px }
+.options label { display: flex; align-items: center; gap: 8px; cursor: pointer; min-height: 36px; font-size: 14px }
+input[type=checkbox] { margin: 0; width: 17px; height: 17px }
+textarea { display: block; min-height: 102px; resize: vertical; margin-top: 8px; line-height: 1.6; background: var(--paper) }
+.actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 12px }
+#done { padding: 25px 0; color: var(--brick); font-size: 20px; font-weight: bold }
+@media (max-width: 1060px) {
+  .board { grid-template-columns: 39% minmax(0,1fr) }
+  .slot, .waiting { padding: 22px }
+  .waiting { --name: 160px }
+  .person { gap: 7px }
+  .portrait { width: 36px }
+  input[type=time], .times input { padding: 6px; font-size: 15px }
+  .edit { gap: 6px }
+}
+@media (max-width: 865px) {
+  .wrap { width: min(640px,94%) }
+  .board { display: block }
+  h1 { margin: 22px 0 }
+  .booking { display: grid; grid-template-columns: 30% minmax(0,1fr); align-items: center }
+  .salon .wall { display: none }
+  .times { margin: 12px 0 16px }
+  .times input { min-height: 44px }
+  #match, #undo { min-height: 46px }
+}
+@media (max-width: 550px) {
+  .wrap { width: calc(100% - 28px) }
+  header .wrap { flex-wrap: wrap; padding: 8px 0 12px; gap: 2px }
+  .notice { order: 1; width: 100%; margin: 0; font-size: 12px }
+  h1 { font-size: clamp(20px,5.8vw,26px); margin: 16px 0 }
+  h2 { font-size: 19px }
+  .board { border-radius: 14px }
+  .booking { display: block; position: relative }
+  .salon { position: absolute; width: 86px; top: 0; right: 10px; pointer-events: none }
+  .slot,.waiting { padding: 16px }
+  .slot .row { justify-content: start; gap: 8px }
+  #duration { font-size: 14px }
+  #tip { font-size: 14px; margin-bottom: 12px }
+  .legend { justify-content: start; gap: 10px; font-size: 12px }
+  .waiting { --name: 114px }
+  .portrait { display: none }
+  .person { min-height: 66px }
+  .person strong { font-size: 15px }
+  .person small { font-size: 12px }
+  .guest { padding-right: 15px }
+  #axis { margin-right: 15px; font-size: 11px }
+  #hours .guest { display: block; padding-bottom: 12px }
+  #hours .person { min-height: 42px }
+  .actions { flex-wrap: wrap; gap: 8px }
+  .actions button { padding-inline: 10px; flex: auto; font-size: 14px }
+  #letter { padding-top: 14px }
+  textarea { min-height: 146px }
+}
+@media (max-width: 359px) {
+  .wrap { width: calc(100% - 16px) }
+  .slot,.waiting { padding: 14px 10px }
+  .salon { display: none }
+  .waiting .row { gap: 4px; flex-wrap: wrap }
+  .times, .edit { gap: 5px }
+  input[type=time], .times input { font-size: 13px; padding: 2px }
+  #editTimes { font-size: 13px; gap: 2px }
+  #editTimes .icon { display: none }
+  .waiting { --name: 100px }
+  .person { gap: 4px }
+  .person small { font-size: 11px }
+  .legend { font-size: 11px; gap: 8px }
+  .legend span { gap: 4px }
+  #axis { font-size: 10px }
+}
+</style>
 </head>
-<body class="font-body-md text-body-md antialiased overflow-hidden h-screen flex">
-<!-- SideNavBar (Desktop) -->
-<nav class="hidden md:flex bg-surface-dim dark:bg-surface-dim docked left-0 h-full w-[240px] border-r border-surface-variant flex flex-col pt-row-height-md pb-margin-desktop fixed left-0 top-0 z-40">
-<div class="px-gutter mb-8 flex items-center gap-3">
-<img class="w-8 h-8 rounded object-cover" data-alt="A sleek, minimalist corporate logo for a medical or service clinic. Designed for a dark UI theme. It features a geometric, abstract crest or badge in stark white and subtle emerald green accents against a very dark slate background. The aesthetic is strictly professional and high-stakes." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDT-K8xOgDVaq7C9JZuvjsYph7wcKKKXxAJu9foxTCqz9glMUmfGMwr2atnvfhnzcCMdKFIzAoblN2Q6dRt845KgX602HOVWtz5ns4iAP-AfjDUj1bQJ2oO8zeBIJpl9ccnF_RFvER0NH01kbCbFm7NmwZTCpmbFFW5MRAC-ycVnRn2oed9yqGy9SQaRmAslrQte9-ib1d7_bU6J8PFEIL1wbf98ppSurwrVLlF_TY630F9qHja3TJgDX2YAFzup4waeQbXX6wia34"/>
-<div>
-<div class="font-headline-md text-headline-md text-primary truncate w-full">System Operator</div>
-<div class="font-body-sm text-body-sm text-on-surface-variant truncate w-full">Revenue Recovery Mode</div>
-</div>
-</div>
-<div class="flex-1 flex flex-col gap-1 w-full">
-<!-- Active Tab: No-Show Queue -->
-<a class="flex items-center gap-gutter px-4 py-row-height-sm text-primary font-bold bg-surface-container-highest border-r-4 border-primary" href="#">
-<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">pending_actions</span>
-<span class="font-label-caps text-label-caps">No-Show Queue</span>
-</a>
-<a class="flex items-center gap-gutter px-4 py-row-height-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-all" href="#">
-<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">analytics</span>
-<span class="font-label-caps text-label-caps">Policy Simulator</span>
-</a>
-<a class="flex items-center gap-gutter px-4 py-row-height-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-all" href="#">
-<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">library_books</span>
-<span class="font-label-caps text-label-caps">Script Library</span>
-</a>
-<a class="flex items-center gap-gutter px-4 py-row-height-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-all" href="#">
-<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">format_list_bulleted</span>
-<span class="font-label-caps text-label-caps">Waitlist Management</span>
-</a>
-</div>
-<div class="flex flex-col gap-1 w-full mt-auto border-t border-surface-variant pt-4">
-<a class="flex items-center gap-gutter px-4 py-row-height-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-all" href="#">
-<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">dns</span>
-<span class="font-label-caps text-label-caps">System Health</span>
-</a>
-<a class="flex items-center gap-gutter px-4 py-row-height-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-all" href="#">
-<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">help_outline</span>
-<span class="font-label-caps text-label-caps">Support</span>
-</a>
-</div>
-</nav>
-<!-- Main Content Area -->
-<div class="flex-1 flex flex-col md:ml-[240px] h-screen overflow-hidden">
-<!-- TopNavBar (Mobile) - Hidden on Desktop per logic, but wait, JSON says search_bar etc. Will implement responsive switch -->
-<nav class="md:hidden bg-surface-container dark:bg-surface-container flex justify-between items-center px-margin-mobile h-row-height-md w-full sticky top-0 z-50 border-b border-surface-variant flat no shadows">
-<div class="font-headline-md text-headline-md font-black tracking-tighter text-primary">RECOVERY BENCH</div>
-<div class="flex items-center gap-2">
-<span class="material-symbols-outlined text-on-surface-variant">search</span>
-<img class="w-6 h-6 rounded-full object-cover" data-alt="A small, circular avatar portrait of a professional system operator. The lighting is moody and cinematic, matching a dark UI theme. The person is wearing a headset or professional attire. High contrast, sharp focus, professional corporate environment." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCkDP9Czy37hTxO4rl1cSkCs0SzDwxJ_nCvy1UGgIKsTaJiFLuEMtYDVp0wu2PjDfM7A6WX-OljoLLBGWF4kzNpKMqh14TmykFrRTXE4idqoMveZzl8i2kZizc2q9Yg7cAesGxmqRK3HiToUL2yWX53_dOBJuF-eicqLHHPrYkxvjVyc7tu1kF-qwuJ4vlC6ASuvFVPXC9DkUssfjbPKXjbBWsDDE63kww_sr_zq9zMs-hW-mnAIn_T-A9MJMpVg7vjgBH1Duiw7Jo"/>
-</div>
-</nav>
-<!-- TopNavBar (Desktop Header) -->
-<header class="hidden md:flex bg-surface-container dark:bg-surface-container flex justify-between items-center px-margin-desktop h-[60px] w-full sticky top-0 z-30 border-b border-surface-variant">
-<div class="font-headline-md text-headline-md font-black tracking-tighter text-primary">RECOVERY BENCH</div>
-<div class="flex items-center gap-4">
-<div class="relative">
-<span class="material-symbols-outlined absolute left-2 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">search</span>
-<input class="bg-surface-dim border border-surface-variant focus:border-primary text-on-surface font-body-sm text-body-sm rounded pl-8 pr-3 py-1 outline-none w-48 transition-colors" placeholder="Search queues..." type="text"/>
-</div>
-<div class="flex items-center gap-3">
-<button class="text-on-surface-variant hover:text-primary transition-colors"><span class="material-symbols-outlined text-[20px]">notifications</span></button>
-<button class="text-on-surface-variant hover:text-primary transition-colors"><span class="material-symbols-outlined text-[20px]">settings</span></button>
-<button class="bg-surface-variant border border-surface-variant text-on-surface font-label-caps text-label-caps px-3 py-1 rounded hover:bg-surface-container-high transition-colors">Emergency Waitlist</button>
-<button class="bg-primary-container text-on-primary font-label-caps text-label-caps px-3 py-1 rounded hover:opacity-90 transition-opacity font-bold">Deploy Policy</button>
-</div>
-</div>
+<body>
+<header>
+  <div class="wrap row">
+    <div class="brand">
+      <svg class="icon" viewBox="0 0 32 32" aria-hidden="true">
+        <circle cx="7" cy="24" r="4.5"/><circle cx="23" cy="24" r="4.5"/>
+        <path d="M10 21 25 4Q23 10 17 15M20 21 5 4Q7 10 13 15M14 6h4m-2-2v4"/>
+      </svg>온유헤어
+    </div>
+    <p class="notice">예시 화면 · 실제 문자가 발송되거나 예약되지는 않아요.</p>
+    <button id="reset"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v6h6M4 11a8 8 0 1 1 2 7"/></svg>초기화</button>
+  </div>
 </header>
-<!-- Canvas -->
-<main class="flex-1 p-margin-mobile md:p-margin-desktop overflow-y-auto scrollbar-hide flex flex-col xl:flex-row gap-gutter">
-<!-- Left Column: Ticker & Queue -->
-<div class="flex-1 flex flex-col gap-gutter min-w-0">
-<!-- Lost Revenue Counter -->
-<section class="glass-panel rounded-lg p-6 flex flex-col justify-center items-start relative overflow-hidden">
-<div class="absolute right-0 top-0 opacity-10 pointer-events-none">
-<span class="material-symbols-outlined text-[120px] text-error">trending_down</span>
-</div>
-<div class="font-label-caps text-label-caps text-on-surface-variant mb-2 flex items-center gap-2">
-<span class="status-pip bg-error animate-pulse"></span>
-                        Projected Lost Revenue (MTD)
-                    </div>
-<div class="font-data-tabular text-[40px] leading-none font-bold text-error tracking-tight">$14,250.00</div>
-<div class="font-body-sm text-body-sm text-on-surface-variant mt-2 flex items-center gap-1">
-<span class="material-symbols-outlined text-[14px]">arrow_upward</span>
-<span>12% vs last month</span>
-</div>
-</section>
-<!-- No-Show Queue Table -->
-<section class="glass-panel rounded-lg flex-1 flex flex-col min-h-[400px]">
-<div class="p-4 border-b border-surface-variant flex justify-between items-center bg-surface-container-low rounded-t-lg">
-<h2 class="font-headline-md text-headline-md text-on-surface flex items-center gap-2">
-<span class="material-symbols-outlined text-primary text-[20px]">pending_actions</span>
-                            Active No-Show Queue
-                        </h2>
-<div class="flex gap-2">
-<button class="bg-surface-variant px-2 py-1 rounded text-on-surface-variant hover:text-on-surface"><span class="material-symbols-outlined text-[18px]">filter_list</span></button>
-<button class="bg-surface-variant px-2 py-1 rounded text-on-surface-variant hover:text-on-surface"><span class="material-symbols-outlined text-[18px]">more_vert</span></button>
-</div>
-</div>
-<div class="flex-1 overflow-auto scrollbar-hide p-4">
-<table class="w-full text-left border-collapse">
-<thead>
-<tr class="border-b border-surface-variant text-on-surface-variant font-label-caps text-label-caps">
-<th class="pb-2 font-normal w-1/3">Customer / ID</th>
-<th class="pb-2 font-normal text-right">Service Value</th>
-<th class="pb-2 font-normal pl-4">Risk Level</th>
-<th class="pb-2 font-normal text-right">Time Missed</th>
-<th class="pb-2 font-normal text-center">Action</th>
-</tr>
-</thead>
-<tbody class="font-body-sm text-body-sm">
-<tr class="border-b border-surface-variant/50 glass-panel-hover transition-colors group">
-<td class="py-row-height-sm">
-<div class="text-on-surface font-medium">Eleanor Vance</div>
-<div class="font-data-tabular text-[11px] text-on-surface-variant">ID: 849-B2</div>
-</td>
-<td class="py-row-height-sm text-right font-data-tabular text-data-tabular text-on-surface">$450.00</td>
-<td class="py-row-height-sm pl-4">
-<span class="inline-flex items-center gap-1 bg-error-container text-on-error-container px-2 py-0.5 rounded-sm font-label-caps text-[10px]">
-                                            HIGH
-                                        </span>
-</td>
-<td class="py-row-height-sm text-right text-error font-medium">45 mins ago</td>
-<td class="py-row-height-sm text-center">
-<button class="opacity-0 group-hover:opacity-100 transition-opacity bg-primary-container text-on-primary px-3 py-1 rounded font-label-caps text-[10px] uppercase font-bold">Recover</button>
-</td>
-</tr>
-<tr class="border-b border-surface-variant/50 glass-panel-hover transition-colors group">
-<td class="py-row-height-sm">
-<div class="text-on-surface font-medium">Marcus Sterling</div>
-<div class="font-data-tabular text-[11px] text-on-surface-variant">ID: 911-X7</div>
-</td>
-<td class="py-row-height-sm text-right font-data-tabular text-data-tabular text-on-surface">$1,200.00</td>
-<td class="py-row-height-sm pl-4">
-<span class="inline-flex items-center gap-1 bg-error-container text-on-error-container px-2 py-0.5 rounded-sm font-label-caps text-[10px]">
-                                            CRITICAL
-                                        </span>
-</td>
-<td class="py-row-height-sm text-right text-error font-medium">2 hrs ago</td>
-<td class="py-row-height-sm text-center">
-<button class="opacity-0 group-hover:opacity-100 transition-opacity bg-primary-container text-on-primary px-3 py-1 rounded font-label-caps text-[10px] uppercase font-bold">Recover</button>
-</td>
-</tr>
-<tr class="border-b border-surface-variant/50 glass-panel-hover transition-colors group">
-<td class="py-row-height-sm">
-<div class="text-on-surface font-medium">Sarah Jenkins</div>
-<div class="font-data-tabular text-[11px] text-on-surface-variant">ID: 442-A1</div>
-</td>
-<td class="py-row-height-sm text-right font-data-tabular text-data-tabular text-on-surface">$150.00</td>
-<td class="py-row-height-sm pl-4">
-<span class="inline-flex items-center gap-1 bg-surface-variant text-on-surface-variant px-2 py-0.5 rounded-sm font-label-caps text-[10px]">
-                                            LOW
-                                        </span>
-</td>
-<td class="py-row-height-sm text-right text-on-surface-variant">1 day ago</td>
-<td class="py-row-height-sm text-center">
-<button class="opacity-0 group-hover:opacity-100 transition-opacity bg-primary-container text-on-primary px-3 py-1 rounded font-label-caps text-[10px] uppercase font-bold">Recover</button>
-</td>
-</tr>
-<tr class="glass-panel-hover transition-colors group">
-<td class="py-row-height-sm">
-<div class="text-on-surface font-medium">David Chen</div>
-<div class="font-data-tabular text-[11px] text-on-surface-variant">ID: 773-C9</div>
-</td>
-<td class="py-row-height-sm text-right font-data-tabular text-data-tabular text-on-surface">$320.00</td>
-<td class="py-row-height-sm pl-4">
-<span class="inline-flex items-center gap-1 bg-tertiary-container text-on-tertiary-container px-2 py-0.5 rounded-sm font-label-caps text-[10px]">
-                                            MED
-                                        </span>
-</td>
-<td class="py-row-height-sm text-right text-on-surface-variant">2 days ago</td>
-<td class="py-row-height-sm text-center">
-<button class="opacity-0 group-hover:opacity-100 transition-opacity bg-primary-container text-on-primary px-3 py-1 rounded font-label-caps text-[10px] uppercase font-bold">Recover</button>
-</td>
-</tr>
-</tbody>
-</table>
-</div>
-</section>
-</div>
-<!-- Right Column: Simulator & Notes -->
-<div class="flex flex-col gap-gutter xl:w-[360px] min-w-0">
-<!-- Policy Simulator -->
-<section class="glass-panel rounded-lg flex flex-col h-1/2 min-h-[300px]">
-<div class="p-4 border-b border-surface-variant bg-surface-container-low rounded-t-lg">
-<h2 class="font-headline-md text-headline-md text-on-surface flex items-center gap-2">
-<span class="material-symbols-outlined text-primary text-[20px]">analytics</span>
-                            Policy Simulator
-                        </h2>
-</div>
-<div class="p-4 flex-1 flex flex-col gap-4">
-<div class="flex justify-between items-center">
-<div class="font-label-caps text-label-caps text-on-surface-variant">Require Deposit</div>
-<!-- Toggle switch mockup -->
-<div class="w-10 h-5 bg-primary-container rounded-full relative cursor-pointer">
-<div class="w-4 h-4 bg-on-primary rounded-full absolute right-0.5 top-0.5"></div>
-</div>
-</div>
-<div class="bg-surface-dim border border-surface-variant rounded p-3">
-<div class="font-label-caps text-label-caps text-on-surface-variant mb-1">Projected Recovery Rate</div>
-<div class="flex items-end gap-2">
-<span class="font-data-tabular text-[24px] font-bold text-primary">68%</span>
-<span class="font-body-sm text-body-sm text-primary mb-1">↑ 14%</span>
-</div>
-<div class="w-full h-1 bg-surface-variant mt-2 rounded overflow-hidden">
-<div class="h-full bg-primary w-[68%]"></div>
-</div>
-</div>
-<div class="flex-1 border border-surface-variant border-dashed rounded flex items-center justify-center relative overflow-hidden">
-<span class="font-label-caps text-label-caps text-on-surface-variant absolute z-10">Revenue Impact Graph</span>
-<div class="absolute inset-0 opacity-20 bg-[linear-gradient(45deg,transparent_25%,rgba(78,222,163,0.1)_50%,transparent_75%)] bg-[length:10px_10px]"></div>
-</div>
-</div>
-</section>
-<!-- Weekly Policy Notes -->
-<section class="glass-panel rounded-lg flex flex-col h-1/2 min-h-[250px]">
-<div class="p-4 border-b border-surface-variant bg-surface-container-low rounded-t-lg">
-<h2 class="font-headline-md text-headline-md text-on-surface flex items-center gap-2">
-<span class="material-symbols-outlined text-secondary text-[20px]">library_books</span>
-                            Weekly Policy Notes
-                        </h2>
-</div>
-<div class="p-4 flex-1 overflow-y-auto scrollbar-hide flex flex-col gap-3">
-<div class="border-l-2 border-primary pl-3">
-<div class="font-label-caps text-label-caps text-on-surface-variant mb-0.5">Oct 24 - System Auto-Note</div>
-<div class="font-body-sm text-body-sm text-on-surface">Strict 24h cancellation policy applied to all tier-1 services.</div>
-</div>
-<div class="border-l-2 border-surface-variant pl-3">
-<div class="font-label-caps text-label-caps text-on-surface-variant mb-0.5">Oct 20 - Manual Override</div>
-<div class="font-body-sm text-body-sm text-on-surface">Waived fee for ID: 442-A1 due to documented emergency. Flagged for review.</div>
-</div>
-<div class="border-l-2 border-surface-variant pl-3">
-<div class="font-label-caps text-label-caps text-on-surface-variant mb-0.5">Oct 18 - System Auto-Note</div>
-<div class="font-body-sm text-body-sm text-on-surface">Waitlist ping sequence optimized. Reduced time-to-fill by 12%.</div>
-</div>
-</div>
-</section>
-</div>
+<main class="wrap">
+  <h1>예약이 비면 대기 손님에게 알리기</h1>
+  <div class="board">
+    <section class="booking" aria-labelledby="bookingTitle">
+      <svg class="salon" viewBox="0 0 396 240" aria-hidden="true">
+        <defs>
+          <linearGradient id="glass" x2="0" y2="1">
+            <stop stop-color="#fef6e7"/><stop offset="1" stop-color="#eac4ab"/>
+          </linearGradient>
+          <linearGradient id="leather" x2="0" y2="1">
+            <stop stop-color="#ca7053"/><stop offset="1" stop-color="#b34e39"/>
+          </linearGradient>
+        </defs>
+        <g class="wall">
+          <path fill="#efd1bf" d="M0 0h396v209H0z"/>
+          <path fill="#f6decc" d="M0 0v208h82L238 0zm306 0L151 208h34L341 0z"/>
+          <path fill="#e5bba2" d="M0 207h396v5H0z"/>
+        </g>
+        <ellipse cx="204" cy="225" rx="98" ry="9" fill="#ecd2c0"/>
+        <g stroke="#935938" stroke-width="2.5">
+          <path fill="#d69f6d" d="M126 149V88a72 72 0 0 1 144 0v61z"/>
+          <path fill="url(#glass)" d="M132 146V88a66 66 0 0 1 132 0v58z"/>
+          <path stroke="#fff9eb" stroke-linecap="round" stroke-width="6" d="m161 84 30-36m-24 50 30-36"/>
+          <path stroke="#fff9eb" stroke-linecap="round" stroke-width="3" d="m239 80 10-12"/>
+        </g>
+        <g fill="#a76b45">
+          <path d="M84 145h226v7H84zM103 152h7v55h-7zm181 0h7v55h-7z"/>
+          <path fill="#c2885e" d="M94 152h205v17H94z"/>
+          <path d="M194 152h4v17h-4zM134 158h19v3h-19zm104 0h19v3h-19z"/>
+        </g>
+        <path stroke="#713f32" stroke-width="2" d="M304 0v44"/>
+        <circle cx="304" cy="63" r="12" fill="#fff3d4"/>
+        <path fill="#a04931" d="M279 62a25 19 0 0 1 50 0z"/>
+        <path fill="#84412f" d="M300 41h8v6h-8z"/>
+        <g fill="#a05533">
+          <rect x="102" y="115" width="13" height="30" rx="4"/>
+          <rect x="119" y="124" width="11" height="21" rx="3" fill="#cc8754"/>
+          <path d="M123 125v-5h4v5zm-16-9v-8h3v8zm0-8h10v2h-10z"/>
+          <path fill="#fff4da" d="M102 124h13v11h-13zm17 5h11v10h-11z"/>
+          <path d="M274 124h21l-3 21h-15z"/>
+        </g>
+        <path stroke="#654533" stroke-width="2.5" d="m279 126-2-14m7 14 1-19m4 18 5-17"/>
+        <g stroke="#5f643f" stroke-width="2.5" fill="#63704d">
+          <path fill="none" d="M51 178q5-58-16-87m15 83q-5-42 21-59m-21 49-22-24"/>
+          <path d="M42 107Q21 106 24 78q22 6 18 29zm1 3q-4-21 11-26 5 18-11 26zm8 30q-17-16-31-17 9 23 31 17zm10-15q-4-27 22-35 0 27-22 35zm-8 29q7-19 32-19-8 19-32 19z"/>
+        </g>
+        <path fill="#ba6c50" d="M30 166h42l-5 40q-1 7-16 7t-16-7z"/>
+        <path fill="#d6865f" d="M28 164h46v9H28z"/>
+        <g fill="#734536">
+          <rect x="191" y="177" width="14" height="45" rx="4"/>
+          <path d="M155 222q5-7 43-7t43 7q-2 4-43 4t-43-4z"/>
+          <path fill="#be8751" d="M194 191h5v23h-5z"/>
+          <rect x="142" y="163" width="112" height="28" rx="12" fill="#8a3e2f"/>
+          <rect x="134" y="145" width="16" height="39" rx="7" fill="#ac503b"/>
+          <rect x="246" y="145" width="16" height="39" rx="7" fill="#ac503b"/>
+          <path fill="url(#leather)" stroke="#95442c" stroke-width="2" d="M146 126q-1-19 17-19h70q18 0 17 19l-5 40q-2 12-16 12h-62q-14 0-16-12z"/>
+          <path stroke="#d88562" stroke-width="1.8" fill="none" d="M158 120q-3 4-2 13l3 25m19-43 2 54m18-54v54m20-54-2 54m22-50q3 4 2 13l-3 25"/>
+        </g>
+        <path fill="#fdf0d6" d="m355 77 3 10 8 3-8 3-3 10-3-10-8-3 8-3zm-67 12 2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>
+      </svg>
+      <div class="slot">
+        <div class="row"><h2 id="bookingTitle">오늘 취소된 예약</h2><span id="duration"></span></div>
+        <div class="times">
+          <label>시작<input id="slotStart" type="time" value="15:00" required></label>
+          <label>종료<input id="slotEnd" type="time" value="16:00" required></label>
+        </div>
+        <button class="primary" id="match">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+          시간 맞는 손님 찾기
+        </button>
+        <button class="primary" id="undo" hidden>확정 되돌리기</button>
+        <p id="error" role="alert"></p>
+      </div>
+    </section>
+    <section class="waiting" aria-labelledby="result">
+      <div class="row">
+        <h2 id="result" aria-live="polite"></h2>
+        <button id="editTimes" aria-controls="hours" aria-expanded="false">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15 17 2l5 5L9 20l-6 1zM14 5l5 5"/></svg>
+          <span>시간 수정</span>
+        </button>
+      </div>
+      <p id="tip"></p>
+      <div id="hours" hidden></div>
+      <div id="chart">
+        <div class="legend"><span id="range"></span><span>방문 가능 시간</span></div>
+        <div id="axis" aria-hidden="true"></div>
+        <div id="guests"></div>
+      </div>
+      <div id="letter">
+        <label id="letterTitle" for="message">안내 문자에 넣을 내용</label>
+        <div class="options">
+          <label><input id="deposit" type="checkbox">예약금 1만 원 안내</label>
+          <label><input id="remind" type="checkbox">방문 전 연락 부탁</label>
+        </div>
+        <div id="draft" hidden>
+          <textarea id="message" rows="3"></textarea>
+          <div class="actions">
+            <button class="secondary" id="copy">문구 복사</button>
+            <button class="primary" id="confirm">답장 받음 · 예약 확정</button>
+          </div>
+          <p id="copyStatus" role="status"></p>
+        </div>
+      </div>
+      <p id="done" hidden></p>
+    </section>
+  </div>
 </main>
-</div>
-</body></html>
+<script>
+const $ = selector => document.querySelector(selector);
+const customers = [
+  { name: '김하늘', start: '14:30', end: '16:30', color: '#e5d7c4', hair: 'M7 35V20a15 16 0 1 1 30 0v15z' },
+  { name: '이서윤', start: '15:00', end: '16:00', color: '#f2cebd', hair: 'M9 26V18a13 12 0 1 1 26 0v8zM14 8a8 7 0 1 1 16 0z' },
+  { name: '박지우', start: '15:30', end: '17:00', color: '#d8ddce', hair: 'M6 30Q3 4 22 4T38 30z' }
+];
+const extras = { deposit: '예약금은 1만 원이며 결제하실 때 차감해 드려요.', remind: '방문 전 일정이 바뀌면 미리 연락 부탁드려요.' };
+const start = $('#slotStart'), end = $('#slotEnd'), message = $('#message');
+let matches = null, selected = null, confirmed = false;
+
+function person(guest, hours = '') {
+  return `<span class="person">
+    <svg class="portrait" viewBox="0 0 44 44" aria-hidden="true">
+      <circle cx="22" cy="22" r="22" fill="${guest.color}"/>
+      <path fill="#5b3d32" d="${guest.hair}"/>
+      <path fill="#fbcca5" d="M19 26h6v9h-6zM12 17q10 0 14-7 1 5 6 7v4a10 10 0 1 1-20 0z"/>
+      <path fill="#8d4c35" d="M8 39q2-8 11-8 3 6 6 0 9 0 11 8-14 10-28 0"/>
+      <path stroke="#5b3d32" stroke-linecap="round" fill="none" d="M18 20v1m8-1v1m-6 4q2 2 4 0"/>
+    </svg>
+    <span><strong>${guest.name}</strong><small>${hours}</small></span></span>`;
+}
+
+customers.forEach((guest, index) => {
+  const id = 'guest' + index;
+  $('#hours').insertAdjacentHTML('beforeend', `
+    <div class="guest">${person(guest)}
+      <div class="edit">
+        <input type="time" id="${id}Start" value="${guest.start}" aria-label="${guest.name} 가능 시작 시간" required>
+        <input type="time" id="${id}End" value="${guest.end}" aria-label="${guest.name} 가능 종료 시간" required>
+      </div>
+    </div>`);
+  guest.from = $('#' + id + 'Start');
+  guest.to = $('#' + id + 'End');
+});
+
+function invalid(from, to) {
+  return !from.value || !to.value || from.valueAsNumber >= to.valueAsNumber;
+}
+
+function validate() {
+  document.querySelectorAll('[aria-invalid]').forEach(el => el.removeAttribute('aria-invalid'));
+  const guest = customers.find(item => invalid(item.from, item.to));
+  const badSlot = invalid(start, end);
+  if (!badSlot && !guest) return true;
+  if (!badSlot) $('#hours').hidden = false;
+  const [a, b] = badSlot ? [start, end] : [guest.from, guest.to];
+  const input = !a.value ? a : b;
+  const owner = badSlot ? '취소된 예약' : guest.name + ' 님';
+  $('#error').textContent = owner + (!a.value || !b.value ? '의 시작과 종료 시간을 모두 입력해 주세요.' : '의 종료 시간은 시작보다 늦어야 해요.');
+  input.setAttribute('aria-invalid','true');
+  input.focus();
+  return false;
+}
+
+function drawSchedule(list) {
+  const minute = el => el.valueAsNumber / 60000;
+  const left = Math.floor(Math.min(minute(start), ...list.map(g => minute(g.from))) / 60);
+  const right = Math.ceil(Math.max(minute(end), ...list.map(g => minute(g.to))) / 60);
+  const percent = minutes => minutes / (60 * (right-left)) * 100 + '%';
+  const offset = el => percent(minute(el) - left * 60);
+  const width = (from, to) => percent(minute(to) - minute(from));
+  $('#guests').style.setProperty('--start', offset(start));
+  $('#guests').style.setProperty('--width', width(start, end));
+  $('#range').textContent = (confirmed ? '확정 ' : '빈 시간 ') + start.value + '–' + end.value;
+  $('#axis').replaceChildren();
+  const ticks = (right-left) % 3 === 0 ? 3 : (right-left) % 2 === 0 ? 2 : 1;
+  for (let i = 0; i <= ticks; i++) {
+    const label = document.createElement('span');
+    label.style.left = 100 * i / ticks + '%';
+    label.textContent = (left + (right-left) * i / ticks) + '시';
+    $('#axis').append(label);
+  }
+  $('#guests').replaceChildren();
+  for (const guest of list) {
+    const selectable = matches && !confirmed;
+    const row = document.createElement(selectable ? 'button' : 'div');
+    row.className = 'guest';
+    row.innerHTML = person(guest, guest.from.value + ' – ' + guest.to.value) +
+      `<span class="track" aria-hidden="true"><span class="gap"></span>
+      <span class="bar" style="left:${offset(guest.from)};width:${width(guest.from,guest.to)}"></span></span>`;
+    if (selectable) {
+      row.setAttribute('aria-pressed', String(guest === selected));
+      row.onclick = () => {
+        if (selected === guest) return;
+        selected = guest;
+        writeDraft();
+        render();
+        $('.guest[aria-pressed=true]').focus({ preventScroll: true });
+      };
+    }
+    $('#guests').append(row);
+  }
+}
+
+function writeDraft() {
+  message.value = `${selected.name} 님, 안녕하세요. 온유헤어입니다. 오늘 ${start.value}부터 ${end.value}까지 자리가 났어요. 방문 가능하시면 답장 부탁드려요. 답장 확인 후 예약을 확정해 드릴게요.`;
+  for (const [id, text] of Object.entries(extras)) if ($('#' + id).checked) message.value += '\n' + text;
+  $('#copyStatus').textContent = '';
+}
+
+function render() {
+  const editing = !$('#hours').hidden;
+  const valid = !invalid(start, end);
+  $('#duration').textContent = valid ? (end.valueAsNumber - start.valueAsNumber) / 60000 + '분' : '';
+  $('#bookingTitle').textContent = confirmed ? '다시 잡은 예약' : '오늘 취소된 예약';
+  start.disabled = end.disabled = $('#match').hidden = $('#editTimes').hidden = confirmed;
+  $('#undo').hidden = !confirmed;
+  $('.waiting').classList.toggle('filtered', !!matches && !confirmed);
+  $('#editTimes').setAttribute('aria-expanded', String(editing));
+  $('#editTimes span').textContent = editing ? '수정 완료' : '시간 수정';
+  $('#chart').hidden = editing || !valid || matches?.length === 0;
+  $('#draft').hidden = !selected;
+  $('#letter').hidden = confirmed || editing || !valid || matches?.length === 0;
+  $('#letterTitle').textContent = selected ? selected.name + ' 님에게 보낼 문자' : '안내 문자에 넣을 내용';
+  $('#done').hidden = !confirmed;
+  $('#result').textContent = confirmed ? selected.name + ' 님 예약 확정' : matches ? `시간 맞는 손님 ${matches.length}명` : `대기 손님 ${customers.length}명`;
+  $('#tip').textContent = confirmed ? '예약 확정을 연습했어요. 실제 예약과 문자 발송은 이루어지지 않아요.'
+    : editing ? '손님마다 방문 가능한 시작과 종료 시간을 입력하세요.'
+    : !valid ? '오늘 중에 예약할 수 있는 시간을 확인해 주세요.'
+    : !matches ? '빈 시간 전체에 방문할 수 있는 손님을 찾아보세요.'
+    : selected ? '연락할 한 분을 고르고, 답장이 오면 예약을 확정하세요.'
+    : '빈 시간 전체에 방문할 수 있는 손님이 없어요. 시간을 바꿔 다시 찾아보세요.';
+  if (!$('#chart').hidden) drawSchedule(confirmed ? [selected] : matches || customers);
+  if (confirmed) $('#done').textContent = `오늘 ${start.value} – ${end.value} · ${selected.name} 님`;
+}
+
+function clearResults() {
+  matches = selected = null;
+  confirmed = false;
+  $('#error').textContent = $('#copyStatus').textContent = message.value = '';
+  document.querySelectorAll('[aria-invalid]').forEach(el => el.removeAttribute('aria-invalid'));
+  render();
+}
+
+document.querySelectorAll('input[type=time]').forEach(el => el.oninput = clearResults);
+$('#editTimes').onclick = () => {
+  if (!$('#hours').hidden && !validate()) return;
+  $('#hours').hidden = !$('#hours').hidden;
+  clearResults();
+};
+$('#match').onclick = () => {
+  if (!validate()) return;
+  $('#hours').hidden = true;
+  matches = customers.filter(guest => guest.from.valueAsNumber <= start.valueAsNumber && guest.to.valueAsNumber >= end.valueAsNumber);
+  if (!matches.includes(selected)) {
+    selected = matches[0];
+    if (selected) writeDraft();
+  }
+  render();
+};
+
+for (const [id, text] of Object.entries(extras)) {
+  $('#' + id).onchange = event => {
+    if (!selected) return;
+    if (event.target.checked) message.value += '\n' + text;
+    else message.value = message.value.replace('\n' + text, '');
+    $('#copyStatus').textContent = '';
+  };
+}
+message.oninput = () => { $('#copyStatus').textContent = '' };
+$('#copy').onclick = async () => {
+  const text = message.value.trim();
+  if (!text) {
+    $('#copyStatus').textContent = '안내 문구를 입력해 주세요.';
+    return message.focus();
+  }
+  try {
+    await navigator.clipboard.writeText(text);
+    $('#copyStatus').textContent = '문구를 복사했어요.';
+  } catch {
+    message.select();
+    $('#copyStatus').textContent = '선택한 문구를 직접 복사해 주세요.';
+  }
+};
+$('#confirm').onclick = () => {
+  confirmed = true;
+  render();
+  $('#undo').focus();
+};
+$('#undo').onclick = () => {
+  confirmed = false;
+  $('#copyStatus').textContent = '';
+  render();
+  $('#confirm').focus();
+};
+$('#reset').onclick = () => {
+  document.querySelectorAll('input').forEach(el => {
+    if (el.type === 'checkbox') el.checked = false;
+    else el.value = el.defaultValue;
+  });
+  $('#hours').hidden = true;
+  clearResults();
+};
+render();
+</script>
+</body>
+</html>

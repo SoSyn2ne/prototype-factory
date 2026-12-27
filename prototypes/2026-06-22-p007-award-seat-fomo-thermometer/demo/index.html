@@ -1,333 +1,519 @@
-<!DOCTYPE html>
-
-<html class="dark" lang="en"><head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>Award Seat FOMO Thermometer</title>
-<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500&amp;family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&amp;family=Syne:wght@700;800&amp;display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
-<script id="tailwind-config">
-        tailwind.config = {
-            darkMode: "class",
-            theme: {
-                extend: {
-                    "colors": {
-                        "on-tertiary": "#292f48",
-                        "surface-container-highest": "#333535",
-                        "tertiary-container": "#d3d9f9",
-                        "surface-bright": "#37393a",
-                        "error-container": "#93000a",
-                        "surface-dim": "#121414",
-                        "background": "#121414",
-                        "outline": "#83948f",
-                        "on-secondary-container": "#531900",
-                        "outline-variant": "#3a4a46",
-                        "surface-container-lowest": "#0c0f0f",
-                        "tertiary": "#f7f6ff",
-                        "surface-container": "#1e2020",
-                        "on-surface-variant": "#b9cac4",
-                        "secondary-fixed": "#ffdbce",
-                        "inverse-surface": "#e2e2e2",
-                        "surface-variant": "#333535",
-                        "on-primary": "#00382f",
-                        "primary-container": "#00f5d4",
-                        "primary-fixed": "#26fedc",
-                        "on-primary-container": "#006c5c",
-                        "on-surface": "#e2e2e2",
-                        "surface-tint": "#00dfc1",
-                        "inverse-primary": "#006b5b",
-                        "on-primary-fixed-variant": "#005144",
-                        "inverse-on-surface": "#2f3131",
-                        "primary-fixed-dim": "#00dfc1",
-                        "on-tertiary-fixed-variant": "#3f465f",
-                        "on-secondary-fixed-variant": "#802a00",
-                        "secondary-container": "#ff5e07",
-                        "surface": "#121414",
-                        "on-background": "#e2e2e2",
-                        "on-error": "#690005",
-                        "on-primary-fixed": "#00201a",
-                        "tertiary-fixed": "#dce1ff",
-                        "error": "#ffb4ab",
-                        "secondary-fixed-dim": "#ffb59a",
-                        "primary": "#d7fff3",
-                        "surface-container-low": "#1a1c1c",
-                        "secondary": "#ffb59a",
-                        "surface-container-high": "#282a2b",
-                        "on-tertiary-fixed": "#141a32",
-                        "on-secondary": "#5a1b00",
-                        "on-error-container": "#ffdad6",
-                        "tertiary-fixed-dim": "#bfc5e4",
-                        "on-tertiary-container": "#585e79",
-                        "on-secondary-fixed": "#370e00"
-                    },
-                    "borderRadius": {
-                        "DEFAULT": "0.25rem",
-                        "lg": "0.5rem",
-                        "xl": "0.75rem",
-                        "full": "9999px"
-                    },
-                    "spacing": {
-                        "margin-mobile": "20px",
-                        "base": "8px",
-                        "margin-desktop": "40px",
-                        "perforation-size": "12px",
-                        "gutter": "16px"
-                    },
-                    "fontFamily": {
-                        "headline-md": ["Syne"],
-                        "headline-lg-mobile": ["Syne"],
-                        "body-md": ["Plus Jakarta Sans"],
-                        "label-mono": ["Space Mono"],
-                        "display": ["Syne"],
-                        "body-lg": ["Plus Jakarta Sans"],
-                        "headline-lg": ["Syne"]
-                    },
-                    "fontSize": {
-                        "headline-md": ["24px", { "lineHeight": "1.3", "fontWeight": "700" }],
-                        "headline-lg-mobile": ["28px", { "lineHeight": "1.2", "fontWeight": "700" }],
-                        "body-md": ["16px", { "lineHeight": "1.6", "fontWeight": "400" }],
-                        "label-mono": ["12px", { "lineHeight": "1.0", "letterSpacing": "0.1em", "fontWeight": "700" }],
-                        "display": ["48px", { "lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "800" }],
-                        "body-lg": ["18px", { "lineHeight": "1.6", "fontWeight": "500" }],
-                        "headline-lg": ["32px", { "lineHeight": "1.2", "fontWeight": "700" }]
-                    }
-                }
-            }
-        }
-    </script>
-<style>
-        .perforation-y {
-            position: absolute;
-            top: 0;
-            bottom: 0;
-            width: 2px;
-            background-image: linear-gradient(to bottom, #3a4a46 50%, transparent 50%);
-            background-size: 2px 12px;
-        }
-        .dial-mask {
-            clip-path: polygon(0 0, 100% 0, 100% 50%, 0 50%);
-        }
-        .sticker-shadow {
-            box-shadow: 4px 4px 0px 0px #0c0f0f;
-        }
-    </style>
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>마일리지 항공권, 지금 살까 기다릴까?</title>
+  <style>
+    :root {
+      --sky: #85caff;
+      --ink: #0c2c57;
+      --muted: #506886;
+      --blue: #0756dc;
+      --deep: #083da7;
+      --paper: #fff;
+      --tint: #eff7ff;
+      --line: #c3d7ec;
+      --warn: #c13913;
+      --warm: #fff2e5;
+      --gold: #ffd950;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: linear-gradient(155deg, var(--sky), #c6eeff 72%, #e0f7ff);
+      min-height: 100vh;
+      font: 500 16px/1.5 "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      letter-spacing: -.035em;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+      font-variant-numeric: tabular-nums;
+    }
+    .clouds { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; }
+    h1, h2, p, figure { margin: 0; }
+    svg { display: block; }
+    button, input, select { font: inherit; letter-spacing: inherit; color: inherit; }
+    button, select, summary { cursor: pointer; }
+    button { display: inline-flex; gap: 8px; align-items: center; justify-content: center; border: 0; background: none; padding: 0; font-weight: 700; }
+    button svg { width: 1.2em; height: 1.2em; flex: none; }
+    :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+    [hidden] { display: none !important; }
+    .wrap { width: min(1100px, 94%); margin: auto; padding: clamp(20px, 5.5vh, 76px) 0 20px; }
+    header { display: flex; gap: 16px; align-items: center; justify-content: space-between; margin: 0 0 30px; }
+    h1 { display: flex; align-items: center; gap: 16px; font-size: clamp(24px, 3.2vw, 38px); letter-spacing: -.06em; line-height: 1.25; }
+    .logo { width: 1.45em; flex: none; }
+    #reset { flex: none; border-radius: 30px; background: #ffffffae; font-size: 15px; padding: 11px 18px; }
+    #reset:hover { background: var(--paper); }
+    main { display: grid; grid-template-columns: 46fr 54fr; gap: 3%; align-items: start; }
+    main > * { min-width: 0; }
+    .flight { text-align: center; padding-top: 6px; }
+    .inventory { font-size: 21px; font-weight: 700; }
+    .inventory strong { color: var(--deep); font: 900 44px/1 Arial, sans-serif; margin: 0 3px 0 7px; vertical-align: -4px; }
+    .day { display: inline-block; padding: 5px 13px; border-radius: 8px; color: white; background: var(--ink); font-size: 16px; margin-right: 8px; vertical-align: 2px; }
+    .aircraft { width: 100%; max-height: 496px; margin: 8px auto; filter: drop-shadow(0 10px 0 #1554911b); }
+    .seat { color: #839ab9; }
+    .seat .padding { fill: #cfdeef; }
+    .seat .star, .seat.open .cross, .seat.taken .cross, .seat .tick { display: none; }
+    .seat.open { color: var(--deep); }
+    .open .padding { fill: var(--blue); }
+    .seat.open .star { display: block; fill: var(--gold); }
+    .seat.lost { color: #b14426; }
+    .lost .padding { fill: #ff9973; }
+    .seat.taken { color: #066156; }
+    .taken .padding { fill: #128876; }
+    .seat.taken .tick { display: block; }
+    .legend { display: flex; justify-content: center; align-items: center; gap: 16px; font-size: 15px; font-weight: 700; }
+    .legend span { display: flex; gap: 6px; align-items: center; }
+    .legend i { font: bold 15px/22px Arial; width: 22px; height: 22px; border-radius: 6px; background: var(--blue); color: var(--gold); }
+    #lostKey i { background: #ff9973; color: var(--ink); }
+    #usedKey i { background: #128876; color: var(--paper); }
+    .legend .closed { color: var(--muted); background: #e5effb; }
+    .ticket {
+      border-radius: 22px;
+      box-shadow: 0 14px 32px #195aa21a;
+      background: var(--paper);
+      --pad: clamp(18px, 2.6vw, 34px);
+    }
+    .ticketHead {
+      background: var(--blue); border-radius: 22px 22px 0 0;
+      color: var(--paper); padding: 16px var(--pad); display: flex;
+      align-items: center; gap: 20px; justify-content: space-between;
+    }
+    .city { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+    .city b { font: 900 32px/1 Arial, sans-serif; letter-spacing: -.04em; }
+    .line { width: 100%; flex: 1; min-width: 44px; }
+    .ticketHead .date { border-left: 1px solid #ffffff70; padding-left: 20px; font-weight: 700; }
+    .ticketHead small { display: block; font: bold 12px/1.1 Arial; letter-spacing: .12em; color: #d5ebff; }
+    .fields, .actions, .ticketFoot { padding-inline: var(--pad); }
+    .fields { padding-top: 20px; padding-bottom: 16px; }
+    .row { display: grid; grid-template-columns: 1fr 1.5fr 1.4fr; gap: 12px; }
+    label, .people { min-width: 0; color: var(--muted); font-size: 14px; font-weight: 700; }
+    label > span, .stepper { display: flex; align-items: center; padding-right: 12px; gap: 4px; }
+    label > span, .stepper, select {
+      border-radius: 9px; border: 1px solid var(--line);
+      width: 100%; background: var(--paper); color: var(--ink);
+      margin-top: 6px; min-height: 44px; font-size: 17px;
+    }
+    select { padding: 6px 8px; }
+    input {
+      min-width: 0; width: 100%; border: 0; background: transparent;
+      appearance: textfield; text-align: right; padding: 6px 0 6px 6px;
+    }
+    input::-webkit-inner-spin-button { appearance: none; }
+    input:focus { outline: none; }
+    label > span:focus-within, .stepper:focus-within { outline: 2px solid var(--blue); }
+    label > span:has([aria-invalid="true"]), .stepper:has([aria-invalid="true"]) { border-color: var(--warn); }
+    #passengers { padding: 4px 0; text-align: center; }
+    .stepper { gap: 0; padding: 0 2px; }
+    .stepper button { min-height: 40px; width: 32px; flex: none; color: var(--blue); font-size: 22px; }
+    .stepper button:disabled { color: var(--line); cursor: default; }
+    details { margin-top: 12px; color: var(--muted); font-size: 14px; }
+    summary { width: fit-content; }
+    summary:hover, #copy:hover { text-decoration: underline; }
+    details .row { margin-top: 8px; grid-template-columns: repeat(2, 1fr); }
+    .tear { position: relative; border-top: 2px dashed var(--line); margin: 0 12px; }
+    .tear:before, .tear:after {
+      content: ""; position: absolute; top: -13px;
+      width: 12px; height: 24px; background: #b4e2ff;
+      left: -12px; border-radius: 0 16px 16px 0;
+    }
+    .tear:after { left: auto; right: -12px; transform: scaleX(-1); }
+    #result { padding: 18px var(--pad); }
+    .verdict { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+    h2 { color: var(--blue); font-size: clamp(24px, 2.5vw, 34px); letter-spacing: -.065em; line-height: 1.35; }
+    #result.short h2 { color: var(--warn); }
+    .heat { display: flex; gap: 4px; flex: none; align-items: center; }
+    .heat svg { width: 25px; height: 32px; color: var(--muted); }
+    .heat i { width: 11px; height: 22px; border-radius: 3px; background: #dbe8f5; }
+    .heat i.active { background: var(--blue); }
+    .short .heat i.active { background: #ee6e37; }
+    #reason { margin: 4px 0 12px; font-size: 16px; font-weight: 600; }
+    .cost { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; }
+    .cost span { color: var(--muted); font-size: 14px; font-weight: 700; }
+    .cost strong { font-size: clamp(18px, 1.8vw, 24px); letter-spacing: -.05em; }
+    #delta { margin-top: 10px; padding: 9px 12px; border-radius: 8px; background: var(--tint); color: var(--deep); font-size: 15px; font-weight: 700; }
+    .short #delta { background: var(--warm); color: var(--warn); }
+    .actions { display: flex; gap: 12px; }
+    .actions button {
+      min-height: 54px; flex: 1; padding: 8px;
+      border-radius: 12px; font-size: 18px; background: var(--tint); color: var(--deep);
+    }
+    .actions button:hover { background: #d8edff; }
+    #wait { color: var(--paper); background: var(--blue); }
+    #wait:hover { background: var(--deep); }
+    .actions button:disabled { opacity: .56; cursor: default; }
+    #replay { background: var(--blue); color: var(--paper); }
+    .ticketFoot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 12px; }
+    .barcode { width: 130px; height: 23px; background: repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 4px, var(--ink) 4px 5px, transparent 5px 7px, var(--ink) 7px 11px, transparent 11px 13px, var(--ink) 13px 14px, transparent 14px 18px); }
+    #copy { min-height: 40px; color: var(--muted); font-size: 15px; }
+    #manual { display: block; margin: 0 var(--pad); padding-bottom: 16px; }
+    textarea { width: 100%; font: inherit; resize: vertical; }
+    footer { margin: 20px auto 0; text-align: center; font-size: 14px; }
+    @media (max-width: 960px) {
+      main { grid-template-columns: 38fr 62fr; gap: 2%; align-items: center; }
+      .inventory { font-size: 17px; }
+      .inventory strong { font-size: 34px; }
+      .day { display: table; margin: 0 auto 4px; }
+      .legend { flex-wrap: wrap; gap: 8px; font-size: 13px; }
+      .ticketHead { gap: 10px; }
+      .ticketHead .date { padding-left: 10px; }
+      .city b { font-size: 27px; }
+      .row { gap: 8px; }
+      label > span, .stepper, select { font-size: 16px; }
+      .stepper button { width: 28px; }
+      .wrap { padding-top: 20px; }
+    }
+    @media (max-width: 740px) {
+      .wrap { width: min(540px, 94%); }
+      header { margin-bottom: 8px; gap: 8px; }
+      h1 { font-size: clamp(19px, 4.8vw, 25px); gap: 8px; }
+      #reset { font-size: 13px; gap: 4px; padding: 10px; }
+      main { display: block; }
+      .flight { display: grid; grid-template-columns: 1.05fr 1fr; align-items: center; padding: 0; margin-bottom: 12px; }
+      .inventory { align-self: end; }
+      .inventory strong { display: inline-block; font-size: 32px; margin: 0 3px; }
+      .inventory .remaining { display: block; margin-top: 5px; font-size: 22px; }
+      .day { font-size: 14px; padding: 3px 9px; }
+      .legend { align-self: start; margin-top: 10px; }
+      .aircraft { grid-row: 1 / 3; grid-column: 1; max-height: 212px; margin: 0; }
+      .ticket { --pad: 16px; }
+      .ticketHead { padding-block: 12px; }
+      .ticketHead .city { display: block; font-size: 13px; }
+      .city b { display: block; }
+      .fields { padding-block: 14px; }
+      #result { padding-block: 14px; }
+      .actions { gap: 8px; }
+      .actions button { font-size: 16px; }
+      .ticketFoot { padding-block: 6px; }
+      footer { font-size: 13px; }
+    }
+    @media (max-width: 440px) {
+      .wrap { width: 95%; padding-top: 10px; }
+      h1 { max-width: 235px; text-wrap: balance; }
+      .row { grid-template-columns: 1fr 1.55fr; }
+      .cash { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; }
+      .cash span { flex: 1; margin: 0; min-width: 0; }
+      .heat i { width: 7px; height: 18px; }
+      .heat { gap: 3px; }
+      #reason, #delta { font-size: 14px; }
+      .actions button { gap: 4px; }
+      .actions svg { display: none; }
+      .legend .unavailable { display: none; }
+      .barcode { width: 80px; }
+    }
+    @media (max-width: 340px) {
+      h1 { font-size: 17px; }
+      .logo { display: none; }
+      .ticket { --pad: 12px; }
+      .day { font-size: 12px; }
+      .inventory { font-size: 14px; }
+      .inventory .remaining { font-size: 18px; }
+      .inventory strong { font-size: 26px; }
+      .legend { font-size: 12px; gap: 4px; margin-top: 4px; }
+      .legend i { font-size: 12px; width: 17px; height: 17px; line-height: 17px; }
+      .city b { font-size: 23px; }
+      .line { min-width: 32px; }
+      .ticketHead { gap: 5px; }
+      .ticketHead .date { font-size: 14px; padding-left: 6px; }
+      .heat { display: none; }
+      h2 { font-size: 22px; }
+      .row { grid-template-columns: 90px 1fr; gap: 6px; }
+      label, details { font-size: 13px; }
+      select { padding-inline: 3px; font-size: 14px; }
+      .actions button { padding: 6px; font-size: 14px; }
+      details .row { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
-<body class="bg-background text-on-background font-body-md min-h-screen overflow-x-hidden">
-<!-- TopAppBar (Mobile) -->
-<header class="md:hidden fixed top-0 left-0 w-full z-50 flex justify-between items-center px-margin-mobile py-4 bg-background border-b-2 border-outline-variant">
-<h1 class="text-headline-lg-mobile font-headline-lg-mobile text-primary-fixed tracking-tight italic">FOMO THERMOMETER</h1>
-<div class="flex gap-4 text-primary-fixed dark:text-primary-fixed-dim">
-<span class="material-symbols-outlined hover:bg-surface-container-highest transition-colors cursor-pointer rounded-full p-1 active:scale-95 duration-150">notifications</span>
-<span class="material-symbols-outlined hover:bg-surface-container-highest transition-colors cursor-pointer rounded-full p-1 active:scale-95 duration-150">account_circle</span>
-</div>
-</header>
-<!-- SideNavBar (Desktop) -->
-<nav class="hidden md:flex flex-col h-full w-80 fixed left-0 top-0 bg-surface-dim border-r-2 border-outline-variant p-6 space-y-4 z-40">
-<div class="mb-8 flex items-center gap-4">
-<div class="w-12 h-12 rounded-full bg-surface-container-highest overflow-hidden border-2 border-primary-fixed">
-<img class="w-full h-full object-cover" data-alt="A macro photograph of an iridescent holographic luggage tag reflecting vibrant cyan and orange neon lights against a stark matte black background. The mood is futuristic and premium. Soft focus on the edges, sharp in the center." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCWkCFq8m84T_gW-6b1FV9oDiDpCMri7AB4vmh9PQA2pUrFF45fyX0ErEP1iGQ_hc443Z-zf6YIKdf4KW3F3HIKjVYa_avIxjeOa05QBaWHia-weH0Gnxn452bleh4TjvALvnACd3YL00OcoWEq3A6eSnQwuDqh3sUWGYCGjt_C5K-2TSiGzlu4OrzHktHEntsZYE8HF-YlV0uR4JSWz_LqYPTHnlFTUO1k_6HEkLa7ApDy18x0JOQXy8QXXIbLj9WOlE3sRhCSakw"/>
-</div>
-<div>
-<h2 class="text-headline-md font-headline-md text-primary-fixed tracking-tight">Point Pro</h2>
-<p class="text-label-mono font-label-mono text-on-surface-variant">Elite Status Hacker</p>
-</div>
-</div>
-<div class="flex flex-col space-y-2 flex-grow mt-8">
-<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-high transition-all rounded-lg group" href="#">
-<span class="material-symbols-outlined group-hover:text-primary">flight_takeoff</span>
-<span class="font-headline-md text-body-lg">My Trips</span>
-</a>
-<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-high transition-all rounded-lg group" href="#">
-<span class="material-symbols-outlined group-hover:text-primary">account_balance_wallet</span>
-<span class="font-headline-md text-body-lg">Point Balances</span>
-</a>
-<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-high transition-all rounded-lg group" href="#">
-<span class="material-symbols-outlined group-hover:text-primary">auto_stories</span>
-<span class="font-headline-md text-body-lg">Strategy Guide</span>
-</a>
-<a class="flex items-center gap-3 px-4 py-3 bg-primary-container text-on-primary-container rounded-lg font-bold shadow-[0_0_15px_rgba(38,254,220,0.2)] translate-x-1 duration-200" href="#">
-<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">psychology</span>
-<span class="font-headline-md text-body-lg">Expert Mode</span>
-</a>
-<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-high transition-all rounded-lg group mt-auto" href="#">
-<span class="material-symbols-outlined group-hover:text-primary">settings</span>
-<span class="font-headline-md text-body-lg">Settings</span>
-</a>
-</div>
-<button class="mt-8 w-full py-3 bg-secondary-container text-on-secondary-container font-label-mono text-label-mono rounded-lg hover:scale-105 transition-transform border-2 border-surface-lowest sticker-shadow">UPGRADE TO PRO</button>
-</nav>
-<!-- Main Content Canvas -->
-<main class="pt-24 pb-32 md:pt-12 md:pl-[352px] md:pr-8 min-h-screen">
-<div class="max-w-7xl mx-auto">
-<header class="mb-12">
-<h2 class="text-headline-lg-mobile md:text-display font-display text-on-background mb-2">Tokyo Drift: The 4-Seat Miracle</h2>
-<p class="text-body-lg font-body-lg text-on-surface-variant italic">I need to prove this is a smart redemption before the seat disappears.</p>
-</header>
-<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter md:gap-8">
-<!-- Left Column: FOMO Thermometer -->
-<section class="lg:col-span-3 flex flex-col items-center bg-surface-container-low p-6 rounded-xl border border-surface-container shadow-lg relative">
-<h3 class="text-label-mono font-label-mono text-on-surface-variant uppercase tracking-widest mb-8 text-center">Trip Pressure</h3>
-<div class="relative h-80 w-16 bg-surface-container-highest rounded-full p-2 border-2 border-outline-variant shadow-[inset_0_4px_10px_rgba(0,0,0,0.5)]">
-<!-- Gradient Bar -->
-<div class="absolute bottom-2 left-2 right-2 h-[85%] bg-gradient-to-t from-surface-tint via-secondary-fixed to-secondary-container rounded-full opacity-90"></div>
-<!-- Marker / Needle -->
-<div class="absolute top-[10%] -right-4 flex items-center">
-<div class="w-0 h-0 border-y-[8px] border-y-transparent border-r-[12px] border-r-inverse-surface mr-2 drop-shadow-[0_0_5px_rgba(255,255,255,0.5)]"></div>
-<div class="bg-surface-lowest border-2 border-surface-lowest sticker-shadow px-2 py-1 bg-secondary-container text-on-secondary-container font-label-mono text-[10px] whitespace-nowrap rotate-2">
-                                PANIC: HIGH
-                            </div>
-</div>
-<!-- Scale lines -->
-<div class="absolute inset-0 flex flex-col justify-between py-6 px-4 pointer-events-none">
-<div class="w-full h-[2px] bg-background/50"></div>
-<div class="w-full h-[2px] bg-background/50"></div>
-<div class="w-full h-[2px] bg-background/50"></div>
-<div class="w-full h-[2px] bg-background/50"></div>
-<div class="w-full h-[2px] bg-background/50"></div>
-</div>
-</div>
-<p class="mt-8 text-center text-body-md text-on-background max-w-[200px]">Only 4 award seats left across Oneworld. Clock is ticking.</p>
-</section>
-<!-- Center Column: Boarding Pass Data Entry -->
-<section class="lg:col-span-5 flex flex-col gap-6">
-<!-- Boarding Pass Style Card 1 -->
-<div class="bg-surface-container rounded-xl flex relative border border-outline-variant overflow-hidden group hover:-translate-y-1 transition-transform">
-<!-- Left Section -->
-<div class="w-2/3 p-6 flex flex-col justify-center">
-<p class="text-label-mono font-label-mono text-on-surface-variant mb-1">POINTS COST</p>
-<h4 class="text-headline-lg font-headline-lg text-primary-fixed">60,000 <span class="text-body-md text-on-surface-variant">/ seat</span></h4>
-</div>
-<!-- Perforation Line -->
-<div class="absolute left-2/3 top-0 bottom-0 w-[2px] bg-transparent z-10 flex flex-col justify-between -translate-x-1/2">
-<div class="w-6 h-6 bg-background rounded-full -mt-3 border border-outline-variant"></div>
-<div class="perforation-y h-full left-[11px]"></div>
-<div class="w-6 h-6 bg-background rounded-full -mb-3 border border-outline-variant"></div>
-</div>
-<!-- Right Section -->
-<div class="w-1/3 bg-surface-container-high p-6 flex flex-col items-center justify-center relative">
-<span class="material-symbols-outlined text-primary-fixed text-4xl mb-2 opacity-50 group-hover:opacity-100 transition-opacity" style="font-variation-settings: 'FILL' 1;">loyalty</span>
-<p class="text-label-mono font-label-mono text-surface-tint">TOTAL: 240k</p>
-</div>
-</div>
-<!-- Boarding Pass Style Card 2 -->
-<div class="bg-surface-container rounded-xl flex relative border border-outline-variant overflow-hidden group hover:-translate-y-1 transition-transform">
-<div class="w-2/3 p-6 flex flex-col justify-center">
-<p class="text-label-mono font-label-mono text-on-surface-variant mb-1">TAXES / FEES</p>
-<h4 class="text-headline-lg font-headline-lg text-error">$450.00 <span class="text-body-md text-on-surface-variant">total</span></h4>
-</div>
-<div class="absolute left-2/3 top-0 bottom-0 w-[2px] bg-transparent z-10 flex flex-col justify-between -translate-x-1/2">
-<div class="w-6 h-6 bg-background rounded-full -mt-3 border border-outline-variant"></div>
-<div class="perforation-y h-full left-[11px]"></div>
-<div class="w-6 h-6 bg-background rounded-full -mb-3 border border-outline-variant"></div>
-</div>
-<div class="w-1/3 bg-surface-container-high p-6 flex flex-col items-center justify-center relative">
-<span class="material-symbols-outlined text-error text-4xl mb-2 opacity-50 group-hover:opacity-100 transition-opacity" style="font-variation-settings: 'FILL' 1;">request_quote</span>
-</div>
-</div>
-<!-- Airline Reliability Strip -->
-<div class="bg-surface-dim border-2 border-outline-variant rounded-lg p-4 flex items-center justify-between">
-<div class="flex items-center gap-3">
-<div class="w-10 h-10 bg-surface-container-highest rounded-full flex items-center justify-center">
-<span class="material-symbols-outlined text-on-surface">flight_class</span>
-</div>
-<div>
-<p class="text-label-mono font-label-mono text-on-surface-variant">OPERATOR RISK</p>
-<p class="text-body-md font-body-md font-bold text-on-background">JAL - Solid Reliability</p>
-</div>
-</div>
-<div class="px-3 py-1 bg-primary-container text-on-primary-container rounded-full text-label-mono font-label-mono font-bold shadow-[0_0_10px_rgba(0,245,212,0.3)]">
-                            LOW RISK
-                        </div>
-</div>
-</section>
-<!-- Right Column: Decision Dial & Blame Meter -->
-<section class="lg:col-span-4 flex flex-col gap-6">
-<!-- Decision Dial -->
-<div class="bg-surface-container-low p-6 rounded-xl border border-surface-container flex flex-col items-center shadow-lg relative overflow-hidden">
-<!-- Tactile Sticker Overlap -->
-<div class="absolute -top-3 -right-3 rotate-6 bg-primary text-on-primary border-2 border-surface-lowest sticker-shadow px-3 py-1 text-label-mono font-label-mono font-bold z-20">
-                            POINTS PRO APPROVED
-                        </div>
-<h3 class="text-label-mono font-label-mono text-on-surface-variant uppercase tracking-widest mb-6">The Verdict</h3>
-<!-- Dial Graphic (CSS approach for gauge) -->
-<div class="relative w-48 h-24 mb-4 dial-mask">
-<div class="absolute inset-0 border-[24px] border-surface-variant rounded-full border-b-0"></div>
-<div class="absolute inset-0 border-[24px] border-transparent border-t-secondary-container border-r-secondary-container rounded-full border-b-0 rotate-45 transform origin-bottom transition-transform duration-1000 ease-out shadow-[0_0_20px_rgba(255,94,7,0.4)]"></div>
-<!-- Needle Base -->
-<div class="absolute bottom-0 left-1/2 -translate-x-1/2 w-8 h-8 bg-surface-lowest rounded-full border-2 border-outline-variant z-10 flex items-center justify-center">
-<div class="w-3 h-3 bg-secondary-container rounded-full"></div>
-</div>
-<!-- Needle Pointing Right -->
-<div class="absolute bottom-4 left-1/2 w-1 h-20 bg-inverse-surface origin-bottom rotate-[60deg] transition-transform duration-1000 z-0"></div>
-</div>
-<h2 class="text-headline-lg font-headline-lg text-secondary-container mt-2 shadow-secondary-container drop-shadow-md">BOOK NOW</h2>
-<p class="text-body-md text-on-surface-variant mt-2 text-center">Cash equivalent is $7,200. You are robbing them.</p>
-<button class="mt-6 w-full py-4 bg-gradient-to-r from-surface-tint to-primary-fixed text-on-primary-fixed font-headline-md text-body-lg rounded-full hover:scale-[1.02] transition-transform shadow-[0_0_20px_rgba(38,254,220,0.3)]">LOCK IT IN</button>
-</div>
-<!-- Family Blame Meter -->
-<div class="bg-surface-dim p-6 rounded-xl border border-outline-variant">
-<div class="flex justify-between items-end mb-2">
-<p class="text-label-mono font-label-mono text-on-surface-variant">FAMILY BLAME METER</p>
-<span class="material-symbols-outlined text-error">warning</span>
-</div>
-<div class="w-full bg-surface-container-highest h-4 rounded-full overflow-hidden flex">
-<div class="bg-surface-tint h-full w-[20%]"></div>
-<div class="bg-secondary-fixed h-full w-[30%]"></div>
-<div class="bg-secondary-container h-full w-[50%] animate-pulse"></div>
-</div>
-<p class="text-label-mono font-label-mono text-error mt-2 text-right">RISK OF MISSING OUT: CRITICAL</p>
-</div>
-</section>
-<!-- Bottom Row: Evidence Tray -->
-<section class="lg:col-span-12 mt-8">
-<h3 class="text-headline-md font-headline-md text-on-background mb-4">Screenshot Evidence Tray</h3>
-<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-<!-- Blurred Tool Screenshot -->
-<div class="md:col-span-2 relative h-48 rounded-xl overflow-hidden border-2 border-outline-variant group">
-<div class="absolute inset-0 bg-cover bg-center blur-[2px] group-hover:blur-0 transition-all duration-300" data-alt="A macro screenshot of a complex airline award booking interface displaying flight details, calendar grids, and point values. The digital screen emits a cool, slightly blue-tinted light, typical of dark mode web applications. The aesthetic is highly technical, dense with data, and slightly blurred to suggest a hasty screen capture during a frantic booking session. Red and green highlights punctuate the dark gray background." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDPx7FArBQqCmB2cRozj_obSkKaIlG7FoEPJGfbUMJq7XBEeUoAU4Apesziewr9vIHylp6vJ1xSkROHC89mG9nhpEZ670nmGL-L-ujHVsXe6L3b5F5c5jo6uzNpWpnJpNNSmizszik6UMpA8X67b3z6bEIM-mA7co_BaBe-b3oAD8o5xtdv8kNDP7gshDzv1EIuqQa_mHNiNeQ41-q3QjyNq7nsYHyj6ji1vosacuOCXzKp32o2ZPUtgCrEBeSLCM5oehmMuEBp6ko')"></div>
-<div class="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent opacity-80"></div>
-<div class="absolute bottom-4 left-4 flex items-center gap-2">
-<span class="material-symbols-outlined text-inverse-surface">visibility</span>
-<span class="text-label-mono font-label-mono text-inverse-surface bg-surface-container-lowest/50 px-2 py-1 rounded backdrop-blur-sm">CowTool Snapshot - 14:02 PM</span>
-</div>
-</div>
-<!-- Verdict Card for Group Chat -->
-<div class="bg-surface-bright rounded-xl border-4 border-surface-lowest sticker-shadow p-6 flex flex-col justify-center items-center text-center relative overflow-hidden">
-<!-- Background decoration -->
-<div class="absolute -right-10 -bottom-10 opacity-10">
-<span class="material-symbols-outlined text-[120px]">forum</span>
-</div>
-<p class="text-label-mono font-label-mono text-on-surface-variant mb-2">VERDICT READY</p>
-<h4 class="text-headline-md font-headline-md text-primary-fixed mb-4 uppercase">"IS THIS A WIN? YES.<br/>84% VALUE SCORE."</h4>
-<button class="flex items-center gap-2 bg-inverse-surface text-inverse-on-surface px-6 py-3 rounded-full font-label-mono text-label-mono hover:bg-white transition-colors">
-<span class="material-symbols-outlined text-sm">ios_share</span>
-                                SHARE TO WIFE
-                            </button>
-</div>
-</div>
-</section>
-</div>
-</div>
-</main>
-<!-- BottomNavBar (Mobile) -->
-<nav class="md:hidden fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 pb-6 pt-3 bg-surface-container-low border-t-2 border-outline-variant shadow-lg rounded-t-xl">
-<a class="flex flex-col items-center justify-center bg-secondary-container text-on-secondary-container rounded-full px-4 py-1 shadow-[0_0_15px_rgba(255,94,7,0.4)] scale-110 duration-200 ease-out" href="#">
-<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">search_check</span>
-<span class="text-label-mono font-label-mono text-[10px] mt-1">Hunt</span>
-</a>
-<a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-all" href="#">
-<span class="material-symbols-outlined">favorite</span>
-<span class="text-label-mono font-label-mono text-[10px] mt-1">Saved</span>
-</a>
-<a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-all" href="#">
-<span class="material-symbols-outlined">local_fire_department</span>
-<span class="text-label-mono font-label-mono text-[10px] mt-1">Deals</span>
-</a>
-<a class="flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-all" href="#">
-<span class="material-symbols-outlined">notifications_active</span>
-<span class="text-label-mono font-label-mono text-[10px] mt-1">Alerts</span>
-</a>
-</nav>
-</body></html>
+<body>
+  <svg class="clouds" viewBox="0 0 1280 800" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <path id="cloud" d="M0 87Q1 59 37 59C42 11 87 4 112 32C152 -23 237 -2 239 64Q289 60 293 87Z"/>
+    </defs>
+    <g fill="white" opacity=".55">
+      <use href="#cloud" transform="translate(-100 115) scale(.9)"/>
+      <use href="#cloud" transform="translate(495 200) scale(.67)"/>
+      <use href="#cloud" transform="translate(1000 16) scale(1.4)"/>
+      <use href="#cloud" transform="translate(278 336) scale(.38)"/>
+    </g>
+    <path fill="white" opacity=".48" d="M0 525Q100 497 158 628Q229 575 287 666Q346 615 410 730Q485 690 558 757Q687 680 809 703Q922 610 1013 667Q1029 554 1122 595Q1150 478 1280 450V800H0Z"/>
+    <path fill="white" opacity=".7" d="M0 640Q82 637 121 708Q223 661 280 761Q343 722 388 800H888Q922 707 1013 756Q1082 664 1199 714Q1221 642 1280 642V800H0Z"/>
+  </svg>
+  <div class="wrap">
+    <header>
+      <h1>
+        <svg class="logo" viewBox="0 0 48 48" aria-hidden="true">
+          <circle cx="24" cy="24" r="24" fill="var(--blue)"/>
+          <path fill="white" transform="rotate(40 24 24)" d="M24 4Q27 4 27 13V19L41 28V32L27 27V36L32 40V43L24 41L16 43V40L21 36V27L7 32V28L21 19V13Q21 4 24 4Z"/>
+        </svg>
+        <span>마일리지 항공권, 지금 살까 기다릴까?</span>
+      </h1>
+      <button id="reset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5v6h6M4 11a8.5 8.5 0 1 1 1 6"/></svg>초기화</button>
+    </header>
+    <main>
+      <figure class="flight">
+        <figcaption class="inventory"><span class="day" id="day"></span>마일리지 좌석<span class="remaining"><strong id="seats"></strong>석 남음</span></figcaption>
+        <svg class="aircraft" viewBox="0 0 510 500" aria-hidden="true">
+          <defs>
+            <linearGradient id="metal">
+              <stop stop-color="#a6c8eb"/><stop offset=".08" stop-color="#e5f3ff"/><stop offset=".25" stop-color="#fff"/><stop offset=".7" stop-color="#fff"/><stop offset=".92" stop-color="#deefff"/><stop offset="1" stop-color="#98badd"/>
+            </linearGradient>
+            <g id="wing" stroke="#577eb0" stroke-width="2.5" stroke-linejoin="round">
+              <rect x="80" y="164" width="41" height="98" fill="url(#metal)" rx="15"/>
+              <path d="M80 186V174Q80 162 95 162H106Q121 162 121 174V186Z" fill="var(--blue)"/>
+              <path d="M89 169H111" stroke="white" stroke-width="3" stroke-linecap="round"/>
+              <path d="M191 161L15 276Q5 282 5 297V325L183 276Z" fill="#f8fcff"/>
+              <path d="M5 313L184 256V276L5 325Z" fill="#d0e4fa"/>
+              <path d="M58 263L161 199M64 294L70 307M115 277L120 293" stroke="#bbd3ec"/>
+              <path d="M5 325V293Q5 282 15 276L24 270L19 321Z" fill="var(--blue)"/>
+              <path d="M208 374L143 432V451L235 428Z" fill="#fafcff"/>
+              <path d="M143 451V432L155 421V448Z" fill="var(--blue)"/>
+            </g>
+            <g id="window" fill="#6f98c8">
+              <rect x="135" y="0" width="6" height="14" rx="3"/>
+              <rect x="369" y="0" width="6" height="14" rx="3"/>
+            </g>
+          </defs>
+          <use href="#wing"/>
+          <use href="#wing" transform="translate(510 0) scale(-1 1)"/>
+          <path d="M255 5C200 5 130 74 130 166V305C130 368 210 445 238 470Q255 485 272 470C300 445 380 368 380 305V166C380 74 310 5 255 5Z" fill="url(#metal)" stroke="#577eb0" stroke-width="3"/>
+          <g fill="#163967" stroke="#0e2a50" stroke-width="2" stroke-linejoin="round">
+            <path d="M252 39Q235 39 218 48L227 66Q236 60 252 60ZM258 39Q275 39 292 48L283 66Q274 60 258 60Z"/>
+            <path d="M212 51L221 69L191 86L184 79Q197 60 212 51ZM298 51L289 69L319 86L326 79Q313 60 298 51Z"/>
+          </g>
+          <path d="M195 365Q255 392 315 365M206 373Q255 394 304 373" fill="none" stroke="#bcd5ec" stroke-width="3"/>
+          <path d="M235 426L275 426L266 476Q255 491 244 476Z" fill="#bed5ef"/>
+          <path d="M245 476Q238 397 255 385Q272 397 265 476Q255 509 245 476Z" fill="var(--blue)" stroke="var(--deep)" stroke-width="2"/>
+          <path d="M255 400V474" stroke="#7ecaff" stroke-width="4" stroke-linecap="round"/>
+          <use href="#window" y="164"/><use href="#window" y="190"/><use href="#window" y="216"/><use href="#window" y="242"/><use href="#window" y="268"/><use href="#window" y="294"/>
+          <g id="cabin" text-anchor="middle" font-family="Arial" font-size="15" font-weight="bold" fill="#4a709c"/>
+        </svg>
+        <div class="legend">
+          <span><i>★</i>예약 가능</span>
+          <span id="lostKey"><i>×</i>마감</span>
+          <span id="usedKey"><i>✓</i>선택</span>
+          <span class="unavailable"><i class="closed">×</i>예약 불가</span>
+        </div>
+      </figure>
+      <section class="ticket" aria-label="마일리지 항공권 계산">
+        <div class="ticketHead">
+          <div class="city"><b>ICN</b>인천</div>
+          <svg class="line" viewBox="0 0 150 36" aria-hidden="true">
+            <path d="M4 18H49M101 18H146" fill="none" stroke="white" stroke-dasharray="4 4" stroke-width="2"/>
+            <circle cx="4" cy="18" r="3" fill="white"/><circle cx="146" cy="18" r="3" fill="white"/>
+            <path d="M54 12L60 16H69L62 1H67L80 15H91Q99 18 91 21H80L67 35H62L69 20H60L54 24H51L54 18L51 12Z" fill="white"/>
+          </svg>
+          <div class="city"><b>NRT</b>도쿄</div>
+          <div class="date"><small>편도 예시</small><span id="date"></span></div>
+        </div>
+        <form class="fields" autocomplete="off" onsubmit="return false">
+          <div class="row">
+            <div class="people">
+              <label for="passengers">인원 (명)</label>
+              <span class="stepper">
+                <button type="button" id="minus" aria-label="한 명 빼기">−</button>
+                <input type="number" id="passengers" inputmode="numeric" min="1" max="6" value="3" required>
+                <button type="button" id="plus" aria-label="한 명 더하기">+</button>
+              </span>
+            </div>
+            <label>출발일
+              <select id="flex">
+                <option value="fixed">8월 14일만</option>
+                <option value="plus">15일도 가능</option>
+              </select>
+            </label>
+            <label class="cash">1인 현금 운임
+              <span><input id="cash" type="number" inputmode="numeric" min="1" max="9999999" value="290000" required>원</span>
+            </label>
+          </div>
+          <details>
+            <summary id="terms"></summary>
+            <div class="row">
+              <label>1인 마일리지<span><input id="miles" type="number" inputmode="numeric" min="1" max="999999" value="15000" required>마일</span></label>
+              <label>1인 세금·수수료<span><input id="fee" type="number" inputmode="numeric" min="0" max="9999999" value="40000" required>원</span></label>
+            </div>
+          </details>
+        </form>
+        <div class="tear"></div>
+        <div id="result" aria-live="polite" aria-atomic="true">
+          <div class="verdict">
+            <h2 id="headline"></h2>
+            <div class="heat" role="img" id="heat">
+              <svg viewBox="0 0 24 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <path d="M7 17V7a4 4 0 0 1 8 0v10a7 7 0 1 1-8 0ZM11 12V22M19 8h2M19 13h2"/>
+                <circle cx="11" cy="23" r="2" fill="currentColor"/>
+              </svg>
+              <i></i><i></i><i></i><i></i>
+            </div>
+          </div>
+          <p id="reason"></p>
+          <div class="cost" id="cost"><span id="party"></span><strong id="total"></strong></div>
+          <p id="delta"></p>
+        </div>
+        <div class="actions">
+          <button id="book">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4H21V9A3 3 0 0 0 21 15V20H3V15A3 3 0 0 0 3 9ZM8 12L11 15L16 9"/></svg>
+            지금 살래요
+          </button>
+          <button id="wait">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6V12L16 14"/></svg>
+            하루 기다리기
+          </button>
+          <button id="replay" hidden>첫날로 돌아가기</button>
+        </div>
+        <div class="ticketFoot">
+          <div class="barcode" aria-hidden="true"></div>
+          <button id="copy">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M4 16V5Q4 3 6 3H16"/></svg>
+            <span id="copyLabel" role="status">결과 복사</span>
+          </button>
+        </div>
+        <label id="manual" hidden>아래 내용을 직접 복사해 주세요.<textarea rows="5" readonly></textarea></label>
+      </section>
+    </main>
+    <footer>편도 예시로 해 보는 게임이에요. 실제 좌석을 조회하거나 예측하지 않고, 예약과 결제도 진행되지 않아요.</footer>
+  </div>
+  <script>
+    const el = id => document.getElementById(id);
+    const format = n => n.toLocaleString('ko-KR');
+    const number = id => el(id).valueAsNumber;
+    const inventory = { 14: [4, 2, 1, 0], 15: [4, 3, 3, 1] };
+    const awardSeats = [5, 10, 4, 11];
+    let day = 0;
+    let booked = false;
+
+    const cabin = el('cabin');
+    const columns = [150, 197, 271, 318];
+    columns.forEach((x, i) => {
+      cabin.insertAdjacentHTML('beforeend', `<text x="${x+21}" y="111">${'ABCD'[i]}</text>`);
+    });
+    for (let row = 0; row < 4; row++) {
+      const y = 121 + row * 58;
+      cabin.insertAdjacentHTML('beforeend', `<text x="255" y="${y+29}">${row+1}</text>`);
+      for (const x of columns) {
+        cabin.insertAdjacentHTML('beforeend', `
+          <g class="seat" transform="translate(${x} ${y})">
+            <rect x="3" y="0" width="36" height="46" rx="9" fill="currentColor"/>
+            <rect class="padding" x="4" y="1" width="34" height="39" rx="7"/>
+            <path d="M0 18H6V39H0ZM36 18H42V39H36Z" fill="currentColor"/>
+            <path d="M11 7H31" stroke="white" stroke-opacity=".5" stroke-width="3" stroke-linecap="round"/>
+            <path class="cross" d="M16 17L26 27M26 17L16 27" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+            <path class="star" d="M21 11L24 18L32 19L26 24L28 32L21 28L14 32L16 24L10 19L18 18Z"/>
+            <path class="tick" d="M13 21L19 27L29 16" fill="none" stroke="white" stroke-width="4" stroke-linecap="round"/>
+          </g>`);
+      }
+    }
+
+    function drawSeats(available, used) {
+      el('day').textContent = ['오늘', '하루 뒤', '이틀 뒤', '사흘 뒤'][day];
+      el('seats').textContent = available - used;
+      el('lostKey').hidden = available === awardSeats.length;
+      el('usedKey').hidden = used === 0;
+      cabin.querySelectorAll('.seat').forEach((seat, index) => {
+        const rank = awardSeats.indexOf(index);
+        const state = rank < 0 ? '' : rank < used ? 'taken' : rank < available ? 'open' : 'lost';
+        seat.setAttribute('class', 'seat ' + state);
+      });
+    }
+
+    function render() {
+      const people = number('passengers');
+      const fare = number('cash');
+      const miles = number('miles');
+      const fee = number('fee');
+      const fields = ['passengers', 'cash', 'miles', 'fee'].map(el);
+      const invalid = fields.find(field => !field.validity.valid);
+      fields.forEach(field => field.setAttribute('aria-invalid', String(!field.validity.valid)));
+      el('minus').disabled = people <= 1;
+      el('plus').disabled = people >= 6;
+      el('book').hidden = booked;
+      el('wait').hidden = booked || day === 3;
+      el('replay').hidden = !booked && day !== 3;
+      el('book').disabled = el('wait').disabled = el('copy').disabled = !!invalid;
+      el('cost').hidden = el('delta').hidden = el('heat').hidden = !!invalid;
+      el('copyLabel').textContent = '결과 복사';
+      el('manual').hidden = true;
+      el('terms').textContent = el('miles').validity.valid && el('fee').validity.valid
+        ? `1인 ${format(miles)}마일 + 세금·수수료 ${format(fee)}원`
+        : '마일리지와 세금·수수료 수정하기';
+
+      const flexible = el('flex').value === 'plus';
+      const date = flexible && people > inventory[14][day] && inventory[15][day] > inventory[14][day] ? 15 : 14;
+      const seats = inventory[date][day];
+      el('date').textContent = `8월 ${date}일`;
+      // A cash ticket includes taxes. Use cash for everyone if even the award fee costs as much.
+      const cashOnly = fare <= fee;
+      const awards = cashOnly ? 0 : Math.min(people, seats);
+      const paid = people - awards;
+      drawSeats(seats, booked ? awards : 0);
+      el('result').classList.toggle('short', !!invalid || (paid > 0 && !cashOnly));
+      if (invalid) {
+        const names = {passengers:'인원', cash:'현금 운임', miles:'마일리지', fee:'세금·수수료'};
+        el('headline').textContent = names[invalid.id] + ' 확인';
+        el('reason').textContent = `${invalid.min}~${format(Number(invalid.max))} 사이의 정수를 입력해 주세요.`;
+        return;
+      }
+
+      const totalCash = awards * fee + paid * fare;
+      const cashChange = (Math.min(people, inventory[14][0]) - awards) * (fare - fee);
+      const pressure = cashOnly || booked ? 0 : Math.max(1, Math.min(4, 3 + people - seats));
+      el('heat').setAttribute('aria-label', `좌석 부족에 따른 조급함 ${pressure}/4`);
+      el('heat').querySelectorAll('i').forEach((bar, i) => bar.classList.toggle('active', i < pressure));
+      el('headline').textContent = booked ? '구매 연습 완료'
+        : cashOnly ? '현금 표가 유리해요'
+        : paid ? `좌석 ${paid}개 부족`
+        : `${people}명 모두 마일리지로!`;
+      const split = `마일리지 ${awards}명 · 현금 ${paid}명`;
+      el('reason').textContent = booked ? '아래 조건으로 골랐어요. 실제로 예약되지는 않아요.'
+        : cashOnly ? '현금 운임이 마일리지 표의 세금·수수료 이하여서 마일을 아껴요.'
+        : paid ? `${people}명이 함께 가려면 ${paid}명은 현금 표가 필요해요.`
+        : date === 15 ? '출발을 하루 미루면 모두 마일리지로 갈 수 있어요.'
+        : seats === people ? '남은 자리와 인원이 딱 맞아요. 지금 사면 다 같이 가요.'
+        : '지금 사면 모두 마일리지를 쓰고도 자리가 남아요.';
+      el('party').textContent = split;
+      el('total').textContent = `${format(awards * miles)}마일 + ${format(totalCash)}원`;
+      el('delta').textContent = fare === fee ? '현금 지출은 같고 마일리지를 쓰지 않아도 돼요.'
+        : cashOnly ? `마일리지 표보다 1인당 ${format(fee - fare)}원 덜 내요.`
+        : day > 0 && cashChange > 0 ? `첫날보다 현금 ${format(cashChange)}원이 더 들어요.`
+        : day > 0 ? '첫날과 현금 지출이 같아요.'
+        : `전부 현금으로 살 때보다 ${format(people * fare - totalCash)}원 덜 내요.`;
+    }
+
+    el('wait').onclick = () => { day++; render(); };
+    el('book').onclick = () => { booked = true; render(); };
+    function replay() { day = 0; booked = false; render(); }
+    el('replay').onclick = replay;
+    el('reset').onclick = () => {
+      document.querySelector('form').reset();
+      document.querySelector('details').open = false;
+      replay();
+    };
+    function changePeople(step) {
+      el('passengers').value = Math.max(1, Math.min(6, Math.round(number('passengers') || 0) + step));
+      booked = false;
+      render();
+    }
+    el('minus').onclick = () => changePeople(-1);
+    el('plus').onclick = () => changePeople(1);
+    document.querySelector('form').oninput = () => { booked = false; render(); };
+    el('copy').onclick = async () => {
+      const text = [
+        `[예시] 인천 → 도쿄 편도 · ${el('date').textContent} · ${number('passengers')}명 · ${el('day').textContent}`,
+        el('headline').textContent, el('reason').textContent,
+        el('party').textContent + ' / ' + el('total').textContent, el('delta').textContent
+      ].join('\n');
+      try {
+        await navigator.clipboard.writeText(text);
+        el('copyLabel').textContent = '복사했어요';
+      } catch {
+        const output = document.querySelector('textarea');
+        el('manual').hidden = false;
+        output.value = text;
+        output.select();
+      }
+    };
+    render();
+  </script>
+</body>
+</html>

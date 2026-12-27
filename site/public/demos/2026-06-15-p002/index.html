@@ -1,393 +1,460 @@
-<!DOCTYPE html>
-
-<html class="light" lang="en"><head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>Subscription Raise Escape Calendar</title>
-<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com" rel="preconnect"/>
-<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=IBM+Plex+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
-<script id="tailwind-config">
-        tailwind.config = {
-            darkMode: "class",
-            theme: {
-                extend: {
-                    "colors": {
-                        "on-tertiary-fixed": "#161c22",
-                        "surface-container-low": "#f4f4f2",
-                        "surface-bright": "#f9f9f7",
-                        "on-primary-fixed-variant": "#474746",
-                        "error-container": "#ffdad6",
-                        "primary-container": "#1c1b1b",
-                        "primary-fixed-dim": "#c8c6c5",
-                        "surface-dim": "#dadad8",
-                        "on-secondary-container": "#586377",
-                        "secondary-container": "#d5e0f7",
-                        "primary": "#000000",
-                        "surface-container": "#eeeeec",
-                        "tertiary-fixed": "#dde3eb",
-                        "on-error": "#ffffff",
-                        "on-surface-variant": "#444748",
-                        "surface": "#f9f9f7",
-                        "surface-variant": "#e2e3e1",
-                        "surface-tint": "#5f5e5e",
-                        "secondary": "#545f72",
-                        "surface-container-highest": "#e2e3e1",
-                        "inverse-primary": "#c8c6c5",
-                        "tertiary-container": "#161c22",
-                        "on-secondary-fixed-variant": "#3c475a",
-                        "on-tertiary-container": "#7e848c",
-                        "outline": "#747878",
-                        "outline-variant": "#c4c7c7",
-                        "on-secondary-fixed": "#111c2c",
-                        "on-surface": "#1a1c1b",
-                        "surface-container-high": "#e8e8e6",
-                        "on-tertiary": "#ffffff",
-                        "secondary-fixed-dim": "#bcc7dd",
-                        "on-background": "#1a1c1b",
-                        "on-secondary": "#ffffff",
-                        "inverse-on-surface": "#f1f1ef",
-                        "background": "#f9f9f7",
-                        "on-primary-fixed": "#1c1b1b",
-                        "secondary-fixed": "#d8e3fa",
-                        "on-primary-container": "#858383",
-                        "error": "#ba1a1a",
-                        "tertiary-fixed-dim": "#c1c7cf",
-                        "on-primary": "#ffffff",
-                        "surface-container-lowest": "#ffffff",
-                        "on-error-container": "#93000a",
-                        "tertiary": "#000000",
-                        "primary-fixed": "#e5e2e1",
-                        "inverse-surface": "#2f3130",
-                        "on-tertiary-fixed-variant": "#41474e"
-                    },
-                    "borderRadius": {
-                        "DEFAULT": "0.125rem",
-                        "lg": "0.25rem",
-                        "xl": "0.5rem",
-                        "full": "0.75rem"
-                    },
-                    "spacing": {
-                        "data-gap": "8px",
-                        "desktop-max-width": "1440px",
-                        "container-padding": "24px",
-                        "unit": "4px",
-                        "stack-gap": "16px",
-                        "table-cell-padding": "12px 8px"
-                    },
-                    "fontFamily": {
-                        "body-md": ["IBM Plex Sans"],
-                        "label-sm": ["Geist"],
-                        "label-md": ["Geist"],
-                        "headline-lg": ["IBM Plex Sans"],
-                        "headline-md": ["IBM Plex Sans"],
-                        "data-mono": ["Geist"],
-                        "body-sm": ["IBM Plex Sans"],
-                        "headline-sm": ["IBM Plex Sans"],
-                        "body-lg": ["IBM Plex Sans"]
-                    },
-                    "fontSize": {
-                        "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
-                        "label-sm": ["10px", { "lineHeight": "14px", "letterSpacing": "0.03em", "fontWeight": "500" }],
-                        "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }],
-                        "headline-lg": ["30px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
-                        "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
-                        "data-mono": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
-                        "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }],
-                        "headline-sm": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
-                        "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }]
-                    }
-                }
-            }
-        }
-    </script>
-<style>
-        body { background-color: theme('colors.surface-bright'); color: theme('colors.on-surface'); }
-        .data-table th { text-align: left; padding: theme('spacing.table-cell-padding'); border-bottom: 1px solid theme('colors.surface-variant'); }
-        .data-table td { padding: theme('spacing.table-cell-padding'); border-bottom: 1px solid theme('colors.surface-container-high'); }
-        .data-table tr:hover { background-color: theme('colors.surface-container-lowest'); }
-        .card-border { border: 1px solid theme('colors.surface-variant'); background-color: theme('colors.surface-container-lowest'); }
-        .glass-panel { background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(12px); border: 1px solid rgba(226, 227, 225, 0.5); }
-    </style>
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>구독료 오르기 전 월 지출 비교</title>
+  <style>
+    :root {
+      --navy: #102e40;
+      --ink: #173748;
+      --muted: #506875;
+      --mint: #83f4d2;
+      --green: #006650;
+      --wash: #e3f8f0;
+      --warning: #ab4015;
+      --peach: #ffede1;
+      --line: #dbe6e5;
+      --paper: #fff;
+      --ground: #f1f6f5;
+      --danger: #b32838;
+    }
+    * { box-sizing: border-box }
+    body {
+      margin: 0; background: var(--ground); color: var(--ink);
+      font: 15px/1.5 "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      letter-spacing: -.03em; font-variant-numeric: tabular-nums; word-break: keep-all;
+    }
+    h1, h2, p { margin: 0 }
+    h1 { font-size: clamp(20px, 2.4vw, 29px); line-height: 1.3; letter-spacing: -.065em; text-wrap: balance }
+    h2 { font-size: 19px; letter-spacing: -.05em }
+    button, input, select { color: inherit; font: inherit; letter-spacing: inherit }
+    button, select { cursor: pointer }
+    button {
+      border: 0; font-weight: 700; font-size: 14px; padding: 9px 13px;
+      border-radius: 9px; background: var(--ground);
+    }
+    button:hover { filter: brightness(.94) }
+    :focus-visible { outline: 3px solid #22947e; outline-offset: 2px }
+    .inline, header, .panel-title, .note { display: flex; align-items: center; gap: 8px }
+    .inline { justify-content: center }
+    svg { display: block; flex-shrink: 0 }
+    .line { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round }
+    main { width: min(1152px, calc(100% - 64px)); margin: 0 auto; padding: 20px 0 }
+    header { justify-content: space-between; margin-bottom: 16px; gap: 12px }
+    header .inline { gap: 12px }
+    #reset { padding: 9px 3px; color: var(--muted); white-space: nowrap; gap: 6px }
+    #reset:hover { color: var(--green) }
+    .summary {
+      position: relative; background: var(--navy); color: var(--paper); border-radius: 20px;
+      display: flex; align-items: center; justify-content: space-between; overflow: hidden;
+      min-height: 172px; padding: 20px 32px; isolation: isolate;
+    }
+    .amounts { display: flex; align-items: center; gap: clamp(24px, 4vw, 56px) }
+    .amounts p { font-weight: 600; color: #c1d3de; font-size: 16px }
+    .amounts strong {
+      display: block; color: var(--paper); font-size: clamp(32px, 3.6vw, 48px);
+      font-weight: 700; line-height: 1.18; letter-spacing: -.05em; white-space: nowrap;
+    }
+    #result, #result strong { color: var(--mint) }
+    .arrow { color: #94afbd; margin-top: 22px }
+    .comparison { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin-top: 16px }
+    #diff { padding: 4px 10px; border-radius: 6px; color: var(--navy); background: var(--mint); font-weight: 700; font-size: 14px }
+    #diff[data-up] { background: #ffcb9f }
+    #kept { font-size: 14px; color: #dce8ed }
+    .art { position: absolute; z-index: -1; width: 34%; max-width: 356px; right: 24px; bottom: 0 }
+    .workspace { display: grid; grid-template-columns: 1.78fr 1fr; gap: 18px; margin-top: 18px }
+    .panel { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; min-width: 0; padding: 18px 24px }
+    .panel-title { justify-content: space-between; flex-wrap: wrap; margin-bottom: 16px }
+    .hint { font-size: 13px; color: var(--muted) }
+    .row { display: grid; grid-template-columns: 1.27fr 1fr 1fr .8fr .9fr; gap: 12px; align-items: center }
+    .head { color: var(--muted); text-align: center; font-size: 13px; font-weight: 600; padding-bottom: 8px }
+    .head span:first-child { text-align: left }
+    .item { min-height: 81px; border-top: 1px solid var(--line) }
+    .service { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 700 }
+    .service span { display: block; font-size: 12px; margin-top: 2px; color: var(--warning) }
+    .service .down { color: var(--green) }
+    .logo { width: 40px; height: 40px }
+    .field { position: relative; min-width: 0 }
+    .field > span:first-child { display: none }
+    .price, select {
+      width: 100%; min-width: 0; padding: 8px; font-weight: 600; font-size: 15px;
+      border: 1px solid var(--line); border-radius: 8px; background: var(--paper);
+    }
+    select { height: 41px; text-align: center; padding: 6px 2px }
+    .price { display: flex; align-items: center; gap: 3px }
+    .price input {
+      background: transparent; font-weight: 700; text-align: right; width: 100%;
+      border: 0; padding: 0; min-width: 0; outline: none;
+    }
+    .price:focus-within { outline: 3px solid #22947e; outline-offset: 1px }
+    .price:has([aria-invalid="true"]) { border-color: var(--danger) }
+    .item.increase .next .price { color: var(--warning); background: #fff7f1; border-color: #f5d5c1 }
+    .toggle { white-space: nowrap; padding-inline: 4px; color: var(--green); background: var(--wash) }
+    .item.increase .toggle { background: var(--green); color: var(--paper) }
+    .item.paused .toggle { background: var(--navy); color: var(--paper) }
+    .paused .next .price { color: var(--muted); text-decoration: line-through; background: var(--ground) }
+    .paused .service span { color: var(--green) }
+    .note { padding-top: 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px }
+    #error:not(:empty) { color: var(--danger); margin: 0 0 12px; font-size: 14px; font-weight: 600 }
+    .calendar { display: flex; flex-direction: column }
+    .calendar h2 { display: flex; align-items: center; gap: 8px }
+    #month { color: var(--green) }
+    .week, #dates { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); text-align: center }
+    .week { color: var(--muted); font-size: 12px; padding-bottom: 8px; font-weight: 600 }
+    #dates { flex: 1; grid-auto-rows: minmax(40px, 1fr); gap: 2px }
+    .day { display: grid; place-content: center; justify-items: center; font-size: 14px; border-radius: 9px; font-weight: 600 }
+    .day:has(svg) { background: var(--ground) }
+    .day.rise { background: var(--peach); color: var(--warning) }
+    .day.skipped { color: var(--muted); text-decoration: line-through }
+    .day .logo { width: 19px; height: 19px; flex-shrink: 1; min-width: 0; min-height: 0 }
+    .marks { display: flex; width: 100%; justify-content: center; gap: 1px; min-width: 0 }
+    .day .off { opacity: .48; filter: grayscale(1) }
+    #notice { color: var(--green); font-weight: 700; background: var(--wash); padding: 10px 12px; margin-top: 14px; font-size: 14px; border-radius: 9px }
+    #notice.up { color: var(--warning); background: var(--peach) }
+    #reminder { display: flex; gap: 16px; align-items: center; justify-content: space-between; margin-top: 16px; padding: 16px 24px }
+    #reminder[hidden] { display: none }
+    #reminder h2 { font-size: 16px; margin-bottom: 3px }
+    #message { font-size: 14px; color: var(--muted); user-select: all }
+    #copy { flex-shrink: 0; color: var(--green); background: var(--wash) }
+    @media (max-width: 1090px) {
+      main { width: calc(100% - 40px) }
+      .panel { padding: 18px 16px }
+      .row { gap: 7px; grid-template-columns: 1.28fr 1.1fr 1.1fr .82fr 1fr }
+      .service { gap: 6px; font-size: 14px }
+      .service .logo { width: 32px; height: 32px }
+      .price { padding: 8px 5px }
+      .price, select, .toggle { font-size: 14px }
+      .art { right: 0 }
+    }
+    @media (max-width: 899px) {
+      main { max-width: 720px; padding: 20px 0 }
+      .workspace { grid-template-columns: 1fr }
+      .summary { padding: 22px; min-height: 165px }
+      .amounts { gap: 18px }
+      .art { width: 32% }
+      #kept { flex-basis: 100% }
+      #dates { grid-auto-rows: minmax(50px, 1fr) }
+    }
+    @media (max-width: 670px) {
+      main { width: calc(100% - 28px); padding: 16px 0 }
+      header { margin-bottom: 14px }
+      header .inline { gap: 7px }
+      header svg:first-child { width: 28px }
+      #reset { font-size: 12px; gap: 2px }
+      #reset span { display: none }
+      #kept:empty { display: none }
+      #reset svg:first-child { width: 15px }
+      .summary { padding: 18px; border-radius: 14px; min-height: 135px }
+      .art { display: none }
+      .amounts { justify-content: space-between; gap: 6px }
+      .totals { width: 100% }
+      .amounts strong { font-size: clamp(20px, 6.5vw, 32px) }
+      .amounts p { font-size: 14px }
+      .arrow { width: 24px }
+      #diff, #kept { font-size: 13px }
+      .workspace { margin-top: 12px; gap: 12px }
+      .panel { padding: 16px }
+      .panel-title { margin-bottom: 10px; gap: 4px }
+      h2 { font-size: 17px }
+      .head { display: none }
+      .item { grid-template-columns: 1fr 1fr minmax(62px, .74fr); gap: 8px; padding: 12px 0 }
+      .service { grid-column: 1 / 3; font-size: 16px }
+      .service span { display: inline; margin-left: 6px }
+      .toggle { grid-column: 3; grid-row: 1; font-size: 13px }
+      .field > span:first-child { display: block; font-size: 12px; color: var(--muted); margin-bottom: 3px }
+      select { height: 39px }
+      .note { font-size: 12px }
+      #reminder { align-items: stretch; flex-direction: column; padding: 16px; gap: 10px }
+    }
+    @media (max-width: 389px) {
+      main { width: calc(100% - 20px) }
+      header .brand { display: none }
+      h1 { font-size: 17px }
+      .summary, .panel { padding: 12px }
+      .amounts strong { font-size: 5.7vw }
+      .arrow { width: 16px }
+      .price { padding: 8px 4px; gap: 1px; font-size: 13px }
+      .item { gap: 6px }
+      .service { font-size: 14px }
+      .service span { display: block; margin: 0 }
+      .toggle { font-size: 12px }
+      select { font-size: 13px }
+    }
+    @media (max-width: 314px) {
+      .item { grid-template-columns: 1fr 1fr }
+      .service { grid-column: 1 / 2 }
+      .toggle { grid-column: 2 }
+      .date { grid-column: 1 / -1 }
+      .field.date { display: flex; align-items: center; gap: 8px }
+      .field.date > span { white-space: nowrap }
+      .date select { flex: 1 }
+      .service .logo { width: 25px; height: 25px }
+      #reset svg { display: none }
+      .amounts strong { font-size: 5.5vw }
+    }
+  </style>
 </head>
-<body class="font-body-md antialiased min-h-screen flex">
-<!-- SideNavBar -->
-<nav class="hidden md:flex flex-col h-screen sticky top-0 p-stack-gap bg-surface-container-low border-r border-surface-variant w-64 flex-shrink-0 z-20">
-<div class="mb-8">
-<h1 class="font-headline-sm text-headline-sm font-semibold text-primary">Capital Analyst</h1>
-<p class="font-label-sm text-label-sm text-secondary mt-1">Venture Suite</p>
-</div>
-<button class="w-full bg-primary text-on-primary py-2 px-4 rounded font-label-md text-label-md flex items-center justify-center gap-2 mb-8 hover:opacity-90 transition-opacity">
-<span class="material-symbols-outlined text-[16px]">add</span> Import Subs
-        </button>
-<div class="flex-1 space-y-1">
-<a class="flex items-center gap-3 px-3 py-2 bg-secondary-container text-on-secondary-container font-semibold rounded-lg" href="#">
-<span class="material-symbols-outlined">dashboard</span> Overview
-            </a>
-<a class="flex items-center gap-3 px-3 py-2 text-secondary hover:bg-surface-container-high rounded-lg transition-colors" href="#">
-<span class="material-symbols-outlined">calendar_month</span> Calendar
-            </a>
-<a class="flex items-center gap-3 px-3 py-2 text-secondary hover:bg-surface-container-high rounded-lg transition-colors" href="#">
-<span class="material-symbols-outlined">analytics</span> Usage Check
-            </a>
-<a class="flex items-center gap-3 px-3 py-2 text-secondary hover:bg-surface-container-high rounded-lg transition-colors" href="#">
-<span class="material-symbols-outlined">cancel_schedule_send</span> Cancellation
-            </a>
-<a class="flex items-center gap-3 px-3 py-2 text-secondary hover:bg-surface-container-high rounded-lg transition-colors" href="#">
-<span class="material-symbols-outlined">savings</span> Savings
-            </a>
-</div>
-<div class="mt-auto pt-4 border-t border-surface-variant space-y-1">
-<a class="flex items-center gap-3 px-3 py-2 text-secondary hover:bg-surface-container-high rounded-lg transition-colors" href="#">
-<span class="material-symbols-outlined">help</span> Support
-            </a>
-<a class="flex items-center gap-3 px-3 py-2 text-secondary hover:bg-surface-container-high rounded-lg transition-colors" href="#">
-<span class="material-symbols-outlined">archive</span> Archive
-            </a>
-</div>
-</nav>
-<!-- Main Content Canvas -->
-<main class="flex-1 flex flex-col min-w-0">
-<!-- TopNavBar (Responsive adaptation for mobile, acts as header on desktop) -->
-<header class="bg-surface border-b border-surface-variant flex justify-between items-center w-full px-container-padding h-16 sticky top-0 z-10 lg:hidden">
-<div class="font-headline-md text-headline-md font-bold text-primary">Subscription Raise Escape Calendar</div>
-<div class="flex items-center gap-4">
-<button class="text-secondary hover:text-primary transition-colors"><span class="material-symbols-outlined">notifications</span></button>
-<button class="text-secondary hover:text-primary transition-colors"><span class="material-symbols-outlined">settings</span></button>
-</div>
-</header>
-<div class="p-container-padding max-w-desktop-max-width mx-auto w-full space-y-stack-gap">
-<!-- 1. Recurring Burn Header -->
-<section class="card-border rounded-xl p-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-6 relative overflow-hidden">
-<div class="absolute right-0 top-0 w-64 h-full opacity-10 pointer-events-none">
-<!-- Subtle background texture/pattern could go here -->
-<svg height="100%" width="100%" xmlns="http://www.w3.org/2000/svg"><defs><pattern height="10" id="dots" patternunits="userSpaceOnUse" width="10"><circle cx="2" cy="2" fill="#000" r="1"></circle></pattern></defs><rect fill="url(#dots)" height="100%" width="100%"></rect></svg>
-</div>
-<div>
-<h2 class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider mb-1">Total Monthly Burn</h2>
-<div class="flex items-baseline gap-3">
-<span class="font-headline-lg text-headline-lg text-primary">$171.53</span>
-<span class="font-label-md text-label-md text-error flex items-center bg-error-container px-2 py-0.5 rounded">
-<span class="material-symbols-outlined text-[14px]">arrow_upward</span> +$14.50 (Proj. Hike)
-                        </span>
-</div>
-</div>
-<div class="flex gap-4 w-full md:w-auto">
-<div class="bg-surface-container p-3 rounded flex-1 md:flex-none md:w-32">
-<div class="font-label-sm text-label-sm text-secondary">Active Subs</div>
-<div class="font-headline-sm text-headline-sm text-primary">8</div>
-</div>
-<div class="bg-surface-container p-3 rounded flex-1 md:flex-none md:w-32">
-<div class="font-label-sm text-label-sm text-secondary">High Risk</div>
-<div class="font-headline-sm text-headline-sm text-error">2</div>
-</div>
-</div>
-</section>
-<!-- Grid Layout for Dashboard Elements -->
-<div class="grid grid-cols-1 lg:grid-cols-12 gap-stack-gap items-start">
-<!-- Left Column (Span 8) -->
-<div class="lg:col-span-8 space-y-stack-gap">
-<!-- 2. Subscription Import Table -->
-<section class="card-border rounded-xl overflow-hidden">
-<div class="p-4 border-b border-surface-variant bg-surface flex justify-between items-center">
-<h3 class="font-headline-sm text-headline-sm text-primary">Active Portfolio</h3>
-<button class="font-label-md text-label-md text-secondary border border-outline-variant px-3 py-1 rounded hover:border-primary transition-colors">Export CSV</button>
-</div>
-<div class="overflow-x-auto">
-<table class="w-full data-table font-data-mono text-data-mono text-sm">
-<thead class="bg-surface-container-low font-label-sm text-label-sm text-secondary">
-<tr>
-<th>Service</th>
-<th>Cost/Cycle</th>
-<th>Next Renewal</th>
-<th>Payment Source</th>
-<th>Status</th>
-</tr>
-</thead>
-<tbody class="bg-surface-container-lowest">
-<tr>
-<td class="font-medium text-primary">Netflix Premium</td>
-<td>$22.99 / mo</td>
-<td>Oct 15, 2023</td>
-<td class="text-secondary">Chase Visa ••42</td>
-<td><span class="bg-tertiary-fixed text-on-tertiary-fixed px-2 py-0.5 rounded text-xs">Active</span></td>
-</tr>
-<tr>
-<td class="font-medium text-primary">Adobe Creative Cloud</td>
-<td>$54.99 / mo</td>
-<td class="text-error font-medium">Oct 18, 2023</td>
-<td class="text-secondary">Amex ••01</td>
-<td><span class="bg-error-container text-on-error-container px-2 py-0.5 rounded text-xs flex items-center gap-1 w-fit"><span class="material-symbols-outlined text-[12px]">warning</span> Annual Renewal</span></td>
-</tr>
-<tr>
-<td class="font-medium text-primary">Peloton All-Access</td>
-<td>$44.00 / mo</td>
-<td>Oct 22, 2023</td>
-<td class="text-secondary">Chase Visa ••42</td>
-<td><span class="bg-tertiary-fixed text-on-tertiary-fixed px-2 py-0.5 rounded text-xs">Active</span></td>
-</tr>
-<tr>
-<td class="font-medium text-primary">New York Times</td>
-<td>$4.00 / mo</td>
-<td>Oct 28, 2023</td>
-<td class="text-secondary">Apple Pay</td>
-<td><span class="bg-tertiary-fixed text-on-tertiary-fixed px-2 py-0.5 rounded text-xs">Promo Rate</span></td>
-</tr>
-<tr>
-<td class="font-medium text-primary">Equinox Gym</td>
-<td>$245.00 / mo</td>
-<td>Nov 01, 2023</td>
-<td class="text-secondary">Amex ••01</td>
-<td><span class="bg-surface-variant text-on-surface-variant px-2 py-0.5 rounded text-xs">Contract</span></td>
-</tr>
-</tbody>
-</table>
-</div>
-</section>
-<!-- 3. Calendar View & 6. Rotation Plan (Bento split) -->
-<div class="grid grid-cols-1 md:grid-cols-2 gap-stack-gap">
-<section class="card-border rounded-xl p-4 flex flex-col h-full">
-<div class="flex justify-between items-center mb-4">
-<h3 class="font-headline-sm text-headline-sm text-primary">Upcoming Events</h3>
-<div class="font-label-md text-label-md text-secondary">October 2023</div>
-</div>
-<div class="space-y-3 flex-1">
-<div class="p-3 border border-surface-variant rounded flex gap-3 relative overflow-hidden bg-surface-bright hover:border-primary transition-colors">
-<div class="w-1 bg-error absolute left-0 top-0 bottom-0"></div>
-<div class="w-10 text-center flex flex-col justify-center border-r border-surface-variant pr-3">
-<span class="font-label-sm text-label-sm text-secondary">OCT</span>
-<span class="font-headline-sm text-headline-sm text-primary">18</span>
-</div>
-<div class="flex-1">
-<div class="font-body-sm font-semibold text-primary">Adobe Annual Lock-in</div>
-<div class="font-label-sm text-label-sm text-secondary mt-1">Cancel before auto-renew for 12 mos.</div>
-</div>
-</div>
-<div class="p-3 border border-surface-variant rounded flex gap-3 relative overflow-hidden bg-surface-bright hover:border-primary transition-colors">
-<div class="w-1 bg-outline absolute left-0 top-0 bottom-0"></div>
-<div class="w-10 text-center flex flex-col justify-center border-r border-surface-variant pr-3">
-<span class="font-label-sm text-label-sm text-secondary">NOV</span>
-<span class="font-headline-sm text-headline-sm text-primary">01</span>
-</div>
-<div class="flex-1">
-<div class="font-body-sm font-semibold text-primary">Netflix Price Hike</div>
-<div class="font-label-sm text-label-sm text-secondary flex items-center gap-1 mt-1">
-                                            $15.49 <span class="material-symbols-outlined text-[12px]">arrow_right_alt</span> $19.99
-                                        </div>
-</div>
-</div>
-</div>
-</section>
-<section class="card-border rounded-xl p-4 flex flex-col h-full bg-surface-container-low">
-<h3 class="font-headline-sm text-headline-sm text-primary mb-4">Rotation Strategy</h3>
-<div class="relative flex-1">
-<!-- Minimal timeline visualization -->
-<div class="absolute left-4 top-2 bottom-2 w-px bg-outline-variant"></div>
-<div class="space-y-6 relative z-10 pl-8">
-<div class="relative">
-<div class="absolute -left-6 w-3 h-3 bg-primary rounded-full border-2 border-surface-container-low top-1"></div>
-<div class="font-label-md text-label-md font-semibold text-primary">Current (Q4)</div>
-<div class="font-body-sm text-secondary mt-1">Netflix, HBO Max</div>
-</div>
-<div class="relative">
-<div class="absolute -left-6 w-3 h-3 bg-surface-container-low border-2 border-outline rounded-full top-1"></div>
-<div class="font-label-md text-label-md font-semibold text-secondary">Next (Q1)</div>
-<div class="font-body-sm text-secondary mt-1">Pause Netflix.<br/>Activate Disney+, Hulu.</div>
-</div>
-<div class="relative">
-<div class="absolute -left-6 w-3 h-3 bg-surface-container-low border-2 border-outline rounded-full top-1"></div>
-<div class="font-label-md text-label-md font-semibold text-secondary">Future (Q2)</div>
-<div class="font-body-sm text-secondary mt-1">Evaluate Apple TV+</div>
-</div>
-</div>
-</div>
-</section>
-</div>
-</div>
-<!-- Right Column (Span 4) -->
-<div class="lg:col-span-4 space-y-stack-gap">
-<!-- 8. Annual Savings Receipt -->
-<section class="card-border rounded-xl p-5 bg-primary text-on-primary shadow-lg">
-<h3 class="font-headline-sm text-headline-sm mb-4 border-b border-on-primary-fixed-variant pb-2">Optimization Receipt</h3>
-<div class="space-y-3 font-data-mono text-sm">
-<div class="flex justify-between">
-<span class="text-primary-fixed-dim">Projected Annual:</span>
-<span>$2,058.36</span>
-</div>
-<div class="flex justify-between text-secondary-fixed">
-<span>- Cancel NYT:</span>
-<span>-$48.00</span>
-</div>
-<div class="flex justify-between text-secondary-fixed">
-<span>- Rotate Streaming:</span>
-<span>-$180.00</span>
-</div>
-<div class="border-t border-on-primary-fixed-variant pt-3 mt-3 flex justify-between font-headline-sm text-headline-sm">
-<span>Est. Savings:</span>
-<span class="text-secondary-fixed">$228.00</span>
-</div>
-</div>
-</section>
-<!-- 5. Cancel Difficulty Lane -->
-<section class="card-border rounded-xl p-4">
-<h3 class="font-headline-sm text-headline-sm text-primary mb-3">Cancellation Friction</h3>
-<div class="space-y-2">
-<div class="flex items-center justify-between p-2 hover:bg-surface rounded transition-colors">
-<div class="flex items-center gap-2">
-<span class="material-symbols-outlined text-outline text-[18px]">touch_app</span>
-<span class="font-body-sm text-primary">Netflix</span>
-</div>
-<span class="font-label-sm text-label-sm bg-surface-variant text-on-surface-variant px-2 py-0.5 rounded">1-Click</span>
-</div>
-<div class="flex items-center justify-between p-2 hover:bg-surface rounded transition-colors">
-<div class="flex items-center gap-2">
-<span class="material-symbols-outlined text-outline text-[18px]">chat</span>
-<span class="font-body-sm text-primary">Adobe</span>
-</div>
-<span class="font-label-sm text-label-sm bg-secondary-container text-on-secondary-container px-2 py-0.5 rounded">Chat Flow</span>
-</div>
-<div class="flex items-center justify-between p-2 bg-error-container/20 border border-error-container rounded">
-<div class="flex items-center gap-2">
-<span class="material-symbols-outlined text-error text-[18px]">phone_in_talk</span>
-<span class="font-body-sm text-primary">Equinox Gym</span>
-</div>
-<span class="font-label-sm text-label-sm bg-error-container text-on-error-container px-2 py-0.5 rounded">Phone Req.</span>
-</div>
-</div>
-</section>
-<!-- 4. Usage Honesty Check -->
-<section class="card-border rounded-xl p-4 bg-surface-container-lowest">
-<h3 class="font-headline-sm text-headline-sm text-primary mb-3">Audit: NYT Promo</h3>
-<p class="font-body-sm text-secondary mb-4">Promo ends in 12 days. Evaluated usage: Low.</p>
-<div class="flex flex-col gap-2">
-<button class="w-full text-center font-label-md py-2 border border-outline-variant rounded hover:bg-surface text-primary transition-colors">Keep ($15/mo)</button>
-<button class="w-full text-center font-label-md py-2 border border-error text-error rounded hover:bg-error hover:text-on-error transition-colors">Cancel Now</button>
-<button class="w-full text-center font-label-md py-2 text-secondary hover:text-primary transition-colors">Set Reminder</button>
-</div>
-</section>
-<!-- 7. Card-Lock Checklist -->
-<section class="card-border rounded-xl p-4">
-<h3 class="font-label-md text-label-md text-secondary uppercase tracking-wide mb-3">Defensive Actions</h3>
-<label class="flex items-start gap-3 p-2 hover:bg-surface rounded cursor-pointer group">
-<input class="mt-1 rounded border-outline text-primary focus:ring-primary bg-surface-bright" type="checkbox"/>
-<div>
-<div class="font-body-sm text-primary group-hover:text-primary transition-colors">Generate Virtual Card</div>
-<div class="font-label-sm text-label-sm text-secondary">For upcoming free trials.</div>
-</div>
-</label>
-<label class="flex items-start gap-3 p-2 hover:bg-surface rounded cursor-pointer group">
-<input class="mt-1 rounded border-outline text-primary focus:ring-primary bg-surface-bright" type="checkbox"/>
-<div>
-<div class="font-body-sm text-primary group-hover:text-primary transition-colors">Lock Amex ••01</div>
-<div class="font-label-sm text-label-sm text-secondary">Prevent Adobe auto-charge.</div>
-</div>
-</label>
-</section>
-</div>
-</div>
-</div>
-</main>
-</body></html>
+<body>
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+    <symbol id="music" viewBox="0 0 40 40">
+      <rect width="40" height="40" rx="12" fill="#6957c3"/>
+      <path d="M16 26V13l13-3v13M16 17l13-3" class="line" style="stroke:white;stroke-width:3"/>
+      <g fill="white"><ellipse cx="13" cy="27" rx="4.5" ry="3.5"/><ellipse cx="26" cy="24" rx="4.5" ry="3.5"/></g>
+    </symbol>
+    <symbol id="movie" viewBox="0 0 40 40">
+      <rect width="40" height="40" rx="12" fill="#d85529"/>
+      <path fill="white" d="M10 16h20v11a3 3 0 0 1-3 3H13a3 3 0 0 1-3-3zM9 11l20-3 .8 5-20 3z"/>
+      <path fill="#d85529" d="M17 19v8l7-4zM12 10l2.5-.4 4 5-2.5.4zm8-1 2.5-.4 4 5-2.5.4z"/>
+    </symbol>
+    <symbol id="cloud" viewBox="0 0 40 40">
+      <rect width="40" height="40" rx="12" fill="#2879ae"/>
+      <path fill="white" d="M14 29a6 6 0 0 1-1-12 8 8 0 0 1 15-1 6.6 6.6 0 0 1-1 13z"/>
+    </symbol>
+  </svg>
+  <main>
+    <header>
+      <div class="inline">
+        <svg class="brand" width="38" height="38" viewBox="0 0 40 40" aria-hidden="true">
+          <rect width="40" height="40" rx="11" fill="var(--navy)"/>
+          <path d="M10 12h20v17H10z" fill="var(--mint)" stroke="var(--mint)" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M15 8v6m10-6v6" class="line" style="stroke:var(--mint);stroke-width:3"/>
+          <path d="M10 17h20m-14 6 3 3 5-5" class="line"/>
+        </svg>
+        <h1>구독료 오르기 전 월 지출 비교</h1>
+      </div>
+      <button id="reset" class="inline">
+        <svg class="line" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/></svg>
+        <span>예시로 </span>초기화
+      </button>
+    </header>
+    <section class="summary" aria-label="월 구독료 비교">
+      <div class="totals" aria-live="polite" aria-atomic="true">
+        <div class="amounts">
+          <p>이번 달 <strong id="current"></strong></p>
+          <svg class="line arrow" width="42" height="28" viewBox="0 0 42 28" aria-hidden="true"><path d="M1 14h37M27 3l11 11-11 11"/></svg>
+          <p id="result">다음 달 <strong id="future"></strong></p>
+        </div>
+        <div class="comparison"><span id="diff"></span><span id="kept"></span></div>
+      </div>
+      <svg class="art" viewBox="0 0 360 176" aria-hidden="true">
+        <g stroke="#507788" stroke-linecap="round" fill="none" stroke-width="1.3">
+          <ellipse cx="186" cy="124" rx="153" ry="38" stroke-dasharray="3 7" transform="rotate(-13 186 124)"/>
+          <path d="M307 50h14m-7-7v14M52 85h10m-5-5v10"/>
+        </g>
+        <ellipse cx="193" cy="158" rx="114" ry="10" fill="#0b2333"/>
+        <g transform="rotate(-7 185 109)" stroke="#102e40" stroke-width="3" stroke-linejoin="round">
+          <path d="M101 82q-3-11 12-15l118-22q15-3 17 10l1 86-143 3Z" fill="#23ae91"/>
+          <g transform="rotate(20 186 72)">
+            <path d="M162 17h74v94h-74z" fill="#fff6db"/>
+            <path d="M173 32h24m-24 15h40m-40 10h27" stroke="#889d9a" stroke-linecap="round"/>
+            <path d="M215 33l4 4 8-11" stroke="#028165" stroke-width="4" fill="none"/>
+          </g>
+          <rect x="101" y="75" width="154" height="77" rx="13" fill="#83f4d2"/>
+          <path d="M116 84h124q6 0 6 6v47q0 6-6 6H116q-6 0-6-6V90q0-6 6-6Z" stroke="#38b195" stroke-width="1.6" stroke-dasharray="4 4" fill="none"/>
+          <rect x="210" y="101" width="52" height="28" rx="9" fill="#27b99b"/>
+          <circle cx="224" cy="115" r="5" fill="#fff6db"/>
+        </g>
+        <g transform="translate(103 53) rotate(-18)" stroke="#102e40" stroke-width="3">
+          <circle r="27" fill="#ffab57"/><circle cx="-4" cy="-3" r="25" fill="#ffcf78"/>
+          <path d="M-16-11l6 17 6-17L2 6l6-17m-25 8H9" class="line" style="stroke:#9a5217;stroke-width:3"/>
+        </g>
+        <g fill="#ffc875" stroke="#102e40" stroke-width="2.5">
+          <rect x="258" y="143" width="44" height="12" rx="5"/>
+          <rect x="261" y="133" width="44" height="11" rx="5"/>
+          <rect x="258" y="123" width="44" height="11" rx="5"/>
+          <ellipse cx="280" cy="124" rx="21" ry="4" fill="#ffe5a3"/>
+        </g>
+        <path fill="#83f4d2" d="M285 36q1 13 13 14-12 1-13 14-1-13-13-14 12-1 13-14M70 105q1 9 9 10-8 1-9 10-1-9-9-10 8-1 9-10"/>
+      </svg>
+    </section>
+    <div class="workspace">
+      <section class="panel" aria-labelledby="services">
+        <div class="panel-title">
+          <h2 id="services">월 구독 목록</h2>
+          <p class="hint">예시 금액과 결제일을 눌러 바꿔 보세요.</p>
+        </div>
+        <div class="row head" aria-hidden="true">
+          <span>구독</span><span>이번 달</span><span>다음 달</span><span>결제일</span><span>다음 달 비교</span>
+        </div>
+        <div id="items"></div>
+        <p id="error" role="alert"></p>
+        <p class="note">
+          <svg class="line" width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 11v6m0-10v.2"/></svg>
+          ‘빼고 계산’은 다음 달 예상 금액만 바꿔요. 실제 구독은 해지되지 않아요.
+        </p>
+      </section>
+      <section class="panel calendar" aria-labelledby="calendar-title">
+        <div class="panel-title">
+          <h2 id="calendar-title"><span id="month"></span> 결제 달력</h2>
+          <span class="hint" id="count"></span>
+        </div>
+        <div class="week" aria-hidden="true">
+          <span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span>
+        </div>
+        <div id="dates"></div>
+        <p id="notice" role="status"></p>
+      </section>
+    </div>
+    <section id="reminder" class="panel" hidden>
+      <div>
+        <h2>해지 문의 문구</h2>
+        <p id="message"></p>
+      </div>
+      <button id="copy">문의 문구 복사</button>
+    </section>
+  </main>
+  <script>
+    const byId = id => document.getElementById(id);
+    const money = n => n.toLocaleString("ko-KR") + "원";
+    const now = new Date();
+    const nextMonth = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+    const month = nextMonth.getMonth() + 1;
+    const lastDay = new Date(nextMonth.getFullYear(), month, 0).getDate();
+    const samples = [
+      { id: "music", name: "음악", current: 8000, next: 8000, day: 5 },
+      { id: "movie", name: "영화", current: 12000, next: 15000, day: 14 },
+      { id: "cloud", name: "저장 공간", current: 5000, next: 5000, day: 23 }
+    ];
+    const logo = (id, paused = false) =>
+      `<svg class="logo${paused ? " off" : ""}" aria-hidden="true"><use href="#${id}"/></svg>`;
+    const fields = { current: "이번 달", next: "다음 달" };
+    const dayOptions = Array.from({ length: lastDay }, (_, i) =>
+      `<option value="${i + 1}">${i + 1}일</option>`).join("");
+
+    byId("month").textContent = `${nextMonth.getFullYear()}년 ${month}월`;
+    byId("dates").innerHTML = Array.from({ length: lastDay }, (_, i) =>
+      `<div class="day" id="day-${i + 1}">${i + 1}<div class="marks"></div></div>`).join("");
+    byId("day-1").style.gridColumnStart = nextMonth.getDay() + 1;
+    byId("items").innerHTML = samples.map(({ id, name }) => `
+      <div class="row item" id="${id}-row">
+        <div class="service">${logo(id)}<div>${name}<span id="${id}-change"></span></div></div>
+        ${Object.entries(fields).map(([key, label]) => `
+          <label class="field ${key}"><span>${label}</span>
+            <span class="price">
+              <input id="${id}-${key}" type="text" inputmode="numeric" autocomplete="off"
+                aria-label="${name} ${label} 구독료, 원" aria-describedby="error">원
+            </span>
+          </label>`).join("")}
+        <label class="field date"><span>결제일</span>
+          <select id="${id}-day" aria-label="${name} 다음 달 결제일">${dayOptions}</select>
+        </label>
+        <button id="${id === "movie" ? "pause" : id + "-pause"}" class="toggle"></button>
+      </div>`).join("");
+
+    function readPrice(input) {
+      const value = input.value.trim();
+      const valid = /^(?:\d{1,6}|\d{1,3},\d{3})$/.test(value);
+      input.setAttribute("aria-invalid", String(!valid));
+      return valid ? Number(value.replace(",", "")) : NaN;
+    }
+
+    function renderCalendar(items, invalid) {
+      const active = items.filter(item => !item.paused);
+      byId("count").textContent = `결제 예정 ${active.length}건`;
+      for (let day = 1; day <= lastDay; day++) {
+        const cell = byId("day-" + day);
+        const events = items.filter(item => item.day === day);
+        cell.classList.toggle("rise", events.some(item => !item.paused && item.next > item.current));
+        cell.classList.toggle("skipped", events.length > 0 && events.every(item => item.paused));
+        cell.firstElementChild.innerHTML = events.map(item => logo(item.id, item.paused)).join("");
+        const detail = events.map(item => item.name + (item.paused ? " 제외" : " 결제 예정")).join(", ");
+        cell.title = `${month}월 ${day}일 ${detail}`;
+        cell.setAttribute("aria-label", cell.title);
+      }
+      const excluded = items.filter(item => item.paused);
+      const raised = active.filter(item => item.next > item.current);
+      const notice = byId("notice");
+      notice.classList.toggle("up", !invalid && raised.length > 0 && !excluded.length);
+      if (invalid) {
+        notice.textContent = "금액을 고치면 인상 내역이 표시돼요.";
+      } else if (excluded.length) {
+        notice.textContent = excluded.map(item => `${item.day}일 ${item.name}`).join(" · ") + " 제외";
+      } else if (raised.length) {
+        notice.textContent = raised.map(item => `${item.day}일 ${item.name} ${money(item.next - item.current)} 인상`).join(" · ");
+      } else {
+        notice.textContent = "다음 달에 오르는 구독료가 없어요.";
+      }
+      byId("reminder").hidden = excluded.length === 0;
+      byId("message").textContent = excluded.map(item =>
+        `${item.name} 구독을 ${month}월 ${item.day}일 결제 전에 해지하려고 합니다. 해지 방법과 마지막 이용일을 알려 주세요.`
+      ).join(" ");
+      byId("copy").textContent = "문의 문구 복사";
+    }
+
+    function render() {
+      const items = samples.map(({ id, name }) => {
+        const row = byId(id + "-row");
+        const paused = row.classList.contains("paused");
+        const current = readPrice(byId(id + "-current"));
+        const next = readPrice(byId(id + "-next"));
+        const day = Number(byId(id + "-day").value);
+        const change = byId(id + "-change");
+        const toggle = row.querySelector("button");
+        row.classList.toggle("increase", !paused && next > current);
+        change.classList.toggle("down", next < current);
+        change.textContent = paused ? "계산에서 제외" :
+          next > current ? money(next - current) + " 인상" :
+          next < current ? money(current - next) + " 인하" : "";
+        toggle.textContent = paused ? "다시 포함" : "빼고 계산";
+        toggle.setAttribute("aria-label", name + " " + toggle.textContent);
+        return { id, name, current, next, day, paused };
+      }).sort((a, b) => a.day - b.day);
+
+      const invalid = document.querySelector('[aria-invalid="true"]');
+      const current = items.reduce((total, item) => total + item.current, 0);
+      const all = items.reduce((total, item) => total + item.next, 0);
+      const next = items.reduce((total, item) => total + (item.paused ? 0 : item.next), 0);
+      const delta = next - current;
+      byId("error").textContent = invalid ?
+        invalid.getAttribute("aria-label").split(",")[0] + "에 0~999,999 사이의 정수를 입력하세요." : "";
+      byId("current").textContent = Number.isFinite(current) ? money(current) : "—";
+      byId("future").textContent = !invalid ? money(next) : "—";
+      byId("diff").toggleAttribute("data-up", !invalid && delta > 0);
+      byId("diff").textContent = invalid ? "금액을 확인하세요" : delta === 0 ? "이번 달과 같아요" :
+        `이번 달보다 ${money(Math.abs(delta))} ${delta > 0 ? "더" : "덜"} 내요`;
+      byId("kept").textContent = !invalid && items.some(item => item.paused) ?
+        `모두 유지하면 ${money(all)} · ${money(all - next)} 절약` : "";
+      renderCalendar(items, invalid);
+    }
+
+    function reset() {
+      for (const item of samples) {
+        byId(item.id + "-row").classList.remove("paused");
+        byId(item.id + "-day").value = item.day;
+        for (const key of Object.keys(fields)) {
+          byId(item.id + "-" + key).value = item[key].toLocaleString("ko-KR");
+        }
+      }
+      render();
+    }
+    byId("items").addEventListener("input", render);
+    byId("items").addEventListener("focusin", event => {
+      if (event.target.matches("input")) event.target.select();
+    });
+    byId("items").addEventListener("focusout", event => {
+      if (!event.target.matches("input")) return;
+      const price = readPrice(event.target);
+      if (Number.isFinite(price)) event.target.value = price.toLocaleString("ko-KR");
+    });
+    byId("items").addEventListener("click", event => {
+      if (!event.target.matches(".toggle")) return;
+      event.target.closest(".item").classList.toggle("paused");
+      render();
+    });
+    byId("reset").addEventListener("click", reset);
+    byId("copy").addEventListener("click", async () => {
+      const message = byId("message");
+      try {
+        await navigator.clipboard.writeText(message.textContent);
+        byId("copy").textContent = "복사했어요";
+      } catch {
+        const selection = window.getSelection();
+        selection.selectAllChildren(message);
+        byId("copy").textContent = "선택한 문구를 복사하세요";
+      }
+    });
+    reset();
+  </script>
+</body>
+</html>

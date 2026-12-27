@@ -1,388 +1,537 @@
-<!DOCTYPE html>
-
-<html class="light" lang="en"><head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>Dashboard - Shelf Tag Price Memory</title>
-<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
-<script id="tailwind-config">
-        tailwind.config = {
-          darkMode: "class",
-          theme: {
-            extend: {
-              "colors": {
-                      "on-primary": "#ffffff",
-                      "tertiary-container": "#a16b26",
-                      "surface-tint": "#46645b",
-                      "on-tertiary": "#ffffff",
-                      "surface-container-high": "#e6e9ea",
-                      "on-secondary-container": "#65645f",
-                      "on-secondary-fixed-variant": "#474742",
-                      "surface-variant": "#e0e3e4",
-                      "primary-fixed-dim": "#adcec2",
-                      "on-surface-variant": "#414845",
-                      "primary-container": "#5e7d73",
-                      "surface-container": "#ebeeef",
-                      "surface-bright": "#f7fafb",
-                      "background": "#f7fafb",
-                      "surface": "#f7fafb",
-                      "tertiary": "#84530e",
-                      "secondary-fixed-dim": "#c9c6c0",
-                      "on-secondary": "#ffffff",
-                      "tertiary-fixed-dim": "#fcb96d",
-                      "on-surface": "#181c1d",
-                      "on-error": "#ffffff",
-                      "error": "#ba1a1a",
-                      "inverse-surface": "#2d3132",
-                      "surface-container-highest": "#e0e3e4",
-                      "on-primary-fixed": "#012019",
-                      "primary-fixed": "#c8eade",
-                      "on-tertiary-container": "#ffffff",
-                      "on-primary-fixed-variant": "#2f4c44",
-                      "on-tertiary-fixed-variant": "#673d00",
-                      "outline-variant": "#c1c8c4",
-                      "on-error-container": "#93000a",
-                      "tertiary-fixed": "#ffddba",
-                      "primary": "#46645b",
-                      "surface-dim": "#d7dadb",
-                      "secondary": "#5f5e59",
-                      "inverse-primary": "#adcec2",
-                      "outline": "#727975",
-                      "on-background": "#181c1d",
-                      "on-primary-container": "#ffffff",
-                      "on-secondary-fixed": "#1c1c18",
-                      "surface-container-low": "#f1f4f5",
-                      "secondary-container": "#e5e2db",
-                      "error-container": "#ffdad6",
-                      "on-tertiary-fixed": "#2b1700",
-                      "secondary-fixed": "#e5e2db",
-                      "surface-container-lowest": "#ffffff",
-                      "inverse-on-surface": "#eef1f2"
-              },
-              "borderRadius": {
-                      "DEFAULT": "0.25rem",
-                      "lg": "0.5rem",
-                      "xl": "0.75rem",
-                      "full": "9999px"
-              },
-              "spacing": {
-                      "container-margin-mobile": "20px",
-                      "container-margin-desktop": "64px",
-                      "gutter": "24px",
-                      "section-gap": "48px",
-                      "base": "8px"
-              },
-              "fontFamily": {
-                      "headline-lg": [
-                              "\"Source Sans 3\""
-                      ],
-                      "button": [
-                              "\"Source Sans 3\""
-                      ],
-                      "label-mono": [
-                              "JetBrains Mono"
-                      ],
-                      "body-md": [
-                              "\"Source Sans 3\""
-                      ],
-                      "headline-lg-mobile": [
-                              "\"Source Sans 3\""
-                      ],
-                      "body-lg": [
-                              "\"Source Sans 3\""
-                      ],
-                      "headline-md": [
-                              "\"Source Sans 3\""
-                      ]
-              },
-              "fontSize": {
-                      "headline-lg": [
-                              "32px",
-                              {
-                                      "lineHeight": "1.2",
-                                      "letterSpacing": "-0.02em",
-                                      "fontWeight": "600"
-                              }
-                      ],
-                      "button": [
-                              "16px",
-                              {
-                                      "lineHeight": "1",
-                                      "letterSpacing": "0.02em",
-                                      "fontWeight": "600"
-                              }
-                      ],
-                      "label-mono": [
-                              "14px",
-                              {
-                                      "lineHeight": "1.4",
-                                      "letterSpacing": "0.05em",
-                                      "fontWeight": "500"
-                              }
-                      ],
-                      "body-md": [
-                              "16px",
-                              {
-                                      "lineHeight": "1.6",
-                                      "fontWeight": "400"
-                              }
-                      ],
-                      "headline-lg-mobile": [
-                              "26px",
-                              {
-                                      "lineHeight": "1.2",
-                                      "fontWeight": "600"
-                              }
-                      ],
-                      "body-lg": [
-                              "18px",
-                              {
-                                      "lineHeight": "1.6",
-                                      "fontWeight": "400"
-                              }
-                      ],
-                      "headline-md": [
-                              "24px",
-                              {
-                                      "lineHeight": "1.3",
-                                      "fontWeight": "500"
-                              }
-                      }
-              }
-            }
-          }
-    </script>
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>매대 가격표와 영수증 비교</title>
 <style>
-        body {
-            background-color: theme('colors.background');
-            color: theme('colors.on-background');
-        }
-        .soft-shadow {
-            box-shadow: 0px 4px 20px -5px rgba(0,0,0,0.06);
-        }
-        .confidence-glow {
-            box-shadow: 0 0 0 2px rgba(173, 206, 194, 0.4);
-        }
-        .script-card {
-            border-left: 4px solid theme('colors.primary');
-        }
-    </style>
+:root {
+  --ink: #183632; --muted: #506962; --accent: #006c5c; --deep: #005045;
+  --sheet: #fff; --base: #eff6f3; --mint: #ddf4e9; --edge: #b9cdc6;
+  --warning: #963e09; --highlight: #fff0d8; --error: #ac2d1f;
+  color: var(--ink); background: var(--base);
+  font: 16px/1.5 "Segoe UI","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  letter-spacing: -.035em; font-variant-numeric: tabular-nums;
+  word-break: keep-all; overflow-wrap: anywhere;
+}
+* {box-sizing: border-box}
+body,h1,h2,p,ul {margin:0}
+[hidden] {display:none!important}
+button,input {font:inherit; color:inherit; letter-spacing:inherit; min-width:0}
+button {display:inline-flex; align-items:center; justify-content:center; gap:8px; background:transparent;
+  border:0; min-height:42px; border-radius:10px; font-weight:700; padding:8px 12px; cursor:pointer}
+button:disabled {opacity:.55; cursor:default}
+button:hover:enabled {background:var(--mint); color:var(--deep)}
+:focus-visible {outline:3px solid var(--accent); outline-offset:3px}
+.icon {width:21px; height:21px; flex:none; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linejoin:round; stroke-linecap:round}
+.wrap {width:min(100% - 64px,1016px); margin:auto}
+header {background:var(--sheet); border-bottom:1px solid var(--edge)}
+header .wrap,.row {display:flex; align-items:center; justify-content:space-between; gap:12px}
+header .wrap {min-height:84px}
+h1,h2 {line-height:1.3; letter-spacing:-.055em}
+h1 {display:flex; gap:12px; align-items:center; font-size:26px}
+h1 .icon {background:var(--accent); color:var(--sheet); border-radius:12px; padding:8px; width:42px; height:42px}
+#history {font-size:15px; color:var(--deep); white-space:nowrap; padding-inline:8px}
+main {display:grid; grid-template-columns:1.15fr 1fr; gap:clamp(32px,5vw,76px); align-items:start; padding-block:40px 48px}
+form,.paper {min-width:0}
+.shelf-art {width:100%; height:auto; display:block; border-radius:18px; background:#ceeae0}
+h2 {font-size:22px}
+.form-title {margin:16px 0 12px}
+small,.muted,time {font-size:14px; color:var(--muted)}
+.example {display:inline-block; border-radius:6px; background:#cfeae0; color:var(--deep); font-size:13px; padding:3px 8px; vertical-align:3px}
+#reset {font-size:14px; padding-inline:6px; color:var(--muted)}
+#reset .icon {width:17px}
+.fields {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px}
+label,.field-label {font-size:15px; font-weight:600}
+.box {display:flex; align-items:center; gap:4px; margin-top:6px; border:1px solid var(--edge); padding-inline:14px;
+  background:var(--sheet); height:56px; border-radius:10px; font-size:17px; font-weight:500}
+.box:focus-within {outline:2px solid var(--accent); outline-offset:1px}
+.box:has([aria-invalid=true]) {border-color:var(--error)}
+input {width:100%; border:0; outline:0!important; background:none; padding:0; height:100%; font-weight:600; font-size:18px}
+.price input {font-size:26px; font-weight:700; letter-spacing:-.025em; text-align:right}
+.price input.long {font-size:20px}
+.stepper {padding:0 4px}
+.stepper button {font:24px/1 Arial,sans-serif; width:44px; flex:none; color:var(--accent)}
+#count {text-align:center; font-size:21px}
+.photo-row {display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-block:20px}
+#attach {border:1px dashed var(--edge); width:100%; min-height:50px; color:var(--deep); font-size:15px}
+#thumb {display:block; width:54px; height:54px; border-radius:6px; object-fit:cover}
+#showPhoto {flex:1; padding:0; text-align:left; justify-content:start; font-size:14px}
+#showPhoto time {display:block; font-size:13px; font-weight:500}
+#removePhoto {font-size:14px}
+.primary {min-height:60px; font-size:20px; background:var(--accent); color:white; width:100%; gap:12px; border-radius:14px}
+.primary:hover:enabled {background:var(--deep); color:white}
+.error {color:var(--error); font-size:14px; font-weight:600; margin-bottom:12px}
+.paper {position:relative; background:var(--sheet); margin:8px 0; padding:42px 36px 28px;
+  filter:drop-shadow(0 6px 9px #17393112) drop-shadow(0 1px 1px #17393112)}
+.paper::after {content:""; position:absolute; inset:100% 0 auto; height:9px;
+  background:conic-gradient(from 315deg at 50% 100%,white 90deg,transparent 90deg) 0 0/18px 100%}
+.paper::before {content:""; position:absolute; top:-12px; left:50%; transform:translateX(-50%) rotate(-3deg);
+  width:116px; height:27px; background:repeating-linear-gradient(90deg,#9ecdbba6 0 3px,#a5cfbfa6 3px 6px)}
+.paper h2 {display:flex; align-items:center; justify-content:center; gap:8px; font-size:24px}
+.paper h2 .icon {width:27px; height:27px; color:var(--accent)}
+.line-item {margin-block:22px 10px; border-block:2px solid var(--ink); padding-block:13px; font-size:18px}
+#units {flex:none}
+.amount {padding:8px 0}
+.amount b {font-size:23px; letter-spacing:-.025em; line-height:1.25; text-align:right}
+.amount small {display:block; margin-top:1px}
+.summary {text-align:center; margin-top:10px; padding-top:22px; border-top:2px dashed var(--edge)}
+#result {font-size:clamp(27px,2.9vw,37px); line-height:1.3; font-weight:800; letter-spacing:-.06em; color:var(--accent)}
+#result.pending {font-size:23px; font-weight:700; color:var(--muted)}
+#result.over {color:var(--warning); display:inline; background:linear-gradient(transparent 66%,var(--highlight) 66%)}
+#result.long {font-size:26px}
+#detail {margin-top:6px; color:var(--muted); font-size:15px}
+.barcode {height:40px; width:min(180px,85%); margin:28px auto 16px; opacity:.84;
+  background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 5px,var(--ink) 5px 6px,transparent 6px 8px,var(--ink) 8px 12px,transparent 12px 14px,var(--ink) 14px 16px,transparent 16px 20px,var(--ink) 20px 21px,transparent 21px 23px)}
+#request {font-size:15px; line-height:1.6; background:var(--base); margin:18px 0 12px; padding:12px 14px; border-left:3px solid var(--accent)}
+.actions {display:flex; flex-wrap:wrap; gap:8px; margin-top:16px}
+.actions button {flex:auto; font-size:15px; color:var(--accent); border:1px solid var(--edge)}
+.actions #copy {background:var(--mint); border-color:var(--mint); color:var(--deep)}
+#note {font-size:14px; color:var(--deep); margin-top:10px}
+#confidence {font-size:13px; color:var(--muted); margin-top:18px; text-align:center}
+dialog {color:inherit; border:0; border-radius:16px; width:min(500px,100% - 24px); padding:24px; max-height:86dvh}
+dialog::backdrop {background:#122d2966}
+dialog .muted {margin-block:12px}
+ul {list-style:none; padding:0}
+li {display:flex; align-items:center; border-top:1px solid var(--edge); padding:8px 0; gap:4px}
+li button {font-size:14px; padding:8px}
+li button:first-child {flex:1; text-align:left; display:block}
+li span {display:block; color:var(--muted); font-size:13px; font-weight:500}
+#photoPreview {display:block; max-width:100%; max-height:64dvh; margin:12px auto 0}
+@media(max-width:950px){
+  .wrap {width:min(100% - 40px,860px)}
+  main {gap:24px; grid-template-columns:1fr 1fr}
+  .paper {padding-inline:22px}
+  .fields {gap:12px}
+}
+@media(max-width:740px){
+  header .wrap {min-height:66px}
+  h1 {font-size:21px; gap:8px}
+  h1 .icon {width:33px; height:33px; padding:6px; border-radius:8px}
+  main {display:block; padding-block:20px 36px}
+  .wrap {width:min(100% - 32px,500px)}
+  .paper {margin-top:36px; padding:32px 20px 22px}
+  .form-title {margin:10px 0 8px}
+  .photo-row {margin-block:14px}
+  #result {font-size:30px}
+  .primary {font-size:18px; min-height:52px}
+  #history {font-size:14px; gap:5px; padding:2px}
+  .box {height:50px; padding-inline:10px}
+  .stepper {padding:2px}
+  .stepper button {width:36px; padding:0}
+  .price input {font-size:22px}
+  .price input.long {font-size:16px}
+  .amount b {font-size:21px}
+  .amount small {font-size:13px}
+}
+@media(max-width:460px){
+  #history .wide {display:none}
+  .box {gap:2px}
+  .fields {gap:10px}
+  label,.field-label {font-size:14px}
+  .price small {font-size:12px}
+  h2 {font-size:20px}
+}
+@media(max-width:370px){
+  .wrap {width:calc(100% - 24px)}
+  header .wrap {gap:4px}
+  .form-title {gap:4px}
+  .form-title h2 {font-size:18px}
+  #reset .wide {display:none}
+  h1 {font-size:18px}
+  h1 .icon {display:none}
+  #history .icon {width:16px}
+  .fields {gap:8px}
+  .box {padding-inline:6px; font-size:14px}
+  .stepper {padding:0; gap:0}
+  .stepper button {width:32px}
+  #count {font-size:17px}
+  .price input {font-size:20px}
+  .price input.long {font-size:15px; letter-spacing:-.05em}
+  .paper,dialog {padding-inline:14px}
+  .amount {flex-wrap:wrap; gap:4px}
+  .amount b {font-size:19px}
+  .line-item {font-size:16px}
+  #result {font-size:25px}
+  #result.long {font-size:22px}
+  .actions button {padding-inline:7px}
+  #showPhoto {flex-wrap:wrap}
+}
+@media(max-width:310px){
+  h1 {font-size:16px}
+  #history {font-size:13px}
+  .price small {display:block}
+  .price input.long {font-size:14px}
+  .amount span {font-size:14px}
+}
+</style>
 </head>
-<body class="font-body-md text-body-md min-h-screen flex flex-col">
-<!-- TopNavBar -->
-<header class="bg-surface dark:bg-surface-dim shadow-sm docked full-width top-0 z-50">
-<div class="flex justify-between items-center w-full px-container-margin-desktop max-w-[1200px] mx-auto h-16">
-<div class="font-headline-md text-headline-md font-semibold text-primary dark:text-inverse-primary tracking-tight">
-                Shelf Tag Price Memory
-            </div>
-<nav class="hidden md:flex space-x-8">
-<a class="text-primary dark:text-inverse-primary font-bold border-b-2 border-primary dark:border-inverse-primary pb-1 hover:text-primary dark:hover:text-inverse-primary transition-colors duration-200" href="#">My Memories</a>
-<a class="text-on-surface-variant dark:text-surface-variant hover:text-primary dark:hover:text-inverse-primary transition-colors duration-200" href="#">Analysis</a>
-<a class="text-on-surface-variant dark:text-surface-variant hover:text-primary dark:hover:text-inverse-primary transition-colors duration-200" href="#">Profile</a>
-</nav>
-<div class="flex items-center space-x-4">
-<div class="relative hidden lg:block">
-<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-secondary" style="font-variation-settings: 'FILL' 0;">search</span>
-<input class="bg-secondary-container text-on-surface pl-10 pr-4 py-2 rounded-full focus:outline-none focus:ring-2 focus:ring-primary border-none w-48 transition-all" placeholder="Search memories..." type="text"/>
-</div>
-<button class="bg-primary text-on-primary font-button text-button px-6 py-2 rounded-full hover:opacity-90 active:opacity-80 active:scale-95 transition-all flex items-center space-x-2">
-<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">add_circle</span>
-<span>New Capture</span>
-</button>
-</div>
-</div>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="tag" viewBox="0 0 24 24"><path d="M3 3h9l10 10-9 9L3 12z"/><circle cx="8" cy="8" r="1.25"/><path d="m10 14 2 2 4-4"/></symbol>
+  <symbol id="clock" viewBox="0 0 24 24"><path d="M3 5v5h5M3 10a9 9 0 1 1 1 7m8-10v6l4 2"/></symbol>
+  <symbol id="camera" viewBox="0 0 24 24"><path d="M2 7h5l2-3h6l2 3h5v13H2z"/><circle cx="12" cy="13" r="4"/></symbol>
+  <symbol id="bill" viewBox="0 0 24 24"><path d="M4 3v18l4-2 4 2 4-2 4 2V3l-4 2-4-2-4 2zM8 10h8m-8 4h5"/></symbol>
+  <symbol id="copyIcon" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V3H3v13h2"/></symbol>
+  <symbol id="bookmark" viewBox="0 0 24 24"><path d="M5 3h14v18l-7-4-7 4z"/></symbol>
+</svg>
+<header>
+  <div class="wrap">
+    <h1><svg class="icon" aria-hidden="true"><use href="#tag"/></svg>매대 가격표와 영수증 비교</h1>
+    <button id="history" aria-label="저장한 비교 기록"><svg class="icon" aria-hidden="true"><use href="#clock"/></svg><span><span class="wide">저장한 </span>기록 <span id="savedCount">0</span></span></button>
+  </div>
 </header>
-<main class="flex-grow w-full max-w-[1200px] mx-auto px-container-margin-mobile md:px-container-margin-desktop py-section-gap flex flex-col gap-section-gap">
-<!-- Hero Section -->
-<section class="flex flex-col gap-4 text-center md:text-left">
-<h1 class="font-headline-lg text-headline-lg text-on-surface">Your Price Memory. Calm shopping, guaranteed.</h1>
-<p class="font-body-lg text-body-lg text-secondary max-w-2xl">We remember the shelf tags so you don't have to. Shop with confidence knowing your budget is protected.</p>
-</section>
-<!-- Bento Grid Layout -->
-<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter">
-<!-- Left Column: Snapped Today & Mismatch Table (Col Span 8) -->
-<div class="lg:col-span-8 flex flex-col gap-section-gap">
-<!-- Snapped Today -->
-<section>
-<h2 class="font-headline-md text-headline-md text-on-surface mb-6 flex items-center gap-2">
-<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">camera_alt</span>
-                        Snapped Today
-                    </h2>
-<div class="grid grid-cols-1 md:grid-cols-3 gap-base">
-<!-- Card 1 -->
-<div class="bg-surface-container-lowest p-6 rounded-xl soft-shadow border border-surface-variant flex flex-col gap-2 relative">
-<div class="absolute top-4 right-4 bg-primary-fixed-dim/20 text-primary-container px-2 py-1 rounded-full flex items-center gap-1 font-label-mono text-xs">
-<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
-                                Verified
-                            </div>
-<div class="font-label-mono text-label-mono text-secondary">10:42 AM</div>
-<div class="font-headline-md text-headline-md text-on-surface mt-2">$4.99</div>
-<div class="font-body-md text-body-md text-on-surface-variant">Organic Milk 1 Gal</div>
-<div class="font-label-mono text-xs text-secondary mt-auto pt-4 flex items-center gap-1">
-<span class="material-symbols-outlined text-[14px]">storefront</span> FreshMart
-                            </div>
-</div>
-<!-- Card 2 -->
-<div class="bg-surface-container-lowest p-6 rounded-xl soft-shadow border border-surface-variant flex flex-col gap-2 relative">
-<div class="absolute top-4 right-4 bg-primary-fixed-dim/20 text-primary-container px-2 py-1 rounded-full flex items-center gap-1 font-label-mono text-xs">
-<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
-                                Verified
-                            </div>
-<div class="font-label-mono text-label-mono text-secondary">10:55 AM</div>
-<div class="font-headline-md text-headline-md text-on-surface mt-2">$5.49</div>
-<div class="font-body-md text-body-md text-on-surface-variant">Honey Nut Cereal</div>
-<div class="font-label-mono text-xs text-secondary mt-auto pt-4 flex items-center gap-1">
-<span class="material-symbols-outlined text-[14px]">storefront</span> FreshMart
-                            </div>
-</div>
-<!-- Card 3 -->
-<div class="bg-surface-container-lowest p-6 rounded-xl soft-shadow border border-surface-variant flex flex-col gap-2 relative">
-<div class="absolute top-4 right-4 bg-primary-fixed-dim/20 text-primary-container px-2 py-1 rounded-full flex items-center gap-1 font-label-mono text-xs">
-<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
-                                Verified
-                            </div>
-<div class="font-label-mono text-label-mono text-secondary">11:15 AM</div>
-<div class="font-headline-md text-headline-md text-on-surface mt-2">$2.99</div>
-<div class="font-body-md text-body-md text-on-surface-variant">Avocado (ea)</div>
-<div class="font-label-mono text-xs text-secondary mt-auto pt-4 flex items-center gap-1">
-<span class="material-symbols-outlined text-[14px]">storefront</span> FreshMart
-                            </div>
-</div>
-</div>
-</section>
-<!-- Checkout Check Table -->
-<section class="bg-surface-container-lowest rounded-xl soft-shadow border border-surface-variant overflow-hidden">
-<div class="p-6 border-b border-surface-variant">
-<h2 class="font-headline-md text-headline-md text-on-surface flex items-center gap-2">
-<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">receipt_long</span>
-                            Checkout Check
-                        </h2>
-<p class="font-body-md text-secondary mt-1">Reviewing today's haul for discrepancies.</p>
-</div>
-<div class="overflow-x-auto">
-<table class="w-full text-left border-collapse">
-<thead>
-<tr class="bg-surface-container-low font-label-mono text-label-mono text-secondary">
-<th class="p-4 border-b border-surface-variant font-medium">Item</th>
-<th class="p-4 border-b border-surface-variant font-medium">Shelf Price</th>
-<th class="p-4 border-b border-surface-variant font-medium">Receipt Price</th>
-<th class="p-4 border-b border-surface-variant font-medium">Difference</th>
-</tr>
-</thead>
-<tbody class="font-body-md text-on-surface">
-<tr class="border-b border-surface-variant hover:bg-surface-bright transition-colors">
-<td class="p-4">Organic Milk 1 Gal</td>
-<td class="p-4 text-secondary">$4.99</td>
-<td class="p-4">$4.99</td>
-<td class="p-4 text-primary">Match</td>
-</tr>
-<tr class="bg-tertiary-fixed/30 border-b border-surface-variant">
-<td class="p-4 font-medium flex items-center gap-2">
-<span class="material-symbols-outlined text-tertiary text-[18px]">error</span>
-                                        Honey Nut Cereal
-                                    </td>
-<td class="p-4 text-secondary">$5.49</td>
-<td class="p-4">$5.99</td>
-<td class="p-4 text-tertiary font-bold">+$0.50</td>
-</tr>
-<tr class="hover:bg-surface-bright transition-colors">
-<td class="p-4">Avocado (ea)</td>
-<td class="p-4 text-secondary">$2.99</td>
-<td class="p-4">$2.99</td>
-<td class="p-4 text-primary">Match</td>
-</tr>
-</tbody>
-</table>
-</div>
-</section>
-</div>
-<!-- Right Column: Timeline, Confidence, Script (Col Span 4) -->
-<div class="lg:col-span-4 flex flex-col gap-gutter">
-<!-- Confidence Badge -->
-<div class="bg-surface-container-lowest p-6 rounded-xl soft-shadow border border-surface-variant flex items-start gap-4">
-<div class="bg-primary/10 p-3 rounded-full flex-shrink-0 text-primary">
-<span class="material-symbols-outlined text-[32px]" style="font-variation-settings: 'FILL' 1;">verified_user</span>
-</div>
-<div>
-<h3 class="font-headline-md text-headline-md text-on-surface text-lg">98% Price Accuracy</h3>
-<p class="font-label-mono text-label-mono text-secondary mt-1">at FreshMart</p>
-<p class="font-body-md text-sm text-on-surface-variant mt-2">Based on your 12 recent memories. Shopping here is generally calm and predictable.</p>
-</div>
-</div>
-<!-- Price-Match Script Drawer -->
-<div class="bg-secondary-container rounded-xl p-6 script-card soft-shadow">
-<div class="flex items-center gap-2 mb-4">
-<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">forum</span>
-<h3 class="font-headline-md text-headline-md text-on-surface text-lg">Your Price-Match Script</h3>
-</div>
-<p class="font-body-md text-sm text-secondary mb-4">Read this at customer service for a calm resolution.</p>
-<div class="bg-surface-container-lowest p-4 rounded-lg font-label-mono text-label-mono text-on-surface leading-relaxed border border-surface-variant">
-                        "Excuse me, I noticed a price difference for <span class="bg-tertiary-fixed/50 px-1 rounded">Honey Nut Cereal</span>. My records show it was listed for <span class="bg-primary-fixed/50 px-1 rounded">$5.49</span>. Could you please check the shelf tag?"
-                    </div>
-<button class="mt-4 w-full bg-surface-container-lowest border-2 border-primary text-primary font-button text-button py-2 rounded-full hover:bg-primary/5 transition-colors flex items-center justify-center gap-2">
-<span class="material-symbols-outlined text-[18px]">content_copy</span> Copy Script
-                    </button>
-</div>
-<!-- Saved Shelf-Tag Timeline -->
-<div class="bg-surface-container-lowest p-6 rounded-xl soft-shadow border border-surface-variant flex-grow">
-<h2 class="font-headline-md text-headline-md text-on-surface mb-6 flex items-center gap-2">
-<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">history</span>
-                        Price Timeline
-                    </h2>
-<div class="relative border-l border-outline-variant/30 ml-3 space-y-6">
-<!-- Timeline Item 1 -->
-<div class="relative pl-6">
-<div class="absolute -left-1.5 top-1.5 w-3 h-3 rounded-full bg-primary confidence-glow"></div>
-<div class="font-label-mono text-xs text-secondary mb-1">Oct 24 • MegaMart</div>
-<div class="bg-surface-bright p-3 rounded-lg border border-surface-variant">
-<div class="flex justify-between items-center">
-<span class="font-body-md text-on-surface">Paper Towels (6pk)</span>
-<span class="font-label-mono text-primary font-bold">$12.99</span>
-</div>
-</div>
-</div>
-<!-- Timeline Item 2 -->
-<div class="relative pl-6">
-<div class="absolute -left-1.5 top-1.5 w-3 h-3 rounded-full bg-secondary"></div>
-<div class="font-label-mono text-xs text-secondary mb-1">Oct 20 • FreshMart</div>
-<div class="bg-surface-bright p-3 rounded-lg border border-surface-variant opacity-80">
-<div class="flex justify-between items-center">
-<span class="font-body-md text-on-surface">Apples (1lb)</span>
-<span class="font-label-mono text-secondary">$1.99</span>
-</div>
-</div>
-</div>
-<!-- Timeline Item 3 -->
-<div class="relative pl-6">
-<div class="absolute -left-1.5 top-1.5 w-3 h-3 rounded-full bg-secondary"></div>
-<div class="font-label-mono text-xs text-secondary mb-1">Oct 15 • Corner Deli</div>
-<div class="bg-surface-bright p-3 rounded-lg border border-surface-variant opacity-80">
-<div class="flex justify-between items-center">
-<span class="font-body-md text-on-surface">Artisan Bread</span>
-<span class="font-label-mono text-secondary">$4.50</span>
-</div>
-</div>
-</div>
-</div>
-</div>
-</div>
-</div>
+<main class="wrap">
+  <form id="form" novalidate>
+    <svg class="shelf-art" viewBox="0 0 520 152" aria-hidden="true">
+      <defs>
+        <g id="carton" stroke="#155349" stroke-linejoin="round" stroke-width="2">
+          <path fill="#fbfcf0" d="M0 22 14 4h53v95H0z"/>
+          <path fill="#007c69" d="M51 22 65 4l12 18v77H51z"/>
+          <path fill="#8ed7bb" d="m51 22 14-18 12 18zM0 22 14 4h51L51 22z"/>
+          <path fill="#fffdf1" d="M14-2h51v7H14z"/>
+          <path fill="#309f80" stroke="none" d="M1 76q14-15 27-6t22-4v32H1z"/>
+          <path fill="#007c69" stroke="none" d="M1 85q12-13 26-5t23-2v20H1z"/>
+          <path fill="#14997b" stroke="none" d="M25 28c-5 7-13 15-13 22a13 13 0 0 0 26 0c0-7-8-15-13-22"/>
+          <path fill="none" stroke="#fbfcf0" stroke-linecap="round" stroke-width="3" d="M18 49q-1 5 4 7M59 37h10M59 43h10M59 49h7"/>
+          <text x="26" y="93" font-size="10" font-weight="700" fill="white" text-anchor="middle" stroke="none">1 L</text>
+        </g>
+        <g id="fruit" stroke="#55452a" stroke-width="2" stroke-linejoin="round">
+          <circle r="25" fill="#ffba53"/>
+          <path d="M-21 11Q0 29 23-6A24 24 0 0 1-21 11" stroke="none" fill="#f3993d"/>
+          <path d="M0-21q-6-15-19-13 6 15 19 13" fill="#439868"/>
+          <path d="m-1-20 4-8" stroke-linecap="round"/>
+          <path d="M-16-6q1-4 6-7" fill="none" stroke="#ffdf93" stroke-width="4" stroke-linecap="round"/>
+        </g>
+        <pattern id="bars" width="8" height="22" patternUnits="userSpaceOnUse"><path d="M0 0v22m3-22v22m2-22v22" stroke="#1c3731"/></pattern>
+      </defs>
+      <path fill="#b2dece" d="M0 86Q100 9 201 65t177-6Q460-2 520 41v87H0"/>
+      <path fill="#eff7de" d="m60 28 3 8 8 3-8 3-3 8-3-8-8-3 8-3zm326-8 4 10 10 4-10 4-4 10-4-10-10-4 10-4z"/>
+      <g fill="#edaa54" stroke="#765326" stroke-width="2" transform="rotate(-27 110 80)">
+        <rect x="92" y="7" width="38" height="124" rx="19"/>
+        <path d="m99 43 24-13m-24 35 24-13m-24 35 24-13m-24 35 24-13" stroke="#ffe1a4" stroke-width="7" stroke-linecap="round"/>
+      </g>
+      <g stroke="#275e44" stroke-width="2" fill="#5ba763">
+        <path d="M123 118Q88 40 133 50q14-36 31-12 17-3 12 24 27 16-6 56"/>
+        <path d="m140 108 11-54m-4 24 17-10m-20 20-16-17" fill="none"/>
+      </g>
+      <use href="#carton" x="180" y="15"/>
+      <use href="#carton" x="261" y="15"/>
+      <use href="#fruit" transform="translate(427 77) scale(1.12)"/>
+      <use href="#fruit" transform="translate(387 90) rotate(-15)"/>
+      <use href="#fruit" transform="translate(451 102) rotate(24)"/>
+      <path fill="#67ab92" stroke="#155349" stroke-width="2" d="M-1 109h522v44H-1z"/>
+      <path fill="#94cdb7" d="M0 117h520v27H0z"/>
+      <g transform="translate(187 104)">
+        <rect x="2" y="3" width="146" height="41" rx="6" fill="#236654"/>
+        <rect width="146" height="41" rx="6" stroke="#155349" stroke-width="2.5" fill="#ffea9c"/>
+        <rect x="11" y="10" width="31" height="22" fill="url(#bars)"/>
+        <text id="shelfTag" x="92" y="28" fill="#173b34" text-anchor="middle" font-size="21" font-weight="800">2,500원</text>
+      </g>
+    </svg>
+    <div class="row form-title">
+      <h2>구매한 상품 <span class="example" id="example">예시</span></h2>
+      <button type="button" id="reset"><svg class="icon" aria-hidden="true"><use href="#clock"/></svg><span><span class="wide">예시로 </span>초기화</span></button>
+    </div>
+    <div class="fields">
+      <label>상품명<span class="box"><input id="item" value="우유 1L" maxlength="36" autocomplete="off" required></span></label>
+      <div>
+        <label for="count">수량</label>
+        <div class="box stepper">
+          <button type="button" id="minus" aria-label="수량 줄이기">−</button>
+          <input id="count" value="2" inputmode="numeric" required>
+          <button type="button" id="plus" aria-label="수량 늘리기">+</button>
+        </div>
+      </div>
+      <label class="price">매대 가격표 <small>1개당</small><span class="box"><input id="shelf" value="2,500" inputmode="numeric" required>원</span></label>
+      <label class="price">영수증 가격 <small>1개당</small><span class="box"><input id="receipt" value="2,900" inputmode="numeric" required>원</span></label>
+    </div>
+    <div class="photo-row">
+      <input id="photo" type="file" accept="image/*" capture="environment" hidden>
+      <button type="button" id="attach"><svg class="icon" aria-hidden="true"><use href="#camera"/></svg>가격표 사진 추가 <small>(선택)</small></button>
+      <button type="button" id="showPhoto" hidden><img id="thumb" alt=""><span>가격표 사진 보기<time id="added"></time></span></button>
+      <button type="button" id="removePhoto" hidden>사진 삭제</button>
+    </div>
+    <p class="error" id="error" role="alert" hidden></p>
+    <button class="primary" id="compare">가격 비교하기 <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></button>
+  </form>
+  <section class="paper" aria-labelledby="summaryTitle">
+    <h2 id="summaryTitle"><svg class="icon" aria-hidden="true"><use href="#bill"/></svg>가격 비교표</h2>
+    <div class="row line-item"><b id="product"></b><span id="units"></span></div>
+    <div class="row amount"><span>매대 가격표 합계<small id="tagFormula"></small></span><b id="shelfTotal"></b></div>
+    <div class="row amount"><span>영수증 합계<small id="billFormula"></small></span><b id="receiptTotal"></b></div>
+    <div class="summary" aria-live="polite" aria-atomic="true">
+      <p id="result" class="pending">두 가격의 차이는?</p>
+      <p id="detail">상품과 가격을 확인한 뒤 비교해 보세요.</p>
+    </div>
+    <div id="pending" class="barcode" aria-hidden="true"></div>
+    <div id="outcome" hidden>
+      <p id="request" hidden></p>
+      <div class="actions">
+        <button id="copy"><svg class="icon" aria-hidden="true"><use href="#copyIcon"/></svg>정정 요청 복사</button>
+        <button id="save"><svg class="icon" aria-hidden="true"><use href="#bookmark"/></svg>기록 저장</button>
+      </div>
+      <p id="note" role="status"></p>
+    </div>
+    <p id="confidence">입력한 단가와 수량을 기준으로 계산해요.</p>
+  </section>
 </main>
-<!-- Footer -->
-<footer class="bg-surface-container-low dark:bg-surface-container-lowest border-t border-outline-variant full-width bottom-0 mt-section-gap">
-<div class="flex flex-col md:flex-row justify-between items-center w-full px-container-margin-desktop py-base max-w-[1200px] mx-auto min-h-[64px] gap-4 md:gap-0">
-<div class="font-headline-sm text-headline-sm font-bold text-secondary">
-                © 2024 Shelf Tag Price Memory. Calm-Protective Shopping.
-            </div>
-<nav class="flex space-x-6">
-<a class="font-label-mono text-label-mono text-on-surface-variant hover:text-primary dark:hover:text-inverse-primary underline transition-all focus:outline-none focus:ring-2 focus:ring-primary rounded" href="#">How it works</a>
-<a class="font-label-mono text-label-mono text-on-surface-variant hover:text-primary dark:hover:text-inverse-primary underline transition-all focus:outline-none focus:ring-2 focus:ring-primary rounded" href="#">Store support</a>
-<a class="font-label-mono text-label-mono text-on-surface-variant hover:text-primary dark:hover:text-inverse-primary underline transition-all focus:outline-none focus:ring-2 focus:ring-primary rounded" href="#">Privacy Policy</a>
-<a class="font-label-mono text-label-mono text-on-surface-variant hover:text-primary dark:hover:text-inverse-primary underline transition-all focus:outline-none focus:ring-2 focus:ring-primary rounded" href="#">Terms</a>
-</nav>
-</div>
-</footer>
-</body></html>
+<dialog id="archive" aria-labelledby="archiveTitle">
+  <div class="row"><h2 id="archiveTitle">저장한 비교 기록</h2><button id="closeHistory">닫기</button></div>
+  <p class="muted">사진과 비교 결과는 이 브라우저에만 저장해요. 기록을 누르면 다시 볼 수 있어요.</p>
+  <p id="empty">아직 저장한 기록이 없어요.</p>
+  <ul id="records"></ul>
+  <p id="historyError" role="alert"></p>
+</dialog>
+<dialog id="viewer" aria-labelledby="photoTitle">
+  <div class="row"><h2 id="photoTitle">가격표 사진</h2><button id="closeViewer">닫기</button></div>
+  <img id="photoPreview" alt="첨부한 가격표">
+</dialog>
+<script>
+const $ = id => document.getElementById(id);
+const fmt = n => n.toLocaleString('ko-KR');
+const won = n => fmt(n) + '원';
+const stamp = ms => new Date(ms).toLocaleString('ko-KR', {dateStyle:'short', timeStyle:'short'});
+const key = 'pf-shelf-price-20260630-v1';
+let photo = null, photoVersion = 0, current = null, records = [];
+
+function number(value, min, max) {
+  const n = Number(value.replaceAll(',', ''));
+  return /^(?:\d+|\d{1,3}(?:,\d{3})+)$/.test(value) && n >= min && n <= max ? n : null;
+}
+
+function read() {
+  return {
+    item: $('item').value.trim(),
+    count: number($('count').value.trim(), 1, 999),
+    shelf: number($('shelf').value.trim(), 0, 9999999),
+    receipt: number($('receipt').value.trim(), 0, 9999999),
+    photo
+  };
+}
+
+function showError(message, field) {
+  $('error').hidden = !message;
+  $('error').textContent = message;
+  if (field) {
+    $(field).setAttribute('aria-invalid', 'true');
+    $(field).setAttribute('aria-describedby', 'error');
+    $(field).focus();
+  }
+}
+
+function refresh() {
+  current = null;
+  showError('');
+  for (const field of $('form').querySelectorAll('[aria-invalid]')) {
+    field.removeAttribute('aria-invalid');
+    field.removeAttribute('aria-describedby');
+  }
+  const {item,count,shelf,receipt} = read();
+  $('example').hidden = !(item === '우유 1L' && count === 2 && shelf === 2500 && receipt === 2900 && !photo);
+  $('product').textContent = item || '상품명 입력';
+  $('units').textContent = count ? count + '개' : '—';
+  $('minus').disabled = count === 1;
+  $('plus').disabled = count === 999;
+  $('shelfTag').textContent = shelf === null ? '—' : won(shelf);
+  $('shelfTag').setAttribute('font-size',shelf >= 1000000 ? 15 : shelf >= 100000 ? 17 : 21);
+  for (const [id,price,line] of [['shelf',shelf,'tagFormula'],['receipt',receipt,'billFormula']]) {
+    $(id).classList.toggle('long',$(id).value.length > 7);
+    $(line).textContent = count && price !== null ? won(price) + ' × ' + count + '개' : '—';
+    $(id + 'Total').textContent = count && price !== null ? won(price * count) : '—';
+  }
+  $('pending').hidden = false;
+  $('outcome').hidden = true;
+  $('result').className = 'pending';
+  $('result').textContent = '두 가격의 차이는?';
+  $('detail').textContent = '상품과 가격을 확인한 뒤 비교해 보세요.';
+  $('confidence').textContent = '입력한 단가와 수량을 기준으로 계산해요.';
+}
+
+function difference({shelf,receipt,count}) {
+  const diff = (receipt - shelf) * count;
+  return diff === 0 ? '두 가격이 같아요' : won(Math.abs(diff)) + (diff > 0 ? ' 더 냈어요' : ' 덜 냈어요');
+}
+
+function compare(data, saved = false) {
+  const {item,count,shelf,receipt} = data;
+  if (!item) return showError('상품명을 입력해 주세요.', 'item');
+  if (!count) return showError('수량은 1~999개 사이의 정수로 입력해 주세요.', 'count');
+  if (shelf === null || receipt === null)
+    return showError('가격은 0~9,999,999원 사이의 정수로 입력해 주세요.', shelf === null ? 'shelf' : 'receipt');
+
+  current = data;
+  const diff = receipt - shelf;
+  $('pending').hidden = true;
+  $('outcome').hidden = false;
+  $('result').className = diff > 0 ? 'over' : '';
+  $('result').classList.toggle('long', Math.abs(diff * count) > 999999);
+  $('result').textContent = difference(data);
+  $('detail').textContent = diff ? '개당 ' + won(Math.abs(diff)) + ' 차이 × ' + count + '개' : '가격 차이 0원';
+  $('confidence').textContent = diff ? '할인 조건과 상품 규격도 함께 확인하세요.' : '입력한 두 단가가 일치해요.';
+  $('request').hidden = $('copy').hidden = diff <= 0;
+  $('request').textContent = diff > 0 ? '안녕하세요. ' + item + ' ' + count + '개를 샀는데 가격표엔 개당 ' + won(shelf)
+    + '인데 영수증에는 개당 ' + won(receipt) + '으로 찍혔어요. 차액 ' + won(diff * count) + '을 확인하고 정정해 주실 수 있을까요?' : '';
+  $('save').disabled = saved;
+  $('note').textContent = saved ? stamp(data.savedAt) + '에 저장한 기록이에요.' : '';
+  if (matchMedia('(max-width:740px)').matches) document.querySelector('.paper').scrollIntoView({block:'start'});
+}
+
+for (const id of ['shelf','receipt']) {
+  $(id).addEventListener('focus', () => {
+    const value = read()[id];
+    if (value !== null) $(id).value = String(value);
+    $(id).select();
+  });
+  $(id).addEventListener('blur', () => {
+    const value = read()[id];
+    if (value !== null) $(id).value = fmt(value);
+    $(id).classList.toggle('long',$(id).value.length > 7);
+  });
+}
+$('form').oninput = event => { if (event.target !== $('photo')) refresh(); };
+$('form').onsubmit = event => { event.preventDefault(); compare(read()); };
+for (const [id,step] of [['minus',-1],['plus',1]]) {
+  $(id).onclick = () => {
+    $('count').value = Math.max(1,Math.min(999,(read().count ?? 0) + step));
+    refresh();
+  };
+}
+
+function setPhoto(value) {
+  photoVersion++;
+  photo = value;
+  $('attach').hidden = !!value;
+  $('showPhoto').hidden = $('removePhoto').hidden = !value;
+  $('photo').value = '';
+  $('attach').disabled = $('compare').disabled = false;
+  if (value) {
+    $('thumb').src = value.src;
+    $('added').textContent = stamp(value.at) + ' 첨부';
+  } else {
+    $('thumb').removeAttribute('src');
+    $('photoPreview').removeAttribute('src');
+  }
+  refresh();
+}
+
+$('attach').onclick = () => $('photo').click();
+$('removePhoto').onclick = () => setPhoto(null);
+$('showPhoto').onclick = () => {
+  $('photoPreview').src = photo.src;
+  $('viewer').showModal();
+};
+$('closeViewer').onclick = () => $('viewer').close();
+$('photo').onchange = async () => {
+  const file = $('photo').files[0];
+  if (!file) return;
+  const version = ++photoVersion, at = Date.now();
+  const image = new Image();
+  $('attach').disabled = $('compare').disabled = true;
+  image.src = URL.createObjectURL(file);
+  try {
+    await image.decode();
+    if (version !== photoVersion) return;
+    const canvas = document.createElement('canvas');
+    const scale = Math.min(1,1280 / Math.max(image.width,image.height));
+    canvas.width = Math.max(1,Math.round(image.width * scale));
+    canvas.height = Math.max(1,Math.round(image.height * scale));
+    canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);
+    setPhoto({src:canvas.toDataURL('image/jpeg',.8),at});
+  } catch {
+    if (version !== photoVersion) return;
+    setPhoto(null);
+    showError('사진을 열 수 없어요. JPG 또는 PNG 사진으로 다시 시도해 주세요.');
+  } finally {
+    URL.revokeObjectURL(image.src);
+  }
+};
+$('reset').onclick = () => {
+  HTMLFormElement.prototype.reset.call($('form'));
+  setPhoto(null);
+};
+
+$('copy').onclick = async () => {
+  const data = current;
+  try {
+    await navigator.clipboard.writeText($('request').textContent);
+    if (data === current) $('note').textContent = '정정 요청 문구를 복사했어요.';
+  } catch {
+    if (data !== current) return;
+    const selection = window.getSelection();
+    selection.selectAllChildren($('request'));
+    $('note').textContent = '선택된 요청 문구를 직접 복사해 주세요.';
+  }
+};
+
+function store(next) {
+  try {
+    localStorage.setItem(key, JSON.stringify(next));
+    records = next;
+    $('savedCount').textContent = records.length;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+$('save').onclick = () => {
+  const record = {...current,savedAt:Date.now()};
+  if (!store([record,...records])) {
+    $('note').textContent = '저장할 수 없어요. 이 브라우저의 저장 권한과 남은 공간을 확인하세요.';
+    return;
+  }
+  current = record;
+  $('save').disabled = true;
+  $('note').textContent = '이 브라우저에 ' + (photo ? '사진과 ' : '') + '비교 기록을 저장했어요.';
+};
+
+function showRecords() {
+  $('records').replaceChildren();
+  $('empty').hidden = !!records.length;
+  records.forEach((entry,index) => {
+    const li = document.createElement('li');
+    const open = document.createElement('button');
+    const info = document.createElement('span');
+    const remove = document.createElement('button');
+    open.textContent = entry.item + ' ' + entry.count + '개 · ' + difference(entry);
+    info.textContent = stamp(entry.savedAt) + (entry.photo ? ' · 사진 있음' : '');
+    open.append(info);
+    open.onclick = () => {
+      $('archive').close();
+      $('item').value = entry.item;
+      $('count').value = entry.count;
+      $('shelf').value = fmt(entry.shelf);
+      $('receipt').value = fmt(entry.receipt);
+      setPhoto(entry.photo);
+      compare(entry,true);
+    };
+    remove.textContent = '삭제';
+    remove.setAttribute('aria-label',entry.item + ' 기록 삭제');
+    remove.onclick = () => {
+      if (!store(records.filter((_,i) => i !== index))) {
+        $('historyError').textContent = '기록을 삭제하지 못했어요. 브라우저의 저장 권한을 확인하세요.';
+        return;
+      }
+      if (current?.savedAt === entry.savedAt) refresh();
+      showRecords();
+    };
+    li.append(open,remove);
+    $('records').append(li);
+  });
+}
+$('history').onclick = () => { showRecords(); $('archive').showModal(); };
+$('closeHistory').onclick = () => $('archive').close();
+try {
+  const raw = JSON.parse(localStorage.getItem(key) ?? '[]');
+  records = raw.filter(entry => entry && typeof entry.item === 'string' &&
+    Number.isFinite(entry.savedAt) && [entry.count,entry.shelf,entry.receipt].every(Number.isSafeInteger) &&
+    (!entry.photo || entry.photo.src?.startsWith('data:image/jpeg;base64,') && Number.isFinite(entry.photo.at)));
+} catch {
+  $('historyError').textContent = '저장 기록을 불러올 수 없어요. 이 브라우저의 저장 설정을 확인하세요.';
+}
+$('savedCount').textContent = records.length;
+refresh();
+</script>
+</body>
+</html>
