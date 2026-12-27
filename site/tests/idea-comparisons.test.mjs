@@ -30,6 +30,14 @@ test('gallery and detail charts reproduce the films and respond to a second inpu
     ['2026-12-26-p006', 35, [30, 35], [30, 20]],
     ['2026-12-26-p007', 19, [19, 38], [18, 36]],
     ['2026-12-26-p008', 20, [100, 100], [100, 50]],
+    ['2026-12-27-p001', 2, [32, 20], [16, 10]],
+    ['2026-12-27-p002', 4, [16, 8], [12, 6]],
+    ['2026-12-27-p003', 18, [20, 2], [20, 5]],
+    ['2026-12-27-p004', 4, [240, 280], [240, 210]],
+    ['2026-12-27-p005', 2, [3, 1], [3, 0]],
+    ['2026-12-27-p006', 0, [6, 2], [4, 4]],
+    ['2026-12-27-p007', 1, [5, 1], [5, 2]],
+    ['2026-12-27-p008', 3, [1, 3], [1, 4]],
     ['2026-07-08-p002', 0, [60, 68], [60, 73]],
     ['2026-07-10-p003', 0, [21000, 18000], [21000, 16000]],
     ['2026-07-15-p002', 20, [60, 60], [60, 45]],
@@ -48,6 +56,17 @@ test('gallery and detail charts reproduce the films and respond to a second inpu
   }
   assert.match(ideaComparison('2026-08-26-p002', 7).headline, /35개/);
   assert.match(ideaComparison('2026-08-13-p002', 6).headline, /같아요/);
+});
+
+test('December 27 charts explain shortages, completed tasks and balanced fabric', () => {
+  assert.match(ideaComparison('2026-12-27-p003', 20).headline, /끝/);
+  assert.match(ideaComparison('2026-12-27-p004', 4).headline, /40g 부족/);
+  assert.match(ideaComparison('2026-12-27-p005', 3).headline, /모두/);
+  assert.match(ideaComparison('2026-12-27-p007', 0).headline, /다 맞/);
+  for (const pairs of [0, 1, 2]) {
+    const { rows } = ideaComparison('2026-12-27-p006', pairs);
+    assert.deepEqual(rows.map(([, n]) => n), [6 - pairs, 2 + pairs]);
+  }
 });
 
 test('waitlist guests must be available for the entire slot starting at 15:00', () => {

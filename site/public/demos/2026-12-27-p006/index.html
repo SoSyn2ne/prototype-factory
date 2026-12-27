@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>퀼트의 진한 천 고르게 놓기</title>
+<style>
+  :root {
+    --paper: #fcf6ed; --ink: #392425; --muted: #765e55; --thread: #ab3243;
+    --berry: #912638; --cream: #fff9ee; --rule: #d9c7b8; --pale: #efdfd1;
+    --stitch: #ffc9a3; --serif: "Batang", "바탕", "AppleMyungjo", serif;
+    background: var(--paper); color: var(--ink);
+    font: 16px/1.55 "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    letter-spacing: -.04em; word-break: keep-all;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  main { width: min(1064px, 91%); margin: auto; padding: clamp(20px, 5vh, 52px) 0 16px; }
+  header, h1, button, .actions, .tools, .switch, .key, .guidance {
+    display: flex; align-items: center;
+  }
+  header, .tools { justify-content: space-between; gap: 12px; }
+  header { border-bottom: 1px solid var(--rule); padding-bottom: 22px; }
+  h1, h2, p { margin: 0; }
+  h1 { gap: 12px; font-size: clamp(20px, 2.1vw, 28px); line-height: 1.3; letter-spacing: -.065em; }
+  button {
+    cursor: pointer; font: inherit; font-weight: 700; color: inherit; letter-spacing: inherit;
+    border: 0; background: transparent; justify-content: center; padding: 0; gap: 6px;
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  }
+  button:focus-visible { outline: 3px solid var(--berry); outline-offset: 3px; }
+  button:disabled { cursor: default; }
+  svg { display: block; flex: none; }
+  .icon { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .logo { width: 42px; height: 42px; --motif: var(--thread); --detail: #e9ab72; }
+  .actions { gap: 24px; }
+  .actions button { font-size: 15px; min-height: 40px; }
+  .actions button:disabled { opacity: .4; }
+  .actions button:enabled:hover { color: var(--berry); text-decoration: underline; }
+  .workspace {
+    display: grid; align-items: center; grid-template-columns: 51% 1fr; gap: 8%;
+    padding: 32px 0;
+  }
+  .tools { margin-bottom: 16px; }
+  .switch { padding: 4px; border-radius: 8px; background: var(--pale); }
+  .switch button { font-size: 15px; border-radius: 5px; min-width: 76px; min-height: 36px; }
+  .switch [aria-pressed=true] { background: var(--cream); box-shadow: 0 1px 3px #51312426; color: var(--berry); }
+  .swatch { display: block; width: 16px; height: 16px; border-radius: 50%; background: conic-gradient(#d7594e 0 33%, #518579 0 67%, #e5ae51 0); }
+  #gray .swatch { background: linear-gradient(90deg, #333 50%, #aaa 50%); }
+  .guidance { gap: 6px; font-size: 15px; color: var(--muted); }
+  .guidance svg { color: var(--berry); }
+  #quilt {
+    display: grid; grid-template-columns: repeat(4,1fr); aspect-ratio: 1; position: relative;
+    padding: 2.4%; border-radius: 1.6%; background: var(--berry);
+    box-shadow: 0 2px 2px #43201f30, 0 9px 16px #71362220, inset 0 0 5px #37071785;
+    isolation: isolate;
+  }
+  #quilt.mono { filter: grayscale(1); }
+  #quilt::before, #quilt::after { content: ""; pointer-events: none; position: absolute; z-index: 2; }
+  #quilt::before { inset: 1.1%; border: 1.5px dashed var(--stitch); border-radius: .8%; }
+  #quilt::after {
+    inset: 0; border-radius: inherit; opacity: .5; mix-blend-mode: soft-light;
+    background: repeating-linear-gradient(0deg, #0005 0 1px, #fff4 1px 2px),
+      repeating-linear-gradient(90deg, #0005 0 1px, #fff4 1px 2px);
+  }
+  .patch { position: relative; min-width: 0; }
+  .fabric { position: absolute; width: 100%; height: 100%; left: 0; top: 0; }
+  .patch::before { content: ""; z-index: 1; pointer-events: none; position: absolute; inset: 0; box-shadow: inset 0 0 5px #421b1840; }
+  .patch:focus-visible, .patch[aria-pressed=true] { z-index: 3; outline: 3px solid var(--ink); outline-offset: -3px; }
+  .patch[aria-pressed=true]::after {
+    content: "✓"; position: absolute; z-index: 2; top: 7%; right: 7%; color: var(--cream); background: var(--berry);
+    border: 2px solid var(--cream); border-radius: 50%; font-size: clamp(14px,2vw,20px); line-height: 1.3; width: 1.3em;
+  }
+  @media (hover:hover) { .patch:hover::before { box-shadow: inset 0 0 0 3px var(--cream); } }
+  .readout { padding-right: 8px; }
+  .key { gap: 8px; font-weight: 700; font-size: 15px; color: var(--berry); }
+  .key::before { content: ""; width: 16px; aspect-ratio: 1; transform: rotate(45deg) scale(.75); background: var(--thread); }
+  #result {
+    font: 700 clamp(28px, 3.05vw, 40px)/1.32 var(--serif);
+    letter-spacing: -.075em; margin: 14px 0 28px;
+  }
+  #result strong { display: block; color: var(--berry); }
+  .meters { padding: 20px 0; border-block: 1px dashed var(--rule); }
+  .meter { display: grid; grid-template-columns: 3em 1fr 2.3em; align-items: center; font-size: 17px; font-weight: 700; gap: 14px; }
+  .meter + .meter { margin-top: 12px; }
+  .bars { display: grid; grid-template-columns: repeat(8,1fr); gap: 5px; }
+  .bars i { background: var(--pale); aspect-ratio: 1; border-radius: 2px; }
+  .bars i.dark { background: var(--thread); outline: 1px dashed var(--stitch); outline-offset: -4px; }
+  .meter b { text-align: right; }
+  .meter span { font: bold 29px Georgia, serif; margin-right: 3px; }
+  #balance {
+    width: 100%; min-height: 60px; border-radius: 8px; background: var(--berry); color: var(--cream);
+    margin-top: 32px; font-size: 19px; gap: 10px;
+  }
+  #balance:enabled:hover { background: var(--thread); }
+  #balance:disabled { color: var(--berry); background: var(--pale); }
+  #balance svg { width: 24px; height: 24px; }
+  #note { color: var(--muted); font-size: 15px; margin-top: 14px; text-align: center; }
+  @media (max-width: 980px) {
+    .workspace { gap: 5%; }
+    .guidance { font-size: 14px; }
+    .guidance svg { display: none; }
+    .switch button { min-width: 62px; font-size: 14px; }
+    .meter { gap: 10px; }
+    .readout { padding: 0; }
+  }
+  @media (max-width: 760px) {
+    main { max-width: 496px; padding: 18px 0 12px; }
+    .workspace { grid-template-columns: 1fr; gap: 24px; padding: 16px 0; }
+    header { padding-bottom: 14px; }
+    h1 { font-size: clamp(15px,4.6vw,22px); gap: 6px; }
+    .logo { width: 30px; height: 30px; }
+    .actions { gap: 4px; }
+    .actions button { min-width: 36px; min-height: 36px; }
+    .actions span { display: none; }
+    .tools { margin-bottom: 12px; gap: 8px; }
+    .guidance { text-align: right; font-size: 13px; }
+    .key { font-size: 13px; }
+    #result { margin: 4px 0 12px; font-size: clamp(18px, 5.45vw, 28px); }
+    #result strong { display: inline; }
+    .meters { padding: 10px 0; }
+    .meter { font-size: 15px; }
+    .meter + .meter { margin-top: 6px; }
+    .meter span { font-size: 22px; }
+    #balance { margin-top: 16px; font-size: 17px; min-height: 50px; }
+    #note { font-size: 13px; margin-top: 10px; }
+  }
+  @media (max-width: 375px) {
+    .logo { display: none; }
+    header { gap: 2px; }
+    .actions { gap: 0; }
+    .actions button { min-width: 32px; }
+    .swatch { display: none; }
+    .switch button { min-width: 44px; }
+    .bars { gap: 3px; }
+    .bars i.dark { outline: 0; }
+  }
+  @media (max-width: 319px) {
+    #result strong { display: block; }
+    .guidance { text-wrap: balance; }
+    #balance { font-size: 15px; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <defs>
+    <path id="swap" d="M3 7h17m-4-4 4 4-4 4m5 6H4m4 4-4-4 4-4"/>
+    <path id="check" d="M3 12l6 6L21 6"/>
+    <g id="star">
+      <path fill="var(--motif)" d="M25 25 50 0 75 25 100 50 75 75 50 100 25 75 0 50Z"/>
+      <path fill="var(--detail)" d="M15 15 50 25 85 15 75 50 85 85 50 75 15 85 25 50Z"/>
+      <path fill="var(--motif)" d="M50 25 75 50 50 75 25 50Z"/>
+      <path fill="var(--detail)" d="M50 37 63 50 50 63 37 50Z"/>
+      <path fill="none" stroke="var(--base)" stroke-width="1.2" stroke-dasharray="2 2" d="M50 4 96 50 50 96 4 50Z"/>
+    </g>
+    <g id="leaf">
+      <path fill="var(--detail)" d="M50 85Q22 86 19 61Q43 60 50 85Z"/>
+      <path d="M49 84 24 65" fill="none" stroke="var(--base)" stroke-dasharray="2 2"/>
+    </g>
+    <g id="tulip">
+      <path d="M50 44V92" stroke="var(--detail)" stroke-width="3"/>
+      <use href="#leaf"/><use href="#leaf" transform="translate(100 -6) scale(-1 1)"/>
+      <path fill="var(--motif)" d="M19 16Q33 16 40 28Q40 17 50 6Q60 17 60 28Q67 16 81 16C81 46 70 58 50 58S19 46 19 16Z"/>
+      <path d="M23 21Q27 57 50 54Q73 57 77 21" stroke="var(--base)" stroke-width="1.4" stroke-dasharray="2 2" fill="none"/>
+      <path fill="var(--detail)" d="M50 23Q67 37 50 49Q33 37 50 23"/>
+      <circle fill="var(--detail)" cx="29" cy="9" r="2.2"/><circle fill="var(--detail)" cx="71" cy="9" r="2.2"/>
+    </g>
+    <g id="petals">
+      <ellipse cx="50" cy="25" rx="10.5" ry="18" fill="var(--motif)"/>
+      <path d="M50 12V34" stroke="var(--base)" stroke-width="1.6" stroke-dasharray="3 2"/>
+      <circle cx="33" cy="10" r="2.3" fill="var(--detail)"/>
+    </g>
+    <g id="daisy">
+      <use href="#petals"/><use href="#petals" transform="rotate(45 50 50)"/>
+      <use href="#petals" transform="rotate(90 50 50)"/><use href="#petals" transform="rotate(135 50 50)"/>
+      <use href="#petals" transform="rotate(180 50 50)"/><use href="#petals" transform="rotate(225 50 50)"/>
+      <use href="#petals" transform="rotate(270 50 50)"/><use href="#petals" transform="rotate(315 50 50)"/>
+      <circle cx="50" cy="50" r="15" fill="var(--detail)"/>
+      <circle cx="50" cy="50" r="10" stroke="var(--base)" stroke-width="2" stroke-dasharray="1.5 3" fill="none"/>
+    </g>
+    <g id="blade">
+      <path fill="var(--motif)" d="M0 0H50V50Z"/>
+      <path fill="var(--detail)" d="M0 0V50H50Z"/>
+      <path d="M2 2 48 48" stroke="var(--base)" stroke-width="1.5" stroke-dasharray="3 2"/>
+    </g>
+    <g id="mill">
+      <use href="#blade"/><use href="#blade" transform="rotate(90 50 50)"/>
+      <use href="#blade" transform="rotate(180 50 50)"/><use href="#blade" transform="rotate(270 50 50)"/>
+      <circle cx="50" cy="50" r="8" fill="var(--base)"/>
+    </g>
+    <pattern id="dots" width="12" height="12" patternUnits="userSpaceOnUse">
+      <path d="M2 1 4 3M8 7l2 2" stroke="white" stroke-width="1.5"/>
+    </pattern>
+    <pattern id="gingham" width="16" height="16" patternUnits="userSpaceOnUse">
+      <path fill="#fff1dc" opacity=".42" d="M0 0h8v16H0Z"/><path fill="#fff1dc" opacity=".42" d="M0 0h16v8H0Z"/>
+    </pattern>
+    <pattern id="stars" width="25" height="25" patternUnits="userSpaceOnUse">
+      <path fill="#fff1dc" d="M12.5 3 15 10 22 12.5 15 15 12.5 22 10 15 3 12.5 10 10Z"/>
+      <circle fill="#e9ae61" cx="12.5" cy="12.5" r="2.5"/>
+    </pattern>
+  </defs>
+</svg>
+<main>
+  <header>
+    <h1><svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><use href="#star"/></svg>퀼트의 진한 천 고르게 놓기</h1>
+    <div class="actions">
+      <button id="undo" title="되돌리기" aria-label="되돌리기" disabled>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 10l6 6M3 10h11a6 6 0 0 1 6 6v3"/></svg><span>되돌리기</span>
+      </button>
+      <button id="reset" title="처음으로" aria-label="처음으로">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v6h6M3.5 9a9 9 0 1 1 .1 7"/></svg><span>처음으로</span>
+      </button>
+    </div>
+  </header>
+  <div class="workspace">
+    <section aria-label="천 조각 바꾸기">
+      <div class="tools">
+        <div class="switch" role="group" aria-label="천 색상 보기">
+          <button id="color" aria-pressed="true"><i class="swatch"></i>컬러</button>
+          <button id="gray" aria-pressed="false"><i class="swatch"></i>흑백</button>
+        </div>
+        <p class="guidance"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#swap"/></svg><span id="hint" role="status"></span></p>
+      </div>
+      <div id="quilt" role="group" aria-label="4행 4열 퀼트 예시" aria-describedby="hint"></div>
+    </section>
+    <section class="readout" aria-label="진한 천 개수 비교">
+      <p class="key">진한 천 8개 · 예시 배치</p>
+      <div aria-live="polite" aria-atomic="true">
+        <h2 id="result"></h2>
+        <div class="meters">
+          <div class="meter">왼쪽<div class="bars" aria-hidden="true"></div><b><span id="left"></span>개</b></div>
+          <div class="meter">오른쪽<div class="bars" aria-hidden="true"></div><b><span id="right"></span>개</b></div>
+        </div>
+      </div>
+      <button id="balance">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#swap"/></svg>
+        <span></span>
+      </button>
+      <p id="note"></p>
+    </section>
+  </div>
+</main>
+<script>
+  const $ = selector => document.querySelector(selector);
+  const quilt = $('#quilt');
+  const fabrics = [
+    // Motif, background, appliqué, thread, tone.
+    ['daisy', '#982939', '#f4ae78', '#ffdb95', true],
+    ['stars', '#243d4a', '', '', true],
+    ['tulip', '#f8e5ba', '#c83c3d', '#648057', false],
+    ['gingham', '#d98069', '', '', false],
+    ['gingham', '#ecc15e', '', '', false],
+    ['tulip', '#294f4b', '#eb856d', '#efbc77', true],
+    ['star', '#762939', '#cb6256', '#f8d99e', true],
+    ['daisy', '#f6dfc5', '#57867b', '#ed8e64', false],
+    ['star', '#233949', '#4b7974', '#f4c379', true],
+    ['mill', '#e69a7a', '#bb4052', '#6f2035', true],
+    ['gingham', '#8cb9a7', '', '', false],
+    ['star', '#f6e7ba', '#e39d58', '#b74045', false],
+    ['tulip', '#642837', '#ffd19a', '#92b697', true],
+    ['daisy', '#f8d388', '#fdf0cc', '#a43342', false],
+    ['mill', '#f5d696', '#f7e5c4', '#df8d6d', false],
+    ['stars', '#315447', '', '', true]
+  ];
+  const names = {daisy:'꽃', tulip:'튤립', star:'별', stars:'잔별', gingham:'체크', mill:'바람개비'};
+  const original = fabrics.map((_, i) => i);
+  const historyStack = [];
+  let order = original, selected = null;
+  const isLeft = i => i % 4 < 2;
+  const isDark = i => fabrics[order[i]][4];
+  const countLeft = () => original.filter(i => isLeft(i) && isDark(i)).length;
+  const patches = original.map(i => {
+    const patch = document.createElement('button');
+    patch.className = 'patch';
+    patch.onclick = () => {
+      if (selected !== null && selected !== i) exchange([[selected, i]]);
+      else select(selected === i ? null : i);
+    };
+    quilt.append(patch);
+    return patch;
+  });
+
+  function select(index) {
+    selected = index;
+    patches.forEach((patch, i) => patch.setAttribute('aria-pressed', i === index));
+    $('#hint').textContent = index === null ? '바꿀 조각 두 개를 눌러 보세요' : '맞바꿀 조각을 하나 더 고르세요';
+  }
+
+  function draw() {
+    patches.forEach((patch, i) => {
+      const [design, base, motif, detail, dark] = fabrics[order[i]];
+      const print = motif ? 'dots' : design;
+      patch.setAttribute('aria-label', `${Math.floor(i/4)+1}행 ${i%4+1}열, ${dark ? '진한' : '밝은'} ${names[design]}무늬 천`);
+      patch.innerHTML = `<svg class="fabric" viewBox="0 0 100 100" aria-hidden="true"
+        style="--base:${base};--motif:${motif};--detail:${detail}">
+        <rect width="100" height="100" fill="${base}"/>
+        <rect width="100" height="100" fill="url(#${print})" opacity="${motif ? .32 : 1}"/>
+        ${motif ? `<use href="#${design}" transform="translate(5 5) scale(.9)"/>` : ''}
+        <rect x="3" y="3" width="94" height="94" fill="none" stroke="${dark ? '#ffdfac' : '#80503c'}"
+          stroke-dasharray="3 2.5" stroke-opacity=".65"/>
+      </svg>`;
+    });
+    select(null);
+    $('#undo').disabled = !historyStack.length;
+    const left = countLeft(), pairs = Math.abs(left - 4);
+    $('#left').textContent = left;
+    $('#right').textContent = 8 - left;
+    document.querySelectorAll('.bars').forEach((bar, side) => {
+      const count = side ? 8 - left : left;
+      bar.innerHTML = '<i class="dark"></i>'.repeat(count) + '<i></i>'.repeat(8 - count);
+    });
+    $('#result').innerHTML = pairs
+      ? `${left > 4 ? '왼쪽' : '오른쪽'}에 진한 천이 <strong>${pairs * 2}개 더 많아요</strong>`
+      : '양쪽에 진한 천 <strong>4개씩 놓였어요</strong>';
+    $('#balance').disabled = !pairs;
+    $('#balance use').setAttribute('href', pairs ? '#swap' : '#check');
+    $('#balance span').textContent = pairs
+      ? `${['', '한', '두', '세', '네'][pairs]} 쌍 바꿔서 고르게 놓기`
+      : '양쪽 개수가 같아요';
+    $('#note').textContent = pairs ? '진한 천과 밝은 천을 서로 바꿔요.' : '조각 두 개를 직접 골라 무늬를 바꿔 보세요.';
+  }
+
+  function exchange(pairs) {
+    historyStack.push(order);
+    order = order.slice();
+    for (const [a, b] of pairs) [order[a], order[b]] = [order[b], order[a]];
+    draw();
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    for (const [a,b] of pairs) {
+      const dx = patches[b].offsetLeft - patches[a].offsetLeft;
+      const dy = patches[b].offsetTop - patches[a].offsetTop;
+      for (const [i, sign] of [[a,1], [b,-1]]) {
+        patches[i].animate([
+          { transform: `translate(${dx * sign}px,${dy * sign}px)`, zIndex: 2 },
+          { transform: 'translate(0,0)', zIndex: 2 }
+        ], {duration: 430, easing: 'ease-in-out'});
+      }
+    }
+  }
+
+  $('#balance').onclick = () => {
+    const left = countLeft(), fromLeft = left > 4;
+    const dark = original.filter(i => isLeft(i) === fromLeft && isDark(i));
+    const light = original.filter(i => isLeft(i) !== fromLeft && !isDark(i));
+    const pairs = [];
+    for (let i = 0; i < Math.abs(left - 4); i++) {
+      const index = i % 2 ? dark.length - 1 : 0;
+      pairs.push([dark.splice(index, 1)[0], light.splice(index, 1)[0]]);
+    }
+    exchange(pairs);
+  };
+  function grayscale(on) {
+    quilt.classList.toggle('mono', on);
+    $('#color').setAttribute('aria-pressed', !on);
+    $('#gray').setAttribute('aria-pressed', on);
+  }
+  $('#gray').onclick = () => grayscale(true);
+  $('#color').onclick = () => grayscale(false);
+  $('#undo').onclick = () => { order = historyStack.pop(); draw(); };
+  $('#reset').onclick = () => {
+    order = original;
+    historyStack.length = 0;
+    grayscale(false);
+    draw();
+  };
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') select(null);
+  });
+  draw();
+</script>
+</body>
+</html>

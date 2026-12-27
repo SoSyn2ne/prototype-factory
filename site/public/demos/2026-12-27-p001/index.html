@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>창고에서 주문품 찾는 순서 짜기</title>
+<style>
+  :root {
+    --paper: #f6f5ef;
+    --panel: #fffefa;
+    --ink: #30291c;
+    --quiet: #6a665b;
+    --line: #dfdbd0;
+    --accent: #bb430d;
+    --warm: #ffead3;
+    --track: #da5515;
+    --gap: clamp(16px, 2vw, 28px);
+  }
+  * { box-sizing: border-box }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.45 "Noto Sans KR", "Malgun Gothic", sans-serif; letter-spacing: -.035em; word-break: keep-all; font-variant-numeric: tabular-nums }
+  h1,h2,p,ol { margin: 0 }
+  button,input { color: inherit; font: inherit; letter-spacing: inherit }
+  button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; background: transparent; border: 0; cursor: pointer; font-weight: 650; padding: 6px; border-radius: 7px; min-height: 36px }
+  button:hover { color: var(--accent); background: var(--warm) }
+  button:disabled { opacity: .5; cursor: default }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
+  input { min-width: 0; width: 100%; height: 44px; border-radius: 7px; border: 1px solid var(--line); background: white; padding: 0 12px; font-weight: 550 }
+  input:invalid, input[aria-invalid=true] { border-color: var(--accent); background: var(--warm) }
+  input[type=number] { text-align: center; font-weight: 750; padding: 0 4px }
+  .icon { width: 19px; height: 19px; flex: none; stroke: currentColor; stroke-width: 1.8; fill: none; stroke-linecap: round; stroke-linejoin: round }
+  main { max-width: 1232px; margin: auto; padding: 0 32px 28px }
+  header, .line { display: flex; align-items: center; justify-content: space-between; gap: 10px }
+  header { padding-block: 30px 25px }
+  h1 { display: flex; align-items: center; gap: 14px; font-size: clamp(22px,2.3vw,30px); letter-spacing: -.06em; line-height: 1.25; text-wrap: balance }
+  h1 svg { width: 44px; flex: none }
+  #reset { font-size: 14px; color: var(--quiet); flex: none }
+  .workspace { display: grid; grid-template-columns: minmax(316px, 31%) minmax(0, 1fr); gap: var(--gap); align-items: start }
+  .paper { border: 1px solid var(--line); border-radius: 15px; background: var(--panel); box-shadow: 0 3px 0 #33210a07; padding: 24px; min-width: 0 }
+  h2 { font-size: 20px; letter-spacing: -.045em }
+  .tag { background: var(--paper); color: var(--quiet); padding: 4px 9px; border-radius: 5px; font-size: 13px; font-weight: 600 }
+  .fields { display: grid; grid-template-columns: 20px minmax(0,1fr) 76px 28px; align-items: center; gap: 8px; text-align: center; font-size: 14px; color: var(--quiet) }
+  .fields input { color: var(--ink); font-size: 16px }
+  .labels { margin: 21px 0 10px; font-weight: 600; font-size: 13px }
+  .labels span:first-child { grid-column: 2; text-align: left; padding-left: 3px }
+  #items { display: grid; gap: 10px }
+  .remove { padding: 0 }
+  #add { width: 100%; margin: 12px auto 17px; font-size: 15px; color: var(--quiet); border: 1px dashed var(--line); min-height: 42px }
+  .spacing { border-top: 1px dashed var(--line); padding: 18px 0 12px; font-weight: 650 }
+  .spacing span { display: flex; gap: 8px; align-items: center }
+  #spacing { width: 84px }
+  .help { color: var(--quiet); font-size: 14px; line-height: 1.6 }
+  #sort { min-height: 54px; color: white; background: var(--accent); font-size: 18px; border-radius: 9px; gap: 10px; width: 100%; margin-top: 20px }
+  #sort:hover { filter: brightness(.92) }
+  #sort .icon { width: 23px; height: 23px }
+  #error { margin-top: 12px; color: var(--accent); font-size: 15px; font-weight: 650 }
+  #error:empty, #notice:empty { display: none }
+  #result { padding: 0; overflow: hidden }
+  .readout { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 18px 26px; flex-wrap: wrap }
+  .readout h2 { font-size: 16px; color: var(--quiet); font-weight: 650 }
+  #distance { font-size: 24px; line-height: 1.22; font-weight: 750; letter-spacing: -.05em }
+  #distance strong { font-size: 46px; margin-left: 4px; letter-spacing: -.045em }
+  #delta { font-weight: 700; color: var(--accent); padding: 8px 14px; border-radius: 7px; background: var(--warm); font-size: 17px }
+  #delta:empty { display: none }
+  #warehouse { display: block; width: 100%; height: auto }
+  .route { padding: 17px 24px 19px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 17px; font-weight: 750 }
+  .route b { border-radius: 5px; color: var(--accent); background: var(--warm); padding: 4px 9px; min-width: 32px; text-align: center }
+  .route .icon { width: 16px; color: var(--quiet) }
+  #list { margin-top: var(--gap); padding: 17px 24px 22px }
+  #copy { font-size: 15px; color: var(--accent) }
+  #picks { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); padding: 0; list-style: none; margin-top: 12px; gap: 14px }
+  #picks li { border-left: 2px solid var(--line); padding-left: 12px; font-size: 17px; font-weight: 650; overflow-wrap: anywhere }
+  #picks small { display: block; color: var(--quiet); font-size: 14px; font-weight: 500; margin-bottom: 3px }
+  #notice { margin-top: 12px; color: var(--accent); font-size: 14px }
+  #manual { width: 100%; margin-top: 8px; min-height: 130px; font: inherit }
+  @media (max-width: 1050px) {
+    main { padding-inline: 20px }
+    .paper { padding: 18px }
+    #picks { grid-template-columns: repeat(2,minmax(0,1fr)) }
+    .readout { padding: 16px 18px }
+    .route { padding: 16px; gap: 7px; font-size: 15px }
+    #delta { font-size: 15px }
+  }
+  @media (max-width: 800px) {
+    main { max-width: 670px; padding-inline: 14px }
+    header { padding-block: 18px; flex-wrap: wrap }
+    .workspace { grid-template-columns: minmax(0,1fr) }
+    .fields { grid-template-columns: 18px minmax(0,1fr) 72px 32px }
+    .spacing { padding-block: 12px 8px }
+    #sort { margin-top: 13px }
+    #add { margin-bottom: 12px }
+    .labels { margin-top: 14px }
+    h1 svg { width: 34px }
+  }
+  @media (max-width: 520px) {
+    h1 { font-size: 19px; gap: 7px }
+    header { gap: 3px }
+    #reset { font-size: 13px; margin-left: auto }
+    .readout { gap: 7px; padding: 13px 15px }
+    #distance { font-size: 19px }
+    #distance strong { font-size: 33px }
+    #delta { padding: 5px 7px; font-size: 14px }
+    .route { column-gap: 4px; padding: 13px; font-size: 14px }
+    .route b { min-width: 22px; padding: 3px }
+    .route .icon { width: 12px }
+    #list { padding: 14px }
+  }
+  @media (max-width: 370px) {
+    main { padding-inline: 8px }
+    .paper { padding: 12px }
+    .fields { gap: 4px; grid-template-columns: 14px minmax(0,1fr) 58px 26px }
+    .fields input { font-size: 15px; padding-inline: 4px }
+    h2 { font-size: 18px }
+    #copy { font-size: 13px; gap: 4px }
+    h1 svg { width: 28px }
+    #list .line { flex-wrap: wrap; gap: 4px }
+  }
+  @media (max-width: 320px) {
+    .route { padding: 11px 8px; column-gap: 2px; font-size: 13px }
+    .route .icon { width: 10px }
+    .route b { min-width: 19px }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <path id="arrow" d="M3 12h17m-7-7 7 7-7 7"/>
+    <path id="cross" d="m6 6 12 12M6 18 18 6"/>
+  </defs>
+</svg>
+<main>
+  <header>
+    <h1>
+      <svg viewBox="0 0 48 48" aria-hidden="true" stroke="#392514" stroke-width="2" stroke-linejoin="round">
+        <path d="M4 13 24 3l20 10v23L24 46 4 36Z" fill="#ffc36b"/>
+        <path d="M4 13 24 23l20-10M24 23v23" fill="#ffdf9c"/>
+        <path d="M24 23 44 13v23L24 46Z" fill="#dc772f"/>
+        <path d="m16 7 20 10v10l-7 3v-9L9 11Z" fill="#fff3dc" stroke-width="1.4"/>
+        <path d="m9 29 8 4m-8 0 4 2"/>
+      </svg>
+      창고에서 주문품 찾는 순서 짜기
+    </h1>
+    <button id="reset"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M4 4v6h6M4 10a8.5 8.5 0 1 1 2 8"/></svg>예시로 초기화</button>
+  </header>
+  <div class="workspace">
+    <section class="paper">
+      <div class="line"><h2>주문 목록</h2><span id="count" class="tag"></span></div>
+      <div class="fields labels" aria-hidden="true"><span>상품명</span><span>선반 번호</span></div>
+      <div id="items"></div>
+      <button id="add"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>상품 추가</span></button>
+      <label for="spacing" class="line spacing">선반 간격<span><input type="number" min=".1" max="100" step=".1" id="spacing" value="1">m</span></label>
+      <p class="help">한 줄로 놓인 선반을 따라 0번 포장대에서 출발해 다시 돌아와요.</p>
+      <p id="error" role="alert"></p>
+      <button id="sort" aria-pressed="false">
+        <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M5 4v16m-3-3 3 3 3-3M11 5h4m-4 7h7m-7 7h10"/></svg>
+        <span>선반 번호순으로 정렬</span>
+      </button>
+    </section>
+    <div>
+      <section id="result" class="paper">
+        <div class="readout" aria-live="polite">
+          <div><h2 id="mode">주문 순서</h2><div id="distance"></div></div>
+          <span id="delta"></span>
+        </div>
+        <svg id="warehouse" role="img" aria-label="포장대에서 선반을 돌아오는 경로" viewBox="0 0 760 335" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <pattern id="wall" width="120" height="20" patternUnits="userSpaceOnUse">
+              <rect width="120" height="20" fill="#f3e8d5"/>
+              <path d="M0 0v20M6 0v20M119 0v20" stroke="#e0d4be" fill="none" stroke-width="2"/>
+            </pattern>
+            <pattern id="stripe" width="18" height="12" patternUnits="userSpaceOnUse" patternTransform="skewX(-32)">
+              <rect width="18" height="12" fill="#f8c958"/>
+              <rect width="8" height="12" fill="#664d2c"/>
+            </pattern>
+            <pattern id="tiles" width="120" height="60" patternUnits="userSpaceOnUse" patternTransform="skewX(-18)">
+              <rect width="120" height="60" fill="#f8edd9" stroke="#e6dac3" stroke-width="1.2"/>
+            </pattern>
+            <g id="box" stroke="#734521" stroke-width="1.6" stroke-linejoin="round">
+              <path d="M0 0h36v28H0Z" fill="#e6a151"/>
+              <path d="M0 0l7-6h36l-7 6Z" fill="#ffdb97"/>
+              <path d="M36 0l7-6v28l-7 6Z" fill="#b36a32"/>
+              <path d="M14 11V0l7-6h8l-7 6v11" fill="#ffeabb" stroke="none"/>
+              <path d="M5 16h13v8H5z" fill="#fff4d3" stroke="none"/>
+              <path d="M8 18v4m3-4v4m2-4v4m3-4v4m10-3v4m4-4v4" stroke-width="1.3"/>
+            </g>
+            <g id="bin" stroke="#3c4b46" stroke-width="1.7" stroke-linejoin="round">
+              <path d="M0 0h38l-3 25H3Z" fill="#87a9a0"/>
+              <path d="M-2-3h42v6H-2Z" fill="#c5d5c7"/>
+              <path d="M7 7h24v12H7Z" fill="#fff7df" stroke="none"/>
+              <path d="M11 10h13m-13 4h8"/>
+            </g>
+            <g id="rack">
+              <path d="M-54 60H54v118H-54Z" fill="#796958"/>
+              <path d="M-49 64h98v46h-98zm0 56h98v49h-98z" fill="#a68e72"/>
+              <path d="M-50 60 48 172M50 60-48 172" stroke="#796550" stroke-width="5"/>
+              <path d="M-58 187h110l13-13H-46Z" fill="#b49f78" opacity=".45"/>
+              <path d="M-54 53h8v129h-8zm100 0h8v129h-8z" stroke="#554737" stroke-width="2" fill="#9c9783"/>
+              <path d="M-50 61v116M50 61v116" stroke="#554737" stroke-width="2.5" stroke-dasharray="3 6"/>
+              <path d="M-55 54h110v8H-55zm0 55h110v9H-55zm0 55h110v9H-55z" fill="#e89443" stroke-width="2" stroke="#63462c"/>
+              <path d="M-48 58h96m-96 55h96m-96 55h96" stroke="#ffc967" stroke-width="2"/>
+              <path d="M-58 182h15m86 0h15" stroke="#554737" stroke-width="4"/>
+            </g>
+          </defs>
+          <rect width="760" height="176" fill="url(#wall)"/>
+          <rect y="174" width="760" height="161" fill="url(#tiles)"/>
+          <path d="M0 15h760M0 169h760" stroke="#c8b89c" stroke-width="6"/>
+          <path d="M0 10h760M0 162h760" stroke="#ad9e84" stroke-width="2"/>
+          <path d="M0 195h760M0 325h760" stroke="#fffefa" stroke-width="4" stroke-dasharray="20 9"/>
+          <g stroke="#54412d" stroke-width="2.2" stroke-linejoin="round">
+            <rect x="21" y="25" width="92" height="36" rx="4" fill="#473c2e"/>
+            <text x="67" y="50" fill="#fff4df" stroke="none" font-size="18" font-weight="700" text-anchor="middle">0 포장대</text>
+            <path d="M66 62v20l-6-6m6 6 6-6"/>
+            <path d="M17 185h102l11-12H28Z" fill="#bfac83" opacity=".6" stroke="none"/>
+            <path d="M18 140h8v40h-8zm88 0h8v40h-8z" fill="#978d79"/>
+            <path d="M10 129h111v13H10Z" fill="#f4b557"/>
+            <path d="M13 132h105v7H13Z" fill="url(#stripe)" stroke="none"/>
+            <path d="M28 163h77v7H28Z" fill="#b39472"/>
+            <path d="M23 103h24v24H23z" fill="#6e7e72"/>
+            <path d="M20 100h29v17H20z" fill="#ddefdf"/>
+            <path d="M25 106h8m-8 5h17" stroke-width="1.5"/>
+          </g>
+          <use href="#box" transform="translate(57 98) scale(1.1)"/>
+          <g id="shelves"></g>
+          <g id="track"></g>
+        </svg>
+        <div id="steps" class="route" aria-label="선반 방문 순서"></div>
+      </section>
+      <section id="list" class="paper">
+        <div class="line">
+          <h2>담는 순서</h2>
+          <button id="copy"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect width="13" height="15" x="8" y="7" rx="2"/><path d="M15 4V3a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h1"/></svg>목록 복사</button>
+        </div>
+        <ol id="picks"></ol>
+        <p id="notice" role="status"></p>
+        <textarea id="manual" aria-label="직접 복사할 목록" readonly hidden></textarea>
+      </section>
+    </div>
+  </div>
+</main>
+<script>
+  const $ = selector => document.querySelector(selector);
+  const examples = [['머그컵', 4], ['수건', 1], ['양말', 5], ['물병', 2]];
+  const limit = 8;
+  let sorted = false;
+  let example = true;
+  let checklist = '';
+
+  function addRow(name, shelf) {
+    const row = document.createElement('div');
+    row.className = 'fields';
+    row.innerHTML = `<span></span><input class="item" required maxlength="30" placeholder="상품명">
+      <input class="shelf" required type="number" min="1" max="99" step="1" placeholder="번호">
+      <button class="remove"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#cross"/></svg></button>`;
+    row.querySelector('.item').value = name;
+    row.querySelector('.shelf').value = shelf;
+    $('#items').append(row);
+    return row;
+  }
+
+  function markRows() {
+    const rows = [...$('#items').children];
+    rows.forEach((row, i) => {
+      row.firstElementChild.textContent = i + 1;
+      row.querySelector('.item').setAttribute('aria-label', `${i+1}번째 상품명`);
+      row.querySelector('.shelf').setAttribute('aria-label', `${i+1}번째 선반 번호`);
+      row.querySelector('.remove').setAttribute('aria-label', `${i+1}번째 상품 삭제`);
+      row.querySelector('.remove').disabled = rows.length === 1;
+    });
+    $('#add').disabled = rows.length === limit;
+    $('#add span').textContent = rows.length === limit ? `최대 ${limit}개까지 입력 가능` : '상품 추가';
+  }
+
+  // Draw each distinct shelf once. Omit unused shelf numbers for long aisles.
+  function draw(order) {
+    const numbers = [...new Set(order)].sort((a,b) => a-b);
+    const compressed = numbers.at(-1) > 5;
+    const labels = compressed ? numbers : [1,2,3,4,5];
+    const pitch = 600 / labels.length;
+    const x = n => n === 0 ? 66 : 128 + pitch * (labels.indexOf(n) + .5);
+    const cartons = [
+      '<use href="#box" x="-44" y="80"/><use href="#bin" x="3" y="83"/>',
+      '<use href="#box" transform="translate(-40 75) scale(1.3 1.2)"/>',
+      '<use href="#bin" x="-42" y="83"/><use href="#bin" x="3" y="83"/>',
+      '<use href="#box" x="-44" y="80"/><use href="#box" x="0" y="80"/>'
+    ];
+    $('#shelves').innerHTML = labels.map((n,i) => {
+      const active = numbers.includes(n);
+      return `<g transform="translate(${x(n)} 0) scale(${Math.min(1,pitch/119)} 1)">
+        <use href="#rack"/>
+        ${cartons[i%4]}<g transform="translate(0 55)">${cartons[(i+3)%4]}</g>
+        <rect x="-23" y="24" width="46" height="34" rx="4" fill="${active ? '#b84009' : '#655e52'}" stroke="#fff9dc" stroke-width="2"/>
+        <text x="0" y="49" font-size="24" fill="#fff" font-weight="800" text-anchor="middle">${n}</text>
+      </g>`;
+    }).join('');
+
+    // Shelves visited in a single direction share a line. Each turn starts a new lane.
+    const route = [0, ...order.filter((n,i) => n !== order[i-1]), 0];
+    const turns = route.map((n,i) => (n-route[i-1]) * (route[i+1]-n) < 0);
+    const lane = 94 / turns.filter(Boolean).length;
+    let y = 214;
+    let path = 'M66 214';
+    let dots = '';
+    let arrows = '';
+    route.forEach((n,i) => {
+      const px = x(n);
+      if (i) {
+        const prev = x(route[i-1]);
+        const mid = (prev+px)/2;
+        const direction = Math.sign(px-prev);
+        path += `H${px}`;
+        arrows += `<path d="M-4-5 3 0-4 5" stroke="white" stroke-width="2.5" fill="none" transform="translate(${mid} ${y}) scale(${direction} 1)"/>`;
+      }
+      dots += `<circle cx="${px}" cy="${y}" r="${lane < 20 ? 5 : 8}" fill="#fff9df" stroke="var(--accent)" stroke-width="4"/>`;
+      if (turns[i]) { y += lane; path += `V${y}`; }
+    });
+    $('#track').innerHTML = `<g stroke-linejoin="round" stroke-linecap="round">
+      <path d="${path}" stroke="#fffefa" stroke-width="13" fill="none"/>
+      <path d="${path}" stroke="var(--track)" stroke-width="9" fill="none"/>
+      ${arrows}${dots}</g>`;
+    const arrow = '<svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><use href="#arrow"/></svg>';
+    $('#steps').innerHTML = ['포장대',...route.slice(1,-1).map(n => `<b>${n}</b>`),'포장대'].join(arrow)
+      + (compressed ? '<small class="help">방문할 선반만 표시</small>' : '');
+  }
+
+  function render() {
+    const entries = [...$('#items').children].map(row => {
+      const name = row.querySelector('.item').value.trim();
+      row.querySelector('.item').setAttribute('aria-invalid', !name);
+      return { name, shelf: row.querySelector('.shelf').valueAsNumber };
+    });
+    const spacing = $('#spacing').valueAsNumber;
+    const error = entries.some(item => !item.name) ? '비어 있는 상품명을 입력해 주세요.'
+      : $('.shelf:invalid') ? '선반 번호는 1~99 사이의 정수로 입력해 주세요.'
+      : !spacing || !$('#spacing').validity.valid ? '간격은 0.1~100m로 소수 첫째 자리까지 입력해 주세요.' : '';
+    $('#count').textContent = (example ? '예시 · ' : '') + entries.length + '개';
+    $('#error').textContent = error;
+    $('#notice').textContent = '';
+    $('#manual').hidden = true;
+    $('#copy').disabled = $('#sort').disabled = Boolean(error);
+    $('#sort').setAttribute('aria-pressed', sorted);
+    $('#sort span').textContent = sorted ? '주문 순서로 돌아가기' : '선반 번호순으로 정렬';
+    $('#mode').textContent = sorted ? '선반 번호 순서' : '주문 순서';
+    $('#picks').replaceChildren();
+    if (error) {
+      $('#distance').textContent = '이동 거리 —';
+      $('#delta').textContent = '';
+      $('#track').replaceChildren();
+      $('#shelves').replaceChildren();
+      $('#steps').textContent = '입력을 마치면 경로가 표시돼요.';
+      $('#picks').textContent = '입력 대기 중';
+      return;
+    }
+    const ordered = sorted ? [...entries].sort((a,b) => a.shelf - b.shelf) : entries;
+    function steps(items) {
+      let total = 0, previous = 0;
+      for (const {shelf} of items) {
+        total += Math.abs(shelf - previous);
+        previous = shelf;
+      }
+      return total + previous;
+    }
+    const meters = count => Number((count * spacing).toFixed(1)) + 'm';
+    const travel = steps(ordered);
+    const saved = steps(entries) - travel;
+    $('#distance').innerHTML = `이동 거리 <strong>${meters(travel)}</strong>`;
+    $('#delta').textContent = sorted ? (saved ? `주문 순서보다 ${meters(saved)} 덜 걸어요` : '두 순서의 거리가 같아요') : '';
+    draw(ordered.map(item => item.shelf));
+    for (const {name, shelf} of ordered) {
+      const item = document.createElement('li');
+      const label = document.createElement('small');
+      label.textContent = shelf + '번 선반';
+      item.append(label, name);
+      $('#picks').append(item);
+    }
+    checklist = [$('#mode').textContent + ' · 이동 거리 ' + meters(travel), '포장대 출발',
+      ...ordered.map(({name,shelf}) => `☐ ${shelf}번 선반 · ${name}`), '포장대 복귀'].join('\n');
+  }
+
+  function reset() {
+    sorted = false;
+    example = true;
+    $('#items').replaceChildren();
+    examples.forEach(([name,shelf]) => addRow(name,shelf));
+    $('#spacing').value = 1;
+    markRows();
+    render();
+  }
+  $('#reset').onclick = reset;
+  $('main').oninput = () => { example = false; render(); };
+  $('#sort').onclick = () => { sorted = !sorted; render(); };
+  $('#add').onclick = () => {
+    example = false;
+    const row = addRow('', '');
+    markRows();
+    render();
+    row.querySelector('.item').focus();
+  };
+  $('#items').onclick = event => {
+    const remove = event.target.closest('.remove');
+    if (!remove) return;
+    example = false;
+    remove.parentElement.remove();
+    markRows();
+    render();
+    $('#add').focus();
+  };
+  $('#copy').onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(checklist);
+      $('#notice').textContent = '담는 순서를 복사했어요.';
+    } catch {
+      $('#notice').textContent = '아래 목록을 선택해 직접 복사해 주세요.';
+      $('#manual').value = checklist;
+      $('#manual').hidden = false;
+      $('#manual').select();
+    }
+  };
+  reset();
+</script>
+</body>
+</html>

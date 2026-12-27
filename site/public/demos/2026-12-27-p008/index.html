@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>여럿이 나눠 드는 응원 피켓 만들기</title>
+<style>
+  :root {
+    --ink: #372410;
+    --sub: #725d46;
+    --accent: #ae381f;
+    --deep: #8a2c19;
+    --line: #d9cbb8;
+    --cream: #fffcf4;
+    --paper: #fff;
+    --gold: #ffd054;
+    --grid: #e4dac8;
+  }
+  * { box-sizing: border-box }
+  body { margin: 0; background: var(--cream); font: 16px/1.45 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif; color: var(--ink); letter-spacing: -.035em; word-break: keep-all }
+  button, input { font: inherit; color: inherit; letter-spacing: inherit }
+  button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; cursor: pointer; background: none; padding: 0; font-weight: 750; min-height: 42px }
+  button:focus-visible, input:focus-visible, label:has(input:focus-visible) { outline: 3px solid var(--accent); outline-offset: 3px }
+  button svg { width: 21px; height: 21px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
+  main { width: min(1136px,92%); margin: auto; padding-bottom: 20px }
+  header, .bar, h1, .editor, .choices { display: flex; align-items: center }
+  header, .bar { justify-content: space-between; gap: 12px }
+  header { padding: 22px 0; border-bottom: 2px solid var(--ink) }
+  h1, h2, p { margin: 0 }
+  h1 { gap: 12px; letter-spacing: -.055em; font-size: clamp(22px,2.25vw,30px); font-weight: 900; line-height: 1.28 }
+  h1 svg { width: 52px; flex: none }
+  #reset { color: var(--sub); font-size: 15px; flex: none }
+  #reset:hover { color: var(--accent) }
+  .editor { align-items: end; gap: 24px; margin: 24px 0 30px }
+  .message { flex: 1.3; min-width: 0 }
+  fieldset { border: none; padding: 0; margin: 0; flex: 1; min-width: 0 }
+  .message label, legend { display: block; font-weight: 800; margin-bottom: 9px; padding: 0 }
+  .field { position: relative }
+  #message { width: 100%; height: 58px; padding: 0 78px 0 18px; border: 1.5px solid var(--line); background: var(--paper); border-radius: 10px; font-size: 21px; font-weight: 800 }
+  #count { position: absolute; top: 50%; transform: translateY(-50%); right: 16px; font-size: 14px; color: var(--sub); font-variant-numeric: tabular-nums }
+  .choices { gap: 5px }
+  .choices label { flex: 1; text-align: center; font-weight: 750; font-size: 18px; background: var(--paper); border: 1.5px solid var(--line); border-radius: 10px; line-height: 55px; cursor: pointer }
+  .choices label:has(:checked) { background: var(--ink); border-color: var(--ink); color: var(--cream) }
+  .choices label:hover { border-color: var(--ink) }
+  .choices input, .source { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden }
+  .source { top: 0; left: 0; pointer-events: none }
+  .primary { background: var(--accent); color: var(--paper); padding: 0 26px; border-radius: 10px; height: 58px; font-size: 20px }
+  .primary:hover { background: var(--deep) }
+  .primary:disabled { opacity: .55; cursor: default }
+  [hidden] { display: none !important }
+  .workspace { background: radial-gradient(var(--grid) 1px,transparent 1.2px) center/16px 16px, #f6f0e3; padding: 20px 32px 24px; border-radius: 14px }
+  .bar { min-height: 46px; margin-bottom: 18px }
+  h2 { font-size: 22px; letter-spacing: -.045em; font-weight: 850 }
+  .format, .tip { font-size: 15px; color: var(--sub); font-weight: 600 }
+  #print { height: 44px; padding: 0 18px; font-size: 17px }
+  .pages { display: flex; gap: 0; margin: auto; max-width: calc(var(--n) * 254px) }
+  .sheet { flex: 1; min-width: 0; text-align: center }
+  .sheet svg { width: 100%; display: block; aspect-ratio: 210/297 }
+  .number { display: none; font-size: 16px; font-weight: 850; margin: 12px auto 0; color: var(--cream); background: var(--ink); width: 32px; line-height: 32px; border-radius: 50% }
+  .cut .pages { gap: clamp(5px,1.6vw,20px) }
+  .cut .number { display: block }
+  #split { min-width: 206px }
+  .cut #split svg { display: none }
+  .cut #split { color: var(--ink); background: transparent; border: 1.5px solid var(--ink) }
+  .cut #split:hover { background: var(--paper) }
+  .tip { text-align: center; margin-top: 18px }
+  .empty { text-align: center; padding-block: 82px; font-weight: 700; color: var(--accent) }
+  @media screen and (max-width: 880px) {
+    .editor { gap: 16px; flex-wrap: wrap; margin: 18px 0 }
+    .message { flex: 1 1 100% }
+    .workspace { padding: 18px }
+    #message, .primary { height: 52px }
+    .choices label { line-height: 49px }
+  }
+  @media screen and (max-width: 560px) {
+    header { padding: 14px 0; gap: 8px }
+    h1 { font-size: 19px; gap: 8px }
+    h1 svg { width: 34px }
+    #reset { width: 36px }
+    #reset span { display: none }
+    .editor { gap: 12px }
+    .message label, legend { margin-bottom: 6px; font-size: 15px }
+    #message { font-size: 18px }
+    fieldset, #split { flex: 1 1 100% }
+    .choices label { font-size: 16px; line-height: 42px }
+    #split { height: 48px; font-size: 18px }
+    .workspace { padding: 12px 10px 16px }
+    .bar { flex-wrap: wrap; gap: 8px; margin-bottom: 10px }
+    h2 { font-size: 17px }
+    .format, .tip { font-size: 13px }
+    .tip { margin-top: 12px }
+    .number { font-size: 13px; line-height: 24px; width: 24px; margin-top: 8px }
+    #print { padding: 0 10px; font-size: 15px; gap: 4px }
+  }
+  @page { size: A4 portrait; margin: 0 }
+  @media print {
+    body, main, .workspace, .pages { margin: 0; padding: 0; width: auto; max-width: none; background: none; display: block; print-color-adjust: exact }
+    header, .editor, .bar, .tip, .cut .number { display: none }
+    .sheet { width: 210mm; height: 297mm; break-inside: avoid }
+    .sheet + .sheet { break-before: page }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>
+      <svg viewBox="0 0 64 56" aria-hidden="true" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+        <path d="m17 32 10 18-9 3L9 34" fill="var(--gold)"/>
+        <path d="m20 20 16-15 14 35-24-1-16 6-8-20Z" fill="var(--gold)"/>
+        <path d="m20 20 6 19-16 6-8-20Z" fill="var(--accent)"/>
+        <path d="m37 5 13 35M47 10l4-7m1 14 9-3m-6 11 6 2" fill="none"/>
+      </svg>
+      여럿이 나눠 드는 응원 피켓 만들기
+    </h1>
+    <button id="reset" type="button" aria-label="예시로 되돌리기" title="예시로 되돌리기">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M4 9a9 9 0 1 1 1 9"/></svg><span>예시로 되돌리기</span>
+    </button>
+  </header>
+  <form class="editor">
+    <div class="message">
+      <label for="message">응원 문구</label>
+      <div class="field">
+        <input id="message" value="우리 최고!" placeholder="응원 문구 입력" maxlength="16" required autocomplete="off" aria-describedby="count">
+        <span id="count"></span>
+      </div>
+    </div>
+    <fieldset>
+      <legend>함께 들 사람</legend>
+      <div class="choices">
+        <label><input type="radio" name="people" value="2">2명</label>
+        <label><input type="radio" name="people" value="3">3명</label>
+        <label><input type="radio" name="people" value="4" checked>4명</label>
+        <label><input type="radio" name="people" value="5">5명</label>
+        <label><input type="radio" name="people" value="6">6명</label>
+      </div>
+    </fieldset>
+    <button type="submit" class="primary" id="split">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="3.5"/><circle cx="6" cy="18" r="3.5"/><path d="M9 8.5 21 20M9 15.5 21 4"/></svg>
+      <span></span>
+    </button>
+  </form>
+  <section class="workspace" id="result" aria-labelledby="status">
+    <div class="bar">
+      <h2 id="status" aria-live="polite"></h2>
+      <p class="format">A4 세로 · 한 사람에 한 장</p>
+      <button id="print" type="button" class="primary" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 17H2V9h20v8h-4M6 14h12v7H6ZM18 12h1"/></svg>인쇄하기
+      </button>
+    </div>
+    <div class="pages" role="img"></div>
+    <p class="empty" role="alert" hidden>응원 문구를 한 글자 이상 적어 주세요.</p>
+    <p class="tip"></p>
+  </section>
+</main>
+<svg class="source" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <pattern id="dots" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(25)">
+      <circle cx="4.5" cy="4.5" r="1.8" fill="#d43e12"/>
+    </pattern>
+    <path id="spark" d="M0-25 Q4-4 22 0 Q4 3 0 25 Q-4 4-22 0 Q-5-4 0-25Z"/>
+    <g id="star">
+      <path d="M0-28 9-9 30-8 14 6 19 27 0 16-18 27-15 6-29-8-8-9Z" stroke="#3c211a" stroke-width="3" stroke-linejoin="round" fill="#fff6d2"/>
+      <path d="M-5-4v4M5-4v4M-5 5q5 6 10 0" stroke="#3c211a" stroke-width="3" fill="none" stroke-linecap="round"/>
+    </g>
+    <g id="banner">
+      <rect width="1260" height="297" fill="#ffcc35"/>
+      <g id="rays" fill="#ffe276"></g>
+      <g id="trim">
+        <path d="M0 0h840v46L724 11l-64 25-65-24-132 22-69-16-76 8-44 30-18-30-74 18-27-29-103 48L0 25Z" fill="url(#dots)" opacity=".62"/>
+        <path d="M0 70 62 0H0Zm0 164 48 63H0Zm840 2-82 61h82Zm0-133L764 0h76Z" fill="#ee481e"/>
+        <path d="m0 80 80-80H65L0 49Zm840 131-102 86h30l72-69Z" fill="#fff8d9"/>
+        <path d="m0 247 96 50H53L0 259Zm840-173L736 0h31l73 44Z" fill="#3c211a"/>
+        <path d="M51 280Q251 226 428 256 Q603 284 788 225Q626 294 421 267Q237 240 51 280Z" fill="#ec4b23"/>
+        <path d="M56 287Q194 254 331 270 Q191 262 56 287Z" fill="#3c211a"/>
+        <path d="M674 273q50-6 115-36-51 39-115 36" fill="#fff8d9"/>
+        <path d="m178 27 16 31 1-31 15 24 7-38-15 18-12-20-3 25Z" fill="#ec4b23"/>
+        <path d="m605 17 16 17-12 11 18 11m-375 211 11 14-14 11m494-245-17-19m-4 21-14-6m-586 228 8 10" stroke="#3c211a" stroke-width="6" fill="none"/>
+        <path d="M135 14l12 16m-35-1 13 10m404 232 11 18m12-22 19 10M366 33l11-21m3 24 20-13" fill="none" stroke="#fff9e1" stroke-width="8"/>
+      </g>
+      <g id="decals">
+        <use href="#star" x="54" y="49" transform="rotate(-18 54 49)"/>
+        <use href="#star" x="783" y="249" transform="rotate(16 783 249)"/>
+        <use href="#spark" fill="#fff8d9" x="314" y="39"/>
+        <use href="#spark" fill="#3c211a" transform="translate(283 38) scale(.43)"/>
+        <use href="#spark" fill="#3c211a" transform="translate(653 45) scale(.8)"/>
+        <use href="#spark" fill="#fff8d9" transform="translate(675 27) scale(.5)"/>
+        <use href="#spark" fill="#fff8d9" transform="translate(115 243) scale(.7)"/>
+        <use href="#spark" fill="#3c211a" transform="translate(474 261) scale(.76)"/>
+        <use href="#spark" fill="#fff8d9" transform="translate(493 273) scale(.35)"/>
+        <use href="#spark" fill="#ec4b23" transform="translate(519 35) scale(.84)"/>
+      </g>
+      <g stroke-linejoin="round" stroke-linecap="round">
+        <g id="lettering" fill="none">
+          <use href="#strokes" stroke="#b8341c" stroke-width="54" y="10" x="3"/>
+          <use href="#strokes" stroke="#fff9df" stroke-width="52"/>
+          <use href="#strokes" stroke="#3c211a" stroke-width="32"/>
+        </g>
+        <g id="custom" paint-order="stroke">
+          <use href="#copy" stroke="#b8341c" fill="#b8341c" stroke-width="18" x="3" y="9"/>
+          <use href="#copy" stroke="#fff9df" fill="#fff9df" stroke-width="18"/>
+          <use href="#copy" stroke="#3c211a" fill="#3c211a" stroke-width="2"/>
+        </g>
+      </g>
+    </g>
+    <text id="copy" y="200" font-family="Noto Sans KR, Apple SD Gothic Neo, Malgun Gothic, sans-serif" font-weight="950" font-size="150" text-anchor="middle"></text>
+    <g id="strokes">
+      <g transform="translate(13 18) scale(.88) rotate(-7 109 150)">
+        <ellipse cx="114" cy="107" rx="48" ry="34"/>
+        <path d="M40 172l140-3m-67 5-4 51"/>
+      </g>
+      <path transform="translate(36 18) scale(.88) rotate(4 312 150)" d="m242 89 79-6-5 48-71 4-2 58 87-15M371 76l-5 138"/>
+      <path transform="translate(67 18) scale(.88) rotate(-5 522 150)" d="M489 72h26m-60 37 89-3m-38 5-50 49m44-41 47 32m-43 7-1 45m-59 4 114-12m32-114-1 144"/>
+      <path transform="translate(126 18) scale(.84 .88) rotate(4 722 150)" d="M654 88l94-6-13 80m-46-19-2 62m-49 0 120-5m42-126-9 83m-4 39v4"/>
+    </g>
+  </defs>
+</svg>
+<script>
+  const get = selector => document.querySelector(selector);
+  const form = get('form');
+  const message = get('#message');
+  const pages = get('.pages');
+  const split = get('#split');
+  const printButton = get('#print');
+  const svgNS = 'http://www.w3.org/2000/svg';
+
+  // Every page crops the same drawing. One SVG unit is one millimetre at print size.
+  function draw(text, width) {
+    const example = text === message.defaultValue;
+    for (const id of ['#trim', '#decals', '#lettering']) {
+      get(id).setAttribute('transform', 'scale(' + width / 840 + ' 1)');
+    }
+    get('#rays').replaceChildren();
+    for (let i = 0; i < 26; i++) {
+      const ray = document.createElementNS(svgNS, 'path');
+      ray.setAttribute('d', 'M0 0 720 -44V44Z');
+      ray.setAttribute('transform', 'translate(' + width / 2 + ' 148) rotate(' + i * 360 / 26 + ')');
+      get('#rays').append(ray);
+    }
+    get('#lettering').setAttribute('display', example ? 'inline' : 'none');
+    get('#custom').setAttribute('display', example ? 'none' : 'inline');
+    if (!example) {
+      const copy = get('#copy');
+      copy.textContent = text;
+      const scaleX = Math.min(1.6, (width - 68) / copy.getComputedTextLength());
+      const scaleY = Math.min(1, scaleX * 1.45);
+      const offset = (1 - scaleY) * 148;
+      get('#custom').setAttribute('transform', 'translate(' + width / 2 + ' ' + offset + ') scale(' + scaleX + ' ' + scaleY + ')');
+    }
+  }
+
+  function render(cut = false) {
+    const people = Number(form.elements.people.value);
+    const text = message.value.trim();
+    document.body.classList.toggle('cut', cut);
+    get('#count').textContent = message.value.length + ' / ' + message.maxLength;
+    get('#split span').textContent = cut ? '이어 보기' : people + '장으로 나누기';
+    split.disabled = !text;
+    printButton.hidden = !cut;
+    get('.format').hidden = cut;
+    get('.empty').hidden = Boolean(text);
+    get('#status').textContent = cut ? '인쇄할 피켓 ' + people + '장' : '이어 본 모습';
+    get('.tip').textContent = cut
+      ? 'A4 세로로 여백 없이 인쇄하고, 왼쪽부터 번호순으로 들어 주세요.'
+      : '문구를 바꾼 뒤 ‘' + people + '장으로 나누기’를 눌러 인쇄 순서를 확인하세요.';
+    pages.hidden = get('.tip').hidden = !text;
+    pages.replaceChildren();
+    if (!text) return;
+    pages.style.setProperty('--n', people);
+    pages.setAttribute('aria-label', text + (cut ? ' · 왼쪽부터 ' + people + '장' : ' · 이어 본 모습'));
+    draw(text, 210 * people);
+    for (let i = 0; i < people; i++) {
+      const sheet = document.createElement('div');
+      sheet.className = 'sheet';
+      sheet.innerHTML = '<svg viewBox="' + (210 * i) + ' 0 210 297"><use href="#banner"/></svg><span class="number">' + (i + 1) + '</span>';
+      pages.append(sheet);
+    }
+  }
+  form.addEventListener('input', () => render());
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    if (message.value.trim()) render(!document.body.classList.contains('cut'));
+  });
+  get('#reset').addEventListener('click', () => {
+    form.reset();
+    render();
+  });
+  printButton.addEventListener('click', () => window.print());
+  render();
+</script>
+</body>
+</html>

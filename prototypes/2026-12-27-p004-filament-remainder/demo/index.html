@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>남은 필라멘트로 몇 개까지 뽑을까?</title>
+<style>
+  :root {
+    --ink:#112e2c; --sub:#516966; --accent:#007366; --light:#e0f5f0;
+    --line:#d3e1de; --paper:#f8faf9; --white:#fff; --fill:#72e5c5;
+    --track:#395753; --warn:#ffb485; --error:#aa3b18;
+  }
+  * {box-sizing:border-box}
+  body {margin:0; background:var(--paper); color:var(--ink); font:16px/1.45 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif; letter-spacing:-.04em; word-break:keep-all; overflow-wrap:anywhere}
+  main {width:min(1120px,91%); margin:clamp(24px,6vh,76px) auto 28px}
+  header,.row,.amounts,.presets,.caption,.control {display:flex; align-items:center; justify-content:space-between; gap:12px}
+  header {margin-bottom:30px}
+  h1 {font-size:clamp(26px,2.8vw,38px); line-height:1.3; letter-spacing:-.068em; margin:0}
+  button,input {font:inherit; color:inherit; letter-spacing:inherit; border:0; padding:0; background:none}
+  button {cursor:pointer; font-weight:700}
+  button:focus-visible,.control:focus-within {outline:3px solid var(--accent); outline-offset:3px}
+  #reset {display:flex; align-items:center; justify-content:center; gap:7px; color:var(--sub); font-size:15px; min-height:44px; flex:none}
+  #reset:hover {color:var(--accent)}
+  .workspace {display:grid; grid-template-columns: .96fr 1fr; gap:clamp(28px,4vw,60px)}
+  figure {margin:0; display:flex; flex-direction:column; justify-content:center; border-radius:20px; background-color:var(--light);
+    background-image:radial-gradient(#00736622 1px,transparent 1.2px); background-size:18px 18px; min-width:0}
+  .machine {display:block; width:100%; margin:auto; max-height:470px}
+  figcaption {padding:0 7% 30px; width:100%}
+  .caption {border-top:1px solid #00736638; padding-top:20px; flex-wrap:wrap; font-size:17px; font-weight:700}
+  #net {display:block; font:700 44px/1.15 Arial,sans-serif; color:var(--accent); letter-spacing:-.05em; margin-top:5px}
+  #max {background:var(--white); font-size:17px; padding:9px 16px; border-radius:10px}
+  .settings {min-width:0}
+  .row {min-height:84px; border-bottom:1px solid var(--line); padding:12px 0}
+  label {font-weight:700; font-size:18px}
+  label small {display:block; margin-top:2px; color:var(--sub); font-weight:400; font-size:14px}
+  .control,.presets button {height:52px; font-weight:700; background:var(--white); border:1px solid var(--line); border-radius:10px}
+  .control {gap:8px; width:33%; min-width:125px; flex:none; padding:0 16px; color:var(--sub); font-size:16px}
+  .control:has([aria-invalid="true"]) {border-color:var(--error)}
+  input {text-align:right; outline:0; min-width:0; width:100%; font:700 23px/1.2 Arial,sans-serif; font-variant-numeric:tabular-nums; color:var(--ink); appearance:textfield}
+  input::-webkit-inner-spin-button,input::-webkit-outer-spin-button {-webkit-appearance:none; margin:0}
+  .quantity {padding:22px 0 26px}
+  .presets {margin-top:12px; gap:9px}
+  .presets button {flex:1; font-size:17px}
+  .presets button:hover {border-color:var(--accent); color:var(--accent)}
+  .presets button[aria-pressed=true] {background:var(--accent); color:var(--white); border-color:var(--accent)}
+  .presets .control {width:22%; min-width:88px; padding:0 12px; gap:5px}
+  .presets svg {flex:none}
+  .presets input {font-size:19px}
+  #result {color:var(--white); border-radius:16px; background:var(--ink); padding:25px 28px 27px}
+  h2 {font-size:clamp(25px,2.6vw,35px); line-height:1.25; letter-spacing:-.06em; margin:0}
+  h2 b {color:var(--fill)}
+  .short h2 b {color:var(--warn)}
+  .meter {margin:23px 0 12px; height:20px; border-radius:5px; overflow:hidden; background:var(--track)}
+  .short .meter {background:repeating-linear-gradient(125deg,var(--warn) 0 5px,#965539 5px 8px)}
+  #used {background:var(--fill); height:100%; transition:width .26s ease}
+  .amounts {font-size:15px; flex-wrap:wrap; gap:4px; color:var(--light)}
+  .amounts strong {margin-left:4px; font-size:17px; color:var(--white)}
+  .short #required {color:var(--warn)}
+  .note {color:var(--sub); margin:14px 0 0; font-size:14px}
+  #error {font-size:18px; font-weight:700; color:var(--warn); margin:0}
+  @media (prefers-reduced-motion:reduce) {#used {transition:none}}
+  @media (max-width:960px) {
+    main {width:94%}
+    .workspace {grid-template-columns: 4fr 5fr; gap:22px}
+    .row {min-height:78px}
+    label {font-size:16px}
+    .presets {gap:6px}
+    .presets button {font-size:16px}
+    .caption {font-size:15px}
+    #net {font-size:34px}
+    #max {font-size:15px; padding:8px 10px}
+    #result {padding:22px}
+  }
+  @media (max-width:740px) {
+    main {width:min(92%,490px); margin-top:18px}
+    header {gap:8px; margin-bottom:16px}
+    h1 {font-size:23px; text-wrap:balance}
+    #reset {font-size:13px; gap:4px}
+    .workspace {display:block}
+    figure {flex-direction:row; align-items:center; border-radius:14px; margin-bottom:6px; padding:6px 0}
+    .machine {width:55%; max-height:205px}
+    figcaption {width:45%; padding:0 8px 0 0}
+    .caption {border:0; padding:0; gap:7px; font-size:14px}
+    #net {font-size:28px}
+    #max {font-size:14px; padding:5px 8px}
+    .row {min-height:65px; padding:8px 0; gap:6px}
+    label small {font-size:12px}
+    .control,.presets button {height:44px}
+    .control {min-width:103px; padding:0 10px; gap:4px}
+    input {font-size:19px}
+    .quantity {padding:15px 0 17px}
+    .presets {margin-top:9px}
+    .presets .control {min-width:82px; padding:0 8px; gap:3px}
+    #result {padding:20px}
+    .meter {margin:17px 0 9px; height:16px}
+    .amounts,.note {font-size:13px}
+    .amounts strong {font-size:15px}
+  }
+  @media (max-width:355px) {
+    header {align-items:start}
+    h1 {font-size:20px}
+    #reset span {position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden}
+    #reset {width:40px}
+    .caption {font-size:12px}
+    #max {font-size:12px}
+    #net {font-size:23px}
+    label,.presets button {font-size:14px}
+    .presets {gap:4px}
+    .presets .control {min-width:71px; padding:0 4px}
+    .presets input {font-size:16px}
+    #result {padding:16px}
+    h2 {font-size:21px}
+  }
+</style>
+</head>
+<body>
+<main>
+  <form id="calculator" novalidate>
+    <header>
+      <h1>남은 필라멘트로 몇 개까지 뽑을까?</h1>
+      <button id="reset" type="reset">
+        <svg width="18" height="18" aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 3v5h5M3 8a7.3 7.3 0 1 1 .6 5.5"/>
+        </svg>
+        <span>예시로 초기화</span>
+      </button>
+    </header>
+    <div class="workspace">
+      <figure>
+        <svg class="machine" viewBox="0 0 510 470" aria-hidden="true">
+          <defs>
+            <linearGradient id="base">
+              <stop stop-color="#859c9a"/><stop offset=".06" stop-color="#dce5e3"/><stop offset=".1" stop-color="#f7faf8"/>
+              <stop offset=".6" stop-color="#e5ece9"/><stop offset=".94" stop-color="#d1dbd7"/><stop offset="1" stop-color="#758e89"/>
+            </linearGradient>
+            <linearGradient id="steel" x1="0" y1="1" x2="1" y2="0">
+              <stop stop-color="#93aaa8"/><stop offset=".28" stop-color="#f4fbfa"/><stop offset=".68" stop-color="#a1b7b5"/><stop offset="1" stop-color="#fff"/>
+            </linearGradient>
+            <linearGradient id="rim" x1="0" y1="0" x2=".3" y2="1">
+              <stop stop-color="#648481"/><stop offset=".15" stop-color="#294442"/><stop offset=".57" stop-color="#0d2225"/><stop offset="1" stop-color="#081c1d"/>
+            </linearGradient>
+            <linearGradient id="face" x1=".2" y1="0" x2=".8" y2="1">
+              <stop stop-color="#43615e"/><stop offset=".5" stop-color="#223c3a"/><stop offset="1" stop-color="#132826"/>
+            </linearGradient>
+            <linearGradient id="filament" x1="0" y1="0" x2="0" y2="1">
+              <stop stop-color="#006859"/><stop offset=".12" stop-color="#22b8a2"/><stop offset=".28" stop-color="#6af6d7"/>
+              <stop offset=".42" stop-color="#13c4a8"/><stop offset=".72" stop-color="#008a76"/><stop offset="1" stop-color="#003a39"/>
+            </linearGradient>
+            <linearGradient id="screen" x2="0" y2="1">
+              <stop stop-color="#71bea2"/><stop offset=".2" stop-color="#98e3bf"/><stop offset="1" stop-color="#bbf7ca"/>
+            </linearGradient>
+            <filter id="soft" x="-50%" y="-200%" width="200%" height="500%"><feGaussianBlur stdDeviation="8"/></filter>
+            <path id="tray" d="M67 329 98 256Q101 248 116 248H396Q409 248 413 260L443 330Q449 350 425 350H86Q60 350 67 329Z"/>
+            <path id="slot" d="M-36-107Q-44-121-31-125Q0-133 31-125Q44-121 36-107L24-85Q21-80 14-81Q0-84-14-81Q-21-80-24-85Z"/>
+            <g id="spoke">
+              <use href="#slot" fill="#031918" stroke="#627771" stroke-width="2"/>
+              <use href="#slot" transform="scale(.93 .95)" fill="url(#filament)" stroke="#18312c" stroke-width="2"/>
+              <path d="M-31-112Q0-121 31-112M-29-108Q0-116 29-108M-26-103Q0-110 26-103M-24-98Q0-104 24-98M-22-93Q0-98 22-93M-19-88Q0-92 19-88" fill="none" stroke="#003e36" stroke-opacity=".55" stroke-width="2"/>
+              <circle cx="49" cy="-117" r="5" fill="#0c201f" stroke="#536b66"/>
+              <path d="M32-78 45-107" stroke="#112527" stroke-width="4" stroke-linecap="round"/>
+            </g>
+          </defs>
+          <ellipse cx="256" cy="435" rx="205" ry="14" fill="#12392e" opacity=".22" filter="url(#soft)"/>
+          <rect x="94" y="412" width="55" height="25" rx="9" fill="url(#rim)"/>
+          <rect x="361" y="412" width="55" height="25" rx="9" fill="url(#rim)"/>
+          <path d="M66 332H444L452 394Q453 428 426 428H83Q55 428 58 393Z" fill="url(#base)" stroke="#849e97" stroke-width="2"/>
+          <path d="M61 406Q63 421 87 421H423Q444 421 449 407" fill="none" stroke="#9cacaa" stroke-width="2"/>
+          <use href="#tray" y="9" fill="url(#rim)"/>
+          <use href="#tray" y="5" fill="url(#base)" stroke="#788e8b"/>
+          <use href="#tray" fill="url(#steel)" stroke="#faffff" stroke-width="2"/>
+          <rect x="164" y="364" width="182" height="49" rx="8" fill="#233c38" stroke="#a1ada9" stroke-width="2"/>
+          <rect x="172" y="370" width="166" height="37" rx="4" fill="url(#screen)"/>
+          <text id="display" x="316" y="399" text-anchor="end" font-size="33" font-weight="700" font-family="Consolas,monospace" fill="#193732"></text>
+          <text x="319" y="398" font-size="16" font-family="Arial" fill="#193732">g</text>
+          <circle cx="389" cy="389" r="16" fill="#224842" stroke="#91a5a1" stroke-width="2"/>
+          <path d="M385 383a7 7 0 1 0 8 0M389 380v8" fill="none" stroke="#82e7bb" stroke-width="2" stroke-linecap="round"/>
+          <path d="M100 382h33m-33 6h33m-33 6h33" stroke="#9baea8" stroke-width="2" stroke-linecap="round"/>
+          <path d="M154 309 315 342" stroke="#072522" stroke-width="19" opacity=".6" filter="url(#soft)"/>
+          <g transform="matrix(.73 -.22 0 .97 187 169)">
+            <circle r="144" fill="url(#rim)" stroke="#223a3b" stroke-width="3"/>
+            <circle cx="13" cy="6" r="144" fill="url(#face)" stroke="#59726c" stroke-width="2"/>
+            <circle cx="13" cy="6" r="136" fill="none" stroke="#112925" stroke-width="6"/>
+          </g>
+          <g id="windings" transform="matrix(.73 -.22 0 .97 199 172)"></g>
+          <path d="M151 102C84 166 116 256 67 295S5 393 39 396C68 398 61 355 30 365C-2 378 35 453 132 450" stroke="#005646" stroke-width="5" fill="none" stroke-linecap="round"/>
+          <path d="M151 101C84 165 116 255 67 294S5 392 39 395C68 397 61 354 30 364C-2 377 35 452 132 449" stroke="#34d3b2" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+          <g transform="matrix(.73 -.22 0 .97 321 201)">
+            <circle cx="-13" cy="-6" r="144" fill="url(#rim)" stroke="#1f3431" stroke-width="2"/>
+            <circle r="144" fill="url(#face)" stroke="#142a27" stroke-width="2"/>
+            <circle r="141" fill="none" stroke="#5f7973" stroke-width="2"/>
+            <circle r="135" fill="none" stroke="#152a2a" stroke-width="4"/>
+            <use href="#spoke"/><use href="#spoke" transform="rotate(45)"/><use href="#spoke" transform="rotate(90)"/>
+            <use href="#spoke" transform="rotate(135)"/><use href="#spoke" transform="rotate(180)"/>
+            <use href="#spoke" transform="rotate(225)"/><use href="#spoke" transform="rotate(270)"/><use href="#spoke" transform="rotate(315)"/>
+            <circle r="76" fill="#10221e" stroke="#4c6a62" stroke-width="2"/>
+            <circle r="70" fill="#edf0dd"/>
+            <circle r="62" fill="none" stroke="#47796e" stroke-width="2" stroke-dasharray="2 3"/>
+            <circle r="57" fill="#edf0dd"/>
+            <circle r="37" fill="url(#rim)" stroke="#13322b" stroke-width="2"/>
+            <circle cx="5" cy="2" r="28" fill="#091e1d"/>
+            <text y="-42" fill="#123931" font-family="Arial" text-anchor="middle" font-weight="900" letter-spacing="2" font-size="18">PLA</text>
+            <path d="m-23 46h46m-39 5h32" stroke="#007366" stroke-width="3"/>
+          </g>
+        </svg>
+        <figcaption>
+          <div class="caption">
+            <div>쓸 수 있는 재료<strong id="net"></strong></div>
+            <span id="max"></span>
+          </div>
+        </figcaption>
+      </figure>
+      <div class="settings">
+        <div class="row">
+          <label for="gross">전체 무게<small>필라멘트와 실패를 함께 재세요.</small></label>
+          <div class="control"><input id="gross" type="number" inputmode="decimal" min="0" max="9999.9" step="0.1" value="420" required>g</div>
+        </div>
+        <div class="row">
+          <label for="tare">빈 실패 무게<small>필라멘트를 감는 통의 무게예요.</small></label>
+          <div class="control"><input id="tare" type="number" inputmode="decimal" min="0" max="9999.9" step="0.1" value="180" required>g</div>
+        </div>
+        <div class="row">
+          <label for="unit">한 개에 필요한 양<small>슬라이서의 예상 사용량을 넣으세요.</small></label>
+          <div class="control"><input id="unit" type="number" inputmode="decimal" min="0.1" max="9999.9" step="0.1" value="70" required>g</div>
+        </div>
+        <div class="quantity">
+          <label for="copies">몇 개를 뽑을까요?</label>
+          <div class="presets">
+            <button type="button" data-count="1">1개</button>
+            <button type="button" data-count="2">2개</button>
+            <button type="button" data-count="3" id="three">3개</button>
+            <button type="button" data-count="4" id="four">4개</button>
+            <div class="control">
+              <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 17l1-5L14 2l4 4L8 16zM11 5l4 4"/></svg>
+              <input id="copies" type="number" inputmode="numeric" min="1" max="999" step="1" value="1" required>개
+            </div>
+          </div>
+        </div>
+        <section id="result" aria-live="polite" aria-atomic="true">
+          <p id="error" hidden></p>
+          <div id="summary">
+            <h2 id="outcome"></h2>
+            <div class="meter" aria-hidden="true"><div id="used"></div></div>
+            <div class="amounts">
+              <span>필요한 양 <strong id="required"></strong></span>
+              <span>현재 재료 <strong id="available"></strong></span>
+            </div>
+          </div>
+        </section>
+        <p class="note">예시 무게로 시작해요. 출력 준비 중 버리는 양은 따로 잡아 주세요.</p>
+      </div>
+    </div>
+  </form>
+</main>
+<script>
+  const get = id => document.getElementById(id);
+  const form = get('calculator');
+  const buttons = form.querySelectorAll('[data-count]');
+  const fields = ['gross', 'tare', 'unit', 'copies'].map(get);
+  // Each turn follows the same ellipse along the spindle.
+  for (let i = 0; i <= 40; i++) {
+    const turn = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    turn.setAttribute('cx', i * 3.9);
+    turn.setAttribute('cy', i * 1.6);
+    turn.setAttribute('r', 124);
+    turn.setAttribute('fill', 'url(#filament)');
+    turn.setAttribute('stroke', '#003d33');
+    turn.setAttribute('stroke-opacity', '.44');
+    turn.setAttribute('stroke-width', '1.65');
+    get('windings').append(turn);
+  }
+  const grams = tenths => (tenths / 10).toLocaleString('ko-KR') + 'g';
+  function calculate() {
+    const [gross, tare, unit, copies] = fields;
+    const [total, empty, each] = fields.slice(0,3).map(field => Math.round(field.valueAsNumber * 10));
+    const count = copies.valueAsNumber;
+    const invalid = fields.find(field => !field.validity.valid);
+    const wrongWeight = gross.validity.valid && tare.validity.valid && empty > total;
+    const net = total - empty;
+    const netValid = gross.validity.valid && tare.validity.valid && !wrongWeight;
+    get('net').textContent = netValid ? grams(net) : '—';
+    get('max').textContent = netValid && unit.validity.valid ? '최대 ' + Math.floor(net / each).toLocaleString('ko-KR') + '개 출력 가능' : '무게 확인';
+    get('display').textContent = gross.validity.valid ? total / 10 : '—';
+    buttons.forEach(button => button.setAttribute('aria-pressed', count === Number(button.dataset.count)));
+    fields.forEach(field => field.setAttribute('aria-invalid', !field.validity.valid || (field === tare && wrongWeight)));
+    const message = invalid === copies ? '출력 개수는 1~999 사이의 정수로 입력해 주세요.'
+      : invalid === unit ? '한 개에 필요한 양은 0.1~9,999.9g까지 0.1g 단위로 입력해 주세요.'
+      : invalid ? '무게는 0~9,999.9g까지 0.1g 단위로 입력해 주세요.'
+      : wrongWeight ? '빈 실패 무게가 전체 무게보다 커요. 두 값을 확인해 주세요.' : '';
+    get('error').textContent = message;
+    get('error').hidden = !message;
+    get('summary').hidden = !!message;
+    if (message) return;
+    const required = each * count;
+    const left = net - required;
+    get('result').classList.toggle('short', left < 0);
+    get('outcome').innerHTML = left < 0 ? '<b>' + grams(-left) + '</b> 부족해요' : '출력 후 <b>' + grams(left) + '</b> 남아요';
+    get('required').textContent = grams(required);
+    get('available').textContent = grams(net);
+    get('used').style.width = 100 * Math.min(net, required) / Math.max(net, required) + '%';
+  }
+  buttons.forEach(button => button.addEventListener('click', () => {
+    get('copies').value = button.dataset.count;
+    calculate();
+  }));
+  form.addEventListener('input', calculate);
+  form.addEventListener('reset', () => setTimeout(calculate, 0));
+  form.addEventListener('submit', event => event.preventDefault());
+  calculate();
+</script>
+</body>
+</html>

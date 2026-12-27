@@ -236,6 +236,78 @@ export function ideaComparison(id: string, input?: number): Comparison | undefin
         note: '같은 무대를 정면에서 같은 화각으로 본 예시예요. 기준 거리 20m를 새 거리로 나눠 계산했어요. 실제 좌석 높이와 장애물은 반영하지 않아요.',
       };
     }
+    case '2026-12-27-p001': {
+      const control = { label: '선반 간격', min: 1, max: 5, initial: 1, unit: 'm' };
+      const spacing = input ?? control.initial;
+      return {
+        control, rows: [['주문 순서', 16 * spacing], ['선반 번호순', 10 * spacing]], unit: 'm',
+        headline: '선반 번호순으로 담으면 ' + 6 * spacing + 'm 덜 걸어요',
+        note: '통로 한 줄에서 0번 포장대를 출발해 다시 돌아오는 예시예요. 4→1→5→2번을 들르면 16칸, 1→2→4→5번을 들르면 10칸을 걸어요.',
+      };
+    }
+    case '2026-12-27-p002': {
+      const control = { label: '사진 한 장 찍는 시간', min: 1, max: 10, initial: 3, unit: '분' };
+      const minutes = input ?? control.initial;
+      return {
+        control, rows: [['원래 순서', 4 * minutes], ['할머니 사진 먼저', 2 * minutes]], unit: '분',
+        headline: '할머니는 ' + 2 * minutes + '분 뒤에 끝나요',
+        note: '사진 네 장 중 첫 장과 마지막 장에 할머니가 나오시는 예시예요. 두 장을 먼저 찍으면 친구와 직장 동료 사진을 기다리지 않으셔도 돼요. 이동 시간은 뺐어요.',
+      };
+    }
+    case '2026-12-27-p003': {
+      const control = { label: '지난 시간', min: 0, max: 20, initial: 15, unit: '분' };
+      const remaining = 20 - (input ?? control.initial);
+      return {
+        control, rows: [['전체 시간', 20], ['남은 시간', remaining]], unit: '분',
+        headline: remaining ? '질문할 시간이 ' + remaining + '분 남았어요' : '발표 시간이 끝났어요',
+        note: '발표와 질문을 합쳐 20분인 예시예요. 질문 신호를 누르면 화면에 ‘질문 시간’과 함께 전체 시간에서 지난 시간을 뺀 값이 떠요.',
+      };
+    }
+    case '2026-12-27-p004': {
+      const control = { label: '출력할 개수', min: 1, max: 6, initial: 3, unit: '개' };
+      const needed = 70 * (input ?? control.initial);
+      return {
+        control, rows: [['남은 필라멘트', 240], ['필요한 양', needed]], unit: 'g',
+        headline: needed > 240 ? '필라멘트가 ' + (needed - 240) + 'g 부족해요' : '출력 후 ' + (240 - needed) + 'g 남아요',
+        note: '전체 420g에서 빈 실패 180g을 뺀 예시예요. 한 개에 70g씩 최대 3개를 뽑을 수 있어요. 준비 중 버리는 재료는 따로 잡아 주세요.',
+      };
+    }
+    case '2026-12-27-p005': {
+      const control = { label: '100KB 이내로 줄인 사진', min: 0, max: 3, initial: 3, unit: '장' };
+      const excess = 3 - (input ?? control.initial);
+      return {
+        control, rows: [['줄이기 전 초과', 3], ['줄인 뒤 초과', excess]], unit: '장',
+        headline: excess ? '아직 ' + excess + '장이 100KB를 넘어요' : '세 장 모두 100KB 이내예요',
+        note: '한 장당 100KB를 넘는 예시 사진 세 장에서 기준에 맞게 줄인 사진 수를 빼요. 제출 전 해상도와 파일 형식도 확인하세요.',
+      };
+    }
+    case '2026-12-27-p006': {
+      const control = { label: '바꾼 조각', min: 0, max: 2, initial: 2, unit: '쌍' };
+      const pairs = input ?? control.initial;
+      return {
+        control, rows: [['왼쪽 진한 천', 6 - pairs], ['오른쪽 진한 천', 2 + pairs]], unit: '개',
+        headline: pairs === 2 ? '양쪽에 진한 천 4개씩 있어요' : '왼쪽에 진한 천이 ' + (4 - 2 * pairs) + '개 더 있어요',
+        note: '가로세로 네 칸씩인 예시에서 진한 천은 왼쪽에 6개, 오른쪽에 2개예요. 왼쪽의 진한 천과 오른쪽의 밝은 천을 한 쌍씩 바꿔요.',
+      };
+    }
+    case '2026-12-27-p007': {
+      const control = { label: '틀린 낱말', min: 0, max: 5, initial: 2, unit: '개' };
+      const missed = input ?? control.initial;
+      return {
+        control, rows: [['처음 친 낱말', 5], ['다시 칠 낱말', missed]], unit: '개',
+        headline: missed ? '다시 연습할 낱말은 ' + missed + '개예요' : '다 맞혔어요. 이번 연습은 끝이에요',
+        note: '다섯 낱말 중 맞힌 낱말을 빼요. 예시처럼 햇살과 꽃잎을 틀렸다면 두 낱말만 다시 쳐요.',
+      };
+    }
+    case '2026-12-27-p008': {
+      const control = { label: '함께 들 사람', min: 2, max: 6, initial: 4, unit: '명' };
+      const people = input ?? control.initial;
+      return {
+        control, rows: [['원래 그림', 1], ['인쇄할 피켓', people]], unit: '장',
+        headline: people + '명이 한 장씩 들려면 A4 ' + people + '장이 필요해요',
+        note: '‘우리 최고!’를 긴 그림 한 장에 쓴 예시예요. 사람 수만큼 같은 너비로 나누고 왼쪽부터 순서대로 이어 들면 한 문장이 보여요.',
+      };
+    }
     case '2026-07-08-p002': {
       const control = { label: '월 주차비', min: 0, max: 15, initial: 5, unit: '만원' };
       const monthly = 68 + (input ?? control.initial);

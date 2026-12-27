@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>발표자에게 남은 시간 보여 주기</title>
+<style>
+  :root {
+    --ink: #102541; --muted: #52647a; --line: #cdd9e8; --paper: #f7faff;
+    --blue: #1947b3; --wash: #e3efff; --white: #fff; --danger: #ac2539;
+  }
+  * { box-sizing: border-box }
+  body {
+    margin: 0; background: var(--paper); color: var(--ink);
+    font: 16px/1.4 "Segoe UI", "Malgun Gothic", sans-serif;
+    font-variant-numeric: tabular-nums; letter-spacing: -.035em; word-break: keep-all;
+  }
+  button, input { font: inherit; letter-spacing: inherit; color: inherit; border: 1px solid var(--line); border-radius: 10px; background: var(--white); min-width: 0 }
+  button { cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 16px; min-height: 48px; font-weight: 700 }
+  button:hover:not(:disabled) { box-shadow: inset 0 0 0 2px currentColor }
+  button:active:not(:disabled) { transform: translateY(1px) }
+  button:disabled { opacity: .48; cursor: default }
+  :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px }
+  h1, h2, p { margin: 0 }
+  svg { width: 1.25em; height: 1.25em; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linejoin: round; stroke-linecap: round; flex: none }
+  main { display: grid; grid-template-columns: minmax(0,1fr) clamp(360px,32vw,448px); min-height: 100vh; min-height: 100dvh }
+  .stage {
+    --sky: #050d1c; --light: #2062ca; --signal: #86cdff; --track: #304467;
+    container-type: inline-size; position: relative; isolation: isolate; overflow: hidden;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 32px;
+    padding: clamp(24px,3.75vw,64px); background: var(--sky); color: var(--white);
+  }
+  .stage[data-mode="question"] { --sky: #071454; --light: #218dff; --signal: #d3faff; --track: #374e93 }
+  .stage[data-mode="custom"] { --sky: #190e3d; --light: #7253f0; --signal: #d7caff }
+  .stage[data-mode="end"] { --sky: #240915; --light: #c43443; --signal: #ffb3ac; --track: #643346 }
+  .lights { position: absolute; z-index: -1; inset: 0; color: var(--light); width: 100%; height: 100%; stroke: none }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 8px }
+  .status { display: flex; align-items: center; gap: 8px; color: var(--white); font-weight: 700 }
+  #view { color: var(--white); background: #030d2044; border-color: #ffffff59; min-height: 44px; font-size: 15px }
+  #view:focus-visible { outline-color: var(--white) }
+  #result { text-align: center; padding-block: 4cqw }
+  .signal { display: flex; justify-content: center; align-items: center; gap: .35em; color: var(--signal); font-size: 8cqw; line-height: 1.25; font-weight: 800; letter-spacing: -.065em }
+  #signalText { min-width: 0; overflow-wrap: anywhere }
+  .signal svg { width: 1.15em; height: 1.15em; stroke-width: 1.7 }
+  .clock { font: bold 27cqw/1.05 Arial,sans-serif; white-space: nowrap; margin-top: 3cqw; letter-spacing: -.025em; font-variant-numeric: tabular-nums }
+  .clock small { font: bold .29em/1 "Malgun Gothic",sans-serif; vertical-align: .11em; margin-left: .2em; letter-spacing: 0; color: var(--signal) }
+  .clock small:first-of-type { margin-right: .44em }
+  .long { font-size: 22cqw }
+  .timeline { font-size: clamp(14px, 2.5cqw, 22px); color: var(--wash); font-weight: 600 }
+  .track { position: relative; margin-bottom: 16px; height: clamp(16px,3cqw,36px); background: var(--track); border-radius: 3px }
+  .track::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg,transparent 0 calc(2.5% - 3px),var(--sky) calc(2.5% - 3px) 2.5%) }
+  #progress { width: 75%; height: 100%; background: var(--signal); border-radius: inherit }
+  .desk { padding: clamp(24px,2.8vw,40px); align-self: center }
+  h1 { font-size: 23px; letter-spacing: -.055em }
+  h2 { font-size: 18px; margin-bottom: 14px }
+  .section { margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--line) }
+  .quiet { padding: 0 4px; border: 0; background: transparent; color: var(--muted); font-size: 14px; min-height: 40px }
+  .fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px }
+  label { font-size: 15px; font-weight: 600; color: var(--muted); display: block }
+  .field { position: relative; display: block; margin-top: 8px }
+  .field input { width: 100%; font-size: 27px; color: var(--ink); font-weight: 700; padding: 10px 36px 10px 14px; appearance: textfield }
+  input[type="number"]::-webkit-inner-spin-button { appearance: none }
+  .field span { position: absolute; top: 50%; transform: translateY(-50%); right: 14px; pointer-events: none }
+  input[aria-invalid="true"] { border-color: var(--danger) }
+  .error { font-size: 14px; margin-top: 8px; color: var(--danger) }
+  .error:empty { display: none }
+  .actions, form { display: flex; gap: 8px; margin-top: 12px }
+  #run { background: var(--blue); border-color: var(--blue); color: var(--white); font-size: 18px; flex: 1 }
+  .preset { width: 100%; font-size: 18px; justify-content: flex-start; min-height: 58px; gap: 12px; margin-bottom: 10px }
+  .preset[aria-pressed="true"] { color: var(--blue); border-color: var(--blue); background: var(--wash) }
+  .preset[aria-pressed="true"]::after { content: '표시 중'; margin-left: auto; font-size: 14px }
+  .custom { margin-top: 20px }
+  form { margin-top: 8px }
+  #message { flex: 1; padding: 0 12px }
+  form button { color: var(--blue) }
+  .speaker main { grid-template-columns: minmax(0,1fr) }
+  .speaker .desk { display: none }
+  .speaker .clock { font-size: min(27cqw,36vh) }
+  .speaker .long { font-size: min(22cqw,36vh) }
+  .speaker .signal { font-size: min(8cqw,12vh) }
+  .speaker #result { padding: 0 }
+  @media (max-width: 840px) {
+    main { grid-template-columns: minmax(0,1fr); grid-template-rows: 1fr auto }
+    .desk { width: 100%; max-width: 580px; margin: auto }
+    .stage { padding: 24px }
+    .section { margin-top: 16px; padding-top: 16px }
+    .clock { font-size: min(27cqw,140px) }
+    .long { font-size: min(22cqw,118px) }
+  }
+  @media (max-width: 420px) {
+    .desk, .stage { padding: 16px }
+    .stage { gap: 16px }
+    .section { margin-top: 12px; padding-top: 12px }
+    h2 { margin-bottom: 10px }
+    .track { margin-bottom: 10px }
+    h1 { font-size: 19px }
+    button { padding: 0 10px; gap: 6px }
+    #view, .status { font-size: 13px }
+    .field input { font-size: 23px; padding-left: 10px }
+    .preset { min-height: 50px; font-size: 16px }
+    .quiet { font-size: 13px }
+  }
+  @media (max-width: 330px) {
+    .desk, .stage { padding: 12px }
+    .quiet svg, #reset svg { display: none }
+    .fields { gap: 8px }
+    .field span { right: 8px }
+    .field input { padding-right: 24px }
+    #message { padding: 0 8px; font-size: 14px }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .stage, .lights, .signal, #progress { transition: background-color .3s, color .3s }
+  }
+</style>
+</head>
+<body>
+<svg aria-hidden="true" style="position:absolute;width:0;height:0">
+  <symbol id="mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></symbol>
+  <symbol id="bubble" viewBox="0 0 24 24"><path d="M5 17H3V4h18v13h-9l-5 4v-4z"/><path d="M10 9a2 2 0 1 1 3 1.73c-.7.4-1 .6-1 1.27m0 2h.01"/></symbol>
+  <symbol id="note" viewBox="0 0 24 24"><path d="M3 4h18v13h-9l-5 4v-4H3zM8 9h8M8 13h4"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="M6 4l13 8-13 8Z" fill="currentColor"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></symbol>
+  <symbol id="stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/></symbol>
+  <symbol id="rewind" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></symbol>
+</svg>
+<main>
+  <section class="stage" aria-label="발표자 화면">
+    <svg class="lights" viewBox="0 0 840 800" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <radialGradient id="haze"><stop stop-color="currentColor" stop-opacity=".54"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></radialGradient>
+        <linearGradient id="beam" x2="0" y2="1">
+          <stop stop-color="#eff8ff" stop-opacity=".59"/><stop offset=".09" stop-color="currentColor" stop-opacity=".32"/><stop offset=".91" stop-color="currentColor" stop-opacity="0"/>
+        </linearGradient>
+        <pattern id="led" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r="1.4" fill="currentColor" opacity=".24"/></pattern>
+        <g id="rig">
+          <ellipse cx="138" cy="0" rx="410" ry="420" fill="url(#haze)"/>
+          <path d="M115 -10h28l460 630H106Z M158 -10h20l115 486H92Z" fill="url(#beam)"/>
+          <ellipse cx="140" cy="-4" rx="84" ry="17" fill="#eff8ff" opacity=".83"/>
+        </g>
+      </defs>
+      <use href="#rig"/><use href="#rig" transform="translate(840 0) scale(-1 1)"/>
+      <rect width="840" height="800" fill="url(#led)"/>
+      <ellipse cx="420" cy="830" rx="680" ry="250" fill="url(#haze)"/>
+    </svg>
+    <div class="row">
+      <span class="status"><svg aria-hidden="true"><use id="statusIcon" href="#pause"/></svg><span id="status">일시 정지</span></span>
+      <button id="view" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg><span>발표자 화면</span></button>
+    </div>
+    <div id="result">
+      <p class="signal" role="status"><svg aria-hidden="true"><use id="signalIcon" href="#mic"/></svg><span id="signalText">발표 중</span></p>
+      <div class="clock" role="timer" aria-label="남은 시간"><span id="minutes">5</span><small>분</small><span id="seconds">00</span><small>초</small></div>
+    </div>
+    <div class="timeline">
+      <div class="track" role="progressbar" aria-label="발표 진행률" aria-valuenow="75"><div id="progress"></div></div>
+      <div class="row"><span id="passed">15분 경과</span><span id="duration">전체 20분</span></div>
+    </div>
+  </section>
+  <section class="desk">
+    <div class="row">
+      <h1>발표 타이머</h1>
+      <button class="quiet" id="example"><svg aria-hidden="true"><use href="#rewind"/></svg>예시 복원</button>
+    </div>
+    <div class="section">
+      <div class="fields">
+        <label>발표 시간<span class="field"><input id="total" type="number" inputmode="numeric" min="1" max="180" required value="20" aria-label="발표 시간(분)" aria-describedby="error"><span>분</span></span></label>
+        <label>지난 시간<span class="field"><input id="elapsed" type="number" inputmode="numeric" min="0" max="20" required value="15" aria-label="지난 시간(분)" aria-describedby="error"><span>분</span></span></label>
+      </div>
+      <p class="error" id="error" role="alert"></p>
+      <div class="actions">
+        <button id="run"><svg aria-hidden="true"><use id="runIcon" href="#play"/></svg><span>시작</span></button>
+        <button id="reset"><svg aria-hidden="true"><use href="#rewind"/></svg>처음부터</button>
+      </div>
+    </div>
+    <div class="section">
+      <h2>발표자에게 보낼 신호</h2>
+      <button class="preset" id="talk" aria-pressed="true"><svg aria-hidden="true"><use href="#mic"/></svg>발표 중</button>
+      <button class="preset" id="cue" aria-pressed="false"><svg aria-hidden="true"><use href="#bubble"/></svg>질문 시간</button>
+      <label class="custom" for="message">직접 입력</label>
+      <form>
+        <input id="message" maxlength="10" placeholder="예) 마무리해 주세요" autocomplete="off">
+        <button id="send" disabled>보내기</button>
+      </form>
+    </div>
+  </section>
+</main>
+<script>
+  const $ = selector => document.querySelector(selector);
+  const total = $('#total'), elapsed = $('#elapsed');
+  const stage = $('.stage'), run = $('#run'), message = $('#message');
+  let durationMs, elapsedMs, startedAt, interval;
+  let cue = 'talk', customText = '';
+
+  function showCue(mode) {
+    cue = mode;
+    const ended = elapsedMs >= durationMs;
+    stage.dataset.mode = ended ? 'end' : cue;
+    $('#signalText').textContent = ended ? '시간 종료' :
+      cue === 'question' ? '질문 시간' : cue === 'custom' ? customText : '발표 중';
+    $('#signalIcon').setAttribute('href', ended ? '#stop' :
+      cue === 'question' ? '#bubble' : cue === 'custom' ? '#note' : '#mic');
+    $('#talk').setAttribute('aria-pressed', !ended && cue === 'talk');
+    $('#cue').setAttribute('aria-pressed', !ended && cue === 'question');
+    $('#talk').disabled = $('#cue').disabled = ended;
+    $('#send').disabled = ended || !message.value.trim();
+  }
+
+  function draw() {
+    const seconds = Math.ceil((durationMs - elapsedMs) / 1000);
+    const minutes = Math.floor(seconds / 60);
+    $('#minutes').textContent = minutes;
+    $('#seconds').textContent = String(seconds % 60).padStart(2, '0');
+    $('.clock').classList.toggle('long', minutes >= 100);
+    const passed = Math.floor(elapsedMs / 1000);
+    $('#passed').textContent = Math.floor(passed / 60) + '분 ' + (passed % 60 ? passed % 60 + '초 ' : '') + '경과';
+    $('#duration').textContent = '전체 ' + durationMs / 60000 + '분';
+    const percent = 100 * elapsedMs / durationMs;
+    $('#progress').style.width = percent + '%';
+    $('.track').setAttribute('aria-valuenow', Math.round(percent));
+  }
+
+  function controls() {
+    const ended = elapsedMs >= durationMs;
+    run.disabled = ended || !!$('#error').textContent;
+    $('#run span').textContent = interval ? '일시 정지' : '시작';
+    $('#runIcon').setAttribute('href', interval ? '#pause' : '#play');
+    $('#status').textContent = ended ? '종료' : interval ? '진행 중' : '일시 정지';
+    $('#statusIcon').setAttribute('href', ended ? '#stop' : interval ? '#play' : '#pause');
+    showCue(cue);
+    draw();
+  }
+
+  function pause() {
+    clearInterval(interval);
+    interval = null;
+  }
+
+  function setSchedule(event) {
+    pause();
+    const valid = total.validity.valid;
+    elapsed.max = valid ? total.value : 180;
+    const error = !valid ? '발표 시간은 1~180분 사이의 정수로 입력해 주세요.' :
+      !elapsed.validity.valid ? '지난 시간은 0~' + total.value + '분 사이의 정수로 입력해 주세요.' : '';
+    $('#error').textContent = error;
+    total.setAttribute('aria-invalid', !valid);
+    elapsed.setAttribute('aria-invalid', !elapsed.validity.valid);
+    if (!error) {
+      durationMs = total.valueAsNumber * 60000;
+      const entered = elapsed.valueAsNumber * 60000;
+      if (event?.target !== total || entered !== Math.floor(elapsedMs / 60000) * 60000) elapsedMs = entered;
+      elapsedMs = Math.min(durationMs, elapsedMs);
+    }
+    controls();
+  }
+
+  function tick() {
+    elapsedMs = Math.min(durationMs, performance.now() - startedAt);
+    elapsed.value = Math.floor(elapsedMs / 60000);
+    if (elapsedMs >= durationMs) {
+      pause();
+      controls();
+    } else draw();
+  }
+
+  run.onclick = () => {
+    if (interval) {
+      tick();
+      pause();
+    } else {
+      startedAt = performance.now() - elapsedMs;
+      interval = setInterval(tick, 100);
+    }
+    controls();
+  };
+  total.oninput = elapsed.oninput = setSchedule;
+  $('#talk').onclick = () => showCue('talk');
+  $('#cue').onclick = () => showCue('question');
+  message.oninput = () => { $('#send').disabled = !message.value.trim() || elapsedMs >= durationMs };
+  $('form').onsubmit = event => {
+    event.preventDefault();
+    if ($('#send').disabled) return;
+    customText = message.value.trim();
+    showCue('custom');
+  };
+  $('#reset').onclick = () => {
+    elapsed.value = 0;
+    cue = 'talk';
+    setSchedule();
+  };
+  $('#example').onclick = () => {
+    total.value = 20;
+    elapsed.value = 15;
+    message.value = '';
+    cue = 'talk';
+    setSchedule();
+  };
+  $('#view').onclick = () => {
+    const active = document.body.classList.toggle('speaker');
+    $('#view').setAttribute('aria-pressed', active);
+    $('#view span').textContent = active ? '설정으로' : '발표자 화면';
+  };
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && document.body.classList.contains('speaker')) $('#view').click();
+  });
+  setSchedule();
+</script>
+</body>
+</html>

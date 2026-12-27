@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>결혼식 가족사진 찍는 순서 짜기</title>
+<style>
+:root {
+  --paper:#fffefb; --ink:#402138; --muted:#745e6b; --accent:#a02f61; --deep:#85224e;
+  --pink:#fbeaf1; --blush:#f8d5e2; --rule:#eadfe1; --cream:#fbf7f3; --white:#fff;
+  --font:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+}
+* { box-sizing:border-box }
+body { margin:0; background:var(--cream); color:var(--ink); font:16px/1.5 var(--font); letter-spacing:-.03em; word-break:keep-all; overflow-wrap:anywhere }
+main { max-width:1168px; padding:36px 32px; margin:auto }
+h1,h2,p { margin:0 }
+h1 { font:700 clamp(24px,2.6vw,32px)/1.3 "Batang",serif; letter-spacing:-.065em }
+h2 { font-size:21px; letter-spacing:-.055em }
+button,select,input,textarea { font:inherit; letter-spacing:inherit; color:inherit; border:0; background:transparent; min-width:0 }
+button,select { cursor:pointer }
+button { display:inline-flex; align-items:center; justify-content:center; gap:7px; font-weight:700; padding:8px; border-radius:10px; min-height:40px }
+button:hover { background:var(--pink); color:var(--deep) }
+:focus-visible { outline:3px solid var(--accent); outline-offset:2px }
+button:disabled { opacity:.55; cursor:default }
+svg { display:block; flex-shrink:0 }
+button svg { width:18px; height:18px }
+.line { display:flex; justify-content:space-between; align-items:center; gap:12px }
+header { margin-bottom:28px }
+.mark { color:var(--accent); width:56px; height:56px }
+#reset { flex-shrink:0; color:var(--muted); font-size:14px }
+.layout { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(366px,1fr); gap:24px; align-items:start }
+.sheet,.settings { border-radius:20px; min-width:0 }
+.sheet { background:var(--paper); padding:14px 26px 4px; border:1px solid var(--rule) }
+.sheet-top { padding:4px 0 16px; gap:6px; flex-wrap:wrap }
+.tools { display:flex; flex-wrap:wrap; gap:4px; font-size:14px }
+.tools button { color:var(--accent); padding:7px 10px }
+#copy { background:var(--pink) }
+#copy:hover { background:var(--blush) }
+ol { list-style:none; margin:0; padding:0 }
+li { position:relative; display:grid; align-items:center; gap:18px; grid-template-columns:auto 31% 1fr auto; padding:14px 0; border-top:1px solid var(--rule) }
+.num { width:30px; line-height:30px; text-align:center; font:italic bold 22px/30px Georgia,serif; color:var(--muted) }
+.portrait { width:100%; border-radius:12px }
+.name { font-size:20px; font-weight:800; letter-spacing:-.045em }
+.guests,.clock,#total { font-size:14px; color:var(--muted) }
+.guests { margin-top:4px }
+.guest { color:var(--accent); font-weight:800; box-shadow:inset 0 -.47em var(--pink) }
+.clock { text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums }
+.num.active { color:var(--accent); background:var(--pink); border-radius:50% }
+.settings { padding:28px; background:var(--pink) }
+.fields { display:grid; grid-template-columns:minmax(0,1fr) 134px; gap:16px }
+label { display:block; font-size:15px; font-weight:700 }
+select,.stepper,.field input,textarea { width:100%; margin-top:8px; background:var(--white); border-radius:10px; border:1px solid var(--blush); height:50px }
+select { padding:0 10px; font-weight:700; font-size:17px }
+.stepper { display:flex; align-items:center; justify-content:space-between; font-weight:700 }
+.stepper button { width:38px; font-size:21px; color:var(--accent) }
+#minutes { width:28px; text-align:right; appearance:textfield; font-weight:800; font-size:18px; padding:0 }
+#minutes::-webkit-inner-spin-button,#minutes::-webkit-outer-spin-button { appearance:none }
+.primary { color:var(--white); background:var(--accent); width:100%; min-height:54px; font-size:18px; border-radius:11px; margin-top:16px }
+.primary:hover { background:var(--deep); color:var(--white) }
+.primary svg { width:22px; height:22px }
+#result { position:relative; border-top:1px solid #e9bfd1; margin-top:26px; padding-top:26px }
+#headline { font-size:clamp(21px,2.05vw,27px) }
+#headline strong { color:var(--accent) }
+#description { margin-top:6px; font-size:15px; color:var(--muted) }
+.bars { margin:28px 0 22px }
+.bar { display:grid; grid-template-columns:56px 1fr 54px; align-items:center; gap:8px; font-weight:700; font-size:14px }
+.bar+.bar { margin-top:16px; color:var(--accent) }
+.bar b { text-align:right; font-size:17px; letter-spacing:-.05em; font-variant-numeric:tabular-nums }
+.track { height:28px; display:grid; grid-template-columns:repeat(4,1fr); gap:4px }
+.track i { background:#ecd7e0; border-radius:5px }
+.bar:first-child .on { background:#b595a4 }
+.bar:last-child .on { background:var(--accent) }
+.note { display:flex; align-items:center; gap:18px; background:var(--paper); border-radius:14px; padding:14px 18px; font-weight:700; font-size:16px }
+.note svg { width:74px; height:74px }
+.note b { font-size:19px; color:var(--accent); display:block; line-height:1.35 }
+#total { margin-top:5px; font-size:14px; font-weight:500 }
+.fine { margin-top:18px; font-size:13px; color:var(--muted); text-align:center }
+#error { color:var(--deep); font-weight:bold; font-size:14px; margin-top:8px }
+#error:empty { display:none }
+dialog { border:0; color:var(--ink); border-radius:18px; padding:22px; width:min(530px,94vw); background:var(--paper) }
+dialog::backdrop { background:#37213260 }
+dialog p { font-size:14px; color:var(--muted); margin:12px 0 }
+.field { display:grid; gap:10px; grid-template-columns:35% 1fr; margin:14px 0 }
+.field input,textarea { padding:8px; font-weight:400; margin-top:4px; height:42px; font-size:16px }
+textarea { height:200px; resize:vertical }
+@media(max-width:1050px) {
+  main { padding:24px 18px }
+  .layout { gap:16px }
+  .sheet { padding:12px 16px 4px }
+  .settings { padding:22px }
+  li { gap:10px; padding:18px 0 }
+  .name { font-size:18px }
+}
+@media(max-width:860px) {
+  main { max-width:678px; padding:18px 14px }
+  .layout { grid-template-columns:1fr }
+  .settings { grid-row:1 }
+  header { margin-bottom:16px }
+  #result { margin-top:18px; padding-top:18px }
+  .bars { margin:18px 0 }
+  .track { height:20px }
+  .note { padding:10px 16px }
+  .note svg { width:54px; height:54px }
+  .fine { margin-top:12px }
+  .bar+.bar { margin-top:10px }
+}
+@media(max-width:520px) {
+  .mark { width:36px; height:36px }
+  h1 { font-size:clamp(18px,4.9vw,21px); text-wrap:balance }
+  .line { gap:6px }
+  #reset span { display:none }
+  .settings,.sheet { padding:16px }
+  .fields { gap:8px; grid-template-columns:minmax(0,1fr) 116px }
+  .stepper button { width:32px }
+  .sheet-top { padding:0 0 10px }
+  .tools button { padding:6px; font-size:13px }
+  li { grid-template-columns:26px 29% minmax(0,1fr); gap:8px; padding:14px 0 }
+  .num,.portrait { grid-row:1/3 }
+  .num { width:26px; line-height:26px; font-size:18px }
+  .clock { grid-column:3; text-align:left; font-size:13px }
+  .guests { margin:0; font-size:13px }
+  .name { font-size:17px }
+  .note { gap:12px }
+  .note b { font-size:17px }
+}
+@media(max-width:365px) {
+  main { padding:10px 8px }
+  .mark { display:none }
+  h1 { font-size:19px }
+  .sheet,.settings,dialog { padding:12px }
+  .fields,.field { grid-template-columns:1fr }
+  .stepper button { width:44px }
+  .stepper { justify-content:center; gap:8px }
+  .bar { grid-template-columns:53px 1fr 53px; gap:4px }
+  li { grid-template-columns:38% 1fr }
+  .num { position:absolute; top:12px; left:0; width:21px; line-height:21px; font-size:16px; background:var(--paper); border-radius:50% }
+  .clock { grid-column:2 }
+  .note { padding:10px }
+  .note svg { width:44px; height:44px }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <g id="flower">
+      <g fill="currentColor">
+        <circle cy="-4" r="3.4"/><circle cx="4" cy="-1" r="3.4"/><circle cx="2" cy="4" r="3.4"/>
+        <circle cx="-3" cy="3" r="3.4"/><circle cx="-4" cy="-2" r="3.4"/>
+      </g>
+      <circle fill="#ecab50" r="2.3"/>
+    </g>
+    <g id="leaf">
+      <path d="M0 0Q11 -10 16 -26" fill="none" stroke="#628572" stroke-width="1.5"/>
+      <path d="M3 -4Q-6 -13 1 -21Q9 -12 3 -4M9 -11Q16 -20 23 -16Q20 -7 9 -11M14 -21Q8 -29 14 -35Q21 -27 14 -21" fill="#719782"/>
+      <use href="#flower" x="20" y="-30" color="#fff9ef"/>
+      <use href="#flower" x="7" y="-12" color="#db7796"/>
+    </g>
+    <g id="bouquet">
+      <use href="#leaf" transform="translate(0 4) scale(.65)"/>
+      <use href="#leaf" transform="translate(0 4) scale(-.65 .65)"/>
+      <path fill="#96ad92" d="M-13 -12H13L3 8H-3Z"/>
+      <use href="#flower" y="-16" color="#fff7ea"/>
+      <use href="#flower" y="-9" x="5" color="#e7708c"/>
+      <use href="#flower" y="-10" x="-6" color="#fbad99"/>
+    </g>
+    <path id="heart" d="M0 7C-16 -4 -4 -12 0 -5C5 -12 15 -4 0 7" fill="currentColor"/>
+    <path id="star" d="M0 -7Q1 -1 5 0Q1 1 0 7Q-1 1 -5 0Q-1 -1 0 -7" fill="#fffef4"/>
+  </defs>
+</svg>
+<main>
+  <header class="line">
+    <div class="line">
+      <svg class="mark" viewBox="0 0 60 60" aria-hidden="true">
+        <g transform="rotate(-8 30 30)">
+          <path d="M11 17H20L23 11H37L40 17H49Q56 17 56 24V44Q56 50 49 50H11Q4 50 4 44V24Q4 17 11 17" fill="currentColor"/>
+          <circle cx="30" cy="33" r="13" fill="#fff5f0"/>
+          <use href="#heart" transform="translate(30 33) scale(.86)"/>
+          <path d="M45 23H49" stroke="white" stroke-width="3" stroke-linecap="round"/>
+        </g>
+        <use href="#flower" transform="translate(48 10) scale(1.17)" color="#e990a6"/>
+      </svg>
+      <h1>결혼식 가족사진 찍는 순서 짜기</h1>
+    </div>
+    <button id="reset" aria-label="예시로 초기화" title="예시로 초기화">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4V10H9M3 10A9 9 0 1 1 5 18"/></svg>
+      <span>예시로 초기화</span>
+    </button>
+  </header>
+  <div class="layout">
+    <section class="sheet">
+      <div class="sheet-top line">
+        <h2>촬영 순서</h2>
+        <div class="tools">
+          <button id="edit"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 16L17 3L21 7L8 20L3 21ZM14 6L18 10"/></svg>명단 수정</button>
+          <button id="copy"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3V15H5"/></svg><span aria-live="polite">순서 복사</span></button>
+        </div>
+      </div>
+      <ol id="order" aria-label="촬영 순서"></ol>
+    </section>
+    <section class="settings" aria-label="먼저 찍을 사진 정하기">
+      <div class="fields">
+        <label>먼저 가실 분<select id="person"></select></label>
+        <div>
+          <label for="minutes">한 장 찍는 시간</label>
+          <div class="stepper">
+            <button id="less" aria-label="1분 줄이기">−</button>
+            <input id="minutes" type="number" inputmode="numeric" min="1" max="60" value="3" required>분
+            <button id="more" aria-label="1분 늘리기">+</button>
+          </div>
+        </div>
+      </div>
+      <p id="error" role="alert"></p>
+      <button class="primary" id="first">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4H20M12 21V8M6 14L12 8L18 14"/></svg>
+        <span></span>
+      </button>
+      <div id="result" aria-live="polite" aria-atomic="true">
+        <h2 id="headline"></h2>
+        <p id="description"></p>
+        <div class="bars">
+          <div class="bar">원래 순서<div class="track" aria-hidden="true"></div><b id="before"></b></div>
+          <div class="bar">현재 순서<div class="track" aria-hidden="true"></div><b id="after"></b></div>
+        </div>
+        <div class="note">
+          <svg viewBox="0 0 80 80" aria-hidden="true">
+            <circle cx="40" cy="40" r="36" fill="#fbe3e6"/>
+            <g id="face"></g>
+            <use href="#heart" x="64" y="17" color="#d76581"/>
+            <use href="#flower" x="16" y="60" color="#e992ab"/>
+          </svg>
+          <div><b id="hint"></b><p id="total"></p></div>
+        </div>
+      </div>
+      <p class="fine">인물 그림은 예시예요. 이동 시간은 뺐어요.</p>
+    </section>
+  </div>
+</main>
+<dialog id="editor" aria-labelledby="edit-title">
+  <form>
+    <div class="line"><h2 id="edit-title">사진별 명단 수정</h2><button type="button" id="cancel">취소</button></div>
+    <p>원래 순서대로 적어 주세요. 같은 분은 같은 이름을 쓰고, 여러 명은 쉼표로 구분해 주세요.</p>
+    <div id="rows"></div>
+    <button class="primary" type="submit">명단 저장</button>
+  </form>
+</dialog>
+<dialog id="fallback" aria-labelledby="copy-title">
+  <div class="line"><h2 id="copy-title">촬영 순서 복사</h2><button id="close">닫기</button></div>
+  <p>자동 복사가 막혀 있어요. 아래 글을 길게 누르거나 Ctrl+C로 복사하세요.</p>
+  <textarea aria-label="촬영 순서" readonly></textarea>
+</dialog>
+<script>
+const $ = selector => document.querySelector(selector);
+const example = [
+  {title:'양가 가족', guests:['할머니','신부','신랑','양가 부모님']},
+  {title:'친구', guests:['신부','신랑','친구들']},
+  {title:'직장 동료', guests:['신부','신랑','직장 동료들']},
+  {title:'할머니와 둘이', guests:['할머니','신부']}
+];
+
+// Portraits share a few facial features, with a different hairstyle and outfit per guest.
+const looks = {
+  '할머니':['#80747b','#a75d82','bun','glasses'],
+  '신부':['#473039','#fffdf9','bride'],
+  '신랑':['#382e37','#354358','suit'],
+  '아버지':['#60585d','#596976','suit','glasses'],
+  '어머니':['#493338','#d77483','bun'],
+  '친구':['#67433c','#617f74','bob'],
+  '동료':['#3b3134','#776176','suit','glasses'],
+  '언니':['#513538','#df955e','bun'],
+  '형':['#583c40','#53838a','suit']
+};
+function portrait(who,x,y,scale) {
+  const [hair,coat,style,glasses] = looks[who];
+  const bun = style === 'bun' || style === 'bride';
+  const skin = style === 'suit' ? '#f3ba97' : '#ffcbad';
+  return `<g transform="translate(${x} ${y}) scale(${scale})">
+    ${bun ? `<circle fill="${hair}" cy="-14" r="8"/>` : ''}
+    ${style === 'bob' ? `<rect fill="${hair}" x="-16" y="-13" width="32" height="35" rx="11"/>` : ''}
+    ${style === 'bride' ? '<path d="M-11 -10L-25 35H24L11 -10Z" fill="#fffaf5" opacity=".86"/>' : ''}
+    <path d="M-20 83V38Q-20 14 -7 13H7Q20 14 20 38V83Z" fill="${coat}"/>
+    ${style === 'suit' ? `<path fill="#fffdf9" d="M-9 13L0 32L9 13"/>
+      <path fill="#562f45" d="M-5 16L5 21V16L-5 21Z"/>
+      <path d="M-8 14L-13 21L-9 22L-10 25L0 33M8 14L13 21L9 22L10 25L0 33" fill="#ffffff26"/>` :
+      '<path d="M-8 14Q0 23 8 14" fill="none" stroke="#fff8e6" stroke-width="2" stroke-dasharray="2 1"/>'}
+    <ellipse rx="15.4" ry="16" cy="-1" fill="${hair}"/>
+    <g fill="${skin}"><circle cx="-13" cy="4" r="3"/><circle cx="13" cy="4" r="3"/><ellipse cy="2" rx="13" ry="12.8"/></g>
+    <path fill="${hair}" d="${bun ? 'M-14 1Q-6 -1 0 -9Q7 -1 14 1L11 -11Q0 -22 -11 -11Z' : 'M-14 1Q-4 -8 9 -6L14 1L12 -10Q0 -23 -12 -10Z'}"/>
+    <g fill="#402739"><ellipse cx="-5" cy="3" rx="1.15" ry="1.7"/><ellipse cx="5" cy="3" rx="1.15" ry="1.7"/></g>
+    <g fill="#eb8c87"><ellipse cx="-9" cy="6" rx="2.7" ry="1.45"/><ellipse cx="9" cy="6" rx="2.7" ry="1.45"/></g>
+    <path d="M-2 8Q0 10.5 2 8" stroke="#9d4546" fill="none" stroke-width="1.3" stroke-linecap="round"/>
+    ${glasses ? '<g stroke="#503641" fill="none" stroke-width="1.1"><circle cx="-5.3" cy="3" r="4.3"/><circle cx="5.3" cy="3" r="4.3"/><path d="M-1 3H1"/></g>' : ''}
+    ${style === 'bride' ? '<g color="#fffaf3"><use href="#flower" transform="translate(-9 -12) scale(.65)"/><use href="#flower" transform="translate(-2 -16) scale(.55)"/><use href="#flower" transform="translate(5 -15) scale(.48)"/></g><use href="#bouquet" transform="translate(2 33) scale(.8)"/>' : ''}
+    ${bun ? '<g fill="#fffbea"><circle cx="-13" cy="8" r="1.7"/><circle cx="13" cy="8" r="1.7"/></g>' : ''}
+  </g>`;
+}
+const scenes = [
+  [['어머니',23,44,.98],['아버지',55,36,.98],['형',157,36,.99],['언니',190,44,.96],['할머니',71,73,1.11],['신부',109,70,1.17],['신랑',147,68,1.19]],
+  [['친구',24,61,1.26],['언니',62,49,1.23],['형',180,51,1.31],['신부',102,65,1.34],['신랑',143,64,1.35]],
+  [['동료',31,46,1.3],['친구',78,49,1.31],['형',178,49,1.31],['신부',91,74,1.29],['신랑',133,70,1.36]],
+  [['할머니',74,53,1.81],['신부',137,53,1.81]]
+];
+function picture(id) {
+  const bg = ['#f4d4ce','#f4e0b8','#c8dfdc','#f4c6d7'][id];
+  return `<svg class="portrait" aria-hidden="true" viewBox="0 0 210 112">
+    <rect width="210" height="112" fill="${bg}"/>
+    <path d="M39 112V76A66 66 0 0 1 171 76V112" fill="#fff4e8" opacity=".68"/>
+    <path d="M30 106V75A75 75 0 0 1 180 75V106" stroke="#fff" fill="none" stroke-width="2" opacity=".7"/>
+    <use href="#star" x="22" y="18"/><use href="#star" x="186" y="22"/>
+    <use href="#heart" x="104" y="22" color="#c94e72"/>
+    ${scenes[id].map(parts => portrait(...parts)).join('')}
+    <use href="#leaf" transform="translate(0 116) scale(1)"/>
+    <use href="#leaf" transform="translate(210 116) scale(-1 1)"/>
+  </svg>`;
+}
+const person = $('#person'), minutes = $('#minutes'), first = $('#first');
+const editor = $('#editor'), fallback = $('#fallback');
+let shots, moved, copyTimer;
+function load(data) {
+  shots = data.map((shot,id) => ({...shot,id}));
+  const previous = person.value;
+  const guests = [...new Set(shots.flatMap(shot => shot.guests))];
+  person.replaceChildren(...guests.map(name => new Option(name,name)));
+  if (guests.includes(previous)) person.value = previous;
+  moved = false;
+  render();
+}
+function reset() {
+  person.value = '';
+  minutes.value = 3;
+  load(example);
+}
+function includesPerson(shot) { return shot.guests.includes(person.value) }
+function currentOrder() {
+  return moved ? [...shots.filter(includesPerson), ...shots.filter(shot => !includesPerson(shot))] : shots;
+}
+function subject(name) {
+  const code = name.charCodeAt(name.length-1) - 44032;
+  return name + (code >= 0 && code < 11172 && code % 28 ? '은' : '는');
+}
+function render() {
+  const valid = minutes.validity.valid;
+  const duration = minutes.valueAsNumber;
+  const order = currentOrder();
+  const count = shots.filter(includesPerson).length;
+  const original = shots.findLastIndex(includesPerson) + 1;
+  const last = order.findLastIndex(includesPerson) + 1;
+  const time = position => valid ? position * duration + '분' : '—';
+  const guest = person.value;
+  $('#error').textContent = valid ? '' : '1분부터 60분까지 정수로 입력해 주세요.';
+  $('#less').disabled = valid && duration === 1;
+  $('#more').disabled = valid && duration === 60;
+  $('#copy').disabled = !valid;
+  $('#copy span').textContent = '순서 복사';
+  first.disabled = !valid || original === count;
+  $('#first span').textContent = moved ? '원래 순서로 되돌리기' : original === count ? '이미 앞에 모여 있어요' : guest + ' 사진부터 찍기';
+  $('#order').replaceChildren(...order.map((shot,index) => {
+    const item = document.createElement('li');
+    item.innerHTML = `<span class="num ${includesPerson(shot) ? 'active' : ''}">${index+1}</span>
+      ${picture(shot.id)}<div><div class="name"></div><div class="guests"></div></div>
+      <div class="clock">${valid ? index * duration + '–' + time(index+1) : '—'}</div>`;
+    item.querySelector('.name').textContent = shot.title;
+    shot.guests.forEach((name,i) => {
+      const span = document.createElement('span');
+      span.textContent = name;
+      if (name === guest) span.className = 'guest';
+      const names = item.querySelector('.guests');
+      if (i) names.append(' · ');
+      names.append(span);
+    });
+    return item;
+  }));
+  const emphasis = document.createElement('strong');
+  emphasis.textContent = time(last) + ' 뒤에';
+  $('#headline').replaceChildren(subject(guest) + ' ',emphasis,' 끝나요');
+  if (!valid) $('#headline').textContent = '촬영 시간을 확인해 주세요';
+  const places = order.flatMap((shot,i) => includesPerson(shot) ? [i+1] : []);
+  $('#description').textContent = places.map(i => ['첫','두','세','네'][i-1] + ' 번째').join('와 ') + ' 사진에 함께 나와요.';
+  $('#before').textContent = time(original);
+  $('#after').textContent = time(last);
+  document.querySelectorAll('.track').forEach((track,i) => {
+    const end = i ? last : original;
+    track.innerHTML = shots.map((_,j) => '<i class="' + (j < end && valid ? 'on' : '') + '"></i>').join('');
+  });
+  $('#face').innerHTML = '<clipPath id="crop"><circle cx="40" cy="40" r="36"/></clipPath><g clip-path="url(#crop)">' +
+    portrait(Object.hasOwn(looks,guest) ? guest : '친구',40,33,1.07) + '</g>';
+  $('#hint').textContent = !valid ? '한 장에 몇 분 걸리나요?' : moved ? time(original-last) + ' 일찍 가실 수 있어요' :
+    original === count ? '쉬는 시간 없이 이어서 찍어요' : '다른 사진 ' + (original-count) + '장을 기다려야 해요';
+  $('#total').textContent = '전체 사진 ' + shots.length + '장 · 총 ' + time(shots.length);
+}
+minutes.oninput = render;
+$('#less').onclick = () => { minutes.stepDown(); render() };
+$('#more').onclick = () => { minutes.stepUp(); render() };
+person.onchange = () => { moved = false; render() };
+first.onclick = () => { moved = !moved; render() };
+$('#reset').onclick = reset;
+$('#edit').onclick = () => {
+  $('#rows').replaceChildren(...shots.map((shot,i) => {
+    const row = document.createElement('div');
+    row.className = 'field';
+    row.innerHTML = `<label>${i+1}. 사진 이름<input name="title" required maxlength="32"></label>
+      <label>참석자<input name="guests" required maxlength="150"></label>`;
+    row.querySelector('[name=title]').value = shot.title;
+    row.querySelector('[name=guests]').value = shot.guests.join(', ');
+    return row;
+  }));
+  editor.showModal();
+};
+$('#cancel').onclick = () => editor.close();
+editor.oninput = e => e.target.setCustomValidity('');
+$('button[type=submit]').onclick = e => {
+  e.preventDefault();
+  if (!$('form').reportValidity()) return;
+  const updated = [];
+  for (const row of document.querySelectorAll('.field')) {
+    const [title,list] = row.querySelectorAll('input');
+    const guests = [...new Set(list.value.split(/[,，]/).map(s => s.trim()).filter(Boolean))];
+    if (!title.value.trim() || !guests.length) {
+      const field = !title.value.trim() ? title : list;
+      field.setCustomValidity('이름을 입력해 주세요.');
+      field.reportValidity();
+      return;
+    }
+    updated.push({title:title.value.trim(),guests});
+  }
+  load(updated);
+  editor.close();
+};
+$('#copy').onclick = async () => {
+  const text = ['결혼식 촬영 순서',...currentOrder().map((shot,i) =>
+    `${i+1}. ${shot.title} (${i*minutes.value}–${(i+1)*minutes.value}분) · ${shot.guests.join(', ')}`
+  ),$('#headline').textContent,'이동 시간 제외'].join('\n');
+  try {
+    await navigator.clipboard.writeText(text);
+    $('#copy span').textContent = '복사 완료';
+    clearTimeout(copyTimer);
+    copyTimer = setTimeout(() => $('#copy span').textContent = '순서 복사',2200);
+  } catch {
+    $('textarea').value = text;
+    fallback.showModal();
+    $('textarea').select();
+  }
+};
+$('#close').onclick = () => fallback.close();
+reset();
+</script>
+</body>
+</html>
