@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>공예품 주문 가능 수량 계산기</title>
+<style>
+:root {
+  --paper:#fffaf0; --sheet:#fffdf7; --desk:#eee6d6; --ink:#322219;
+  --muted:#766654; --rule:#e3d8c7; --edge:#d4c3ab; --mat:#183f37;
+  --rust:#a74216; --pressed:#85300c; --wash:#fff0d9; --gold:#edb873;
+}
+* {box-sizing:border-box}
+[hidden]{display:none!important}
+body {
+  margin:0; background-color:var(--desk); color:var(--ink);
+  background-image:radial-gradient(#6f4f2821 .65px,transparent .9px);
+  background-size:5px 5px;
+  font:16px/1.5 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  font-variant-numeric:tabular-nums; word-break:keep-all; overflow-wrap:anywhere; letter-spacing:-.03em;
+}
+main {max-width:1140px; margin:auto; padding:clamp(18px,4vh,44px) 24px 20px}
+button,input {font:inherit; letter-spacing:inherit; color:inherit}
+button {background:none; border:0; cursor:pointer; font-weight:650; display:inline-flex; gap:7px; align-items:center; justify-content:center}
+button:focus-visible,input:focus-visible,summary:focus-visible {outline:3px solid var(--rust); outline-offset:3px}
+button:active {transform:translateY(1px)}
+svg {display:block; flex-shrink:0}
+h1,h2,p {margin:0}
+h1,h2 {letter-spacing:-.055em; line-height:1.35}
+h1 {font-size:clamp(23px,2.5vw,32px); font-weight:800}
+h2 {font-size:23px}
+header,.order,.heading,.buy,.note-title {display:flex; align-items:center; justify-content:space-between; gap:12px}
+header {margin-bottom:22px}
+#reset {font-size:14px; min-height:40px; padding:4px 6px; color:var(--muted)}
+#reset:hover, #copy:hover {color:var(--rust)}
+.book {display:grid; grid-template-columns:minmax(0,1.16fr) minmax(0,1fr); grid-template-rows:auto 1fr; background:var(--paper); border-radius:14px; box-shadow:0 7px 20px #67422013,0 2px 2px #4428111c; overflow:hidden}
+form {grid-row:1/3; padding:34px clamp(22px,3vw,40px) 32px; align-self:center}
+.order {padding-bottom:24px}
+.order p {color:var(--muted); font-size:14px; margin-top:4px}
+.stepper,.amount {background:var(--sheet); border:1px solid var(--edge); border-radius:7px; display:flex; align-items:center}
+.stepper button {width:42px; height:46px; color:var(--rust)}
+.stepper button:hover {background:var(--wash)}
+input {border:none; background:transparent; font-weight:650; font-size:18px; min-width:0; width:100%; text-align:right; padding:8px 0 8px 6px; appearance:textfield; border-radius:5px}
+input::-webkit-inner-spin-button,input::-webkit-outer-spin-button {-webkit-appearance:none; margin:0}
+#order {font-size:23px; width:80px; padding:6px 0; text-align:center; border-inline:1px solid var(--rule); border-radius:0}
+.stepper:focus-within,.amount:focus-within {outline:2px solid var(--rust); outline-offset:1px}
+input:focus-visible{outline:none}
+.amount:has([aria-invalid=true]),.stepper:has([aria-invalid=true]) {background:var(--wash); border-color:var(--rust)}
+.row {display:grid; grid-template-columns:1fr 1.06fr 1.06fr; align-items:center; gap:clamp(8px,1.3vw,18px); min-height:78px; border-top:1px solid var(--rule)}
+.labels {font-size:14px; font-weight:600; color:var(--muted); text-align:center; min-height:44px; border-top:2px solid var(--ink)}
+.labels span:first-child {text-align:left}
+.material {display:flex; align-items:center; gap:12px; font-size:17px}
+.material svg {width:48px; height:52px}
+.amount {gap:7px; padding-right:12px; color:var(--muted); font-size:14px; white-space:nowrap}
+.amount input {color:var(--ink)}
+#calculate {margin-top:18px; background:var(--rust); color:white; font-size:18px; gap:18px; border-radius:8px; width:100%; padding:14px 8px; box-shadow:inset 0 -2px #4b180847}
+#calculate:hover {background:var(--pressed)}
+#error {font-size:14px; font-weight:bold; color:var(--pressed); margin-top:10px}
+.art,.pad {background-color:var(--mat); background-image:linear-gradient(#e1e6c113 1px,transparent 1px),linear-gradient(90deg,#e1e6c113 1px,transparent 1px); background-size:24px 24px}
+.art {display:flex; align-items:center; justify-content:center; padding:8px 6px 0}
+.art>svg {width:100%; height:272px}
+.pad {background-position:0 -280px; padding:0 24px 24px; display:flex; align-items:stretch}
+#result {width:100%; background:var(--paper); padding:24px; border-radius:4px; align-self:stretch; display:flex; flex-direction:column; justify-content:center; position:relative; box-shadow:0 3px 8px #0d211b45}
+#result:before {content:""; position:absolute; top:-5px; left:0; right:0; height:8px; background:radial-gradient(circle at 50% 100%,var(--paper) 6px,transparent 6.5px) 0 0/12px 100%}
+.note-title {padding-bottom:12px; border-bottom:1px dashed var(--edge)}
+.note-title svg {color:var(--rust)}
+#needed {display:grid; grid-template-columns:1fr 1fr; gap:12px 24px; padding:14px 0}
+#needed small,.muted {font-size:14px; color:var(--muted)}
+#needed strong {display:block; font-size:22px; line-height:1.3; font-weight:700}
+#answer {font-size:clamp(20px,1.85vw,25px)}
+#answer b,.buy strong {color:var(--rust)}
+#limit {font-size:15px; margin-top:5px}
+#bars {display:grid; gap:5px; margin:14px 0; font-size:14px}
+.bar {display:grid; grid-template-columns:46px 1fr minmax(48px,auto); align-items:center; gap:10px}
+.track {background:var(--rule); height:8px; overflow:hidden; border-radius:2px}
+.fill {height:100%; background:var(--mat)}
+.bar.low {color:var(--rust); font-weight:700}
+.low .fill {background:var(--rust)}
+.bar b {text-align:right}
+.buy {padding-top:14px; border-top:1px dashed var(--edge); font-size:15px; flex-wrap:wrap}
+.buy p {flex:1 1 140px}
+#copy {font-size:14px; border-radius:6px; padding:8px 12px; background:var(--wash); color:var(--pressed)}
+#fallback {margin-top:8px; width:100%; font:inherit}
+footer {display:flex; gap:12px; justify-content:space-between; margin-top:16px; color:var(--muted); font-size:13px}
+summary {cursor:pointer}
+details {max-width:min(100%,520px)}
+details p {margin-top:8px; line-height:1.65; color:var(--ink)}
+@media(min-width:801px) {summary {text-align:right}}
+@media(min-width:801px) {
+  .book {min-height:592px}
+}
+@media(max-width:960px) {
+  main {padding-inline:14px}
+  form {padding-inline:18px}
+  .material {gap:6px}
+  .material svg {width:38px}
+  .pad {padding:0 14px 14px}
+  #result {padding:18px}
+  .stepper button {width:36px}
+  #order {width:62px}
+  .order h2 {font-size:20px}
+  .amount {padding-right:6px; gap:4px}
+}
+@media(max-width:800px) {
+  main {max-width:610px}
+  .book {display:flex; flex-direction:column}
+  .art {order:-1; padding:0}
+  .art>svg {height:clamp(132px,42vw,204px)}
+  form {width:100%; padding:20px}
+  .row {min-height:64px}
+  .labels {min-height:38px}
+  .order {padding-bottom:16px}
+  .pad {padding:22px 16px 16px}
+  header {margin-bottom:14px}
+  .heading svg {width:34px; height:auto}
+  #calculate {margin-top:12px}
+  footer {flex-wrap:wrap}
+}
+@media(max-width:480px) {
+  main {padding:12px 8px}
+  header {gap:4px; flex-wrap:wrap; margin-block:0 10px}
+  .heading {gap:6px}
+  h1 {font-size:20px}
+  .heading svg {display:none}
+  #reset {font-size:13px; padding-inline:2px}
+  form {padding:16px 12px}
+  .order h2 {font-size:18px}
+  .order p {font-size:12px}
+  .row {grid-template-columns:.88fr 1fr 1fr; gap:7px; min-height:60px}
+  .labels {min-height:36px; font-size:13px}
+  .material {font-size:14px}
+  .material svg {width:31px; height:40px}
+  .amount {font-size:12px}
+  .amount input {font-size:16px}
+  .stepper button {width:34px; height:40px}
+  #order {width:54px; font-size:19px}
+  .pad {padding:18px 10px 10px}
+  #result {padding:16px}
+  .note-title h2,#answer {font-size:19px}
+  #needed {gap:12px}
+  #needed strong {font-size:19px}
+}
+@media(max-width:354px) {
+  header {justify-content:center; margin-bottom:6px}
+  header h1 {font-size:18px}
+  #reset {min-height:32px}
+  .order {gap:4px; flex-wrap:wrap}
+  .order h2 {font-size:16px}
+  .order p {font-size:11px}
+  .stepper button {width:28px}
+  #order {width:42px}
+  .material svg,.note-title svg {display:none}
+  .row {grid-template-columns:43px 1fr 1fr; gap:5px}
+  .amount {padding-right:4px; gap:2px}
+  input {padding-left:2px}
+  #result {padding:14px}
+  .bar {gap:4px}
+  #calculate {font-size:15px; gap:8px}
+}
+</style>
+</head>
+<body>
+<svg aria-hidden="true" style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <linearGradient id="hide" x2=".4" y2="1"><stop stop-color="#e09759"/><stop offset=".3" stop-color="#c16a36"/><stop offset=".7" stop-color="#a3461f"/><stop offset="1" stop-color="#803418"/></linearGradient>
+  <linearGradient id="edge" x2="0" y2="1"><stop stop-color="#a34922"/><stop offset="1" stop-color="#512715"/></linearGradient>
+  <linearGradient id="metal" x2=".95" y2=".35"><stop stop-color="#875820"/><stop offset=".24" stop-color="#ebbc59"/><stop offset=".43" stop-color="#fff0ac"/><stop offset=".69" stop-color="#c38635"/><stop offset="1" stop-color="#8e521a"/></linearGradient>
+  <linearGradient id="wood"><stop stop-color="#582815"/><stop offset=".26" stop-color="#a65320"/><stop offset=".4" stop-color="#ca7c3f"/><stop offset=".69" stop-color="#873914"/><stop offset="1" stop-color="#53250f"/></linearGradient>
+  <linearGradient id="yarn"><stop stop-color="#a77a48"/><stop offset=".15" stop-color="#e7c18c"/><stop offset=".42" stop-color="#fff2c3"/><stop offset=".8" stop-color="#e2b87b"/><stop offset="1" stop-color="#936238"/></linearGradient>
+  <linearGradient id="glass"><stop stop-color="#271816"/><stop offset=".14" stop-color="#96451a"/><stop offset=".32" stop-color="#70300f"/><stop offset=".67" stop-color="#472216"/><stop offset="1" stop-color="#241417"/></linearGradient>
+  <pattern id="grain" width="27" height="26" patternUnits="userSpaceOnUse">
+    <path d="M1 4l3 -1m6 1 2 2m8 -5 1 1m4 9 -4 2m-6 -5 -2 3m-10 5 2 -3m10 10 1 -2m5 1 3 -2M5 23l1 1" fill="none" stroke="#5e220e" stroke-width=".8" opacity=".25"/>
+    <path d="M0 9l2 -2m17 2 3 -1M9 16l4 1m-2 3 2 1m11 4 2 -1" fill="none" stroke="#ffe4b3" opacity=".24"/>
+  </pattern>
+  <pattern id="strands" width="65" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(-8)"><path d="M0 1H65" stroke="#925d26" stroke-width="1.5" opacity=".5"/><path d="M0 2H65" stroke="#fff5cd" stroke-width=".8"/></pattern>
+  <filter id="shade" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="2" dy="6" stdDeviation="4.5" flood-color="#011710" flood-opacity=".65"/></filter>
+  <symbol id="leather" viewBox="0 0 60 60">
+    <g transform="rotate(-17 30 30)" stroke="#6e3516" stroke-width="1.8" stroke-linejoin="round">
+      <path d="M8 34H39Q47 34 49 43L46 51H5Z" fill="#8b3d1b"/>
+      <path d="M10 15Q20 10 45 16Q54 23 49 41L5 46Q1 22 10 15Z" fill="url(#hide)"/>
+      <ellipse cx="45" cy="29" rx="9" ry="14" fill="#efa460"/><ellipse cx="45" cy="30" rx="5" ry="9" fill="#693017"/>
+      <path d="M4 44h27m-9 -27 -7 21" fill="none" stroke="#ffd299" stroke-dasharray="3 2"/>
+    </g>
+  </symbol>
+  <symbol id="thread" viewBox="0 0 64 78">
+    <g stroke="#633817" stroke-width="1.4">
+      <rect x="2" y="56" width="60" height="15" rx="7" fill="url(#wood)"/>
+      <ellipse cx="32" cy="58" rx="30" ry="8" fill="#c68646"/>
+      <rect x="7" y="13" width="50" height="48" rx="6" fill="url(#yarn)"/>
+      <rect x="7" y="13" width="50" height="48" rx="6" fill="url(#strands)"/>
+      <path d="M9 20L56 52M8 33L55 58M8 51L56 27" fill="none" stroke="#fff4ce" opacity=".72"/>
+      <rect x="2" y="7" width="60" height="12" rx="5" fill="url(#wood)"/>
+      <ellipse cx="32" cy="9" rx="30" ry="7.8" fill="#e6b579"/>
+      <ellipse cx="32" cy="9" rx="18" ry="5" fill="none" stroke="#ae6633"/>
+      <ellipse cx="32" cy="9" rx="8" ry="3" fill="#50290f"/>
+    </g>
+  </symbol>
+  <symbol id="dye" viewBox="0 0 64 82">
+    <path d="M15 7H49V20Q60 23 60 34V70Q60 78 52 78H12Q4 78 4 70V34Q4 24 15 20Z" fill="url(#glass)" stroke="#28180f" stroke-width="2"/>
+    <rect x="10" y="2" width="44" height="16" rx="4" fill="#302523" stroke="#1d1915"/>
+    <path d="M14 5H49M14 9H49M14 13H49" stroke="#706053" stroke-dasharray="1.5 1" stroke-width="3"/>
+    <path d="M5 34Q33 39 59 34V67Q33 72 5 67Z" fill="url(#yarn)"/>
+    <path d="M32 40Q20 53 25 59A9 9 0 0 0 39 59Q43 54 32 40Z" fill="#8f3818"/>
+    <path d="M16 25L10 30M10 40V62" stroke="#fff6d9" stroke-linecap="round" stroke-width="3" opacity=".52"/>
+  </symbol>
+  <symbol id="glue" viewBox="0 0 60 65">
+    <g transform="rotate(22 30 32)" stroke-linejoin="round" stroke="#78522d" stroke-width="1.6">
+      <path d="M24 13L28 2H32L36 13Z" fill="#b5471f"/><path d="M21 11H39V20H21Z" fill="#df6522"/>
+      <path d="M21 20H39L44 27L47 60H13L16 27Z" fill="url(#yarn)"/>
+      <path d="M16 31H44L46 50H14Z" fill="#df6c32"/>
+      <path d="M22 41H38M30 34V48" stroke="#fff2cc" stroke-width="4"/>
+      <path d="M15 56H45"/>
+    </g>
+  </symbol>
+</defs>
+</svg>
+<main>
+  <header>
+    <div class="heading">
+      <svg aria-hidden="true" width="48" height="48" viewBox="0 0 48 48">
+        <path d="M7 3Q24 12 41 3L46 14Q35 24 46 34L38 45Q24 37 10 45L2 34Q13 24 2 14Z" fill="var(--rust)"/>
+        <path d="M9 7Q24 14 39 7L43 14Q32 24 42 34L37 41Q24 34 11 41L6 34Q16 24 5 14Z" fill="none" stroke="var(--gold)" stroke-dasharray="3 2"/>
+        <path d="M16 29L30 15Q35 17 32 20L16 29M29 19L31 17M30 18C42 26 22 38 16 30" fill="none" stroke="var(--paper)" stroke-width="1.6" stroke-linecap="round"/>
+      </svg>
+      <h1>공예품 주문 가능 수량 계산기</h1>
+    </div>
+    <button id="reset" type="reset" form="recipe"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9a7 7 0 1 1 1 5M3 3V9H9"/></svg>예시로 초기화</button>
+  </header>
+  <div class="book">
+    <form id="recipe" novalidate>
+      <div class="order">
+        <div>
+          <h2><label for="order">주문 수량</label></h2>
+          <p>손바느질 가죽 카드지갑</p>
+        </div>
+        <div class="stepper">
+          <button type="button" aria-label="주문 수량 한 개 줄이기" data-delta="-1"><svg aria-hidden="true" width="16" height="16"><path d="M1 8H15" stroke="currentColor" stroke-width="2"/></svg></button>
+          <input type="number" inputmode="numeric" min="1" max="9999" id="order" value="10" required>
+          <button type="button" aria-label="주문 수량 한 개 늘리기" data-delta="1"><svg aria-hidden="true" width="16" height="16"><path d="M1 8H15M8 1V15" stroke="currentColor" stroke-width="2"/></svg></button>
+        </div>
+      </div>
+      <div class="row labels"><span>재료</span><span>남은 양</span><span>1개당 사용량</span></div>
+      <div id="materials"></div>
+      <p id="error" role="alert" hidden></p>
+      <button type="submit" id="calculate">제작 가능 수량 계산하기 <svg width="22" height="22" aria-hidden="true"><path d="M2 11H20M13 4L20 11L13 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+    </form>
+    <div class="art">
+      <svg role="img" aria-label="재단판 위에 놓인 손바느질 가죽 카드지갑과 실, 송곳, 염료" viewBox="0 0 490 282">
+        <g fill="none" stroke="#bad5b1" stroke-width="1.3" opacity=".65">
+          <path d="M22 40V20H42M448 20H468V40M22 242V262H42M448 262H468V242"/>
+          <path d="M64 30H426M64 24V36M426 24V36M34 66V214M28 66H40M28 214H40" opacity=".48"/>
+          <path d="M64 27H426M31 66V214" stroke-width="5" stroke-dasharray="1 7" opacity=".6"/>
+        </g>
+        <g transform="translate(393 130) rotate(24)" filter="url(#shade)">
+          <path d="M-4 23L0 134L4 23" fill="#ddd5b9" stroke="#55483c"/><path d="M1 36V126" stroke="#766d58"/>
+          <path d="M-18 -72C-30 -103 29 -103 18 -72C8 -41 6 -27 12 -10H-12Q-6 -39 -18 -72Z" fill="url(#wood)" stroke="#442114" stroke-width="2"/>
+          <path d="M-12 -80Q-6 -56 -6 -40" stroke="#eeac67" opacity=".5" fill="none" stroke-width="3" stroke-linecap="round"/>
+          <path d="M-13 -17Q0 -14 13 -17V20L9 28H-9L-13 20Z" fill="url(#metal)" stroke="#57371a" stroke-width="1.5"/>
+          <path d="M-13 -12H13M-13 -8H13M-13 17H13M-12 21H12" stroke="#684624" opacity=".75"/>
+        </g>
+        <g transform="translate(223 149) rotate(-11)" filter="url(#shade)" stroke-linejoin="round">
+          <rect x="-123" y="-73" width="246" height="165" rx="15" fill="#582a15" stroke="#2c1b0e" stroke-width="3"/>
+          <rect x="-123" y="-80" width="246" height="166" rx="15" fill="url(#edge)" stroke="#5a260e" stroke-width="2"/>
+          <rect x="-116" y="-73" width="232" height="149" rx="10" fill="none" stroke="#f7c88d" stroke-dasharray="5 4" stroke-linecap="round" stroke-width="2"/>
+          <g transform="rotate(3)">
+            <rect x="-98" y="-87" width="197" height="115" rx="9" fill="#e7d5ad" stroke="#60351e" stroke-width="1.6"/>
+            <path d="M-97 -73H98V-57H-97Z" fill="#574337"/>
+          </g>
+          <rect x="-98" y="-66" width="196" height="119" rx="10" fill="#375f53" stroke="#203d34" stroke-width="2"/>
+          <path d="M-85 -55H85V32H-85Z" fill="none" stroke="#d7b882" stroke-width="1.4"/>
+          <path d="M-118 -47Q-106 -52 -76 -43Q-20 -28 72 -47Q117 -58 122 -44V67Q122 81 107 81H-104Q-121 81 -121 65Z" fill="url(#edge)" stroke="#65300d" stroke-width="2"/>
+          <path d="M-121 -19Q-119 -28 -108 -25C-12 -2 46 -2 109 -23Q121 -26 122 -14V68Q122 85 105 85H-105Q-122 85 -122 68Z" fill="url(#hide)" stroke="#65290d" stroke-width="2"/>
+          <path d="M-120 -22Q-116 -27 -108 -25C-12 -2 46 -2 109 -23Q119 -26 121 -21" fill="none" stroke="#f5ac6a" stroke-width="3"/>
+          <path d="M-121 -19Q-119 -28 -108 -25C-12 -2 46 -2 109 -23Q121 -26 122 -14V68Q122 85 105 85H-105Q-122 85 -122 68Z" fill="url(#grain)"/>
+          <path d="M-112 -15V66Q-112 76 -102 76H103Q113 76 113 66V-15" fill="none" stroke="#602913" stroke-width="3" stroke-linecap="round" stroke-dasharray="4 5"/>
+          <path d="M-112 -16V65Q-112 75 -102 75H103Q113 75 113 65V-16" fill="none" stroke="#ffe0a7" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 5"/>
+          <path d="M125 -18H86A22 22 0 0 0 86 26H125Z" fill="url(#hide)" stroke="#692a12" stroke-width="2"/>
+          <path d="M122 -12H86A16 16 0 0 0 86 20H122" fill="none" stroke="#ffe0a7" stroke-width="1.8" stroke-dasharray="4 3"/>
+          <circle cx="86" cy="4" r="11" fill="url(#metal)" stroke="#75451a" stroke-width="1.7"/>
+          <circle cx="86" cy="4" r="7" fill="none" stroke="#ae762a"/>
+          <g transform="translate(-3 38)" fill="none" stroke="#662e15" stroke-width="1.7" opacity=".74">
+            <circle r="17"/><circle r="14" stroke-dasharray="1 3"/><path d="M-9 8L7 -8M-7 -7L9 9M-8 -6L-6 -8M7 -9L9 -7"/>
+          </g>
+        </g>
+        <g filter="url(#shade)">
+          <use href="#dye" x="41" y="52" width="74" height="87" transform="rotate(-9 78 95)"/>
+          <path d="M75 209C76 268 10 226 56 227C112 225 91 287 181 245Q198 239 223 245" fill="none" stroke="#f5d497" stroke-width="2.5"/>
+          <use href="#thread" x="44" y="147" width="82" height="97" transform="rotate(14 85 196)"/>
+        </g>
+        <g transform="rotate(12 409 231)" fill="url(#metal)" stroke="#56361e" stroke-width="1.5">
+          <circle cx="395" cy="229" r="11"/><circle cx="420" cy="249" r="8"/><circle cx="426" cy="212" r="9"/>
+          <circle cx="395" cy="229" r="4" fill="#663720"/><circle cx="426" cy="212" r="4" fill="#72481c"/>
+        </g>
+      </svg>
+    </div>
+    <div class="pad">
+      <section id="result" aria-live="polite" aria-atomic="true">
+        <div id="preview">
+          <div class="note-title">
+            <h2 id="need-title"></h2>
+            <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linejoin="round"><rect x="4" y="4" width="16" height="18" rx="2"/><rect x="8" y="2" width="8" height="5" rx="1" fill="var(--paper)"/><path d="M8 12H16M8 16H14"/></svg>
+          </div>
+          <div id="needed"></div>
+          <p class="muted">재단할 때 버리는 양은 사용량에 더해 주세요.</p>
+        </div>
+        <div id="receipt" hidden>
+          <h2 id="answer"></h2>
+          <p id="limit"></p>
+          <div id="bars" role="group" aria-label="각 재료만 기준으로 만든 지갑 수"></div>
+          <div class="buy">
+            <p id="shopping"></p>
+            <button type="button" id="copy"><svg width="17" height="17" aria-hidden="true" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="6" y="6" width="10" height="10" rx="1.5"/><path d="M12 4V2H2V12H4"/></svg><span>구매 목록 복사</span></button>
+          </div>
+          <textarea id="fallback" rows="4" readonly aria-label="직접 복사할 목록" hidden></textarea>
+        </div>
+      </section>
+    </div>
+  </div>
+  <footer>
+    <span>예시 재고와 사용량입니다. 공방에 맞게 바꿔 보세요.</span>
+    <details><summary>계산 방법</summary>
+      <p>재료마다 단위를 맞춰 남은 양을 지갑 한 개에 쓰는 양으로 나누고 소수점 아래는 버려요. 그중 가장 작은 수만큼 지갑을 만들 수 있어요.</p>
+      <p>예를 들어 실이 16m 남았고 지갑마다 2m씩 쓰면 16 ÷ 2 = 8개까지 만들 수 있어요. 10개에는 실이 20m 필요하니 20m − 16m = 4m를 더 사면 돼요.</p>
+    </details>
+  </footer>
+</main>
+<script>
+const byId = id => document.getElementById(id);
+const form = byId('recipe'), order = byId('order'), error = byId('error');
+const copy = byId('copy'), fallback = byId('fallback'), result = byId('result');
+const number = n => n.toLocaleString('ko-KR', {maximumFractionDigits:3});
+const materials = [
+  ['leather','가죽','cm²',1200,100],
+  ['thread','실','m',16,2],
+  ['dye','염료','mL',50,5],
+  ['glue','접착제','g',75,5]
+].map(([id,name,unit,stock,use]) => {
+  const field = (type,label,value,min) => `<label class="amount"><input type="number" inputmode="decimal" id="${id}-${type}" aria-label="${name} ${label} (${unit})" value="${value}" min="${min}" step="0.001" max="999999" required>${unit}</label>`;
+  byId('materials').insertAdjacentHTML('beforeend', `
+    <div class="row">
+      <strong class="material"><svg aria-hidden="true" viewBox="0 0 64 78"><use href="#${id}" width="64" height="78"/></svg>${name}</strong>
+      ${field('stock','남은 양',stock,0)}
+      ${field('use','1개당 사용량',use,.001)}
+    </div>`);
+  return {name,unit,stock:byId(id+'-stock'),use:byId(id+'-use')};
+});
+
+// 천분의 일 단위 정수로 계산해 0.3 ÷ 0.1처럼 소수가 들어와도 내림값이 정확하다.
+const scaled = input => Math.round(input.valueAsNumber * 1000);
+function preview() {
+  error.hidden = byId('receipt').hidden = fallback.hidden = true;
+  byId('preview').hidden = false;
+  form.querySelectorAll('[aria-invalid]').forEach(input => input.removeAttribute('aria-invalid'));
+  const count = order.validity.valid ? number(order.valueAsNumber)+'개' : '주문';
+  byId('need-title').textContent = '카드지갑 '+count+'에 필요한 재료';
+  byId('needed').innerHTML = materials.map(({name,unit,use}) => {
+    const total = use.validity.valid && order.validity.valid ? number(scaled(use)*order.valueAsNumber/1000)+unit : '—';
+    return `<div><small>${name}</small><strong>${total}</strong></div>`;
+  }).join('');
+}
+form.addEventListener('input', preview);
+form.addEventListener('reset', () => queueMicrotask(preview));
+form.querySelectorAll('[data-delta]').forEach(button => button.addEventListener('click', () => {
+  order.stepUp(Number(button.dataset.delta));
+  preview();
+}));
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  const bad = form.querySelector('input:invalid');
+  if (bad) {
+    const range = bad === order ? '1~9,999 사이의 정수' : (bad.min === '0' ? '0' : '0.001')+'~999,999 사이의 값(소수점 셋째 자리까지)';
+    error.textContent = (bad.getAttribute('aria-label') || '주문 수량')+' 항목에 '+range+'을 입력해 주세요.';
+    error.hidden = false;
+    bad.setAttribute('aria-invalid','true');
+    bad.focus();
+    return;
+  }
+  const count = order.valueAsNumber;
+  const rows = materials.map(({name,unit,stock,use}) => ({
+    name, unit, capacity:Math.floor(scaled(stock)/scaled(use)),
+    short:Math.max(0,scaled(use)*count-scaled(stock))/1000
+  }));
+  const capacity = Math.min(...rows.map(row => row.capacity));
+  const maximum = Math.max(1,...rows.map(row => row.capacity));
+  const limiting = rows.filter(row => row.capacity === capacity).map(row => row.name).join(' · ');
+  const list = rows.filter(row => row.short > 0).map(row => row.name+' '+number(row.short)+row.unit);
+  byId('preview').hidden = true;
+  byId('receipt').hidden = false;
+  byId('answer').innerHTML = '카드지갑 <b>'+number(capacity)+'개</b>까지 만들 수 있어요';
+  const status = list.length ? '주문 '+number(count)+'개 중 '+number(count-capacity)+'개가 부족해요.' : '주문 '+number(count)+'개를 모두 만들 수 있어요.';
+  byId('limit').textContent = status+' 먼저 떨어질 재료는 '+limiting+'입니다.';
+  byId('bars').innerHTML = rows.map(({name,capacity,short}) =>
+    `<div class="bar${short ? ' low' : ''}"><span>${name}</span><div class="track"><div class="fill" style="width:${capacity/maximum*100}%"></div></div><b>${number(capacity)}개</b></div>`
+  ).join('');
+  byId('shopping').innerHTML = list.length ? '더 살 재료 &nbsp;<strong>'+list.join(', ')+'</strong>' : '더 살 재료가 없어요.';
+  copy.querySelector('span').textContent = list.length ? '구매 목록 복사' : '결과 복사';
+  fallback.value = ['카드지갑 주문 '+number(count)+'개', '제작 가능 '+number(capacity)+'개', '더 살 재료', ...(list.length ? list : ['없음'])].join('\n');
+  if (result.getBoundingClientRect().bottom > innerHeight) result.scrollIntoView({block:'nearest'});
+});
+copy.addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(fallback.value);
+  } catch {
+    fallback.hidden = false;
+    fallback.select();
+    if (!document.execCommand('copy')) {
+      copy.querySelector('span').textContent = '아래 목록을 직접 복사해 주세요';
+      return;
+    }
+    fallback.hidden = true;
+    copy.focus();
+  }
+  copy.querySelector('span').textContent = '복사했어요';
+});
+preview();
+</script>
+</body>
+</html>

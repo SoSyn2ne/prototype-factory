@@ -9,6 +9,54 @@ type Comparison = {
 
 export function ideaComparison(id: string, input?: number): Comparison | undefined {
   switch (id) {
+    case '2026-07-16-p002': {
+      const control = { label: '남은 실', min: 0, max: 24, initial: 16, unit: 'm' };
+      const thread = input ?? control.initial;
+      const wallets = Math.floor(Math.min(1200 / 100, thread / 2, 50 / 5, 75 / 5));
+      return {
+        control, rows: [['주문 수량', 10], ['제작 가능', wallets]], unit: '개',
+        headline: '카드지갑 ' + wallets + '개까지 만들 수 있어요',
+        note: '가죽은 12개, 염료는 10개, 접착제는 15개 분량인 예시예요. 지갑 하나에 실이 2m 들어요. ' +
+          (thread < 20 ? '10개를 만들려면 실이 ' + (20 - thread) + 'm 더 필요해요.' : '실이 더 있어도 염료는 10개 분량뿐이에요.'),
+      };
+    }
+    case '2026-07-15-p005': {
+      const control = { label: '먼저 들어온 두 번째 차', min: 0, max: 4, initial: 2, unit: '대' };
+      const extra = input ?? control.initial;
+      return {
+        control, rows: [['도착순', 8 - extra], ['한 대 우선', 8]], unit: '세대',
+        headline: extra ? '한 대씩 먼저 배정하면 8세대가 주차할 수 있어요' : '두 규칙 모두 8세대가 주차할 수 있어요',
+        note: '8세대가 주차 8칸을 신청한 예시예요. 도착순으로 배정하면 두 번째 차가 차지한 칸만큼 다른 집이 자리를 못 받아요. 한 대 우선은 집마다 한 칸씩 먼저 줘요.',
+      };
+    }
+    case '2026-07-10-p005': {
+      const control = { label: '새로 맡은 칸', min: 0, max: 3, initial: 3, unit: '칸' };
+      const filled = 7 + (input ?? control.initial);
+      return {
+        control, rows: [['배정 전', 7], ['배정 후', filled]], unit: '칸',
+        headline: filled === 10 ? '담당 10칸을 모두 채웠어요' : '담당 ' + (10 - filled) + '칸이 비어 있어요',
+        note: '월요일부터 금요일까지 매일 진행과 귀가를 서로 다른 가족이 맡는 예시예요. 이미 정한 7칸은 그대로 두고 가능한 가족에게 빈 3칸만 나눠 줘요.',
+      };
+    }
+    case '2026-07-08-p003': {
+      const control = { label: '한 건 포장 시간', min: 1, max: 10, initial: 4, unit: '분' };
+      const minutes = input ?? control.initial;
+      const capacity = Math.floor(60 / minutes);
+      return {
+        control, rows: [['한 명 최대', Math.floor(30 / minutes)], ['두 명 최대', capacity]], unit: '건',
+        headline: capacity >= 15 ? '포장 15건을 다 마칠 수 있어요' : '두 명이 포장해도 ' + (15 - capacity) + '건이 남아요',
+        note: '포장 주문 15건이 들어온 예시예요. 30분 동안 두 사람이 일을 나눠 맡으면 합쳐서 60분을 쓸 수 있어요. 이 시간을 한 건에 걸리는 시간으로 나눠 끝낼 수 있는 건수만 세요.',
+      };
+    }
+    case '2026-09-02-p008': {
+      const control = { label: '소리 하나의 길이', min: 1, max: 3, initial: 2, unit: '초' };
+      const seconds = input ?? control.initial;
+      return {
+        control, rows: [['이어 듣기', seconds * 3], ['겹쳐 듣기', seconds]], unit: '초',
+        headline: '소리 3개로 괴물이 태어났어요',
+        note: '길이가 같은 소리 세 개를 섞는 예시예요. 차례로 들으면 ' + seconds * 3 + '초가 걸리고, 동시에 시작하면 ' + seconds + '초 만에 모두 끝나요.',
+      };
+    }
     case '2026-06-17-p008': {
       const control = { label: '동생이 맡는 시간', min: 0, max: 60, initial: 60, unit: '분' };
       const gap = 60 - (input ?? control.initial);

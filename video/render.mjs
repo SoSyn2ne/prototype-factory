@@ -69,6 +69,9 @@ async function stage(browser,cfg,base,record=false,scene=1) {
   if (['photopick','beandial'].includes(cfg.art)) scripts.push('photo-bean-covers.js')
   if (['papercutroom','tankstone'].includes(cfg.art)) scripts.push('room-tank-covers.js')
   if (['inkregister','comicstack'].includes(cfg.art)) scripts.push('ink-comic-covers.js')
+  if (['hidecraft','lotshift'].includes(cfg.art)) scripts.push('wallet-lot-covers.js')
+  if (['campweek','packrush'].includes(cfg.art)) scripts.push('camp-pack-covers.js')
+  if (cfg.art==='soundhatch') scripts.push('sound-capsule-cover.js')
   if (cfg.art==='peel') scripts.push('peel.js')
   for (const file of scripts) await page.addScriptTag({path:join(root,file)})
   const shots=record ? null : {}

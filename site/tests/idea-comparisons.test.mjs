@@ -7,6 +7,11 @@ const values = (slot, input) => example(slot, input).rows.map(([, value]) => val
 
 test('gallery and detail charts reproduce the films and respond to a second input', () => {
   for (const [id, before, oldRows, newRows] of [
+    ['2026-07-16-p002', 20, [10, 10], [10, 8]],
+    ['2026-07-15-p005', 1, [7, 8], [6, 8]],
+    ['2026-07-10-p005', 1, [7, 8], [7, 10]],
+    ['2026-07-08-p003', 5, [6, 12], [7, 15]],
+    ['2026-09-02-p008', 1, [3, 1], [6, 2]],
     ['2026-06-17-p008', 30, [60, 30], [60, 0]],
     ['2026-05-05-p004', 0, [12, 19], [8, 19]],
     ['2026-05-13-p004', 2, [3, 1], [3, 0]],
@@ -74,6 +79,23 @@ test('gallery and detail charts reproduce the films and respond to a second inpu
   }
   assert.match(ideaComparison('2026-08-26-p002', 7).headline, /35개/);
   assert.match(ideaComparison('2026-08-13-p002', 6).headline, /같아요/);
+});
+
+test('material limits, household counts and unfilled camp slots stay visible', () => {
+  assert.equal(ideaComparison('2026-07-16-p002', 19).rows[1][1], 9);
+  assert.equal(ideaComparison('2026-07-16-p002', 24).rows[1][1], 10);
+  for (let cars = 0; cars <= 4; cars++) {
+    assert.deepEqual(ideaComparison('2026-07-15-p005', cars).rows.map(([, n]) => n), [8 - cars, 8]);
+  }
+  assert.match(ideaComparison('2026-07-10-p005', 0).headline, /3칸/);
+  assert.match(ideaComparison('2026-07-10-p005', 1).headline, /2칸/);
+});
+
+test('packing pools both workers’ minutes and can exceed the number of orders', () => {
+  const packing = minutes => ideaComparison('2026-07-08-p003', minutes);
+  assert.deepEqual(packing(3).rows.map(([, n]) => n), [10, 20]);
+  assert.match(packing(3).headline, /15건/);
+  assert.match(packing(5).headline, /3건/);
 });
 
 test('packing and wedding limits distinguish an exact fit from a shortfall', () => {

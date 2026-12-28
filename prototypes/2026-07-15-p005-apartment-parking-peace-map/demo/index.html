@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>아파트 주차 배정 미리 보기</title>
+<style>
+:root{--ink:#182d47;--muted:#51667c;--paper:#fff;--back:#eef4f7;--line:#d8e2e9;--blue:#165e9c;--blue-bg:#e2f1fc;--gold:#ffc45d;--warn:#934600;--warn-bg:#fff0d5;--rad:14px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--back);color:var(--ink);font:15px/1.5 system-ui,'Malgun Gothic',sans-serif;letter-spacing:-.035em;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3,p{margin:0}
+button,input,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+button{display:inline-flex;gap:7px;align-items:center;justify-content:center;font-weight:700;border:1px solid var(--line);border-radius:9px;background:var(--paper);padding:9px 14px;cursor:pointer}
+button:hover{background:var(--blue-bg);color:var(--blue)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px;z-index:1}
+button:disabled{opacity:.42;cursor:default}
+[hidden]{display:none!important}
+.icon{width:19px;height:19px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.wrap{max-width:1168px;margin:auto;padding-inline:24px}
+header{background:var(--paper);border-bottom:1px solid var(--line)}
+header .wrap,.row,.actions,.compare,.step,.field,.tools{display:flex;align-items:center;gap:12px}
+header .wrap{min-height:80px}
+h1{font-size:24px;letter-spacing:-.055em;line-height:1.25}
+.logo{width:42px;flex:none}
+.sample{font-size:13px;color:var(--muted);border-left:1px solid var(--line);padding-left:14px}
+#reset{margin-left:auto;font-size:14px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 316px;align-items:start;gap:20px;padding-block:24px}
+section,aside,dialog{background:var(--paper);border:1px solid var(--line);border-radius:var(--rad);min-width:0}
+section,aside{padding:20px}
+h2{font-size:18px;letter-spacing:-.045em}
+.row,.field{justify-content:space-between}
+.tools{margin-bottom:16px}
+.switch{display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--back)}
+.switch button{border:0;background:transparent;padding:9px 18px;color:var(--muted);font-size:16px;line-height:1.45}
+.switch button:hover{color:var(--blue)}
+.switch button[aria-pressed=true],.primary{background:var(--blue);color:var(--paper)}
+.primary:hover{color:var(--paper);background:var(--ink)}
+.tools>span{margin-left:auto;color:var(--muted);font-size:14px}
+#result h2{font-size:28px;letter-spacing:-.055em}
+#result h2 strong{color:var(--blue)}
+#delta{font-size:14px;color:var(--blue);font-weight:700;background:var(--blue-bg);padding:5px 10px;border-radius:7px}
+#delta.warn{color:var(--warn);background:var(--warn-bg)}
+#impact{font-size:15px;margin:3px 0 14px;color:var(--muted)}
+#map{display:block;width:100%;border-radius:11px;background:var(--back)}
+.actions{margin-top:16px}
+.actions button{flex:1}
+#settings{margin-top:16px}
+.field{font-size:15px;font-weight:600;margin-top:12px}
+.step{gap:0;border:1px solid var(--line);border-radius:9px}
+.step button{border:none;padding:0;width:36px;height:36px;font-size:20px;font-weight:500;line-height:1}
+.step input{width:40px;text-align:center;height:32px;appearance:textfield;border:0;border-inline:1px solid var(--line);font-size:17px;font-weight:700;padding:0}
+.step input::-webkit-inner-spin-button,.step input::-webkit-outer-spin-button{-webkit-appearance:none}
+.step input:invalid{background:var(--warn-bg)}
+.small,.foot{color:var(--muted);font-size:13px}
+.small{margin-top:8px}
+#error,#feedbackError{color:var(--warn);background:var(--warn-bg);padding:10px;border-radius:8px;font-size:14px;margin-top:12px}
+.rule{border-top:1px solid var(--line);padding-top:18px;margin-top:18px}
+.queue{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0 4px}
+.queue span{display:grid;place-items:center;min-width:22px;height:27px;padding-inline:4px;font-size:13px;font-weight:700;background:var(--back);border-radius:5px}
+.queue .second{color:var(--warn);background:var(--warn-bg)}
+.compare{font-size:14px;font-weight:600;margin-top:10px;gap:8px}
+.compare span{width:82px}
+.track,.risk{flex:1;border-radius:5px;background:var(--back);overflow:hidden}
+.track i,.risk i{display:block;height:10px;background:var(--blue);border-radius:5px}
+#firstBar{background:var(--muted)}
+#riskBar{background:var(--gold)}
+.risk{margin-top:8px}
+#riskLabel{font-size:14px;font-weight:700}
+#impactPanel{grid-column:1/-1}
+.foot{margin-bottom:12px}
+.table{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));border-block:1px solid var(--line)}
+.unit{padding:12px 4px;text-align:center;font-size:14px}
+.unit b,.unit small{display:block;font-weight:700}
+.unit small{font-size:13px}
+.gain{background:var(--blue-bg);color:var(--blue)}
+.loss{background:var(--warn-bg);color:var(--warn)}
+dialog{width:min(460px,94%);padding:22px;color:var(--ink)}
+dialog::backdrop{background:rgba(13,34,49,.54)}
+.close{border:0;font-size:24px;padding:0 8px}
+textarea{width:100%;padding:12px;resize:vertical;border:1px solid var(--line);border-radius:10px;margin:10px 0 6px;background:var(--back);line-height:1.6}
+dialog label{display:block;margin-top:12px}
+dialog .primary{width:100%}
+.status{font-size:14px;color:var(--blue);margin-top:6px}
+#entries{list-style:none;padding:0;max-height:220px;overflow:auto;margin-bottom:0}
+#entries li{border-top:1px solid var(--line);padding-block:10px;white-space:pre-wrap}
+#entries button{padding:4px 8px;font-size:13px}
+#key{display:none}
+@media(max-width:480px){
+ #key{display:block;margin-top:8px;font-size:13px}
+ #key summary{cursor:pointer;color:var(--blue);font-weight:700}
+ #key ol{padding-left:28px;columns:2;margin-block:4px}
+}
+@media(max-width:970px){
+ .wrap{padding-inline:16px}main{gap:14px;grid-template-columns:minmax(0,1fr) 280px}
+ section,aside{padding:16px}.switch button{font-size:14px;padding-inline:12px}
+ #result h2{font-size:23px}.tools>span{display:none}
+ #delta{font-size:13px}.table{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:800px){
+ main{grid-template-columns:1fr;padding-block:14px}.sample{display:none}
+ header .wrap{min-height:64px}h1{font-size:20px}.logo{width:34px}
+ .tools>span{display:block}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}#settings{margin-top:4px}
+}
+@media(max-width:580px){
+ .wrap{padding-inline:10px}header .wrap,.row,.actions{gap:8px}
+ section,aside,dialog{padding:12px}.tools>span{display:none}
+ .switch{width:100%}.switch button,.actions button{font-size:14px;padding:9px 2px;flex:1;gap:4px}
+ .icon{width:16px;height:16px}
+ .tools{margin-bottom:12px}.actions{margin-top:12px}
+ .fields{display:block}#result .row{align-items:flex-start;flex-direction:column;gap:5px}
+ #delta{padding:0;background:none!important}#impact{font-size:14px;margin-bottom:10px}
+ #reset{padding:8px}.logo{width:30px}h1{font-size:18px}
+ .table{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:360px){
+ .logo,#reset span,.actions .icon{display:none}h1,#result h2{font-size:17px}
+ .switch button,.actions button{font-size:13px}.field{font-size:13px;gap:6px}
+ .rule .row{align-items:flex-start;flex-direction:column;gap:2px}
+ .step button{width:32px}.step input{width:34px}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <svg class="logo" viewBox="0 0 42 42" aria-hidden="true"><rect width="42" height="42" rx="11" fill="var(--blue)"/><path fill="white" fill-rule="evenodd" d="M12 9h11a8 8 0 1 1 0 16h-5v8h-6zm6 5v6h5a3 3 0 0 0 0-6z"/><circle cx="30" cy="31" r="3" fill="var(--gold)"/></svg>
+  <h1>아파트 주차 배정 미리 보기</h1>
+  <span class="sample">예시 단지 · 101동 지상 주차장</span>
+  <button id="reset" aria-label="예시로 초기화"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg><span>초기화</span></button>
+ </div>
+</header>
+<main class="wrap">
+ <section aria-label="주차 지도">
+  <div class="tools">
+   <div class="switch" role="group" aria-label="배정 규칙">
+    <button id="arrival" aria-pressed="true">먼저 온 순서</button>
+    <button id="priority" aria-pressed="false">세대당 한 대 우선</button>
+   </div>
+   <span id="inventory"></span>
+  </div>
+  <div id="result">
+   <div aria-live="polite">
+    <div class="row"><h2 id="headline"></h2><span id="delta"></span></div>
+    <p id="impact"></p>
+   </div>
+   <svg id="map" role="img" viewBox="0 0 800 420" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+     <linearGradient id="road" x2=".25" y2="1"><stop stop-color="#536875"/><stop offset="1" stop-color="#374e60"/></linearGradient>
+     <linearGradient id="paint"><stop stop-color="#000" stop-opacity=".24"/><stop offset=".08" stop-color="#fff" stop-opacity=".3"/><stop offset=".16" stop-color="#fff" stop-opacity=".07"/><stop offset=".75" stop-color="#102b3c" stop-opacity="0"/><stop offset=".93" stop-color="#152f43" stop-opacity=".25"/><stop offset="1" stop-color="#000" stop-opacity=".46"/></linearGradient>
+     <linearGradient id="glass" x2=".6" y2=".8"><stop stop-color="#28425b"/><stop offset=".38" stop-color="#51778e"/><stop offset=".4" stop-color="#8ca9ba"/><stop offset=".58" stop-color="#46657e"/><stop offset=".6" stop-color="#31475c"/><stop offset="1" stop-color="#152639"/></linearGradient>
+     <pattern id="tiles" width="26" height="18" patternUnits="userSpaceOnUse"><rect width="26" height="18" fill="#d6d9cf"/><path d="M0 0h26M0 9h26M0 0v9m13 0v9" stroke="#bdc4bf" fill="none"/></pattern>
+     <pattern id="grain" width="45" height="37" patternUnits="userSpaceOnUse"><path d="M2 4h2m34 18h2M23 12h2m-11 18h1M7 18h1" stroke="#f7fbfc" stroke-opacity=".13" stroke-width="1.8"/><path d="M15 5h2m3 19h2m13 8h2" stroke="#203a49" stroke-opacity=".36" stroke-width="1.6"/></pattern>
+     <pattern id="hatch" width="13" height="13" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><path d="M0 0v13" stroke="#caecff" stroke-width="4" opacity=".35"/></pattern>
+     <g id="tree">
+      <ellipse rx="44" ry="39" cx="8" cy="12" fill="#17323d" opacity=".24"/>
+      <path fill="#296451" d="M-38-7Q-42-32-16-31Q-1-50 17-32Q40-35 35-13Q51 6 33 20Q30 43 9 37Q-10 51-23 32Q-47 30-39 11Q-51 0-38-7"/>
+      <g fill="#4d9164"><circle r="22" cx="-20" cy="-4"/><circle r="23" cx="3" cy="-17"/><circle r="19" cx="21" cy="1"/><circle r="17" cx="3" cy="15"/><circle r="15" cx="-20" cy="14"/></g>
+      <g fill="#79b770"><circle r="17" cx="-19" cy="-12"/><circle r="15" cx="2" cy="-21"/><circle r="14" cx="15" cy="-8"/><circle r="13" cx="-6" cy="4"/></g>
+      <path d="M-29-12q1-10 11-11M-5-25q3-6 11-4M-12 0l4-3" stroke="#b3d884" fill="none" stroke-width="4" stroke-linecap="round"/>
+     </g>
+     <g id="island">
+      <rect width="96" height="206" x="-14" y="-35" rx="24" fill="#263c44" opacity=".5"/>
+      <rect width="96" height="201" x="-14" y="-35" rx="21" fill="#e5e8dc"/>
+      <rect width="88" height="195" x="-14" y="-35" rx="18" fill="#86b675"/>
+      <path d="M0 150h60M55 147V12" fill="none" stroke="#669e66" stroke-dasharray="2 6" stroke-width="6"/>
+      <use href="#tree" transform="translate(29 42) scale(1.1)"/>
+      <use href="#tree" transform="translate(49 112) scale(.74)"/>
+      <use href="#tree" transform="translate(1 139) scale(.48)"/>
+      <path d="M81 34v112" stroke="#1e3e47" stroke-width="6"/><path d="M81 34v112" stroke="#ffd876" stroke-width="6" stroke-dasharray="12 12"/>
+     </g>
+     <g id="arrow" fill="#f3f6e9"><path d="M-29-4H9v-10L32 0 9 14V4h-38z"/></g>
+     <g id="lamp"><path d="M-29-50Q-27-61-14-59l-2 6-11 6z" fill="#f9ffff" stroke="#d2e5e5"/><path d="M-30-45v-4" stroke="#ffb436" stroke-width="3"/><path d="M-29 50l12 4 2 5q-14 0-14-9" fill="#bd3940" stroke="#772f39"/><path d="M-32-24q-10-2-6 6l6-1" fill="currentColor" stroke="#162f42" stroke-width="1.5"/></g>
+     <path id="shell" d="M-31-46Q-30-62-15-63Q0-65 15-63Q30-62 31-46Q35 0 31 49Q30 60 19 62Q0 65-19 62Q-30 60-31 49Q-35 0-31-46Z"/>
+     <g id="car">
+      <use href="#shell" x="5" y="6" fill="#142735" opacity=".53" stroke="#142735" stroke-width="3"/>
+      <use href="#shell" fill="currentColor" stroke="#162e42" stroke-width="1.7"/>
+      <use href="#shell" fill="url(#paint)"/>
+      <path d="M-23-51l3 10M23-51l-3 10M-28-42Q-27-55-21-56M-28 47Q-26 57-21 57" stroke="#fff" stroke-opacity=".62" fill="none" stroke-width="2" stroke-linecap="round"/>
+      <path d="M-10-62h20l-3 3H-7zM-14 61h28" stroke="#29475c" fill="#29475c" stroke-width="2"/>
+      <use href="#lamp"/><use href="#lamp" transform="scale(-1 1)"/>
+      <g fill="url(#glass)" stroke="#183748" stroke-width="1.5">
+       <path d="M-27-31Q0-42 27-31L21-12Q0-16-21-12Z"/>
+       <path d="M-22 27Q0 30 22 27L26 44Q0 51-26 44Z"/>
+       <path d="M-29-23l6 13v35l-5 12zM29-23l-6 13v35l5 12z"/>
+      </g>
+      <path d="M-30 5h7m46 0h7" stroke="currentColor" stroke-width="3"/>
+      <path d="M-19 22v-27q0-5 5-5h28" stroke="#fff" opacity=".46" stroke-width="2" fill="none"/>
+      <path d="M-9 51h18" stroke="#f2f6ea" stroke-width="4" stroke-linecap="round"/>
+     </g>
+    </defs>
+    <rect width="800" height="420" fill="url(#road)"/>
+    <rect width="800" height="420" fill="url(#grain)"/>
+    <path d="M0 0H800V12H0zM0 408H800V420H0z" fill="url(#tiles)"/>
+    <path d="M0 13H800M0 407H800" stroke="#f6f4e7" stroke-width="4"/>
+    <use href="#island"/><use href="#island" transform="translate(800) scale(-1 1)"/>
+    <use href="#island" transform="translate(0 420) scale(1 -1)"/><use href="#island" transform="translate(800 420) scale(-1)"/>
+    <path d="M74 176v68m656-68v68" stroke="#efefe4" stroke-width="34" stroke-dasharray="7 6"/>
+    <g fill="#f1f4e7" text-anchor="middle" font-size="16" font-weight="700">
+     <text x="28" y="216">입구</text><text x="773" y="216">출구</text>
+     <use href="#arrow" x="150" y="210"/><use href="#arrow" x="650" y="210"/>
+     <path d="M205 210H595" stroke="#f1f4e7" stroke-width="3" stroke-dasharray="24 16" opacity=".69"/>
+    </g>
+    <g id="spaces" text-anchor="middle" font-weight="800"/>
+   </svg>
+   <details id="key"><summary>칸 번호별 차량 보기</summary><ol id="keyList"></ol></details>
+  </div>
+  <div class="actions">
+   <button id="notice"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12V9h5l10-5v14l-10-5H4zM7 13l2 7h4l-2-6M22 9v4"/></svg>안내문 미리 보기</button>
+   <button id="feedback"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18H3V4h18v14h-9l-6 4zM8 9h8m-8 4h5"/></svg>주민 의견 <span id="count">0건</span></button>
+  </div>
+ </section>
+ <aside>
+  <h2>주차 조건 <span class="small"> · 예시 8세대</span></h2>
+  <form id="settings" novalidate><div class="fields"></div>
+   <p class="small">경차 전용 칸은 G·H 세대의 경차부터 배정해요. 방문용은 비워 둬요.</p>
+   <p id="error" role="alert" hidden></p>
+  </form>
+  <div class="rule">
+   <h2>도착 순서</h2><div class="queue" id="queue"></div>
+   <p class="small" id="queueNote"></p>
+  </div>
+  <div class="rule">
+   <h2>주차할 수 있는 세대 수</h2>
+   <div class="compare"><span>먼저 온 순서</span><div class="track"><i id="firstBar"></i></div><b id="firstCount"></b></div>
+   <div class="compare"><span>한 대 우선</span><div class="track"><i id="priorityBar"></i></div><b id="priorityCount"></b></div>
+  </div>
+  <div class="rule">
+   <div class="row"><h2>의견 확인</h2><span id="riskLabel"></span></div>
+   <div class="risk"><i id="riskBar"></i></div>
+   <p class="small" id="riskNote"></p>
+  </div>
+ </aside>
+ <section id="impactPanel">
+  <h2>세대별 주차칸 비교</h2>
+  <p class="foot">먼저 온 순서 → 한 대 우선 · 숫자는 주차칸 번호예요.</p>
+  <div class="table" id="table"></div>
+ </section>
+</main>
+<dialog id="noticeModal" aria-labelledby="noticeTitle">
+ <div class="row"><h2 id="noticeTitle">주차 안내문 미리 보기</h2><button class="close" aria-label="닫기">×</button></div>
+ <textarea id="letter" readonly aria-label="안내문" rows="11"></textarea>
+ <button class="primary" id="copy">안내문 복사</button>
+ <p role="status" class="status" id="copyStatus"></p>
+</dialog>
+<dialog id="feedbackModal" aria-labelledby="feedbackTitle">
+ <div class="row"><h2 id="feedbackTitle">주민 의견</h2><button class="close" aria-label="닫기">×</button></div>
+ <p class="small">이 브라우저에만 기록해요. 이름이나 연락처는 적지 마세요.</p>
+ <p id="context" class="status"></p>
+ <form id="record"><label for="comment">검토할 의견</label>
+  <textarea id="comment" maxlength="300" rows="3" required placeholder="예) 방문용 한 칸은 남겨 두면 좋겠어요."></textarea>
+  <button class="primary">의견 기록</button>
+ </form>
+ <p role="alert" id="feedbackError" hidden></p>
+ <ul id="entries"></ul>
+</dialog>
+<script>
+const $ = id => document.getElementById(id);
+const homes = [...'ABCDEFGH'];
+const colors = ['#70caff','#fff4df','#fa886a','#98dfbd','#dab9ff','#fce88f','#a1eadd','#c5d8fc'];
+const fields = [
+  ['spots', '전체 주차칸', 4, 12, 8],
+  ['guest', '방문용 칸', 0, 12, 0],
+  ['compact', '경차 전용 칸', 0, 2, 0],
+  ['early', '먼저 온 두 번째 차', 0, 4, 2]
+];
+let priority = false;
+let scenario = '';
+const settings = $('settings');
+settings.querySelector('.fields').innerHTML = fields.map(([id, name, min, max, value]) => `
+  <div class="field"><label for="${id}">${name}</label>
+   <div class="step">
+    <button type="button" aria-label="${name} 줄이기">−</button>
+    <input type="number" id="${id}" required min="${min}" max="${max}" value="${value}" inputmode="numeric" aria-describedby="error">
+    <button type="button" aria-label="${name} 늘리기">+</button>
+   </div>
+  </div>`).join('');
+
+function allocate(order, spots, guest, compact) {
+  const reserved = order.filter(car => car === 'G' || car === 'H').slice(0, compact);
+  const normal = order.filter(car => !reserved.includes(car));
+  const available = spots - guest - compact;
+  return Array.from({length: spots}, (_, i) => {
+    if (i >= spots - guest) return {kind: '방문'};
+    if (i >= available) return {kind: '경차', car: reserved[i - available]};
+    return {kind: '일반', car: normal[i]};
+  });
+}
+
+function drawMap(lot, previous) {
+  const cols = Math.ceil(lot.length / 2);
+  const width = Math.min(132, 586 / cols);
+  const labels = [];
+  $('spaces').innerHTML = lot.map(({car, kind}, i) => {
+    const lower = i >= cols;
+    const count = lower ? lot.length - cols : cols;
+    const x = 400 + (i % cols - (count - 1) / 2) * width;
+    const changed = priority && previous[i].car !== car;
+    const second = car?.endsWith('2');
+    const compact = car === 'G' || car === 'H';
+    const name = car ? car[0] + (second ? '②' : '') : kind === '방문' ? '방문' : '빈칸';
+    const fill = second ? '#ffc45d' : changed ? '#a1eaff' : '#f4f5e9';
+    const label = (i + 1) + '번' + (kind === '경차' ? ' 경차' : second ? ' 두 번째' : changed ? ' 변경' : '');
+    labels.push(`${i + 1}번 ${kind} ${car || '빈칸'}`);
+    return `<g transform="translate(${x} ${lower ? 320 : 100})">
+      <rect x="${-width/2}" y="-82" width="${width}" height="164" fill="${kind === '방문' ? 'url(#hatch)' : second ? '#74573a' : changed ? '#156888' : kind === '경차' ? '#28675e' : 'none'}" stroke="${fill}" stroke-width="${changed || second ? 4 : 2}"/>
+      <g transform="scale(1 ${lower ? -1 : 1})">
+       <rect x="-28" y="-78" width="56" height="7" rx="3" fill="#162937"/>
+       <path d="M-23-75h11m24 0h11" stroke="#ffcf6b" stroke-width="5"/>
+      </g>
+      ${car ? `<g transform="translate(0 ${lower ? 10 : -10})" color="${second ? '#ffc45d' : colors[homes.indexOf(car[0])]}">
+       <use href="#car" transform="rotate(${lower ? 0 : 180}) scale(${compact ? '.91 .84' : '1'})"/>
+       <text y="${lower ? 14 : 2}" font-size="${second ? 19 : 24}" fill="#122d43">${name}</text>
+      </g>` : `<text y="7" font-size="22" fill="#fff">${name}</text>`}
+      <text y="${lower ? -61 : 73}" fill="${fill}" font-size="16">${label}</text>
+    </g>`;
+  }).join('');
+  $('map').setAttribute('aria-label', labels.join(', '));
+  $('keyList').innerHTML = lot.map(({kind, car}) => `<li>${kind} · ${car?.replace('2','②') || '빈칸'}</li>`).join('');
+}
+
+function render() {
+  let error = '';
+  for (const [id, name, min, max] of fields) {
+    const input = $(id);
+    const n = input.valueAsNumber;
+    input.previousElementSibling.disabled = n <= min;
+    input.nextElementSibling.disabled = n >= max;
+    if (!input.validity.valid && !error) error = `${name} 수를 ${min}~${max} 사이의 정수로 입력해 주세요.`;
+  }
+  const [spots, guest, compact, early] = fields.map(([id]) => $(id).valueAsNumber);
+  if (!error && guest + compact > spots) error = '방문용과 경차 전용 칸의 합이 전체 주차칸보다 많아요.';
+  $('error').textContent = error;
+  $('error').hidden = !error;
+  $('arrival').setAttribute('aria-pressed', String(!priority));
+  $('priority').setAttribute('aria-pressed', String(priority));
+  $('notice').disabled = $('feedback').disabled = !!error;
+  $('impactPanel').hidden = $('key').hidden = !!error;
+  $('map').style.display = error ? 'none' : '';
+  document.querySelectorAll('.rule').forEach(el => el.hidden = !!error);
+  if (error) {
+    $('headline').textContent = '주차 조건을 확인해 주세요';
+    $('impact').textContent = error;
+    $('inventory').textContent = $('delta').textContent = '';
+    return;
+  }
+  const seconds = homes.slice(0, early).map(h => h + '2');
+  const order = [...homes.slice(0, 8 - early), ...seconds, ...homes.slice(8 - early)];
+  const before = allocate(order, spots, guest, compact);
+  const after = allocate([...homes, ...seconds], spots, guest, compact);
+  const lot = priority ? after : before;
+  const units = spaces => new Set(spaces.flatMap(s => s.car ? [s.car[0]] : []));
+  const first = units(before).size;
+  const next = units(after).size;
+  const total = priority ? next : first;
+  const waiting = order.filter(car => !lot.some(s => s.car === car));
+  const missing = homes.filter(h => waiting.includes(h));
+  const list = cars => cars.map(car => car[0]).join('·');
+  const extra = waiting.filter(car => car.length === 2);
+  const info = [
+    missing.length ? list(missing) + ' 세대는 주차할 자리가 없어요.' : '',
+    extra.length ? list(extra) + ' 세대의 두 번째 차는 대기해요.' : ''
+  ].filter(Boolean).join(' ') || '신청한 차량이 모두 주차할 수 있어요.';
+  const mode = priority ? '세대당 한 대 우선' : '먼저 온 순서';
+  scenario = `${mode} · 전체 ${spots}칸 · 방문용 ${guest}칸 · 경차 전용 ${compact}칸 · 두 번째 차 ${early}대`;
+  $('headline').innerHTML = `<strong>${total}세대</strong>가 주차할 수 있어요`;
+  $('inventory').textContent = `전체 ${spots}칸 · 신청 ${order.length}대`;
+  $('delta').className = missing.length ? 'warn' : '';
+  $('delta').textContent = priority && next > first ? `먼저 온 순서보다 ${next - first}세대 증가` :
+    missing.length ? `미배정 ${missing.length}세대` : '모든 세대 배정';
+  $('impact').textContent = info;
+  drawMap(lot, before);
+  $('queue').innerHTML = order.map(car => car.length === 2 ? `<span class="second">${car[0]}②</span>` : `<span>${car}</span>`).join('');
+  $('queueNote').textContent = early ? '②는 같은 세대의 두 번째 차예요.' : '모든 세대가 한 대씩 신청했어요.';
+  $('firstCount').textContent = first + '세대';
+  $('priorityCount').textContent = next + '세대';
+  $('firstBar').style.width = first * 12.5 + '%';
+  $('priorityBar').style.width = next * 12.5 + '%';
+  const affected = [...new Set(waiting.map(car => car[0]))];
+  $('riskLabel').textContent = '대기 차량이 있는 집 ' + affected.length + '/8';
+  $('riskBar').style.width = affected.length * 12.5 + '%';
+  $('riskNote').textContent = affected.length ? list(affected) + ' 세대에 대기 조건을 먼저 안내해 주세요.' : '대기 차량이 없어요.';
+  const rows = homes.map(home => {
+    const slots = spaces => spaces.flatMap(({car}, i) => car?.[0] === home ? [i + 1] : []);
+    const a = slots(before), b = slots(after);
+    const diff = b.length - a.length;
+    const change = diff ? (diff > 0 ? '+' : '') + diff + '칸' : a.join() !== b.join() ? '위치 변경' : '그대로';
+    $('table').insertAdjacentHTML('beforeend', `<div class="unit ${diff > 0 ? 'gain' : diff < 0 ? 'loss' : ''}"><b>${home} 세대</b>${a.join(', ') || '없음'} → ${b.join(', ') || '없음'}<small>${change}</small></div>`);
+    const selected = priority ? b : a;
+    return home + ' 세대 ' + (selected.length ? selected.join('·') + '번' : '대기');
+  });
+  $('letter').value = `[101동 주차 배정 검토안 · 예시]\n${scenario}\n\n8세대 ${order.length}대 신청 중 ${total}세대에 자리가 돌아갑니다. ${info}\n\n${rows.join('\n')}\n\n방문용은 비워 두고 경차 전용 칸은 G·H 세대 경차에 우선 배정합니다. 나머지 칸은 ${priority ? '세대별로 한 대씩 배정한 뒤 남는 자리를 도착 순서로 배정합니다.' : '도착 순서로 배정합니다.'}\n확정 전 검토안입니다. 의견을 남겨 주세요.`;
+}
+function update() {
+  $('table').replaceChildren();
+  render();
+}
+for (const [id] of fields) {
+  const field = $(id);
+  field.previousElementSibling.onclick = () => { field.stepDown(); update(); };
+  field.nextElementSibling.onclick = () => { field.stepUp(); update(); };
+}
+settings.oninput = update;
+settings.onsubmit = event => event.preventDefault();
+$('arrival').onclick = () => { priority = false; update(); };
+$('priority').onclick = () => { priority = true; update(); };
+$('reset').onclick = () => { settings.reset(); priority = false; update(); };
+document.querySelectorAll('.close').forEach(btn => btn.onclick = () => btn.closest('dialog').close());
+$('notice').onclick = () => { $('copyStatus').textContent = ''; $('noticeModal').showModal(); };
+$('copy').onclick = async () => {
+  const letter = $('letter');
+  try {
+    await navigator.clipboard.writeText(letter.value);
+    $('copyStatus').textContent = '안내문을 복사했어요.';
+  } catch {
+    letter.select();
+    $('copyStatus').textContent = '안내문이 선택됐어요. 기기의 복사 기능을 사용하세요.';
+  }
+};
+
+const storageKey = 'apartment-parking-101-feedback-v1';
+let entries = [];
+function feedbackError(message) {
+  $('feedbackError').hidden = !message;
+  $('feedbackError').textContent = message;
+}
+try {
+  const saved = JSON.parse(localStorage.getItem(storageKey) || '[]');
+  entries = saved.filter(entry => typeof entry?.note === 'string' && typeof entry.context === 'string');
+} catch {
+  feedbackError('이 브라우저에서 기록을 불러오지 못했어요.');
+}
+function save(next) {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(next));
+    entries = next;
+    feedbackError('');
+    drawEntries();
+    return true;
+  } catch {
+    feedbackError('저장하지 못했어요. 브라우저의 저장 공간과 권한을 확인해 주세요.');
+    return false;
+  }
+}
+function drawEntries() {
+  $('count').textContent = entries.length + '건';
+  $('entries').replaceChildren();
+  if (!entries.length) $('entries').innerHTML = '<li class="small">아직 기록한 의견이 없어요.</li>';
+  entries.forEach(({context, note}, index) => {
+    const item = document.createElement('li');
+    item.innerHTML = '<div class="row"><span class="small"></span><button>삭제</button></div>';
+    item.querySelector('span').textContent = context;
+    item.querySelector('button').onclick = () => save(entries.filter((_, i) => i !== index));
+    item.append(note);
+    $('entries').append(item);
+  });
+}
+$('feedback').onclick = () => {
+  $('context').textContent = scenario;
+  $('feedbackModal').showModal();
+};
+$('record').onsubmit = event => {
+  event.preventDefault();
+  const note = $('comment').value.trim();
+  if (!note) return feedbackError('의견을 한 글자 이상 입력해 주세요.');
+  if (save([{context: scenario, note}, ...entries])) $('comment').value = '';
+};
+update();
+drawEntries();
+</script>
+</body>
+</html>

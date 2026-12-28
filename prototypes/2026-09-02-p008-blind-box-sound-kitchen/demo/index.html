@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>세 가지 소리로 괴물 만들기</title>
+<style>
+:root {
+  --ink:#30203f; --muted:#665777; --lilac:#efe6ff; --paper:#fffdf6; --purple:#6b36b5;
+  --peach:#ffab67; --mint:#79e5ca; --pink:#ff98c9; --lemon:#ffe782; --line:#d8cce4;
+}
+* {box-sizing:border-box}
+[hidden] {display:none!important}
+body {
+  margin:0; min-height:100svh; display:grid; place-items:center; padding:24px;
+  font:600 16px/1.48 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  word-break:keep-all; color:var(--ink); letter-spacing:-.035em;
+  background:radial-gradient(#d9c8f0 1px,transparent 1.4px) center/20px 20px,var(--lilac)
+}
+main {width:min(100%,924px); min-width:0}
+button,input {font:inherit; color:inherit; letter-spacing:inherit; cursor:pointer; touch-action:manipulation}
+button {display:inline-flex; align-items:center; justify-content:center; gap:7px; padding:0; min-height:42px; background:none; border:none; font-weight:800}
+button:focus-visible,input:focus-visible {outline:3px solid var(--purple); outline-offset:4px}
+.stage button:focus-visible {outline-color:var(--lemon)}
+button:disabled {cursor:default}
+button svg,.icon {width:21px; height:21px; flex:none; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round}
+h1,h2,h3,p {margin:0}
+header {display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0 0 20px}
+h1 {font-size:34px; line-height:1.2; font-weight:1000; letter-spacing:-.075em}
+h1 svg {vertical-align:middle; width:53px; height:46px; margin-right:10px; transform:rotate(-7deg)}
+#mute {padding:0 15px; border-radius:30px; background:var(--paper); border:2px solid var(--ink); font-size:14px}
+#mute[aria-pressed=true] {background:var(--ink); color:var(--paper)}
+#mute[aria-pressed=true] .waves,#mute[aria-pressed=false] .cross {display:none}
+#result {
+  display:grid; grid-template-columns:48% 52%; overflow:hidden;
+  border:3px solid var(--ink); border-radius:32px; background:var(--paper);
+  box-shadow:0 5px var(--ink),0 12px 0 #d8c6ed
+}
+.stage {position:relative; display:flex; flex-direction:column; justify-content:center; gap:8px; padding:16px 22px 24px; background:#3b2859; color:var(--paper); isolation:isolate}
+.space {position:absolute; inset:0; z-index:-1; width:100%; height:100%}
+.toys {position:relative; width:100%; aspect-ratio:1.2}
+.pod {position:absolute; width:40%; top:12%; left:4%; color:var(--peach); --tilt:-24deg}
+.pod:nth-child(2) {left:55%; top:2%; color:var(--mint); --tilt:28deg}
+.pod:nth-child(3) {left:34%; top:48%; color:var(--pink); --tilt:14deg}
+.pod svg {stroke:var(--ink); width:100%; height:auto; transform:rotate(var(--tilt)); transition:transform .2s}
+.pod:hover svg,.pod[aria-pressed=true] svg {transform:translateY(-6px) rotate(0)}
+.pod[aria-pressed=true] .shell {fill:var(--lemon)}
+.pod[aria-pressed=true] .mark {transform:translateY(-4px)}
+#listenHint {display:flex; align-items:center; justify-content:center; gap:8px; font-size:15px; min-height:44px}
+.panel {align-self:center; width:100%; padding:34px; min-width:0}
+.row {display:flex; align-items:center; justify-content:space-between; gap:8px}
+h2 {font-size:26px; font-weight:1000; letter-spacing:-.06em; line-height:1.3}
+#shuffle {font-size:14px; color:var(--purple); gap:5px}
+#shuffle svg {width:18px}
+.mixers {display:grid; gap:18px; margin:20px 0 26px}
+.mixers label {display:grid; grid-template-columns:1fr auto; align-items:center; row-gap:4px; font-weight:850}
+.mixers span {font-size:15px; color:var(--purple)}
+input[type=range] {appearance:none; width:100%; margin:0; height:32px; grid-column:1/-1; background:transparent}
+input[type=range]::-webkit-slider-runnable-track {height:10px; border-radius:10px; border:2px solid var(--ink); background:linear-gradient(to right,var(--fill) var(--pct),#ede5f4 var(--pct))}
+input[type=range]::-webkit-slider-thumb {appearance:none; width:30px; height:30px; margin-top:-12px; border:2px solid var(--ink); border-radius:50%; background:radial-gradient(circle,var(--ink) 3px,transparent 4px),var(--fill); box-shadow:0 2px var(--ink)}
+input[type=range]::-moz-range-track {height:7px; border-radius:10px; border:2px solid var(--ink); background:linear-gradient(to right,var(--fill) var(--pct),#ede5f4 var(--pct))}
+input[type=range]::-moz-range-thumb {width:27px; height:27px; border:2px solid var(--ink); border-radius:50%; background:radial-gradient(circle,var(--ink) 3px,transparent 4px),var(--fill); box-shadow:0 2px var(--ink)}
+.primary {width:100%; min-height:56px; border:2.5px solid var(--ink); border-radius:17px; background:var(--peach); box-shadow:0 4px var(--ink); font-weight:950; font-size:19px}
+.primary:disabled {background:#eeebef; color:var(--muted); border-color:var(--line); box-shadow:none}
+.primary:not(:disabled):hover,#mute:hover {background:var(--lemon); color:var(--ink)}
+.primary:active:not(:disabled) {box-shadow:none; transform:translateY(3px)}
+#quiz {padding:26px 30px}
+#quiz h2 {font-size:24px}
+#hint {color:var(--muted); margin:8px 0 18px; font-size:15px}
+#choices {display:grid; grid-template-columns:repeat(3,1fr); gap:9px}
+#choices button {position:relative; flex-direction:column; gap:3px; min-height:73px; border-radius:14px; border:2px solid var(--line); font-size:14px}
+#choices svg {width:25px; height:25px; stroke-width:1.8}
+#choices button:hover:not(:disabled) {border-color:var(--purple)}
+#choices [aria-pressed=true] {background:var(--lilac); border-color:var(--purple); color:var(--purple)}
+#choices [aria-pressed=true]:after,#choices .correct:after {content:"✓"; position:absolute; top:3px; right:7px; font-weight:1000}
+#choices .correct {background:#d7f8ec; color:#165640; border-color:#3f947e}
+#choices .missed {border-style:dashed}
+#choices .wrong {background:#ffe9ef; color:#972d49; border-color:#bf526a}
+#choices .wrong:after {content:"×"}
+#check {margin-top:20px; min-height:49px; font-size:17px}
+#score {margin-top:14px; padding:9px 12px; border-radius:12px; background:var(--lilac); font-size:14px; text-align:center}
+#score strong {display:block; font-size:19px}
+.links {display:flex; gap:5px; margin-top:14px; justify-content:space-between}
+.links button {color:var(--purple); font-size:14px}
+.links button:hover,#shuffle:hover {text-decoration:underline}
+.links svg {width:17px}
+#playback {display:flex; justify-content:center; gap:8px; flex-wrap:wrap}
+#playback button {background:#523871; border:1.5px solid #9f89b6; border-radius:24px; padding:2px 14px; font-size:15px}
+#playback svg {width:16px; height:16px; fill:currentColor; stroke:none}
+#playback button:hover,#playback button[aria-pressed=true] {color:var(--ink); background:var(--lemon); border-color:var(--ink)}
+#playback button[aria-pressed=true] path {d:path("M5 5H19V19H5Z")}
+#monster {width:100%; height:auto; display:block; overflow:visible}
+#body {transform-origin:50% 82%}
+#message {margin-top:20px; font-size:15px; text-align:center}
+#message:empty {display:none}
+#copyField {margin-top:8px; width:100%; padding:8px; border-radius:8px; background:var(--paper); border:2px solid var(--purple)}
+@media(max-width:930px) {
+  body {padding:18px}
+  .panel,#quiz {padding:21px}
+  .stage {padding:14px}
+  #playback button {font-size:14px; padding:0 10px; gap:4px}
+  h2,#quiz h2 {font-size:21px}
+}
+@media(max-width:735px) {
+  main {max-width:480px}
+  body {padding:16px 12px 28px; font-size:15px}
+  h1 {font-size:clamp(19px,5.6vw,25px)}
+  h1 svg {height:30px; width:35px; margin-right:6px}
+  header {margin-bottom:14px; gap:6px}
+  #mute {padding:0; min-width:40px; min-height:40px}
+  #mute span {display:none}
+  #result {grid-template-columns:1fr; border-radius:23px}
+  .stage {padding:9px 12px; gap:2px}
+  .toys {max-width:320px; margin:auto; aspect-ratio:1.8}
+  .pod {width:33%; top:12%; left:0}
+  .pod:nth-child(2) {left:34%; top:33%; --tilt:12deg}
+  .pod:nth-child(3) {left:67%; top:6%; --tilt:28deg}
+  #listenHint {font-size:14px; min-height:36px}
+  #monster {max-width:250px; margin:auto}
+  #playback {margin:4px 0}
+  .mixers {gap:9px; margin:12px 0 16px}
+  .mixers label {row-gap:0}
+  .primary {min-height:50px; font-size:17px}
+  #hint {margin-bottom:12px}
+  #choices button {min-height:64px}
+}
+@media(max-width:380px) {
+  h1 svg {display:none}
+  .panel,#quiz {padding:14px 12px 18px}
+  h2,#quiz h2 {font-size:18px}
+  #shuffle,.links button,#hint {font-size:13px}
+  #choices {gap:5px}
+  #choices button {font-size:13px}
+  #choices button:after {right:2px!important}
+  #playback button {font-size:13px; padding:0 7px}
+}
+@media(max-width:310px) {
+  body {padding:12px 6px 24px}
+  header {gap:2px}
+  h1 {font-size:17px}
+  .stage {padding:6px}
+  #playback {gap:3px}
+  #playback button {padding:0 5px; font-size:12px; min-height:40px}
+  .row {gap:3px}
+  #shuffle,.links button {gap:3px; font-size:12px}
+  h2 {font-size:16px}
+  #quiz h2 {font-size:17px}
+  .links {flex-wrap:wrap; justify-content:space-around}
+  #choices button {font-size:12px}
+  #choices svg {width:21px}
+}
+@media(prefers-reduced-motion:reduce) {
+  * {transition:none!important; transform-origin:center}
+  .pod:hover svg,.pod[aria-pressed=true] svg {transform:rotate(var(--tilt))}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1><svg viewBox="0 0 54 48" aria-hidden="true"><path fill="var(--lemon)" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round" d="M29 2l5 11 14-4-5 13 9 8-13 3 1 12-13-6-12 6 1-12-14-3 9-8L7 9l14 4z"/><path d="M18 22v5m6-9v13m6-15v16m6-11v6" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/></svg>세 가지 소리로 괴물 만들기</h1>
+  <button id="mute" aria-label="소리 끄기" aria-pressed="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-5v16l-5-5H3z"/><path class="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14"/><path class="cross" d="m16 9 6 6m0-6-6 6"/></svg><span>소리 켜짐</span>
+  </button>
+</header>
+<section id="result" aria-label="소리 놀이">
+  <div class="stage">
+    <svg aria-hidden="true" class="space" viewBox="0 0 440 470" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <pattern id="dots" width="15" height="15" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.6" fill="#ad8cd9" opacity=".22"/></pattern>
+        <path id="star" d="M0-14Q2 0 12 0Q1 2 0 14Q-2 1-12 0Q-2-1 0-14Z"/>
+      </defs>
+      <circle cx="220" cy="221" r="191" fill="#503575"/>
+      <circle cx="220" cy="221" r="191" fill="url(#dots)"/>
+      <circle cx="220" cy="221" r="207" fill="none" stroke="#8865b6" stroke-dasharray="5 9" stroke-linecap="round" stroke-width="2" opacity=".6"/>
+      <g fill="var(--lemon)"><use href="#star" x="76" y="75"/><use href="#star" x="365" y="303"/><use href="#star" transform="translate(96 309)scale(1.3)"/></g>
+      <g fill="#ded2ff"><use href="#star" transform="translate(210 72)scale(.7)"/><use href="#star" transform="translate(332 368)scale(.7)"/><use href="#star" x="397" y="211"/></g>
+      <path d="M41 244q-3-15 9-9t8-10M343 71l8-11 4 11 9-11M90 360l-5 8 9 1-6 9" stroke-width="4" stroke="var(--mint)" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+      <g fill="var(--pink)"><circle cx="35" cy="150" r="4"/><circle cx="390" cy="122" r="3"/><circle cx="126" cy="343" r="4"/><circle cx="383" cy="359" r="4"/></g>
+    </svg>
+    <div class="toys" id="capsules"></div>
+    <p id="listenHint"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14v-2a9 9 0 0 1 18 0v2M3 13h4v7H5q-2 0-2-2zm18 0h-4v7h2q2 0 2-2z"/></svg>캡슐을 눌러 하나씩 들어 봐요</p>
+    <div id="performance" hidden>
+      <svg viewBox="0 0 400 328" id="monster" role="img" aria-label="눈이 세 개 달린 털북숭이 괴물">
+        <ellipse cx="200" cy="294" rx="110" ry="13" fill="#281b44" opacity=".56"/>
+        <g id="body" stroke="#271b38" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+          <g fill="var(--peach)" id="horns">
+            <path d="M105 105Q58 75 88 22Q94 56 149 65Z"/>
+            <path d="M295 105Q342 75 312 22Q306 56 251 65Z"/>
+            <path d="M83 61l16-10m-5 31 22-22m201 1-16-10m5 31-22-22" fill="none" stroke-width="3"/>
+          </g>
+          <g fill="var(--fur)">
+            <path d="M106 188q-30 16-50-6c-12-13-15-3-12 6-24-10-22 8-9 16-22 0-4 25 21 26q32 3 58-19M294 188q30 16 50-6c12-13 15-3 12 6 24-10 22 8 9 16 22 0 4 25-21 26q-32 3-58-19"/>
+            <path d="M133 249q-28 37-6 45 31 9 44-32m96-13q28 37 6 45-31 9-44-32"/>
+            <path d="M74 173Q57 145 83 138Q63 104 101 102Q97 70 133 75Q140 44 172 60Q167 39 196 41L214 27L212 47Q243 31 251 63Q280 46 288 82Q322 75 316 116Q343 116 328 151Q352 169 330 187Q351 215 321 221Q341 259 299 246Q289 279 258 265Q249 286 219 273Q201 293 176 271Q149 287 136 261Q93 273 99 243Q59 249 74 215Q47 205 74 173Z"/>
+          </g>
+          <path d="M79 195Q111 245 133 231L137 247Q163 260 173 245Q202 271 226 247Q254 257 265 235Q295 240 324 201Q319 224 307 223Q307 249 286 238Q274 267 255 253Q245 276 218 262Q200 280 177 260Q148 278 144 250Q107 260 109 232Q82 243 86 211L75 208Z" fill="#422365" stroke="none" opacity=".31"/>
+          <g fill="#fffdf6">
+            <circle cx="135" cy="139" r="35"/><circle cx="263" cy="136" r="37"/><circle cx="197" cy="109" r="39"/>
+          </g>
+          <g fill="#261c34" stroke="none" id="pupils">
+            <circle cx="144" cy="146" r="16"/><circle cx="254" cy="141" r="17"/><circle cx="192" cy="116" r="18"/>
+            <g fill="white"><circle cx="138" cy="140" r="5"/><circle cx="248" cy="134" r="5"/><circle cx="186" cy="110" r="6"/></g>
+          </g>
+          <g id="mouth">
+            <path fill="#3a1a36" d="M136 188Q199 178 259 186Q248 242 198 242Q153 242 136 188Z"/>
+            <path d="M165 227Q193 198 232 227Q203 252 165 227Z" fill="var(--pink)" stroke="none"/>
+            <path d="M150 186l14 21 9-23m51 0 10 21 12-20" fill="white" stroke-width="3"/>
+          </g>
+          <path d="M105 187l4-3m7 12 5-6m-13 13 2-2m174-19 5 4m-15 3 5 5m10 5 2 2" stroke="var(--mint)" stroke-width="7"/>
+          <path d="M33 136l13 7m-25 14 22 2m324-23-13 7m25 14-22 2" stroke="var(--lemon)" stroke-width="6"/>
+        </g>
+      </svg>
+      <div id="playback">
+        <button id="layer" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3L21 12 5 21Z"/></svg><span></span></button>
+        <button id="sequence" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3L21 12 5 21Z"/></svg><span></span></button>
+      </div>
+    </div>
+  </div>
+  <div id="editor" class="panel">
+    <div class="row"><h2 tabindex="-1">어떻게 섞을까요?</h2><button id="shuffle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h1c7 0 7 12 15 12h2l-3 3m0-6 3 3M3 18h1q3 0 5-3m6-7q2-2 4-2h2l-3-3m0 6 3-3"/></svg>다시 뽑기</button></div>
+    <div class="mixers">
+      <label>소리 하나의 길이<span></span><input type="range" id="duration" min="1" max="3" value="2" style="--fill:var(--peach)"></label>
+      <label>소리 높이<span></span><input type="range" id="pitch" min="0" max="2" value="1" style="--fill:var(--mint)"></label>
+      <label>소리의 질감<span></span><input type="range" id="texture" min="0" max="2" value="1" style="--fill:var(--pink)"></label>
+    </div>
+    <button id="hatch" class="primary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4m5-8v12m5-16v20m5-16v12m4-8v4"/></svg>섞어서 괴물 만들기</button>
+  </div>
+  <div id="quiz" class="panel" hidden>
+    <h2 tabindex="-1" id="born"></h2>
+    <p id="hint">어떤 소리가 들리나요? 세 가지를 골라 보세요.</p>
+    <div id="choices" role="group" aria-label="소리 세 가지 고르기"></div>
+    <button id="check" class="primary" disabled>정답 확인하기 (0/3)</button>
+    <p id="score" role="status" hidden></p>
+    <div class="links">
+      <button id="share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15l6-6m-5-2 3-3a5 5 0 0 1 7 7l-3 3m-3 3-3 3a5 5 0 0 1-7-7l3-3"/></svg>친구에게 낼 문제 복사</button>
+      <button id="rematch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg>새로 만들기</button>
+    </div>
+  </div>
+</section>
+<p id="message" role="status"></p>
+<input id="copyField" aria-label="친구에게 보낼 문제 주소" readonly hidden>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const sounds = [
+  ['빗소리','M5 14a4 4 0 0 1 1-8 6 6 0 0 1 11 1 4 4 0 0 1 1 8M8 13l-2 5m7-5-3 8m8-4-1 3'],
+  ['노크','M4 21V4l12-2v19zM16 5h3v5M12 13v1m7-1 3-2m-3 5 3 1m-4 1 2 3'],
+  ['카메라','M3 7h4l2-3h6l2 3h4v13H3zM16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0M18 10h.5'],
+  ['파도','M2 7q3 3 5 0t5 0 5 0 5 0M2 12q3 3 5 0t5 0 5 0 5 0M2 17q3 3 5 0t5 0 5 0 5 0'],
+  ['심장 박동','M4 12C-2 3 8 0 12 6c4-6 14-3 8 6l-8 9-5-5M2 12h6l2-3 3 7 2-4h7'],
+  ['손뼉','M5 14 4 9q0-2 2-1l2 5 1-8q1-2 2 0v6l2-7q2-1 2 1l-1 7 2-5q2-1 2 1l-1 6 2-2q2-1 1 2l-4 7H9zM3 3l1 2m15-1 2-2m0 5 2-1']
+];
+let mix = [0,1,2], guesses = [], muted = false, player = null, audio;
+const knobs = [$('duration'),$('pitch'),$('texture')];
+const labels = [[],['낮게','보통','높게'],['부드럽게','보통','거칠게']];
+const settings = () => knobs.map(el => el.valueAsNumber);
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+function message(text='') {
+  $('message').textContent = text;
+  $('copyField').hidden = true;
+}
+
+for(let i=0;i<3;i++){
+  const pod = document.createElement('button');
+  pod.className = 'pod';
+  pod.setAttribute('aria-label', (i+1)+'번 캡슐 듣기');
+  pod.setAttribute('aria-pressed','false');
+  pod.innerHTML = `<svg viewBox="0 0 160 172" aria-hidden="true" stroke="#2c193c" stroke-width="4.4" stroke-linejoin="round">
+    <path fill="#251739" d="M15 83a65 65 0 0 1 130 0v13a65 65 0 0 1-130 0z" />
+    <circle class="shell" cx="80" cy="72" r="64" fill="#fff8e7"/>
+    <path d="M36 77a46 46 0 0 1 90 0" fill="#efdff9" stroke="none"/>
+    <path d="M35 53q4-13 17-20m10-6 4-1" fill="none" stroke="white" stroke-width="10" />
+    <path class="mark" d="M65 50C67 26 107 31 96 53Q89 62 80 65M80 77v1" fill="none" stroke-width="12"/>
+    <path d="M15 84a65 65 0 1 0 130 0z" fill="currentColor"/>
+    <path d="M24 106q58 47 114 1q-16 40-58 40-40-2-56-41Z" stroke="none" fill="#5c2c77" opacity=".2"/>
+    <rect x="9" y="77" width="142" height="17" rx="8" fill="currentColor"/>
+    <path d="M21 83h108" stroke="white" opacity=".6" stroke-width="3"/>
+    <circle cx="80" cy="86" r="21" fill="#fffaf3"/>
+    <path d="M74 77l15 9-15 9Z" fill="#30203f" stroke-width="2"/>
+    <path class="wave" stroke-width="4"/>
+  </svg>`;
+  pod.onclick = () => play([mix[i]],pod);
+  $('capsules').append(pod);
+}
+for(const i of [3,1,5,0,4,2]) {
+  const [name,icon] = sounds[i];
+  const button = document.createElement('button');
+  button.id = 'guess'+i;
+  button.value = i;
+  button.innerHTML = `<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${icon}"/></svg>${name}`;
+  button.onclick = ()=>{
+    guesses = guesses.includes(i) ? guesses.filter(n=>n!==i) : [...guesses,i];
+    updateChoices();
+  };
+  $('choices').append(button);
+}
+function updateChoices() {
+  [...$('choices').children].forEach(btn=>{
+    const i = Number(btn.value);
+    btn.className = '';
+    btn.setAttribute('aria-pressed',guesses.includes(i));
+    btn.disabled = guesses.length===3 && !guesses.includes(i);
+  });
+  $('check').disabled = guesses.length!==3;
+  $('check').textContent = '정답 확인하기 (' + guesses.length + '/3)';
+}
+$('check').onclick = ()=>{
+  const count = guesses.filter(n=>mix.includes(n)).length;
+  [...$('choices').children].forEach(btn=>{
+    const i = Number(btn.value);
+    btn.disabled = true;
+    if(mix.includes(i)) btn.className = guesses.includes(i) ? 'correct' : 'correct missed';
+    else if(guesses.includes(i)) btn.className = 'wrong';
+  });
+  $('check').hidden = true;
+  $('score').hidden = false;
+  $('score').innerHTML = '<strong>3개 중 ' + count + '개 정답!</strong>정답은 ' + mix.map(i=>sounds[i][0]).join(' · ');
+  $('hint').textContent = count===3 ? '전부 맞혔어요! 이번엔 친구에게 문제를 내 봐요.' : '이어 듣기로 정답을 하나씩 들어 보세요.';
+};
+
+// Each effect shapes a deterministic noise stream. The short pulses supply
+// individual drops, wooden taps, a shutter, heart beats or hand claps.
+function noiseEffect(kind,seconds,pitch,texture,rate) {
+  let seed = 17+kind, low = 0, slow = 0, drop = 0, last = 0;
+  const samples = new Float32Array(rate*seconds);
+  const speed = [.66,1,1.45][pitch];
+  const decay = Math.exp(-120*speed/rate);
+  const filter = hz => 1-Math.exp(-6.283*hz*speed/rate);
+  const a = filter([3800,650,4400,1100,145,2800][kind]), b = filter([950,380,1800,200,70,600][kind]);
+  const pulse = (x,k) => x<0 ? 0 : Math.exp(-x*k);
+  for(let i=0;i<samples.length;i++){
+    seed = Math.imul(1664525,seed)+1013904223 | 0;
+    const n = seed/2147483648;
+    low += (n-low)*a;
+    slow += (low-slow)*b;
+    const x = i/rate%1;
+    let s;
+    switch(kind){
+      case 0:
+        drop = n > 1 - 150/rate ? 1 : drop*decay;
+        s = (low-slow)*(.36+.56*drop);
+        break;
+      case 1:
+        s = (low-slow)*5.5*(pulse(x-.08,30)+.85*pulse(x-.24,32)+pulse(x-.58,30));
+        break;
+      case 2:
+        s = (n-low)*.75*(pulse(x-.06,120)+pulse(x-.09,48)+pulse(x-.19,90)) + low*.14*pulse(x-.22,4);
+        break;
+      case 3:
+        s = low*1.6*(1-Math.abs(2*x-.84))**2;
+        break;
+      case 4:
+        s = slow*13*(pulse(x-.07,16)+.76*pulse(x-.31,20));
+        break;
+      case 5:
+        s = (low-slow)*1.5*(pulse(x-.12,32)+pulse(x-.132,25)+pulse(x-.63,32)+pulse(x-.645,29));
+    }
+    if(texture===0) s=(s+last*2)/3;
+    if(texture===2) s=Math.round(s*13)/10;
+    last = s;
+    samples[i] = Math.tanh(s)*Math.min(1,i/160,(samples.length-i)/340);
+  }
+  return samples;
+}
+function stop() {
+  if(!player) return;
+  const {source,button,frame} = player;
+  player = null;
+  source.onended = null;
+  source.stop();
+  source.disconnect();
+  cancelAnimationFrame(frame);
+  button.setAttribute('aria-pressed','false');
+  $('body').style.transform = '';
+  $('pupils').removeAttribute('transform');
+}
+async function play(kinds,button,sequence=false) {
+  const same = player?.button===button;
+  stop();
+  message();
+  if(same) return;
+  if(muted) return message('소리가 꺼져 있어요. 위쪽 스피커 버튼으로 켜 주세요.');
+  try {
+    audio ??= new AudioContext();
+    const [seconds,pitch,texture] = settings();
+    const length = seconds*audio.sampleRate;
+    const buffer = audio.createBuffer(1,sequence ? length*kinds.length : length,audio.sampleRate);
+    const data = buffer.getChannelData(0);
+    kinds.forEach((kind,k)=>{
+      const signal = noiseEffect(kind,seconds,pitch,texture,audio.sampleRate);
+      for(let i=0;i<length;i++) data[i + (sequence ? k*length : 0)] += signal[i]*(sequence || kinds.length===1 ? .74 : .32);
+    });
+    const source = audio.createBufferSource();
+    source.buffer = buffer;
+    source.connect(audio.destination);
+    source.onended = stop;
+    player = {source,button};
+    button.setAttribute('aria-pressed','true');
+    const start = audio.currentTime;
+    source.start();
+    function react() {
+      if(!player || player.source!==source || reduced.matches) return;
+      const offset = Math.floor((audio.currentTime-start)*audio.sampleRate);
+      let peak = 0;
+      for(let i=offset;i<Math.min(offset+700,data.length);i+=4) peak = Math.max(peak,Math.abs(data[i]));
+      $('body').style.transform = 'scale('+(1-.08*peak)+','+(1+.18*peak)+')';
+      $('pupils').setAttribute('transform','translate(0 '+(-9*peak)+')');
+      player.frame = requestAnimationFrame(react);
+    }
+    if(!$('performance').hidden) react();
+    await audio.resume();
+  } catch {
+    stop();
+    message('소리를 재생할 수 없어요. 브라우저의 오디오 설정을 확인해 주세요.');
+  }
+}
+$('mute').onclick = ()=>{
+  muted = !muted;
+  stop();
+  message();
+  $('mute').setAttribute('aria-pressed',muted);
+  $('mute').setAttribute('aria-label',muted ? '소리 켜기' : '소리 끄기');
+  $('mute').querySelector('span').textContent = muted ? '소리 꺼짐' : '소리 켜짐';
+};
+$('layer').onclick = ()=>play(mix,$('layer'));
+$('sequence').onclick = ()=>play(mix,$('sequence'),true);
+function updateMixer() {
+  stop();
+  knobs.forEach((control,i)=>{
+    const n=control.valueAsNumber;
+    const label = i ? labels[i][n] : n+'초';
+    control.previousElementSibling.textContent = label;
+    control.setAttribute('aria-valuetext',label);
+    control.style.setProperty('--pct',100*(n-control.min)/(control.max-control.min)+'%');
+  });
+  document.querySelectorAll('.wave').forEach((wave,i)=>{
+    const samples = noiseEffect(mix[i],...settings(),12000);
+    let path = '';
+    for(let j=0;j<9;j++) {
+      const start = Math.floor(samples.length*j/9);
+      let max = 0;
+      for(let k=start;k<start+samples.length/9 && k<samples.length;k++) max = Math.max(max,Math.abs(samples[k]));
+      const h = 1+max*7;
+      path+='M'+(52+7*j)+' '+(123-h)+'v'+(h*2);
+    }
+    wave.setAttribute('d',path);
+  });
+}
+knobs.forEach(control=>control.oninput=updateMixer);
+function hatch(shared=false) {
+  stop();
+  message();
+  guesses = [];
+  updateChoices();
+  const [duration,pitch,texture] = settings();
+  const variant = mix.reduce((v,n)=>v*6+n,0);
+  $('monster').style.setProperty('--fur',['#ac84ff','#ff86ab','#62cfbd','#ffae6b','#91b7ff'][(variant+2)%5]);
+  const tilt = (variant%11-8)*1.5;
+  $('horns').setAttribute('transform',`translate(0 ${(1-pitch)*9}) rotate(${tilt} 200 150)`);
+  $('mouth').setAttribute('transform','translate(0 '+(1-texture)*5+')');
+  $('layer').querySelector('span').textContent = '겹쳐 듣기 '+duration+'초';
+  $('sequence').querySelector('span').textContent = '이어 듣기 '+duration*3+'초';
+  $('born').textContent = shared ? '친구가 만든 괴물이에요!' : '소리 3개로 괴물이 태어났어요!';
+  $('hint').textContent = '어떤 소리가 들리나요? 세 가지를 골라 보세요.';
+  $('capsules').hidden = $('listenHint').hidden = $('editor').hidden = $('score').hidden = true;
+  $('quiz').hidden = $('performance').hidden = $('check').hidden = false;
+  if(!shared) {
+    $('born').focus({preventScroll:true});
+    if(!muted) play(mix,$('layer'));
+  }
+}
+$('hatch').onclick = ()=>hatch();
+
+function shuffle() {
+  const next = [];
+  const pool = sounds.map((_,i)=>i);
+  while(next.length<3) next.push(...pool.splice(Math.floor(Math.random()*pool.length),1));
+  if(next.every(n=>mix.includes(n))) next[0]=pool[0];
+  mix = next;
+  const colors = ['var(--peach)','var(--mint)','var(--pink)'];
+  [...$('capsules').children].forEach((pod,i)=>pod.style.color=colors[(i+1+mix[0]%2)%3]);
+  updateMixer();
+  message('새 캡슐 세 개를 뽑았어요. 눌러서 들어 보세요.');
+}
+$('shuffle').onclick = shuffle;
+$('rematch').onclick = ()=>{
+  if(location.hash) history.replaceState(null,'',location.href.split('#')[0]);
+  $('quiz').hidden = $('performance').hidden = true;
+  $('capsules').hidden = $('listenHint').hidden = $('editor').hidden = false;
+  knobs.forEach(control=>control.value=control.defaultValue);
+  $('editor').querySelector('h2').focus();
+  shuffle();
+};
+$('share').onclick = async ()=>{
+  const link = new URL(location.href);
+  link.hash = 'mix='+btoa([...mix,...settings()].join(''));
+  try {
+    await navigator.clipboard.writeText(link.href);
+    message('문제 링크를 복사했어요. 친구에게 붙여 넣어 주세요.');
+  } catch {
+    message('아래 주소를 복사해 친구에게 보내세요.');
+    $('copyField').value = link.href;
+    $('copyField').hidden = false;
+    $('copyField').select();
+  }
+};
+function loadChallenge() {
+  if(!location.hash) return;
+  const match = location.hash.match(/^#mix=([A-Za-z0-9+/]{8})$/);
+  const code = match && atob(match[1]);
+  if(!code || !/^[0-5]{3}[1-3][0-2]{2}$/.test(code) || new Set(code.slice(0,3)).size!==3)
+    return message('문제 주소를 읽을 수 없어요. 새 괴물을 만들어 보세요.');
+  mix = [...code.slice(0,3)].map(Number);
+  knobs.forEach((control,i)=>control.value=code[3+i]);
+  updateMixer();
+  hatch(true);
+}
+updateMixer();
+loadChallenge();
+addEventListener('hashchange',loadChallenge);
+addEventListener('pagehide',stop);
+</script>
+</body>
+</html>
