@@ -1,432 +1,381 @@
-<!DOCTYPE html>
-
-<html class="light" lang="en"><head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>Protein Shortage Reformulation Board</title>
-<!-- Material Symbols -->
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
-<!-- Google Fonts: Inter and JetBrains Mono -->
-<link href="https://fonts.googleapis.com" rel="preconnect"/>
-<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
-<!-- Tailwind CSS -->
-<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-<!-- Tailwind Configuration -->
-<script id="tailwind-config">
-        tailwind.config = {
-            darkMode: "class",
-            theme: {
-                extend: {
-                    "colors": {
-                        "on-secondary-fixed-variant": "#43474b",
-                        "secondary-container": "#dce0e4",
-                        "surface-bright": "#f7f9ff",
-                        "on-primary-container": "#00626e",
-                        "outline-variant": "#bac9cc",
-                        "on-primary-fixed": "#001f24",
-                        "on-background": "#001d32",
-                        "secondary-fixed": "#dfe3e7",
-                        "on-primary-fixed-variant": "#004f58",
-                        "primary-container": "#00e5ff",
-                        "on-tertiary": "#ffffff",
-                        "on-tertiary-fixed-variant": "#314863",
-                        "tertiary-container": "#bad3f3",
-                        "background": "#f7f9ff",
-                        "surface-container-lowest": "#ffffff",
-                        "primary-fixed": "#9cf0ff",
-                        "inverse-surface": "#16334a",
-                        "on-primary": "#ffffff",
-                        "surface-dim": "#c1ddfb",
-                        "on-tertiary-container": "#435b76",
-                        "secondary-fixed-dim": "#c3c7cb",
-                        "tertiary": "#49607c",
-                        "surface-container-low": "#edf4ff",
-                        "error-container": "#ffdad6",
-                        "on-secondary": "#ffffff",
-                        "surface": "#f7f9ff",
-                        "on-surface": "#001d32",
-                        "surface-variant": "#cee5ff",
-                        "outline": "#6b7a7d",
-                        "secondary": "#5a5f62",
-                        "surface-container-high": "#d8eaff",
-                        "primary-fixed-dim": "#00daf3",
-                        "on-secondary-fixed": "#171c1f",
-                        "error": "#ba1a1a",
-                        "on-tertiary-fixed": "#011d35",
-                        "tertiary-fixed-dim": "#b0c9e8",
-                        "tertiary-fixed": "#d1e4ff",
-                        "primary": "#006875",
-                        "on-error": "#ffffff",
-                        "on-surface-variant": "#3b494c",
-                        "inverse-on-surface": "#e8f2ff",
-                        "surface-container-highest": "#cee5ff",
-                        "on-secondary-container": "#5e6367",
-                        "surface-tint": "#006875",
-                        "on-error-container": "#93000a",
-                        "inverse-primary": "#00daf3",
-                        "surface-container": "#e3efff"
-                    },
-                    "borderRadius": {
-                        "DEFAULT": "0.25rem",
-                        "lg": "0.5rem",
-                        "xl": "0.75rem",
-                        "full": "9999px"
-                    },
-                    "spacing": {
-                        "container-padding": "12px",
-                        "unit": "4px",
-                        "grid-gutter": "8px",
-                        "section-gap": "16px",
-                        "tight-stack": "4px"
-                    },
-                    "fontFamily": {
-                        "display-lg": ["Inter"],
-                        "label-mono": ["JetBrains Mono"],
-                        "body-md": ["Inter"],
-                        "data-tabular": ["Inter"],
-                        "headline-sm": ["Inter"]
-                    },
-                    "fontSize": {
-                        "display-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
-                        "label-mono": ["11px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "500"}],
-                        "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
-                        "data-tabular": ["13px", {"lineHeight": "18px", "fontWeight": "500"}],
-                        "headline-sm": ["20px", {"lineHeight": "28px", "fontWeight": "600"}]
-                    }
-                }
-            }
-        }
-    </script>
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>단백질 간식 한 봉지 재료비 비교</title>
 <style>
-        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
-        .fill-icon { font-variation-settings: 'FILL' 1; }
-        
-        /* Table row hover logic for dense data */
-        tbody tr:hover { background-color: var(--color-surface-container-high); }
-        
-        /* Simulated taped note specific styles using config borders */
-        .taped-note {
-            position: relative;
-            box-shadow: 2px 2px 0px rgba(0,0,0,0.05);
-        }
-        .taped-note::before {
-            content: '';
-            position: absolute;
-            top: -6px;
-            left: 50%;
-            transform: translateX(-50%) rotate(-2deg);
-            width: 40px;
-            height: 12px;
-            background-color: #dce0e4; /* secondary-container equivalent conceptually for tape */
-            border: 1px solid #bac9cc;
-            opacity: 0.8;
-            z-index: 10;
-        }
-    </style>
+  :root {
+    --paper: #faf7f0; --surface: #fffefa; --ink: #35270e; --muted: #736650;
+    --line: #e8dfcf; --honey: #f8c65b; --accent: #95550a; --cream: #ffefd3; --alert: #a13621;
+    font: 16px/1.5 "Segoe UI","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    color: var(--ink); background: var(--paper); font-variant-numeric: tabular-nums; letter-spacing: -.025em;
+  }
+  * { box-sizing: border-box }
+  body, h1, h2, p { margin: 0 }
+  h1, h2, p, button { word-break: keep-all; overflow-wrap: anywhere }
+  button, input { font: inherit; color: inherit; letter-spacing: inherit; min-width: 0 }
+  button { background: none; cursor: pointer; font-weight: 650; border: 0; padding: 0 }
+  button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px }
+  [hidden] { display: none !important }
+  main { width: min(1100px, 94%); margin: 0 auto; padding: clamp(22px, 4.5vh, 64px) 0 24px }
+  header, h1, .row, .preset, .reset { display: flex; align-items: center }
+  header, .row { justify-content: space-between; gap: 12px }
+  header { margin-bottom: 26px }
+  h1 { font-size: clamp(22px, 2.45vw, 32px); letter-spacing: -.065em; line-height: 1.3; gap: 12px }
+  h1 svg { width: 43px; flex: none }
+  .reset { flex-shrink: 0; gap: 7px; min-height: 42px; padding: 0 14px; font-size: 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface) }
+  .reset:hover { border-color: var(--accent) }
+  form { display: grid; grid-template-columns: minmax(0, .94fr) minmax(0, 1.06fr); gap: 18px 24px; align-items: start }
+  section { padding: 24px 28px; background: var(--surface); border-radius: 18px; border: 1px solid var(--line); min-width: 0 }
+  h2 { font-size: 19px; letter-spacing: -.045em }
+  .preset { background: var(--paper); border: 1px solid var(--line); padding: 4px; border-radius: 13px; gap: 4px; margin: 16px 0 }
+  .preset button { flex: 1; font-size: 15px; border-radius: 9px; min-height: 42px }
+  .preset button:hover { background: var(--cream) }
+  .preset button[aria-pressed="true"] { background: var(--ink); color: var(--surface) }
+  .ratio-label { color: var(--accent); font-size: 16px; font-weight: 700 }
+  .portions { font-size: 14px; font-weight: 600; align-items: start }
+  .portions span:last-child { text-align: right }
+  #ratio { appearance: none; width: 100%; display: block; margin: 0 0 -8px; height: 36px; cursor: pointer; background: transparent }
+  #ratio::-webkit-slider-runnable-track { height: 9px; border-radius: 9px; background: linear-gradient(90deg, var(--ink) var(--split), var(--honey) var(--split)) }
+  #ratio::-moz-range-track { height: 9px; border-radius: 9px; background: linear-gradient(90deg, var(--ink) var(--split), var(--honey) var(--split)) }
+  #ratio::-webkit-slider-thumb { appearance: none; width: 23px; height: 23px; margin-top: -7px; border: 3px solid var(--surface); background: var(--accent); border-radius: 50%; box-shadow: 0 0 0 1px var(--accent) }
+  #ratio::-moz-range-thumb { width: 17px; height: 17px; border: 3px solid var(--surface); background: var(--accent); border-radius: 50%; box-shadow: 0 0 0 1px var(--accent) }
+  .params { display: grid; grid-template-columns: 1fr 1fr 1.13fr; gap: 12px; margin: 14px 0 10px }
+  label, .note, th, .reset { font-size: 14px; color: var(--muted) }
+  label { display: block; min-width: 0; font-weight: 600 }
+  .field { display: flex; align-items: center; gap: 5px; border: 1px solid #d9ceba; border-radius: 8px; padding: 0 10px; color: var(--muted); font-size: 14px; font-weight: 500; background: white }
+  label .field { margin-top: 6px }
+  .field:focus-within { outline: 2px solid var(--accent); outline-offset: 1px }
+  .field:has([aria-invalid=true]) { border-color: var(--alert) }
+  input[type=number] { background: none; width: 100%; padding: 0; text-align: right; border: 0; outline: 0; min-height: 40px; font-size: 17px; font-weight: 650; color: var(--ink); appearance: textfield }
+  input::-webkit-inner-spin-button { appearance: none }
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 16px; text-align: right }
+  th { font-weight: 500 }
+  th, td { padding: 0; overflow-wrap: anywhere }
+  th:first-child { text-align: left }
+  tbody th { font-size: 15px; color: var(--ink); font-weight: 600 }
+  .ingredients { margin-top: 18px; border-top: 1px solid var(--line) }
+  .ingredients thead th { padding: 15px 0 3px; font-size: 13px }
+  .ingredients tbody td { padding: 6px 0 2px 12px }
+  .ingredients .field { white-space: nowrap }
+  .ingredients td:last-child { color: var(--muted) }
+  #error { margin-top: 12px; color: var(--alert); font-weight: 600; font-size: 14px; word-break: keep-all }
+  .summary { grid-area: 1 / 2 / 3 / 3; min-width: 0 }
+  #result { border-radius: 18px; padding: 0; overflow: hidden }
+  #pack { display: block; width: 100%; background: var(--cream) }
+  .receipt { padding: 22px 30px 24px }
+  #headline { font-size: clamp(24px, 2.55vw, 34px); letter-spacing: -.065em; line-height: 1.35 }
+  #headline.loss { color: var(--alert) }
+  #delta { color: var(--accent); font-weight: 600; margin-top: 4px }
+  .comparison { margin-top: 20px }
+  .comparison thead th { padding-bottom: 10px; border-bottom: 1px solid var(--line) }
+  .comparison th:first-child { width: 27% }
+  .comparison tbody td, .comparison tbody th { padding: 8px 0 }
+  .comparison tbody tr:last-child > * { border-top: 1px dashed var(--line); padding-top: 12px; padding-bottom: 0; font-weight: 700 }
+  .comparison td:last-child, .comparison thead th:last-child { color: var(--accent); font-weight: 700 }
+  .comparison tbody tr:last-child td { font-size: 19px }
+  .summary .note { margin: 14px 8px 0; font-size: 13px; line-height: 1.7 }
+  @media (max-width: 940px) {
+    section, .receipt { padding: 19px }
+    form { gap: 14px }
+    .params { gap: 8px }
+    .ingredients tbody td { padding-left: 7px }
+    .field { gap: 3px; padding: 0 6px }
+    .note, label { font-size: 13px }
+  }
+  @media (max-width: 760px) {
+    main { width: min(94%,550px); padding-top: 18px }
+    header { margin-bottom: 18px; gap: 8px }
+    h1 { font-size: 21px; gap: 8px }
+    h1 svg { width: 32px }
+    .reset { padding: 0 9px; font-size: 13px }
+    form { grid-template-columns: minmax(0,1fr) }
+    .summary { grid-area: auto }
+    .settings { grid-row: 3 }
+    .comparison { margin-top: 14px }
+    .comparison tbody td, .comparison tbody th { padding: 6px 0 }
+    .summary .note { margin: 10px 5px 2px }
+  }
+  @media (max-width: 400px) {
+    section, .receipt { padding: 15px }
+    h1 { font-size: 18px }
+    .reset span { display: none }
+    .reset { width: 42px; justify-content: center }
+    h2 { font-size: 17px }
+    #headline { font-size: 21px }
+    #delta, .ratio-label, .preset button, table, tbody th { font-size: 14px }
+    .params { grid-template-columns: 1fr 1fr }
+    .params label:last-child { grid-column: 1 / -1 }
+    .ingredients th:first-child { width: 27%; word-break: keep-all }
+    .ingredients th:nth-child(2) { width: 41% }
+    .ingredients tbody td { padding-left: 5px }
+    .ingredients th, .ingredients td, .field { font-size: 12px }
+    .field { padding: 0 4px }
+    .comparison tbody tr:last-child td { font-size: 16px }
+    input[type=number] { font-size: 16px }
+  }
+</style>
 </head>
-<body class="bg-background text-on-background font-body-md text-body-md overflow-x-hidden min-h-screen">
-<!-- ==========================================
-         SIDE NAVIGATION (Predicted Component)
-         ========================================== -->
-<aside class="bg-surface-container-low dark:bg-surface-container-lowest fixed left-0 top-0 h-full z-40 flex flex-col docked left-0 h-full w-64 border-r border-outline-variant dark:border-outline flat no shadows">
-<!-- Header / Identity -->
-<div class="px-6 py-6 border-b border-outline-variant flex flex-col gap-1">
-<h1 class="font-headline-sm text-headline-sm text-on-surface">PROD-OPS</h1>
-<span class="font-label-mono text-label-mono uppercase tracking-widest text-on-surface dark:text-on-surface">V-04.22.88</span>
-</div>
-<!-- Navigation Links -->
-<nav class="flex-1 overflow-y-auto py-4 flex flex-col gap-1">
-<!-- Active Tab -->
-<a class="flex items-center gap-3 px-4 py-2 border-l-2 border-primary text-primary font-bold bg-surface-container-high" href="#">
-<span class="material-symbols-outlined fill-icon text-[18px]">dashboard</span>
-<span class="font-label-mono text-label-mono uppercase">Dashboard</span>
-</a>
-<!-- Inactive Tabs -->
-<a class="flex items-center gap-3 px-4 py-2 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-highest dark:hover:bg-surface-container transition-colors" href="#">
-<span class="material-symbols-outlined text-[18px]">analytics</span>
-<span class="font-label-mono text-label-mono uppercase">Scenarios</span>
-</a>
-<a class="flex items-center gap-3 px-4 py-2 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-highest dark:hover:bg-surface-container transition-colors" href="#">
-<span class="material-symbols-outlined text-[18px]">science</span>
-<span class="font-label-mono text-label-mono uppercase">Recipes</span>
-</a>
-<a class="flex items-center gap-3 px-4 py-2 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-highest dark:hover:bg-surface-container transition-colors" href="#">
-<span class="material-symbols-outlined text-[18px]">verified</span>
-<span class="font-label-mono text-label-mono uppercase">Compliance</span>
-</a>
-<a class="flex items-center gap-3 px-4 py-2 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-highest dark:hover:bg-surface-container transition-colors" href="#">
-<span class="material-symbols-outlined text-[18px]">conveyor_belt</span>
-<span class="font-label-mono text-label-mono uppercase">Logistics</span>
-</a>
-</nav>
-<!-- Footer / Profile Placeholder -->
-<div class="p-4 border-t border-outline-variant flex items-center gap-3">
-<div class="w-8 h-8 rounded-full bg-surface-variant flex items-center justify-center border border-outline-variant">
-<span class="material-symbols-outlined text-on-surface-variant text-[16px]">person</span>
-</div>
-<div class="flex flex-col">
-<span class="font-label-mono text-label-mono uppercase text-on-surface">Operator Profile</span>
-</div>
-</div>
-</aside>
-<!-- ==========================================
-         MAIN CANVAS AREA
-         ========================================== -->
-<main class="ml-64 flex flex-col min-h-screen">
-<!-- ==========================================
-             TOP NAVIGATION (Predicted Component)
-             ========================================== -->
-<header class="bg-surface dark:bg-surface-container-lowest docked top-0 w-full border-b border-outline-variant dark:border-outline flat no shadows flex justify-between items-center px-6 py-2 sticky top-0 z-30">
-<!-- Brand -->
-<div class="flex items-center gap-4">
-<span class="font-display-lg text-display-lg font-bold tracking-tight text-on-surface dark:text-on-surface truncate max-w-[400px]">PROTEIN SHORTAGE REFORMULATION BOARD</span>
-</div>
-<!-- Central Nav Links -->
-<nav class="hidden lg:flex items-center gap-6">
-<a class="text-primary border-b-2 border-primary pb-1 font-label-mono text-label-mono uppercase" href="#">Active Disruptions</a>
-<a class="text-on-secondary-fixed-variant dark:text-secondary-fixed-dim font-label-mono text-label-mono uppercase hover:text-primary dark:hover:text-primary-fixed transition-all" href="#">Global Margin</a>
-<a class="text-on-secondary-fixed-variant dark:text-secondary-fixed-dim font-label-mono text-label-mono uppercase hover:text-primary dark:hover:text-primary-fixed transition-all" href="#">Asset Health</a>
-</nav>
-<!-- Actions -->
-<div class="flex items-center gap-4">
-<div class="flex items-center gap-2 text-on-surface-variant">
-<button class="p-1 hover:text-primary dark:hover:text-primary-fixed transition-all Click: scale-95 duration-75">
-<span class="material-symbols-outlined">notifications</span>
-</button>
-<button class="p-1 hover:text-primary dark:hover:text-primary-fixed transition-all Click: scale-95 duration-75">
-<span class="material-symbols-outlined">settings</span>
-</button>
-</div>
-<button class="bg-on-background text-primary font-label-mono text-label-mono uppercase px-4 py-1.5 border border-primary hover:bg-surface-variant transition-colors flex items-center gap-2">
-<span>Execute Reformulation</span>
-<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
-</button>
-</div>
-</header>
-<!-- PERSISTENT INGREDIENT ALERT BANNER -->
-<div class="bg-error-container border-b border-error px-6 py-1.5 flex items-center justify-center gap-3">
-<span class="material-symbols-outlined text-error text-[16px] fill-icon">warning</span>
-<span class="font-label-mono text-label-mono text-on-error-container uppercase font-bold tracking-widest">
-                [CRITICAL] WHEY ISOLATE SHORTAGE | COST SPIKE: +250% | TARGET MARGIN AT RISK
-            </span>
-</div>
-<!-- ==========================================
-             CONSOLE GRID CONTENT
-             ========================================== -->
-<div class="flex-1 p-container-padding grid grid-cols-12 gap-grid-gutter bg-surface-bright">
-<!-- SECTION 1: INGREDIENT SHOCK & COST STACK (Top Left) -->
-<section class="col-span-8 border border-outline-variant bg-surface-container-lowest flex flex-col p-container-padding">
-<header class="flex justify-between items-end border-b border-outline-variant pb-2 mb-3">
-<h2 class="font-label-mono text-label-mono uppercase text-on-surface tracking-widest flex items-center gap-2">
-<span class="material-symbols-outlined text-[16px]">monitoring</span>
-                        Ingredient Shock &amp; Cost Stack
-                    </h2>
-<span class="font-label-mono text-label-mono text-on-surface-variant">Base: 12g Protein Bar (SKU-A1)</span>
-</header>
-<div class="overflow-x-auto">
-<table class="w-full text-left border-collapse">
-<thead>
-<tr class="border-b border-outline text-on-surface-variant">
-<th class="py-1 px-2 font-label-mono text-label-mono font-medium">INGREDIENT</th>
-<th class="py-1 px-2 font-label-mono text-label-mono text-right font-medium">BASE COST/KG</th>
-<th class="py-1 px-2 font-label-mono text-label-mono text-right font-medium">CURRENT COST/KG</th>
-<th class="py-1 px-2 font-label-mono text-label-mono text-right font-medium">Δ</th>
-<th class="py-1 px-2 font-label-mono text-label-mono text-right font-medium">PROJ. IMPACT/UNIT</th>
-</tr>
-</thead>
-<tbody class="font-data-tabular text-data-tabular">
-<!-- Critical Row -->
-<tr class="border-b border-outline-variant bg-error-container/20 text-error">
-<td class="py-1.5 px-2 flex items-center gap-2 font-bold">
-<span class="material-symbols-outlined text-[14px]">priority_high</span>
-                                    Whey Isolate (WPI-90)
-                                </td>
-<td class="py-1.5 px-2 text-right opacity-80">$12.40</td>
-<td class="py-1.5 px-2 text-right font-bold">$43.40</td>
-<td class="py-1.5 px-2 text-right font-bold">+250%</td>
-<td class="py-1.5 px-2 text-right">+$0.45</td>
-</tr>
-<tr class="border-b border-outline-variant bg-surface-container-lowest">
-<td class="py-1.5 px-2">Soy Protein Crisps</td>
-<td class="py-1.5 px-2 text-right">$4.10</td>
-<td class="py-1.5 px-2 text-right">$4.25</td>
-<td class="py-1.5 px-2 text-right text-on-surface-variant">+3.6%</td>
-<td class="py-1.5 px-2 text-right">+$0.01</td>
-</tr>
-<tr class="border-b border-outline-variant bg-surface">
-<td class="py-1.5 px-2">Almond Butter</td>
-<td class="py-1.5 px-2 text-right">$9.80</td>
-<td class="py-1.5 px-2 text-right">$9.80</td>
-<td class="py-1.5 px-2 text-right text-on-surface-variant">0.0%</td>
-<td class="py-1.5 px-2 text-right">$0.00</td>
-</tr>
-<tr class="border-b border-outline-variant bg-surface-container-lowest">
-<td class="py-1.5 px-2">Tapioca Syrup</td>
-<td class="py-1.5 px-2 text-right">$2.15</td>
-<td class="py-1.5 px-2 text-right">$2.30</td>
-<td class="py-1.5 px-2 text-right text-on-surface-variant">+6.9%</td>
-<td class="py-1.5 px-2 text-right">+$0.02</td>
-</tr>
-</tbody>
-</table>
-</div>
-</section>
-<!-- SECTION 3: GLP-1 PACK STRATEGY BOARD (Right Sidebar, spans 2 rows conceptually) -->
-<section class="col-span-4 row-span-2 border border-outline-variant bg-surface-container-lowest flex flex-col p-container-padding">
-<header class="border-b border-outline-variant pb-2 mb-3">
-<h2 class="font-label-mono text-label-mono uppercase text-on-surface tracking-widest flex items-center gap-2">
-<span class="material-symbols-outlined text-[16px]">strategy</span>
-                        GLP-1 Pack Strategy
-                    </h2>
-</header>
-<div class="flex-1 flex flex-col gap-3">
-<div class="bg-surface p-2 border border-outline-variant rounded-sm">
-<div class="font-label-mono text-label-mono text-on-surface-variant uppercase mb-1 border-b border-outline pb-1">Format Pivot</div>
-<p class="font-body-md text-body-md text-on-surface">Shift single-serve target from 55g macro-bar to <strong class="text-primary font-bold">35g mini-bar</strong>.</p>
-<ul class="mt-2 pl-4 list-disc font-data-tabular text-data-tabular text-on-surface-variant">
-<li>Reduces per-unit protein requirement by 36%</li>
-<li>Aligns with reduced appetite profiles</li>
-</ul>
-</div>
-<div class="bg-surface p-2 border border-outline-variant rounded-sm">
-<div class="font-label-mono text-label-mono text-on-surface-variant uppercase mb-1 border-b border-outline pb-1">Marketing Claim Shift</div>
-<p class="font-body-md text-body-md text-on-surface">De-emphasize "30g Muscle Build". Emphasize <strong class="text-primary font-bold">"Satiety"</strong> and <strong class="text-primary font-bold">"Gut Health"</strong>.</p>
-</div>
-<div class="mt-auto bg-surface-container-low p-2 border border-outline border-dashed text-center">
-<span class="font-label-mono text-label-mono text-on-surface-variant block mb-1">STRATEGY STATUS</span>
-<div class="inline-flex items-center gap-1 bg-primary-container px-2 py-0.5 border border-primary text-on-primary-container font-label-mono text-label-mono">
-<span class="material-symbols-outlined text-[14px]">check_circle</span>
-                            APPROVED FOR PILOT
-                        </div>
-</div>
-</div>
-</section>
-<!-- SECTION 2: REFORMULATION SCENARIO GRID (Center, wide) -->
-<section class="col-span-8 border border-outline-variant bg-surface-container-lowest flex flex-col p-container-padding">
-<header class="border-b border-outline-variant pb-2 mb-3 flex justify-between items-end">
-<h2 class="font-label-mono text-label-mono uppercase text-on-surface tracking-widest flex items-center gap-2">
-<span class="material-symbols-outlined text-[16px]">compare_arrows</span>
-                        Reformulation Scenarios
-                    </h2>
-</header>
-<div class="grid grid-cols-3 gap-3">
-<!-- Scenario 1: Status Quo -->
-<div class="border border-outline-variant bg-surface p-2 flex flex-col gap-2">
-<div class="font-label-mono text-label-mono uppercase text-on-surface border-b border-outline-variant pb-1 flex justify-between">
-<span>S1: Status Quo</span>
-<span class="text-error font-bold text-[10px] bg-error-container px-1">LOSS</span>
-</div>
-<div class="grid grid-cols-2 gap-x-2 gap-y-1 font-data-tabular text-data-tabular">
-<span class="text-on-surface-variant text-[11px]">Margin %</span>
-<span class="text-error font-bold text-right">-12.5%</span>
-<span class="text-on-surface-variant text-[11px]">Taste (1-10)</span>
-<span class="text-on-surface text-right">9.5</span>
-<span class="text-on-surface-variant text-[11px]">Lead Time</span>
-<span class="text-on-surface text-right">Immediate</span>
-</div>
-</div>
-<!-- Scenario 2: Optimal (Highlighted) -->
-<div class="border-2 border-primary bg-surface-container-high p-2 flex flex-col gap-2 relative shadow-sm">
-<div class="absolute top-0 right-0 bg-primary text-on-primary font-label-mono text-[9px] px-1 py-0.5 uppercase tracking-wider">Recommended</div>
-<div class="font-label-mono text-label-mono uppercase text-primary font-bold border-b border-primary/30 pb-1 mt-2">
-                            S2: Fiber-Forward Blend
-                        </div>
-<div class="grid grid-cols-2 gap-x-2 gap-y-1 font-data-tabular text-data-tabular">
-<span class="text-on-surface-variant text-[11px]">Margin %</span>
-<span class="text-on-surface font-bold text-right">41.0%</span>
-<span class="text-on-surface-variant text-[11px]">Taste (1-10)</span>
-<span class="text-on-surface text-right">8.2</span>
-<span class="text-on-surface-variant text-[11px]">Lead Time</span>
-<span class="text-on-surface text-right">6 Weeks</span>
-</div>
-<div class="text-[10px] font-body-md text-on-surface-variant mt-1 italic border-t border-primary/20 pt-1">Replaces 40% WPI with Prebiotic Chicory Root.</div>
-</div>
-<!-- Scenario 3: Pea Protein -->
-<div class="border border-outline-variant bg-surface p-2 flex flex-col gap-2 opacity-90">
-<div class="font-label-mono text-label-mono uppercase text-on-surface border-b border-outline-variant pb-1 flex justify-between">
-<span>S3: Pea Pivot</span>
-<span class="text-secondary font-bold text-[10px] bg-secondary-container px-1">STABLE</span>
-</div>
-<div class="grid grid-cols-2 gap-x-2 gap-y-1 font-data-tabular text-data-tabular">
-<span class="text-on-surface-variant text-[11px]">Margin %</span>
-<span class="text-on-surface font-bold text-right">45.5%</span>
-<span class="text-on-surface-variant text-[11px]">Taste (1-10)</span>
-<span class="text-error text-right font-bold">6.0</span>
-<span class="text-on-surface-variant text-[11px]">Lead Time</span>
-<span class="text-on-surface text-right">12 Weeks</span>
-</div>
-</div>
-</div>
-</section>
-<!-- SECTION 4: CLAIM COMPLIANCE CHECKLIST (Bottom Left) -->
-<section class="col-span-4 border border-outline-variant bg-surface-container-lowest flex flex-col p-container-padding">
-<header class="border-b border-outline-variant pb-2 mb-3">
-<h2 class="font-label-mono text-label-mono uppercase text-on-surface tracking-widest flex items-center gap-2">
-<span class="material-symbols-outlined text-[16px]">fact_check</span>
-                        Claim Compliance (S2)
-                    </h2>
-</header>
-<div class="flex flex-col gap-2">
-<div class="flex items-center gap-3 p-1.5 bg-surface border border-outline-variant">
-<span class="material-symbols-outlined text-primary fill-icon text-[18px]">check_box</span>
-<div class="flex flex-col">
-<span class="font-data-tabular text-data-tabular text-on-surface">"High Protein" (&gt;20% DV)</span>
-<span class="font-label-mono text-[9px] text-on-surface-variant uppercase">Passes with 12g per 35g bar</span>
-</div>
-</div>
-<div class="flex items-center gap-3 p-1.5 bg-surface border border-outline-variant">
-<span class="material-symbols-outlined text-primary fill-icon text-[18px]">check_box</span>
-<div class="flex flex-col">
-<span class="font-data-tabular text-data-tabular text-on-surface">"No Added Sugar"</span>
-<span class="font-label-mono text-[9px] text-on-surface-variant uppercase">Compliant via Stevia/Monkfruit</span>
-</div>
-</div>
-<div class="flex items-center gap-3 p-1.5 bg-surface-container-high border-l-2 border-primary border-t border-r border-b border-outline-variant">
-<span class="material-symbols-outlined text-primary fill-icon text-[18px]">new_releases</span>
-<div class="flex flex-col">
-<span class="font-data-tabular text-data-tabular text-on-surface font-bold">"Prebiotic Fiber"</span>
-<span class="font-label-mono text-[9px] text-on-surface-variant uppercase">NEW CLAIM ADDED (Chicory Root)</span>
-</div>
-</div>
-</div>
-</section>
-<!-- SECTION 5: RETAIL BUYER MEMO & TASTE NOTES (Bottom Right) -->
-<section class="col-span-8 border border-outline-variant bg-surface-container-lowest flex flex-col p-container-padding">
-<header class="border-b border-outline-variant pb-2 mb-3">
-<h2 class="font-label-mono text-label-mono uppercase text-on-surface tracking-widest flex items-center gap-2">
-<span class="material-symbols-outlined text-[16px]">assignment</span>
-                        Field Notes &amp; Communications
-                    </h2>
-</header>
-<div class="grid grid-cols-2 gap-4 h-full">
-<!-- Left: Retail Memo -->
-<div class="flex flex-col">
-<label class="font-label-mono text-[10px] text-on-surface-variant uppercase mb-1">Retail Buyer Memo Draft</label>
-<textarea class="w-full flex-1 bg-surface border border-outline-variant p-2 font-body-md text-body-md text-on-surface resize-none focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary placeholder:text-outline" placeholder="Draft memo regarding temporary macro shift...">Due to unprecedented global supply chain constraints on dairy isolates, we are migrating SKU-A1 to a denser, fiber-forward format. 
+<body>
+<main>
+  <header>
+    <h1>
+      <svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="13" fill="#f8c65b"/>
+        <g transform="rotate(36 22 22)" fill="#35270e">
+          <path d="M22 5q-7 7 0 13q7-6 0-13M12 14q0 10 9 10q0-8-9-10m20 0q0 10-9 10q0-8 9-10M12 23q0 9 9 9q0-7-9-9m20 0q0 9-9 9q0-7 9-9"/>
+          <path d="M22 30v8" stroke="#35270e" stroke-width="2.5" stroke-linecap="round"/>
+        </g>
+      </svg>
+      단백질 간식 한 봉지 재료비 비교
+    </h1>
+    <button class="reset" id="reset" form="recipe" type="reset" aria-label="예시로 초기화">
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg>
+      <span>예시로 초기화</span>
+    </button>
+  </header>
+  <form id="recipe" novalidate>
+    <section aria-labelledby="mix">
+      <div class="row">
+        <h2 id="mix">단백질 원료 섞기</h2>
+        <span class="ratio-label" id="ratioLabel"></span>
+      </div>
+      <div class="preset" role="group" aria-label="원료 B 비율 선택">
+        <button type="button" id="original" data-share="0">A만 사용</button>
+        <button type="button" id="half" data-share="50">반씩 섞기</button>
+        <button type="button" id="full" data-share="100">B만 사용</button>
+      </div>
+      <div class="row portions"><span id="amountA"></span><span id="amountB"></span></div>
+      <input type="range" id="ratio" aria-label="원료 B 비율" min="0" max="100" step="1" value="0">
+    </section>
 
-This maintains our strict margin requirements while introducing a high-demand "Gut Health" vector to the category. Shrink-ray execution planned for Q3.</textarea>
-</div>
-<!-- Right: Taste Notes ('Taped Note') -->
-<div class="flex flex-col pl-4 border-l border-outline-variant border-dashed">
-<label class="font-label-mono text-[10px] text-on-surface-variant uppercase mb-2">Taste-Risk Panel Notes</label>
-<!-- Taped Note Component -->
-<div class="taped-note bg-surface-container p-3 border border-outline-variant flex-1 flex flex-col gap-2">
-<div class="font-label-mono text-on-surface font-bold text-[12px] border-b border-outline-variant pb-1 flex justify-between items-center">
-<span>Sensory Log #44-B</span>
-<span class="material-symbols-outlined text-[14px] text-on-surface-variant">draw</span>
-</div>
-<!-- Simulating handwritten style with a slightly different font stack or italic text within constraints -->
-<div class="font-body-md text-body-md text-on-surface italic leading-relaxed">
-<p class="mb-2 text-error">• S3 (Pea Pivot): Slight grittiness detected in back of throat. Earthy off-notes require heavy masking.</p>
-<p class="mb-2 text-primary">• S2 (Fiber-Forward): Texture A+. The chicory root acts as a great binder, mimics the chew of the original whey formula surprisingly well.</p>
-<p class="text-on-surface-variant text-[11px]">— Lead Sensory Tech, M. Evans</p>
-</div>
-</div>
-</div>
-</div>
-</section>
-</div>
+    <section class="settings" aria-labelledby="inputs">
+      <h2 id="inputs">한 봉지 기준</h2>
+      <div class="params">
+        <label>전체 무게<span class="field"><input type="number" id="weight" required min="1" max="1000" step="0.1" value="50">g</span></label>
+        <label>원료 A+B 비율<span class="field"><input type="number" id="powder" required min="1" max="100" step="1" value="40">%</span></label>
+        <label>판매가<span class="field"><input type="number" id="price" required min="0" max="999999" value="2000">원</span></label>
+      </div>
+      <p class="note" id="recipeWeight"></p>
+      <table class="ingredients" aria-label="재료별 단가와 단백질 함량">
+        <thead><tr><th scope="col">재료</th><th scope="col">단가</th><th scope="col">단백질 함량</th></tr></thead>
+        <tbody>
+          <tr>
+            <th scope="row">원료 A</th>
+            <td><div class="field"><input id="costA" aria-label="원료 A 1g당 단가" type="number" min="0" max="9999" required value="30" step="0.1">원/g</div></td>
+            <td><div class="field"><input id="proteinA" aria-label="원료 A 단백질 함량" type="number" min="0" max="100" step="0.1" required value="75">%</div></td>
+          </tr>
+          <tr>
+            <th scope="row">원료 B</th>
+            <td><div class="field"><input id="costB" aria-label="원료 B 1g당 단가" type="number" min="0" max="9999" required value="20" step="0.1">원/g</div></td>
+            <td><div class="field"><input id="proteinB" aria-label="원료 B 단백질 함량" type="number" min="0" max="100" step="0.1" required value="75">%</div></td>
+          </tr>
+          <tr>
+            <th scope="row">나머지 재료</th>
+            <td><div class="field"><input id="base" aria-label="나머지 재료 30g당 단가" type="number" min="0" max="99999" required value="800">원/30g</div></td>
+            <td>0% 가정</td>
+          </tr>
+        </tbody>
+      </table>
+      <p id="error" role="alert" hidden></p>
+    </section>
+
+    <div class="summary">
+      <section id="result" aria-labelledby="headline">
+        <svg id="pack" viewBox="0 0 620 244" aria-hidden="true">
+          <defs>
+            <linearGradient id="paper" x2="1" y2=".4">
+              <stop stop-color="#f8c65b"/><stop offset="1" stop-color="#ffdf91"/>
+            </linearGradient>
+            <linearGradient id="foil" x1="0" x2="0" y2="1">
+              <stop stop-color="#4b270e" stop-opacity=".2"/><stop offset=".07" stop-color="white" stop-opacity=".3"/>
+              <stop offset=".25" stop-color="#fff" stop-opacity="0"/><stop offset=".71" stop-color="#fff" stop-opacity="0"/>
+              <stop offset=".93" stop-color="#301803" stop-opacity=".2"/><stop offset="1" stop-color="#301803" stop-opacity=".42"/>
+            </linearGradient>
+            <linearGradient id="almond"><stop stop-color="#a44819"/><stop offset=".46" stop-color="#d77a28"/><stop offset="1" stop-color="#743210"/></linearGradient>
+            <pattern id="crimp" width="6" height="6" patternUnits="userSpaceOnUse">
+              <rect width="3" height="6" fill="#ffffff" opacity=".28"/>
+              <rect width="1" x="3" height="6" fill="#512202" opacity=".28"/>
+            </pattern>
+            <filter id="shadow" x="-30%" y="-40%" width="160%" height="200%"><feDropShadow dx="2" dy="10" stdDeviation="8" flood-color="#713b0a" flood-opacity=".36"/></filter>
+            <g id="nut">
+              <path d="M-12 3Q-8-17 1-24Q13-14 12 6Q11 20 0 21Q-14 20-12 3" fill="url(#almond)" stroke="#843a15" stroke-width="1.3"/>
+              <path d="M0-20Q-10-1-5 14M-1-11Q-5-2-2 5M1-14Q9 3 5 13M2-5Q5 2 1 17" fill="none" stroke="#fff2ae" opacity=".5" stroke-linecap="round" stroke-width="1.4"/>
+            </g>
+            <g id="flake">
+              <ellipse rx="10" ry="5.8" fill="#e3a252" cy="2"/>
+              <ellipse rx="10" ry="5.8" fill="#ffdfa0"/>
+              <path d="M-8-1Q0 2 8-1" stroke="#c6833b" fill="none" stroke-width="1.4"/>
+            </g>
+            <path id="bar" d="M305 14L330 6L362 8L385 5L409 6L423 4L447 8L467 6L482 8L501 6L515 10L519 18L524 31L522 45L525 54L522 69L525 82L521 102L524 109L517 117L497 122L481 120L458 123L442 120L410 123L392 121L350 124L303 120Z"/>
+            <clipPath id="barMask"><use href="#bar"/></clipPath>
+            <path id="wrap" d="M0 0H345L355 10L349 18L360 24L350 38L358 49L351 60L361 73L355 84L358 98L349 110L353 120L350 130H0L6 124L0 118L6 112L0 106L6 100L0 94L6 88L0 82L6 76L0 70L6 64L0 58L6 52L0 46L6 40L0 34L6 28L0 22L6 16L0 10L6 5Z"/>
+            <clipPath id="wrapperMask"><use href="#wrap"/></clipPath>
+          </defs>
+          <rect width="620" height="244" fill="url(#paper)"/>
+          <path d="M0 0H174Q122 129 0 183ZM620 244H392Q544 189 620 43Z" fill="#ffe8a8" opacity=".53"/>
+          <g id="crumbs"></g>
+          <g filter="url(#shadow)">
+            <use href="#nut" transform="translate(78 45) rotate(-46) scale(1.15)"/>
+            <use href="#nut" transform="translate(553 200) rotate(43)"/>
+            <use href="#nut" transform="translate(590 177) rotate(-24) scale(.8)"/>
+            <use href="#flake" transform="translate(43 61) rotate(-36) scale(1.1)"/>
+            <use href="#flake" transform="translate(132 37) rotate(24)"/>
+            <use href="#flake" transform="translate(475 198) rotate(-40)"/>
+            <use href="#flake" transform="translate(507 215) rotate(15) scale(1.3)"/>
+          </g>
+          <g transform="translate(43 95) rotate(-8)" filter="url(#shadow)">
+            <use href="#bar" fill="#794019" stroke="#64310b" stroke-width="6"/>
+            <g clip-path="url(#barMask)">
+              <g id="granola"></g>
+              <path d="M300 96Q400 110 530 100V130H300" fill="#583015" opacity=".25"/>
+            </g>
+            <use href="#wrap" fill="#fff2d1"/>
+            <g clip-path="url(#wrapperMask)">
+              <path id="flavor" d="M227-10Q302 37 236 147H380V-10Z" fill="#d25e1d"/>
+              <path d="M248-12Q321 74 247 146M267-12Q341 74 266 146" fill="none" stroke="#ffedb9" opacity=".48" stroke-width="4"/>
+              <path d="M350 0L345 17L351 24L343 38L351 51L344 62L353 73L347 84L353 96L343 109L346 122L343 130H370V0" fill="#d5cbb7"/>
+              <path d="M0 0H36L25 34V96L36 130H0Z" fill="#d77e25"/>
+              <rect width="25" height="130" fill="url(#crimp)"/>
+              <g fill="#38230e" font-family="Arial,sans-serif" font-weight="900">
+                <text x="47" y="31" font-size="15" letter-spacing="3.7">GRANOLA BAR</text>
+                <text x="40" y="84" font-size="60" letter-spacing="-3" font-family="Arial Black, Arial, sans-serif" font-style="italic" textLength="205" lengthAdjust="spacingAndGlyphs">CRUNCH</text>
+                <text x="48" y="110" font-size="16" id="packMix" letter-spacing=".4"></text>
+              </g>
+              <circle cx="298" cy="65" r="42" fill="#fff2d1"/>
+              <circle cx="298" cy="65" r="37" fill="none" stroke="#582d11" stroke-dasharray="2 3" stroke-width="2"/>
+              <g text-anchor="middle" font-weight="800" fill="#3d240e">
+                <text x="298" y="58" font-size="14">단백질</text>
+                <text x="298" y="82" font-size="22" id="packProtein"></text>
+              </g>
+              <use href="#wrap" fill="url(#foil)"/>
+            </g>
+          </g>
+        </svg>
+        <div class="receipt" aria-live="polite" aria-atomic="true">
+          <h2 id="headline"></h2>
+          <p id="delta"></p>
+          <table class="comparison" aria-label="같은 무게에서 원료 배합별 결과">
+            <thead>
+              <tr><th scope="col">한 봉지</th><th scope="col">A만 사용</th><th scope="col">선택한 배합</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">단백질</th><td id="beforeProtein"></td><td id="afterProtein"></td></tr>
+              <tr><th scope="row">재료비</th><td id="beforeCost"></td><td id="afterCost"></td></tr>
+              <tr><th scope="row">남는 금액</th><td id="beforeMargin"></td><td id="afterMargin"></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <p class="note">가상 원료로 계산한 예시예요. 판매가에서 재료비만 뺐어요. 포장비, 인건비 등은 포함하지 않았어요. 금액은 원 단위로 반올림해요.</p>
+    </div>
+  </form>
 </main>
-</body></html>
+<script>
+  const byId = id => document.getElementById(id);
+  const fields = [...document.querySelectorAll('input[type=number]')];
+  const presets = [...document.querySelectorAll('[data-share]')];
+  const ratio = byId('ratio');
+  const grams = n => n.toLocaleString('ko-KR', { maximumFractionDigits: 2 }) + 'g';
+  const won = n => n.toLocaleString('ko-KR') + '원';
+
+  // A seeded scatter keeps the drawn oat flakes and crumbs still while comparing recipes.
+  function drawOats() {
+    let seed = 618;
+    function random() {
+      seed = seed * 16807 % 2147483647;
+      return seed / 2147483647;
+    }
+    const colors = ['#efb550', '#cf7f25', '#f8d690', '#853d13', '#f7c571', '#b3621c', '#fce6ab'];
+    for (const [target, count] of [['granola', 330], ['crumbs', 62]]) {
+      const outside = target === 'crumbs';
+      for (let i = 0; i < count; i++) {
+        const x = outside ? random() * 620 : 340 + random() * 191;
+        const y = random() * (outside ? 244 : 126);
+        const oat = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        oat.setAttribute('d', 'M-9 0Q-6-7 1-5Q10-5 10 1Q6 7-1 5Q-9 5-9 0ZM-5 0L6-1');
+        oat.setAttribute('fill', colors[Math.floor(random() * colors.length)]);
+        oat.setAttribute('stroke', '#743607');
+        oat.setAttribute('stroke-opacity', '.49');
+        oat.setAttribute('stroke-width', '1.5');
+        oat.setAttribute('transform', 'translate(' + x + ' ' + y + ') rotate(' + random() * 180 + ') scale(' + ((.4 + random() * .96) * (outside ? .43 : 1)) + ')');
+        byId(target).append(oat);
+      }
+    }
+  }
+
+  function update() {
+    const share = ratio.valueAsNumber;
+    ratio.style.setProperty('--split', share + '%');
+    ratio.setAttribute('aria-valuetext', '원료 B ' + share + '%');
+    byId('ratioLabel').textContent = 'B ' + share + '%';
+    presets.forEach(button => button.setAttribute('aria-pressed', button.dataset.share === ratio.value));
+
+    const invalid = fields.find(field => !field.validity.valid);
+    for (const field of fields) field.setAttribute('aria-invalid', !field.validity.valid);
+    byId('error').hidden = !invalid;
+    if (invalid) {
+      const name = invalid.getAttribute('aria-label') || invalid.labels[0].firstChild.textContent;
+      const step = invalid.step === '0.1' ? '소수 첫째 자리까지' : '정수로';
+      byId('error').textContent = name + ' 값을 ' + invalid.min + '~' + invalid.max + ' 사이에서 ' + step + ' 입력해 주세요.';
+      byId('headline').textContent = '입력값을 확인해 주세요';
+      byId('headline').classList.add('loss');
+      byId('delta').textContent = '값을 고치면 다시 계산해요.';
+      byId('packMix').textContent = 'A ' + (100 - share) + '% + B ' + share + '%';
+      byId('packProtein').textContent = '—';
+      document.querySelectorAll('.comparison td').forEach(cell => cell.textContent = '—');
+      byId('amountA').textContent = '원료 A';
+      byId('amountB').textContent = '원료 B';
+      byId('recipeWeight').textContent = '올바른 값을 입력하면 다시 계산해요.';
+      return;
+    }
+
+    const { weight, powder, price, base, costA, costB, proteinA, proteinB } =
+      Object.fromEntries(fields.map(field => [field.id, field.valueAsNumber]));
+    const total = weight * powder / 100;
+    const rest = weight * (100 - powder) / 100;
+    const amountB = total * share / 100;
+    const amountA = total * (100 - share) / 100;
+    const protein = (amountA * proteinA + amountB * proteinB) / 100;
+    const otherCost = rest * base / 30;
+    // Correct binary floating-point drift before rounding a half-won amount.
+    const roundWon = value => Math.round(Number(value.toFixed(8)));
+    const before = roundWon(total * costA + otherCost);
+    const after = roundWon(amountA * costA + amountB * costB + otherCost);
+    const margin = price - after;
+    const saving = before - after;
+
+    byId('amountA').textContent = '원료 A ' + grams(amountA);
+    byId('amountB').textContent = '원료 B ' + grams(amountB);
+    byId('recipeWeight').textContent = '단백질 원료 ' + grams(total) + ' + 나머지 재료 ' + grams(rest);
+    byId('packMix').textContent = grams(weight) + '   /   A ' + (100 - share) + '% + B ' + share + '%';
+    byId('packMix').setAttribute('font-size', grams(weight).length > 4 ? 14 : 16);
+    byId('packProtein').textContent = grams(protein);
+    byId('packProtein').setAttribute('font-size', grams(protein).length > 5 ? 15 : 22);
+    byId('flavor').setAttribute('fill', 'hsl(' + (19 + share * .16) + ' 77% ' + (46 - share * .25) + '%)');
+    byId('headline').classList.toggle('loss', margin < 0);
+    byId('headline').textContent = margin === 0 ? '판매가와 재료비가 같아요'
+      : '한 봉지에 ' + won(Math.abs(margin)) + (margin > 0 ? ' 남아요' : ' 부족해요');
+    byId('delta').textContent = !share ? '판매가 ' + won(price) + '에서 재료비 ' + won(after) + '을 뺐어요'
+      : saving === 0 ? 'A만 쓸 때와 재료비가 같아요'
+      : 'A만 쓸 때보다 재료비가 ' + won(Math.abs(saving)) + (saving > 0 ? ' 줄어요' : ' 늘어요');
+    byId('beforeProtein').textContent = grams(total * proteinA / 100);
+    byId('afterProtein').textContent = grams(protein);
+    byId('beforeCost').textContent = won(before);
+    byId('afterCost').textContent = won(after);
+    byId('beforeMargin').textContent = won(price - before);
+    byId('afterMargin').textContent = won(margin);
+  }
+
+  presets.forEach(button => button.addEventListener('click', () => {
+    ratio.value = button.dataset.share;
+    update();
+  }));
+  byId('recipe').addEventListener('input', update);
+  byId('recipe').addEventListener('reset', () => requestAnimationFrame(update));
+  byId('recipe').addEventListener('submit', event => event.preventDefault());
+  drawOats();
+  update();
+</script>
+</body>
+</html>

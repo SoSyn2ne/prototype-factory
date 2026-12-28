@@ -7,6 +7,11 @@ const values = (slot, input) => example(slot, input).rows.map(([, value]) => val
 
 test('gallery and detail charts reproduce the films and respond to a second input', () => {
   for (const [id, before, oldRows, newRows] of [
+    ['2026-06-17-p008', 30, [60, 30], [60, 0]],
+    ['2026-05-05-p004', 0, [12, 19], [8, 19]],
+    ['2026-05-13-p004', 2, [3, 1], [3, 0]],
+    ['2026-06-18-p006', 100, [600, 800], [600, 700]],
+    ['2026-05-04-p004', 1, [18000, 13500], [18000, 9000]],
     ['2026-09-03-p005', 2, [3, 2], [3, 3]],
     ['2026-08-12-p006', 4, [4, 3], [2, 3]],
     ['2026-07-15-p008', 45, [45, 47], [50, 47]],

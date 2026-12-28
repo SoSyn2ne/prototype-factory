@@ -1,302 +1,453 @@
-<!DOCTYPE html>
-
-<html class="dark" lang="en"><head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>Repair Boss - Battle Arena</title>
-<!-- Material Symbols -->
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
-<style>
-        .material-symbols-outlined {
-            font-family: 'Material Symbols Outlined';
-            font-weight: normal;
-            font-style: normal;
-            font-size: 24px;
-            line-height: 1;
-            letter-spacing: normal;
-            text-transform: none;
-            display: inline-block;
-            white-space: nowrap;
-            word-wrap: normal;
-            direction: ltr;
-            -webkit-font-feature-settings: 'liga';
-            -webkit-font-smoothing: antialiased;
-        }
-    </style>
-<!-- Google Fonts -->
-<link href="https://fonts.googleapis.com" rel="preconnect"/>
-<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&amp;family=Space+Grotesk:wght@700;900&amp;display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
-<!-- Tailwind CSS -->
-<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-<!-- Tailwind Config -->
-<script id="tailwind-config">
-        tailwind.config = {
-            darkMode: "class",
-            theme: {
-                extend: {
-                    "colors": {
-                        "inverse-primary": "#106e00",
-                        "on-secondary-container": "#480063",
-                        "on-primary": "#053900",
-                        "on-primary-fixed": "#022100",
-                        "surface-container": "#201f1f",
-                        "secondary": "#ecb1ff",
-                        "primary-container": "#39ff14",
-                        "primary": "#efffe3",
-                        "on-surface": "#e5e2e1",
-                        "error": "#ffb4ab",
-                        "secondary-container": "#d05bff",
-                        "on-secondary-fixed": "#320046",
-                        "secondary-fixed-dim": "#ecb1ff",
-                        "error-container": "#93000a",
-                        "on-tertiary-fixed-variant": "#753400",
-                        "on-primary-container": "#107100",
-                        "surface-dim": "#131313",
-                        "background": "#131313",
-                        "tertiary-container": "#ffd5be",
-                        "on-secondary-fixed-variant": "#75009e",
-                        "surface-bright": "#3a3939",
-                        "surface": "#131313",
-                        "on-error": "#690005",
-                        "outline-variant": "#3c4b35",
-                        "on-tertiary": "#522300",
-                        "on-secondary": "#520070",
-                        "outline": "#85967c",
-                        "secondary-fixed": "#f9d8ff",
-                        "on-primary-fixed-variant": "#095300",
-                        "surface-variant": "#353534",
-                        "inverse-on-surface": "#313030",
-                        "primary-fixed": "#79ff5b",
-                        "on-background": "#e5e2e1",
-                        "inverse-surface": "#e5e2e1",
-                        "surface-container-lowest": "#0e0e0e",
-                        "surface-tint": "#2ae500",
-                        "tertiary-fixed-dim": "#ffb68b",
-                        "tertiary-fixed": "#ffdbc8",
-                        "tertiary": "#fff9f7",
-                        "on-error-container": "#ffdad6",
-                        "primary-fixed-dim": "#2ae500",
-                        "surface-container-highest": "#353534",
-                        "on-tertiary-fixed": "#321200",
-                        "on-surface-variant": "#baccb0",
-                        "surface-container-low": "#1c1b1b",
-                        "surface-container-high": "#2a2a2a",
-                        "on-tertiary-container": "#9e4900"
-                    },
-                    "borderRadius": {
-                        "DEFAULT": "0.25rem",
-                        "lg": "0.5rem",
-                        "xl": "0.75rem",
-                        "full": "9999px"
-                    },
-                    "spacing": {
-                        "margin": "32px",
-                        "shadow-offset": "8px",
-                        "border-width": "4px",
-                        "unit": "8px",
-                        "gutter": "24px"
-                    },
-                    "fontFamily": {
-                        "math-body": ["Inter"],
-                        "battle-h2": ["Space Grotesk"],
-                        "battle-h1": ["Space Grotesk"],
-                        "math-lg": ["Inter"],
-                        "label-caps": ["Space Grotesk"]
-                    },
-                    "fontSize": {
-                        "math-body": ["16px", { "lineHeight": "1.5", "letterSpacing": "0.01em", "fontWeight": "400" }],
-                        "battle-h2": ["32px", { "lineHeight": "1.2", "letterSpacing": "-0.02em", "fontWeight": "700" }],
-                        "battle-h1": ["48px", { "lineHeight": "1.1", "letterSpacing": "-0.05em", "fontWeight": "700" }],
-                        "math-lg": ["24px", { "lineHeight": "1.4", "letterSpacing": "0.02em", "fontWeight": "600" }],
-                        "label-caps": ["12px", { "lineHeight": "1", "letterSpacing": "0.1em", "fontWeight": "700" }]
-                    }
-                }
-            }
-        }
-    </script>
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>고장 난 기기 수리비와 새 제품 값 비교</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --night: #0d1020;
+      --ink: #060812;
+      --panel: #1b2036;
+      --field: #101426;
+      --line: #3d4665;
+      --text: #f3f6ff;
+      --muted: #bdc6df;
+      --mint: #98ff78;
+      --lilac: #e4aaff;
+      --yellow: #ffda6a;
+      --warning: #ffac92;
+      --rim: 3px solid var(--ink);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font: 16px/1.5 "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+      color: var(--text);
+      background: var(--night) radial-gradient(#21263d 1px, transparent 1px) center / 16px 16px;
+      word-break: keep-all;
+      letter-spacing: -.035em;
+    }
+    h1, h2, p { margin: 0; }
+    button, input, textarea { color: inherit; font: inherit; letter-spacing: inherit; }
+    button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border: 2px solid var(--line);
+      border-radius: 6px;
+      min-height: 44px;
+      background: var(--panel);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:hover { border-color: var(--text); }
+    button:active { transform: translateY(2px); }
+    button:disabled { opacity: .5; cursor: default; }
+    button:focus-visible, textarea:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
+    svg { display: block; flex-shrink: 0; }
+    .icon { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    main { width: min(1112px, 94%); margin: auto; padding: clamp(20px, 5.8vh, 72px) 0 24px; }
+    header, .row, .brand, .cost, .bottom { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { justify-content: flex-start; gap: 10px; color: var(--mint); font: italic 1000 20px Arial, sans-serif; letter-spacing: -.04em; }
+    .brand svg { width: 35px; height: 26px; }
+    #reset { font-size: 14px; }
+    h1 { font-size: clamp(25px, 3.3vw, 42px); line-height: 1.3; letter-spacing: -.065em; margin: 14px 0 26px; text-wrap: balance; }
+    .layout { display: grid; grid-template-columns: 34% minmax(0,1fr); align-items: start; gap: 24px; }
+    form, #result { background: var(--panel); border: var(--rim); border-radius: 12px; box-shadow: 5px 6px var(--ink); min-width: 0; }
+    form { padding: 22px 24px 25px; }
+    h2 { font-size: 21px; }
+    .example { font-weight: bold; font-size: 14px; color: var(--muted); }
+    .fields { display: grid; align-items: end; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; margin-top: 18px; }
+    label { display: block; min-width: 0; color: var(--muted); font-size: 15px; font-weight: 700; }
+    .entry {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 7px;
+      background: var(--field);
+      border: 2px solid var(--line);
+      border-radius: 6px;
+      padding: 7px 12px;
+      white-space: nowrap;
+    }
+    .entry:focus-within { border-color: var(--mint); }
+    .entry:has(:invalid) { border-color: var(--warning); }
+    input {
+      min-width: 0;
+      width: 100%;
+      padding: 0;
+      font: bold 24px/1.5 Arial, sans-serif;
+      border: 0;
+      outline: none;
+      background: transparent;
+      color: var(--text);
+      appearance: textfield;
+    }
+    input::-webkit-inner-spin-button, input::-webkit-outer-spin-button { appearance: none; }
+    .cover { margin: 19px 0; border-block: 1px dashed var(--line); padding: 18px 0; }
+    .cover label { display: grid; grid-template-columns: 1fr 48%; align-items: center; }
+    .cover .entry { margin-top: 0; }
+    #warranty {
+      background: var(--mint);
+      border: var(--rim);
+      color: var(--ink);
+      box-shadow: 0 4px var(--ink);
+      font-size: 18px;
+      font-weight: 900;
+      width: 100%;
+      margin: 14px 0 5px;
+      min-height: 55px;
+    }
+    #warranty[aria-pressed=true] { color: var(--mint); background: var(--field); border-color: var(--mint); }
+    #warranty:hover { filter: brightness(1.1); }
+    .note { margin-top: 16px; font-size: 14px; color: var(--muted); }
+    #result { overflow: hidden; }
+    .arena {
+      position: relative;
+      isolation: isolate;
+      background:
+        radial-gradient(ellipse at 24% 50%, #154f4f 0%, transparent 51%),
+        radial-gradient(ellipse at 76% 50%, #673781 0%, transparent 51%),
+        var(--field);
+      border-bottom: var(--rim);
+    }
+    .arena::before, .arena::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background-image: linear-gradient(#9fc0ff17 1px, transparent 1px), linear-gradient(90deg,#9fc0ff17 1px, transparent 1px);
+      background-size: 22px 22px;
+    }
+    .arena::after {
+      background: var(--ink);
+      clip-path: polygon(52% 0, 53% 0, 49% 46%, 53% 44%, 48% 100%, 47% 100%, 50.5% 50%, 47% 53%);
+    }
+    .duel { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .player { color: var(--mint); padding: 20px 10% 12px; }
+    .player + .player { color: var(--lilac); }
+    .cost { font-size: 17px; font-weight: 800; gap: 2px; }
+    .cost strong { font-size: 24px; line-height: 1.4; color: var(--text); overflow-wrap: anywhere; }
+    .meter { margin-top: 9px; background: var(--ink); border: var(--rim); transform: skewX(-10deg); }
+    .meter div {
+      height: 14px;
+      background: repeating-linear-gradient(90deg, currentColor 0 16px, transparent 16px 19px);
+      transition: width .4s ease-out;
+    }
+    .headphones { width: 100%; height: clamp(165px, 16.2vw, 206px); margin: 5px 0 0; }
+    .vs {
+      position: absolute;
+      top: 58%;
+      left: 50%;
+      transform: translate(-50%,-50%) rotate(-9deg);
+      color: var(--yellow);
+      font: italic 1000 clamp(26px, 4.6vw, 60px)/1 Arial, sans-serif;
+      letter-spacing: -.09em;
+      text-shadow: 3px 5px var(--ink);
+      -webkit-text-stroke: 5px var(--ink);
+      paint-order: stroke fill;
+    }
+    .receipt { padding: 19px 26px 23px; }
+    #math { color: var(--muted); font-size: 15px; font-weight: 700; }
+    #outcome { color: var(--mint); font-size: clamp(23px, 2.7vw, 34px); font-weight: 900; margin: 3px 0 12px; letter-spacing: -.055em; }
+    #result[data-state="buy"] #outcome { color: var(--lilac); }
+    #result[data-state="equal"] #outcome { color: var(--text); }
+    #result[data-state="error"] #outcome { color: var(--warning); font-size: 20px; }
+    .bottom { border-top: 1px solid var(--line); padding-top: 15px; }
+    .timing { display: flex; align-items: center; gap: 9px; font-size: 15px; font-weight: 700; }
+    .timing svg { color: var(--yellow); }
+    .late { color: var(--warning); }
+    #copy { flex: none; font-size: 14px; }
+    textarea { width: 100%; min-height: 126px; margin-top: 12px; padding: 10px; background: var(--field); }
+    #copyStatus:not(:empty) { margin-top: 10px; }
+    .fixed, .covered .broken { display: none; }
+    .covered .fixed { display: inline; }
+    .covered .repair-art { animation: hop .45s ease-out; }
+    @keyframes hop {
+      0% { transform: translateY(0); }
+      45% { transform: translateY(-8px) rotate(-5deg); }
+      100% { transform: translateY(0); }
+    }
+    @media(max-width: 1000px) {
+      .layout { grid-template-columns: 316px minmax(0,1fr); gap: 16px; }
+      form, .receipt { padding: 18px; }
+      .entry { padding-inline: 8px; }
+      .cost { flex-direction: column; }
+      .bottom { flex-wrap: wrap; }
+    }
+    @media(max-width: 760px) {
+      main { max-width: 560px; }
+      h1 { margin-bottom: 16px; }
+      .layout { grid-template-columns: minmax(0,1fr); }
+      .cover { margin: 12px 0; padding: 12px 0; }
+      .fields { margin-top: 12px; }
+      .headphones { height: auto; }
+      .vs { font-size: 8vw; top: 65%; }
+      .cost { font-size: 15px; }
+      .cost strong { font-size: 20px; }
+      .bottom { align-items: stretch; flex-direction: column; }
+      .note { margin-top: 12px; }
+      .player { padding: 14px 8% 8px; }
+      .meter div { height: 10px; }
+    }
+    @media(max-width: 410px) {
+      main { width: 93%; }
+      .brand { font-size: 16px; gap: 5px; }
+      .brand svg { width: 24px; }
+      #reset { font-size: 13px; gap: 4px; padding: 6px; }
+      .fields { gap: 8px; }
+      form, .receipt { padding: 14px; }
+      label, .example, .note, #math, .timing { font-size: 13px; }
+      .entry { padding: 6px; gap: 2px; }
+      input { font-size: 20px; }
+      .cost strong { font-size: 17px; }
+    }
+    @media(max-width: 330px) {
+      #reset .icon { display: none; }
+      .brand { font-size: 14px; }
+      .entry { padding-inline: 4px; }
+      .row { gap: 4px; }
+      h2 { font-size: 17px; }
+    }
+    @media(prefers-reduced-motion: reduce) {
+      .covered .repair-art { animation: none; }
+      .meter div { transition: none; }
+    }
+  </style>
 </head>
-<body class="bg-surface text-on-surface min-h-screen overflow-x-hidden font-math-body selection:bg-primary-container selection:text-black">
-<!-- TopAppBar JSON Injection -->
-<header class="fixed top-0 left-0 right-0 z-50 bg-zinc-950 flex justify-between items-center w-full px-6 py-4 h-20 border-b-4 border-black shadow-[0px_4px_0px_0px_rgba(0,0,0,1)]">
-<div class="flex items-center gap-3">
-<span class="material-symbols-outlined text-[#39FF14] text-3xl">sports_esports</span>
-<span class="text-2xl font-black text-[#39FF14] italic font-['Space_Grotesk'] uppercase tracking-tighter">REPAIR BOSS</span>
-</div>
-<div class="flex items-center gap-6">
-<button class="text-zinc-400 hover:text-white hover:bg-zinc-900 transition-colors p-2 rounded-sm active:translate-y-1 active:shadow-none transition-all flex items-center justify-center">
-<span class="material-symbols-outlined text-2xl">account_circle</span>
-</button>
-<button class="text-zinc-400 hover:text-white hover:bg-zinc-900 transition-colors p-2 rounded-sm active:translate-y-1 active:shadow-none transition-all flex items-center justify-center">
-<span class="material-symbols-outlined text-2xl">settings</span>
-</button>
-</div>
-</header>
-<!-- SideNavBar JSON Injection -->
-<nav class="fixed left-0 top-0 w-64 h-full flex flex-col pt-24 pb-8 z-40 bg-zinc-900 border-r-4 border-black shadow-[8px_0px_0px_0px_rgba(0,0,0,1)]">
-<div class="px-6 mb-8">
-<div class="w-16 h-16 bg-surface-container-highest border-[4px] border-black rounded-sm mb-4 overflow-hidden relative shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
-<img alt="Hero Avatar Portrait" class="w-full h-full object-cover filter grayscale contrast-125 sepia-[.2]" data-alt="A pixel-art inspired, neo-brutalist avatar portrait of a rugged digital hero. The face is stylized with thick blocky lines, high contrast lighting, and vibrant neon green accents against a dark background. The aesthetic mimics classic 8-bit arcade character select screens, emphasizing a tough, battle-ready persona." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC_WNGlc8c4cvFvPIfE4Kf23AnzPSach5LXZzVcVnYnAwIhiV3Q77FBea8J6aWGbMVK_NLSGZOsHcI6qIh5lfyfmWLyN1XmU3Ef-HfEQ6bjBYTZD696yMVwYG8P8gPntJxOw-hXalriPfrt4cG6DSRyPkVL1AWfgLp6vcqbVdhCVf_x_GL2gOqn9ZJ3CLlp82nidRxxbe9imtxbTphG8q3BinVAvb_ES0EJHL-nTn6kmNGTu1B693n0oH_TZqoofIgtPAQgHyvot-wE"/>
-</div>
-<h2 class="text-xl font-black text-[#39FF14] font-['Space_Grotesk'] uppercase tracking-tighter">COMMAND CENTER</h2>
-<p class="font-['Space_Grotesk'] uppercase font-bold text-sm text-zinc-400 mt-1">LVL 99 HERO</p>
-</div>
-<ul class="flex flex-col gap-2 flex-grow">
-<!-- Intake : Inactive -->
-<li>
-<a class="text-white p-4 flex items-center gap-3 hover:bg-zinc-800 transition-all font-['Space_Grotesk'] uppercase font-bold text-sm hover:text-[#39FF14] hover:translate-x-1 active:translate-x-2 duration-75" href="#">
-<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">add_box</span>
-                    Intake
-                </a>
-</li>
-<!-- Arena : ACTIVE STATE LOGIC MATCH -->
-<li>
-<a class="bg-[#39FF14] text-black border-2 border-black translate-x-1 translate-y-1 shadow-none mx-2 my-1 p-4 flex items-center gap-3 font-['Space_Grotesk'] uppercase font-bold text-sm" href="#">
-<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">sports_kabaddi</span>
-                    Arena
-                </a>
-</li>
-<!-- Quest Log : Inactive -->
-<li>
-<a class="text-white p-4 flex items-center gap-3 hover:bg-zinc-800 transition-all font-['Space_Grotesk'] uppercase font-bold text-sm hover:text-[#39FF14] hover:translate-x-1 active:translate-x-2 duration-75" href="#">
-<span class="material-symbols-outlined">menu_book</span>
-                    Quest Log
-                </a>
-</li>
-<!-- Receipts : Inactive -->
-<li>
-<a class="text-white p-4 flex items-center gap-3 hover:bg-zinc-800 transition-all font-['Space_Grotesk'] uppercase font-bold text-sm hover:text-[#39FF14] hover:translate-x-1 active:translate-x-2 duration-75" href="#">
-<span class="material-symbols-outlined">receipt_long</span>
-                    Receipts
-                </a>
-</li>
-</ul>
-<div class="px-4 mt-auto">
-<button class="w-full bg-[#39FF14] text-black border-[4px] border-black py-3 font-['Space_Grotesk'] uppercase font-black text-lg tracking-wider shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:translate-y-1 hover:translate-x-1 hover:shadow-none active:bg-inverse-primary active:text-white transition-all">
-                START FIGHT
+<body>
+  <main>
+    <header>
+      <div class="brand" lang="en">
+        <svg viewBox="0 0 36 26" aria-hidden="true">
+          <path fill="currentColor" fill-rule="evenodd" d="M6 1H30V4H33V10H36V25H28V22H25V19H11V22H8V25H0V10H3V4H6ZM8 6V9H5V13H8V16H12V13H15V9H12V6ZM22 11V15H26V11ZM27 6V10H31V6Z"/>
+        </svg>REPAIR BOSS
+      </div>
+      <button type="button" id="reset">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg>
+        예시로 초기화
+      </button>
+    </header>
+    <h1>고장 난 기기 수리비와 새 제품 값 비교</h1>
+
+    <div class="layout">
+      <form id="quote">
+        <div class="row"><h2>견적 입력</h2><span class="example">헤드폰 예시</span></div>
+        <div class="fields">
+          <label>수리 견적
+            <span class="entry"><input id="repair" type="number" min="0" max="9999" step="0.0001" inputmode="decimal" value="12" required>만 원</span>
+          </label>
+          <label>새 제품 값
+            <span class="entry"><input id="newPrice" type="number" min="0" max="9999" step="0.0001" inputmode="decimal" value="19" required>만 원</span>
+          </label>
+        </div>
+        <div class="cover">
+          <label>보증 지원금
+            <span class="entry"><input id="support" type="number" min="0" max="9999" step="0.0001" inputmode="decimal" value="4" required>만 원</span>
+          </label>
+          <button type="button" id="warranty" aria-pressed="false">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v7q0 6 8 10 8-4 8-10V5ZM8 12l3 3 5-6"/></svg>
+            <span id="applyLabel">보증 4만 원 적용하기</span>
+          </button>
+        </div>
+        <div class="fields">
+          <label>부품 대기 기간
+            <span class="entry"><input id="wait" type="number" min="0" max="3650" step="1" inputmode="numeric" value="3" required>일</span>
+          </label>
+          <label>기다릴 수 있는 기간
+            <span class="entry"><input id="deadline" type="number" min="0" max="3650" step="1" inputmode="numeric" value="5" required>일</span>
+          </label>
+        </div>
+        <p class="note">예시 금액이에요. 실제 보증 지원금과 부품 도착일은 수리점에서 확인하세요.</p>
+      </form>
+
+      <section id="result" aria-label="수리와 새 제품 구매 비교 결과">
+        <div class="arena">
+          <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+            <defs>
+              <path id="glint" d="M0-18 4-4 17 0 4 4 0 18-4 4-17 0-4-4Z" fill="currentColor"/>
+              <g id="band">
+                <path d="M-66 9V-19A66 66 0 0 1 66-19V9" fill="none" stroke="var(--ink)" stroke-width="32"/>
+                <path d="M-66 9V-19A66 66 0 0 1 66-19V9" fill="none" stroke="currentColor" stroke-width="20"/>
+                <path d="M-70-26A71 71 0 0 1 -14-89" fill="none" stroke="white" stroke-width="5" stroke-linecap="round"/>
+                <path d="M-78-11H-54V12H-78ZM54-11H78V12H54Z" stroke="var(--ink)" stroke-width="5" fill="#637397"/>
+              </g>
+              <g id="cup" stroke="var(--ink)" stroke-width="5">
+                <rect x="-85" y="0" width="44" height="65" rx="15" fill="currentColor"/>
+                <rect x="-59" y="-7" width="23" height="79" rx="11" fill="#435174"/>
+                <path d="M-77 19V13Q-77 8-72 8H-70" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none"/>
+                <path d="M-50 4V43" fill="none" stroke="#8ba1ca" stroke-linecap="round" stroke-width="4"/>
+                <path d="M-97 20H-86V42H-97Z" fill="currentColor"/>
+                <path d="M-84 51H-62V61H-78Z" fill="var(--ink)" stroke="none" opacity=".23"/>
+              </g>
+              <g id="happy" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round">
+                <path d="M-24 4q5-12 10 0M14 4q5-12 10 0M-9 17q9 12 18 0"/>
+              </g>
+              <g id="shadow" fill="var(--ink)"><ellipse cx="140" cy="197" rx="88" ry="7" opacity=".65"/></g>
+            </defs>
+          </svg>
+          <div class="duel">
+            <div class="player">
+              <div class="cost">수리비 <strong id="pay"></strong></div>
+              <div class="meter" aria-hidden="true"><div id="payBar"></div></div>
+              <svg class="headphones repair-art" viewBox="0 0 280 210" aria-hidden="true">
+                <use href="#shadow"/>
+                <g transform="translate(140 110) rotate(-9)">
+                  <use href="#band"/>
+                  <use href="#cup"/>
+                  <use href="#cup" transform="scale(-1 1)"/>
+                  <g class="broken">
+                    <path d="M-2-98 3-88-7-82 1-74-6-68" fill="none" stroke="var(--ink)" stroke-width="7"/>
+                    <path d="M-24-4-12 8M-12-4-24 8M12-4 24 8M24-4 12 8M-9 25q9-13 18 0" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+                    <path d="M-112-63-80-44-99-43-85-18-119-45-101-45ZM96-60 73-39 88-42 81-23 109-49 95-47Z" fill="var(--yellow)"/>
+                  </g>
+                  <g class="fixed">
+                    <use href="#happy"/>
+                    <g transform="translate(0 -84) rotate(-20)" stroke="var(--ink)" stroke-width="4">
+                      <rect x="-27" y="-15" width="54" height="30" rx="7" fill="var(--yellow)"/>
+                      <path d="M-8 0H8M0-8V8" stroke-width="6"/>
+                    </g>
+                    <use href="#glint" x="-98" y="-52"/>
+                    <use href="#glint" x="95" y="-34"/>
+                  </g>
+                </g>
+              </svg>
+            </div>
+            <div class="player">
+              <div class="cost">새 제품 값 <strong id="buy"></strong></div>
+              <div class="meter" aria-hidden="true"><div id="buyBar"></div></div>
+              <svg class="headphones" viewBox="0 0 280 210" aria-hidden="true">
+                <use href="#shadow"/>
+                <g transform="translate(140 110) rotate(9)">
+                  <use href="#band"/>
+                  <use href="#cup"/>
+                  <use href="#cup" transform="scale(-1 1)"/>
+                  <path d="M-30-3H30V8Q28 19 8 13L3 4H-3L-8 13Q-28 19-30 8Z" fill="currentColor"/>
+                  <path d="M-19 1l-6 7M18 1l-6 7" stroke="white" stroke-width="4"/>
+                  <path d="M-6 23q10 5 18-3" stroke="currentColor" stroke-width="5" fill="none" stroke-linecap="round"/>
+                  <use href="#glint" x="92" y="-54"/>
+                  <use href="#glint" x="-89" y="-29"/>
+                  <use href="#glint" transform="translate(60 -85) scale(.6)"/>
+                </g>
+              </svg>
+            </div>
+          </div>
+          <span class="vs" aria-hidden="true">VS</span>
+        </div>
+        <div class="receipt">
+          <div aria-live="polite" aria-atomic="true">
+            <p id="math"></p>
+            <h2 id="outcome"></h2>
+          </div>
+          <div class="bottom">
+            <p class="timing" aria-live="polite">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6l3 2"/></svg>
+              <span id="timing"></span>
+            </p>
+            <button id="copy" type="button">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16H3V3h13v1"/></svg>
+              비교 결과 복사
             </button>
-</div>
-</nav>
-<!-- Main Canvas Arena -->
-<main class="ml-64 mt-20 p-8 min-h-[calc(100vh-5rem)] flex flex-col gap-gutter bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-surface-container to-surface">
-<!-- Header area -->
-<header class="flex justify-between items-end border-b-[4px] border-black pb-4 mb-4">
-<div>
-<h1 class="font-battle-h1 text-battle-h1 text-primary-container drop-shadow-[4px_4px_0_rgba(0,0,0,1)] uppercase">Quote Encounter</h1>
-<p class="font-math-lg text-math-lg text-secondary uppercase mt-2">Stage 1: The Microwave Incident</p>
-</div>
-<div class="text-right">
-<span class="inline-block bg-error text-black font-label-caps text-label-caps px-3 py-1 border-2 border-black uppercase shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">High Stakes</span>
-</div>
-</header>
-<!-- Meters (HP Bars) -->
-<div class="grid grid-cols-2 gap-gutter">
-<!-- Repair HP -->
-<div class="bg-surface-container-highest border-[4px] border-black p-4 shadow-[shadow-offset_shadow-offset_0px_0px_rgba(0,0,0,1)] relative">
-<div class="flex justify-between items-center mb-2">
-<span class="font-battle-h2 text-battle-h2 text-primary-container uppercase tracking-tight">Fairness Meter</span>
-<span class="font-math-lg text-math-lg text-on-surface">850 / 1000 HP</span>
-</div>
-<div class="h-8 bg-black border-2 border-surface-variant p-1 w-full relative">
-<div class="h-full bg-primary-container w-[85%] border-r-4 border-black relative overflow-hidden">
-<!-- segmented lines effect -->
-<div class="absolute inset-0 bg-[repeating-linear-gradient(45deg,transparent,transparent_10px,rgba(0,0,0,0.1)_10px,rgba(0,0,0,0.1)_20px)]"></div>
-</div>
-</div>
-</div>
-<!-- Landfill Shame Meter -->
-<div class="bg-surface-container-highest border-[4px] border-black p-4 shadow-[shadow-offset_shadow-offset_0px_0px_rgba(0,0,0,1)] relative">
-<div class="flex justify-between items-center mb-2">
-<span class="font-battle-h2 text-battle-h2 text-secondary-container uppercase tracking-tight text-right flex-grow">Landfill Shame</span>
-<span class="material-symbols-outlined text-secondary ml-3 text-3xl">delete_forever</span>
-</div>
-<div class="h-8 bg-black border-2 border-surface-variant p-1 w-full flex justify-end">
-<div class="h-full bg-secondary-container w-[40%] border-l-4 border-black relative overflow-hidden">
-<div class="absolute inset-0 bg-[repeating-linear-gradient(-45deg,transparent,transparent_10px,rgba(0,0,0,0.2)_10px,rgba(0,0,0,0.2)_20px)]"></div>
-</div>
-</div>
-</div>
-</div>
-<!-- The Arena Stage (Bento Grid) -->
-<div class="grid grid-cols-12 gap-gutter mt-4">
-<!-- Player Side: Repair Monster -->
-<div class="col-span-5 relative group">
-<!-- Speech Bubble -->
-<div class="absolute -top-16 left-8 bg-primary text-on-primary border-[4px] border-black p-4 font-math-body text-math-body shadow-[4px_4px_0_0_rgba(0,0,0,1)] z-10 w-64 uppercase font-bold">
-                    "I can fix that control board for half the price! Don't let him win!"
-                    <!-- Triangle pointer -->
-<div class="absolute -bottom-[16px] left-8 w-0 h-0 border-l-[12px] border-l-transparent border-r-[12px] border-r-transparent border-t-[16px] border-t-black"></div>
-<div class="absolute -bottom-[10px] left-[34px] w-0 h-0 border-l-[8px] border-l-transparent border-r-[8px] border-r-transparent border-t-[12px] border-t-primary"></div>
-</div>
-<div class="h-[400px] bg-surface-container border-[4px] border-black shadow-[8px_8px_0_0_rgba(0,0,0,1)] overflow-hidden relative transition-transform hover:-translate-y-1">
-<div class="absolute top-0 left-0 w-full h-full bg-[url('https://images.unsplash.com/photo-1550745165-9bc0b252726f?ixlib=rb-4.0.3&amp;auto=format&amp;fit=crop&amp;w=800&amp;q=80')] bg-cover bg-center opacity-20 mix-blend-overlay"></div>
-<div class="absolute inset-0 flex items-center justify-center p-8">
-<img alt="Repair Monster Character" class="max-h-full object-contain filter drop-shadow-[8px_8px_0_rgba(57,255,20,0.5)] contrast-150 saturate-200" data-alt="A pixel-art inspired, neo-brutalist illustration of a friendly but tough 'Repair Monster'. The monster is blocky, colored in vibrant neon greens and deep void blacks, standing aggressively in a fighting game stance. The background is a chaotic, dark 8-bit arena with stark contrast lighting. The mood is energetic, heroic, and slightly chaotic, perfectly fitting an arcade-style battle interface." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDbm2tSDQ33VYIc1bpmHqEbidYHZKZ-sXKIN15nSo4sCVbxY4CLWaDMWOCvwhuDetHaUSOVZyG93ZK34EhjFUIRKRMyw3iD68LcPZkgokhDyIYfz3uvqlidS0nfHtUZnDhv96hWHk_NOqfCyWGL8XUVW_W3VoOgCPiLm8Ex1ea5BND1O45mTTjBkkXq_Y3WdenkekcnJopAp6c88w-hXnmcxbPtJDvzhhFR2aNWDuQO5z2-g_bgKQ_gv-jb8o4wCr-DBK3XoIc5dHA4"/>
-</div>
-<div class="absolute bottom-0 left-0 w-full bg-black/80 border-t-[4px] border-black p-4 flex justify-between items-center backdrop-blur-sm">
-<span class="font-battle-h2 text-battle-h2 text-primary-container">REPAIR HERO</span>
-<span class="font-math-lg text-math-lg text-white border-2 border-primary-container px-2 bg-inverse-primary/30">$145.00</span>
-</div>
-</div>
-</div>
-<!-- VS Badge -->
-<div class="col-span-2 flex items-center justify-center relative z-20">
-<div class="w-24 h-24 bg-error text-black border-[4px] border-black rounded-full flex items-center justify-center shadow-[6px_6px_0_0_rgba(0,0,0,1)] transform rotate-12 animate-[pulse_2s_ease-in-out_infinite]">
-<span class="font-battle-h1 text-battle-h1 italic tracking-tighter">VS</span>
-</div>
-</div>
-<!-- Enemy Side: Replacement Titan -->
-<div class="col-span-5 relative group">
-<!-- Speech Bubble -->
-<div class="absolute -top-16 right-8 bg-error text-on-error border-[4px] border-black p-4 font-math-body text-math-body shadow-[4px_4px_0_0_rgba(0,0,0,1)] z-10 w-64 uppercase font-bold text-right">
-                    "Just throw it away! Buy a new one! Consume!"
-                    <!-- Triangle pointer -->
-<div class="absolute -bottom-[16px] right-8 w-0 h-0 border-l-[12px] border-l-transparent border-r-[12px] border-r-transparent border-t-[16px] border-t-black"></div>
-<div class="absolute -bottom-[10px] right-[34px] w-0 h-0 border-l-[8px] border-l-transparent border-r-[8px] border-r-transparent border-t-[12px] border-t-error"></div>
-</div>
-<div class="h-[400px] bg-surface-container-low border-[4px] border-black shadow-[8px_8px_0_0_rgba(0,0,0,1)] overflow-hidden relative transition-transform hover:-translate-y-1">
-<div class="absolute top-0 left-0 w-full h-full bg-[url('https://images.unsplash.com/photo-1526406915894-7bcd65f60845?ixlib=rb-4.0.3&amp;auto=format&amp;fit=crop&amp;w=800&amp;q=80')] bg-cover bg-center opacity-30 mix-blend-overlay filter sepia-[.8] hue-rotate-[250deg]"></div>
-<div class="absolute inset-0 flex items-center justify-center p-8">
-<img alt="Replacement Titan Character" class="max-h-full object-contain filter drop-shadow-[8px_8px_0_rgba(208,91,255,0.5)] contrast-150 saturate-150" data-alt="A menacing, bulky 'Replacement Titan' character depicted in a neo-brutalist, retro-arcade art style. The titan is composed of blocky, discarded electronics and metallic scrap, glowing with warning oranges and toxic purples against a pitch-black background. Thick, solid black outlines define its form, emphasizing a heavy, wasteful presence. The lighting is harsh and digital, conveying an intimidating 'boss fight' atmosphere." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCL2_rjBuZRfxIHaR8RfGnCDk3lOQJZpn4GdzJAQnV01S9isNp1x3WUsr_7GihBQRBkK_xTAwbPa4e7Jx_DTFhs_O05nEUZl3qtjaZG9wz2SICPi_telq1Hk9pIzZLwEJ-7cPX2jT021tn5-3ZH0lP87wr7Y4LtOnm6MVbKCmETOM7KB6VUpSoZZyJPuVfurW9j71cY8dU7jI8rxd8YiQFAeKleMIxxKRY7L7Y6fRS2toicga1XiTaufHCRCUV2-2Agz1rwV6jVFGXj"/>
-</div>
-<!-- Mini Sludge Boss (Landfill Shame) -->
-<div class="absolute bottom-20 right-4 w-24 h-24 z-10">
-<img alt="Landfill Sludge Monster" class="w-full h-full object-contain filter drop-shadow-[4px_4px_0_rgba(0,0,0,1)] hue-rotate-180 contrast-200" data-alt="A small, grotesque 'Landfill Shame' sludge monster oozing in a corner, rendered in 8-bit neo-brutalist graphic style. It features toxic purple and vibrant pink hues with thick black outlines, looking pathetic yet growing ominously. The setting is a dark, constrained digital arena, emphasizing high-contrast flat colors and hard edges. The overall aesthetic is aggressive, slightly comedic, and strictly adheres to a retro gaming villain motif." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDL646fIjxdhCcmOSiwU4pwuQjR2Gyw_GoDQyJFUCG8bhtOB3jZxnafl2fdJXLDZ4HvjyyE9e4QRlopK8fN0B43t3fq0UnSGsp8o9i160pmTbmonlf-enMx2lHCfZNbhuf6ndeNO6FnUkd1UGXT4XAO8KtOH-RgX93o8hp-BT6549QwTBlRLRicbBOY8Wutd5IIAZf0ZG_QNB9g3aNCTjQXpA_4AmjDXrRy7xFnZzH101nw4JpYse9y5qts2DCYdTAlwqrYXF9YIgTg"/>
-</div>
-<div class="absolute bottom-0 left-0 w-full bg-black/80 border-t-[4px] border-black p-4 flex justify-between items-center backdrop-blur-sm">
-<span class="font-battle-h2 text-battle-h2 text-secondary">REPLACE TITAN</span>
-<span class="font-math-lg text-math-lg text-white border-2 border-secondary px-2 bg-secondary-fixed-dim/30 line-through decoration-error decoration-4">$399.00</span>
-</div>
-</div>
-</div>
-</div>
-<!-- Battle Action Cards (Impacts) -->
-<div class="grid grid-cols-2 gap-gutter mt-8">
-<!-- Financial Card -->
-<button class="bg-surface-bright border-[4px] border-black p-6 text-left shadow-[8px_8px_0_0_rgba(0,0,0,1)] hover:translate-y-1 hover:translate-x-1 hover:shadow-[4px_4px_0_0_rgba(0,0,0,1)] active:translate-y-2 active:translate-x-2 active:shadow-none transition-all group flex flex-col gap-4">
-<div class="flex justify-between items-start w-full">
-<span class="font-label-caps text-label-caps text-on-surface-variant bg-surface-container border-2 border-black px-2 py-1 uppercase">Financial Strike</span>
-<span class="material-symbols-outlined text-primary-container text-4xl group-hover:scale-110 transition-transform">savings</span>
-</div>
-<div>
-<h3 class="font-battle-h2 text-battle-h2 text-white mb-2 uppercase">Mana Saved</h3>
-<p class="font-math-lg text-math-lg text-primary-container">+$254.00 to Wallet</p>
-<p class="font-math-body text-math-body text-zinc-400 mt-2">Critical hit on unnecessary spending. Your purchasing power remains strong.</p>
-</div>
-</button>
-<!-- Environmental Card -->
-<button class="bg-surface-bright border-[4px] border-black p-6 text-left shadow-[8px_8px_0_0_rgba(0,0,0,1)] hover:translate-y-1 hover:translate-x-1 hover:shadow-[4px_4px_0_0_rgba(0,0,0,1)] active:translate-y-2 active:translate-x-2 active:shadow-none transition-all group flex flex-col gap-4">
-<div class="flex justify-between items-start w-full">
-<span class="font-label-caps text-label-caps text-on-surface-variant bg-surface-container border-2 border-black px-2 py-1 uppercase">Environmental Block</span>
-<span class="material-symbols-outlined text-secondary text-4xl group-hover:scale-110 transition-transform">recycling</span>
-</div>
-<div>
-<h3 class="font-battle-h2 text-battle-h2 text-white mb-2 uppercase">E-Waste Dodged</h3>
-<p class="font-math-lg text-math-lg text-secondary">-45 lbs of Landfill</p>
-<p class="font-math-body text-math-body text-zinc-400 mt-2">Successfully blocked the Sludge Monster's attack. Earth HP remains stable.</p>
-</div>
-</button>
-</div>
-</main>
-</body></html>
+          </div>
+          <p id="copyStatus" role="status"></p>
+          <textarea id="manual" aria-label="복사할 비교 결과" readonly hidden></textarea>
+        </div>
+      </section>
+    </div>
+  </main>
+  <script>
+    const byId = id => document.getElementById(id);
+    const form = byId('quote');
+    const result = byId('result');
+    const warranty = byId('warranty');
+    const manual = byId('manual');
+    const copyStatus = byId('copyStatus');
+    const money = won => (won / 10000).toLocaleString('ko-KR', { maximumFractionDigits: 4 }) + '만 원';
+    const won = id => Math.round(byId(id).valueAsNumber * 10000);
+    let covered = false;
+
+    function compare() {
+      manual.hidden = true;
+      copyStatus.textContent = '';
+      warranty.setAttribute('aria-pressed', String(covered));
+      const invalid = form.querySelector('input:invalid');
+      byId('copy').disabled = Boolean(invalid);
+      const support = won('support');
+      byId('applyLabel').textContent = covered ? '보증 적용 취소' :
+        byId('support').validity.valid ? '보증 ' + money(support) + ' 적용하기' : '보증 적용하기';
+      result.classList.toggle('covered', covered && !invalid);
+      if (invalid) {
+        const field = invalid.labels[0].firstChild.textContent.trim();
+        const hint = invalid.step === '1' ? '0~3,650 사이의 정수로 입력하세요.' : '0~9,999만 원 사이에서 1원 단위로 입력하세요.';
+        result.dataset.state = 'error';
+        byId('timing').classList.remove('late');
+        byId('pay').textContent = byId('buy').textContent = '—';
+        byId('payBar').style.width = byId('buyBar').style.width = '0%';
+        byId('math').textContent = '입력 확인 · ' + field;
+        byId('outcome').textContent = hint;
+        byId('timing').textContent = '입력값을 확인하면 다시 비교할 수 있어요.';
+        return;
+      }
+
+      const repair = won('repair');
+      const price = won('newPrice');
+      const saving = covered ? Math.min(repair, support) : 0;
+      const pay = repair - saving;
+      const max = Math.max(pay, price, 1);
+      byId('pay').textContent = money(pay);
+      byId('buy').textContent = money(price);
+      byId('payBar').style.width = pay / max * 100 + '%';
+      byId('buyBar').style.width = price / max * 100 + '%';
+
+      byId('math').textContent = covered
+        ? '수리 견적 ' + money(repair) + ' − 보증 ' + money(saving) + ' = ' + money(pay)
+        : '수리 견적 ' + money(repair) + ' · 보증 적용 전';
+      const diff = price - pay;
+      result.dataset.state = diff > 0 ? 'repair' : diff < 0 ? 'buy' : 'equal';
+      byId('outcome').textContent = diff === 0 ? '수리비와 새 제품 값이 같아요' :
+        (diff > 0 ? '수리가 ' : '새 제품이 ') + money(Math.abs(diff)) + ' 저렴해요';
+
+      const wait = byId('wait').valueAsNumber;
+      const left = byId('deadline').valueAsNumber - wait;
+      const timing = byId('timing');
+      timing.classList.toggle('late', left < 0);
+      timing.textContent = '부품 대기 ' + wait + '일 · ' +
+        (left === 0 ? '기한에 딱 맞아요' : left > 0 ? left + '일 여유가 있어요' : -left + '일 늦어요');
+    }
+
+    form.addEventListener('input', compare);
+    warranty.addEventListener('click', () => {
+      if (!form.reportValidity()) return;
+      covered = !covered;
+      compare();
+      result.scrollIntoView({ block: 'nearest' });
+    });
+    byId('reset').addEventListener('click', () => {
+      form.reset();
+      covered = false;
+      compare();
+    });
+    byId('copy').addEventListener('click', async () => {
+      const receipt = [
+        '수리비 ' + byId('pay').textContent + ' / 새 제품 값 ' + byId('buy').textContent,
+        byId('math').textContent, byId('outcome').textContent, byId('timing').textContent,
+        '입력한 견적 기준이에요. 실제 보증과 도착일은 수리점에서 확인하세요.'
+      ].join('\n');
+      try {
+        await navigator.clipboard.writeText(receipt);
+        copyStatus.textContent = '비교 결과를 복사했어요.';
+      } catch {
+        manual.value = receipt;
+        manual.hidden = false;
+        manual.select();
+        copyStatus.textContent = '아래 내용을 선택해 직접 복사하세요.';
+      }
+    });
+    compare();
+  </script>
+</body>
+</html>

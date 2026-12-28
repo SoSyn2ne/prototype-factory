@@ -1,478 +1,430 @@
-<!DOCTYPE html>
-
-<html class="light" lang="en"><head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>Care Operations Board</title>
-<!-- Google Fonts -->
-<link href="https://fonts.googleapis.com" rel="preconnect"/>
-<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
-<!-- Material Symbols -->
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>가족이 병원에 같이 갈 시간 맞추기</title>
 <style>
-        .material-symbols-outlined {
-            font-family: 'Material Symbols Outlined';
-            font-weight: normal;
-            font-style: normal;
-            font-size: 24px;
-            line-height: 1;
-            letter-spacing: normal;
-            text-transform: none;
-            display: inline-block;
-            white-space: nowrap;
-            word-wrap: normal;
-            direction: ltr;
-            -webkit-font-feature-settings: 'liga';
-            -webkit-font-smoothing: antialiased;
-        }
-    </style>
-<!-- Tailwind CSS -->
-<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-<script id="tailwind-config">
-        tailwind.config = {
-            darkMode: "class",
-            theme: {
-                extend: {
-                    "colors": {
-                        "secondary-fixed": "#d5e3fc",
-                        "secondary-container": "#d5e3fc",
-                        "on-secondary-fixed-variant": "#3a485b",
-                        "on-primary-fixed": "#131b2e",
-                        "on-background": "#191c1e",
-                        "on-primary-fixed-variant": "#3f465c",
-                        "on-surface-variant": "#45464d",
-                        "background": "#f7f9fb",
-                        "on-error": "#ffffff",
-                        "outline-variant": "#c6c6cd",
-                        "inverse-on-surface": "#eff1f3",
-                        "error": "#ba1a1a",
-                        "error-container": "#ffdad6",
-                        "on-tertiary": "#ffffff",
-                        "surface-container-low": "#f2f4f6",
-                        "surface-container-high": "#e6e8ea",
-                        "on-secondary-fixed": "#0d1c2e",
-                        "on-primary-container": "#7c839b",
-                        "surface-bright": "#f7f9fb",
-                        "surface-variant": "#e0e3e5",
-                        "primary-fixed-dim": "#bec6e0",
-                        "on-error-container": "#93000a",
-                        "on-tertiary-fixed-variant": "#653e00",
-                        "on-surface": "#191c1e",
-                        "primary": "#000000",
-                        "on-primary": "#ffffff",
-                        "secondary": "#515f74",
-                        "outline": "#76777d",
-                        "on-tertiary-container": "#b87500",
-                        "secondary-fixed-dim": "#b9c7df",
-                        "surface-container": "#eceef0",
-                        "surface": "#f7f9fb",
-                        "inverse-surface": "#2d3133",
-                        "inverse-primary": "#bec6e0",
-                        "tertiary-fixed": "#ffddb8",
-                        "tertiary": "#000000",
-                        "primary-fixed": "#dae2fd",
-                        "on-secondary": "#ffffff",
-                        "surface-container-lowest": "#ffffff",
-                        "surface-container-highest": "#e0e3e5",
-                        "tertiary-fixed-dim": "#ffb95f",
-                        "tertiary-container": "#2a1700",
-                        "surface-tint": "#565e74",
-                        "surface-dim": "#d8dadc",
-                        "on-tertiary-fixed": "#2a1700",
-                        "on-secondary-container": "#57657a",
-                        "primary-container": "#131b2e"
-                    },
-                    "borderRadius": {
-                        "DEFAULT": "0.125rem",
-                        "lg": "0.25rem",
-                        "xl": "0.5rem",
-                        "full": "0.75rem"
-                    },
-                    "spacing": {
-                        "margin-page": "24px",
-                        "stack-md": "16px",
-                        "unit": "4px",
-                        "container-padding": "12px",
-                        "gutter": "16px",
-                        "stack-sm": "8px"
-                    },
-                    "fontFamily": {
-                        "body-lg": ["Inter"],
-                        "headline-md": ["Inter"],
-                        "label-bold": ["Inter"],
-                        "body-sm": ["Inter"],
-                        "body-md": ["Inter"],
-                        "data-mono": ["Inter"],
-                        "headline-sm": ["Inter"],
-                        "headline-lg": ["Inter"]
-                    },
-                    "fontSize": {
-                        "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
-                        "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
-                        "label-bold": ["12px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "700" }],
-                        "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }],
-                        "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
-                        "data-mono": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
-                        "headline-sm": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
-                        "headline-lg": ["30px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "700" }]
-                    }
-                }
-            }
-        }
-    </script>
+  :root {
+    --ink:#143730; --sub:#4f6c64; --green:#006e59; --dark:#075345; --surface:#fff;
+    --mint:#e3f4ed; --light:#f2f8f5; --younger:#a1dec3; --line:#d6e5de;
+    --warn:#a34716; --gap:#ffebd5; --stripe:#f8d5ad; --error:#b2382f;
+  }
+  * { box-sizing:border-box }
+  body { margin:0; background:var(--light); color:var(--ink); font:16px/1.5 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif; letter-spacing:-.035em; word-break:keep-all; overflow-wrap:anywhere }
+  h1,h2,p { margin:0 }
+  button,input { font:inherit; color:inherit; letter-spacing:inherit }
+  button { display:inline-flex; align-items:center; justify-content:center; gap:7px; cursor:pointer; border:0; font-weight:700; background:none; padding:8px; min-height:42px; border-radius:9px }
+  button:hover { background:var(--mint) }
+  :focus-visible { outline:3px solid var(--green); outline-offset:3px }
+  button:disabled { opacity:.55; cursor:default }
+  svg { display:block; flex-shrink:0 }
+  .icon { width:20px; height:20px; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round }
+  main { width:min(1080px,94%); margin:clamp(24px,7vh,72px) auto }
+  header,.heading,.name,.foot,.row,.note { display:flex; align-items:center; justify-content:space-between; gap:12px }
+  header { margin:0 0 28px }
+  h1 { font-size:clamp(26px,3vw,36px); letter-spacing:-.065em; line-height:1.35; margin:8px 0 6px }
+  header p { color:var(--sub); font-size:16px }
+  .eyebrow { color:var(--green); display:flex; align-items:center; gap:7px; font-size:15px; font-weight:700 }
+  #reset { color:var(--sub); font-size:14px; flex-shrink:0; align-self:flex-end }
+  .planner { display:grid; grid-template-columns:360px minmax(0,1fr); gap:24px }
+  .panel { min-width:0; background:var(--surface); border:1px solid var(--line); border-radius:20px; box-shadow:0 5px 15px #103a2c06; overflow:hidden }
+  .editor { display:flex; flex-direction:column; padding:24px 28px; gap:18px }
+  .heading { margin-bottom:12px }
+  .name { justify-content:flex-start; gap:10px; font-size:18px; letter-spacing:-.045em }
+  .avatar { width:40px; height:40px; border-radius:50%; background:var(--mint) }
+  .hospital { padding:8px; color:var(--green) }
+  .tag { font-size:14px; color:var(--sub); font-weight:600 }
+  .tag.on { color:var(--green) }
+  .pair { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); gap:8px; align-items:center; color:var(--sub) }
+  input { width:100%; min-width:0; display:block; background:var(--light); border:1px solid var(--line); padding:0 9px; border-radius:8px; height:44px; color:var(--ink); font-weight:650; font-variant-numeric:tabular-nums }
+  input::-webkit-calendar-picker-indicator { cursor:pointer; opacity:.65 }
+  input[aria-invalid="true"] { border-color:var(--error) }
+  .field + .field { border-top:1px solid var(--line); padding-top:18px }
+  #cover { margin-top:auto; color:var(--surface); background:var(--green); min-height:52px; font-size:17px }
+  #cover:enabled:hover { background:var(--dark) }
+  #cover[aria-pressed="true"] { background:var(--mint); color:var(--dark) }
+  #cover[aria-pressed="true"]:hover { background:var(--younger) }
+  #error { color:var(--error); font-weight:600; font-size:15px }
+  #error:empty { display:none }
+  .output { align-self:start }
+  .headline { display:flex; position:relative; background:var(--mint); align-items:center; min-height:154px; padding:24px 32px }
+  .headline > div { max-width:55% }
+  .headline p { font-size:15px; font-weight:600; color:var(--sub) }
+  #gap { font-size:clamp(28px,3.1vw,40px); letter-spacing:-.065em; line-height:1.25; color:var(--green); margin:4px 0 6px }
+  #gap.open { color:var(--warn) }
+  .illustration { width:46%; max-width:295px; position:absolute; bottom:0; right:3% }
+  .chart { padding:24px 32px 22px }
+  .row { display:grid; grid-template-columns:66px minmax(0,1fr); gap:12px; font-size:15px; font-weight:700 }
+  .row + .row { margin-top:14px }
+  .axis { display:flex; justify-content:space-between; font-size:14px; color:var(--sub); font-weight:600; font-variant-numeric:tabular-nums; letter-spacing:0 }
+  .lane { height:38px; position:relative; border-radius:8px; overflow:hidden; background:var(--light) }
+  .bar { position:absolute; height:100%; display:grid; place-items:center; font-weight:700; font-size:15px; overflow:hidden; white-space:nowrap }
+  .older { background:var(--green); color:var(--surface) }
+  .younger { background:var(--younger) }
+  .possible { background:var(--mint); border:2px dashed var(--green); border-radius:8px; color:var(--dark) }
+  .missing { background:repeating-linear-gradient(-45deg,var(--stripe) 0 2px,var(--gap) 2px 9px); color:var(--warn) }
+  .combined { border-top:1px dashed var(--line); padding-top:16px; margin-top:18px!important }
+  .combined .lane { height:46px }
+  .covered { background:var(--dark); color:var(--surface) }
+  .note { justify-content:flex-start; color:var(--sub); font-size:15px; margin-top:18px; gap:8px; font-weight:600 }
+  .note .icon { color:var(--green) }
+  .foot { padding:14px 32px; border-top:1px solid var(--line) }
+  .foot p { font-size:14px; color:var(--sub) }
+  #copy { color:var(--green); font-size:15px; flex-shrink:0; background:var(--mint); padding-inline:14px }
+  #copy:hover { background:var(--younger) }
+  #fallback { margin:0 auto 14px; display:block; width:90%; font:inherit; border:1px solid var(--line); border-radius:8px; padding:8px }
+  [hidden] { display:none!important }
+  @media (max-width:1020px) {
+    .planner { grid-template-columns:330px minmax(0,1fr); gap:16px }
+    .editor,.headline,.chart,.foot { padding-inline:20px }
+    .illustration { right:1% }
+    .foot { flex-wrap:wrap }
+    .row { grid-template-columns:56px minmax(0,1fr); gap:8px }
+    .heading { gap:4px }
+  }
+  @media (max-width:805px) {
+    main { width:min(94%,620px); margin-block:24px }
+    header { position:relative; margin-bottom:20px }
+    header p { font-size:15px }
+    h1 { margin-top:16px }
+    #reset { position:absolute; top:-8px; right:-4px }
+    .planner { grid-template-columns:minmax(0,1fr) }
+    .editor { gap:12px; padding-block:18px }
+    .field + .field { padding-top:12px }
+    .heading { margin-bottom:8px }
+    .avatar { width:34px; height:34px }
+    #cover { margin-top:4px }
+    #result { scroll-margin-top:10px }
+  }
+  @media (max-width:480px) {
+    .editor,.headline,.chart,.foot { padding-inline:14px }
+    .name { font-size:16px; gap:6px }
+    .tag,.axis { font-size:13px }
+    .headline { padding-block:16px; min-height:120px }
+    .headline p { font-size:13px }
+    .illustration { width:42% }
+    .row { font-size:14px; grid-template-columns:49px minmax(0,1fr) }
+    .bar { font-size:13px }
+    .foot { gap:8px }
+    #copy { width:100% }
+    input { padding-inline:4px }
+    .pair { gap:4px }
+  }
+  @media (max-width:375px) {
+    input::-webkit-calendar-picker-indicator { display:none }
+    .illustration { display:none }
+    .headline > div { max-width:none }
+    .eyebrow,#reset { font-size:13px; gap:3px }
+    .pair { gap:2px }
+    input { padding-inline:0; font-size:15px }
+    .axis span:nth-child(2) { display:none }
+  }
+</style>
 </head>
-<body class="bg-surface text-on-surface font-body-md antialiased overflow-hidden">
-<!-- SideNavBar (from JSON) -->
-<nav class="bg-surface h-full w-64 fixed left-0 top-0 border-r border-outline-variant flex flex-col py-margin-page z-50">
-<div class="px-margin-page mb-8">
-<h1 class="font-headline-md text-headline-md font-bold text-on-surface">Mission Control</h1>
-<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">Caregiver Ops</p>
-</div>
-<ul class="flex-1 flex flex-col gap-unit">
-<!-- Active Navigation -->
-<li>
-<a class="flex items-center gap-3 py-2 text-primary font-bold border-l-4 border-primary pl-4 hover:bg-surface-container-high transition-colors scale-95 duration-100" href="#">
-<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">clinical_notes</span>
-<span class="font-label-bold text-label-bold">Operations</span>
-</a>
-</li>
-<!-- Inactive Navigation -->
-<li>
-<a class="flex items-center gap-3 py-2 text-on-surface-variant hover:text-on-surface pl-4 hover:bg-surface-container-high transition-colors" href="#">
-<span class="material-symbols-outlined">chat</span>
-<span class="font-label-bold text-label-bold">Family Chat</span>
-</a>
-</li>
-<li>
-<a class="flex items-center gap-3 py-2 text-on-surface-variant hover:text-on-surface pl-4 hover:bg-surface-container-high transition-colors" href="#">
-<span class="material-symbols-outlined">medication</span>
-<span class="font-label-bold text-label-bold">Medical Logs</span>
-</a>
-</li>
-<li>
-<a class="flex items-center gap-3 py-2 text-on-surface-variant hover:text-on-surface pl-4 hover:bg-surface-container-high transition-colors mt-auto" href="#">
-<span class="material-symbols-outlined">settings</span>
-<span class="font-label-bold text-label-bold">Settings</span>
-</a>
-</li>
-</ul>
-<div class="mt-auto px-margin-page pt-4 border-t border-outline-variant flex items-center gap-3">
-<div class="w-8 h-8 rounded-full bg-secondary-container flex items-center justify-center text-on-secondary-container font-label-bold text-label-bold overflow-hidden">
-<img alt="Coordinator Profile" class="w-full h-full object-cover" data-alt="A professional headshot of a female coordinator in a modern office environment, cool neutral tones, bright lighting, high resolution, confident expression." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD_JUM8m2G4CGEBzoJWzrTa3KruwLIMMdYI-OzPj9tZaGABezNXub7P-q6iQmN78k476PGRd6NQ44DCaCN6TJ6syzTsMYXGcv4OFlrppCeRMaqaMABK89PvWa42yGCHPxg2Uxuz1VIfm79K84Ex9zz81XIzAz4G3iPDRjWVGGLP1a3q5z1Cz0QMGSt9RK930_aIJ2tZvFN5W5EVsOddFjcpTPsSrGUbef58WjVlNDwrf4ZoafwzAPHAYk24xkcwjNz1vUSAltbmxoJz"/>
-</div>
-<span class="font-label-bold text-label-bold text-on-surface-variant">System Admin</span>
-</div>
-</nav>
-<!-- TopAppBar (from JSON) -->
-<header class="bg-surface-container-low fixed top-0 right-0 w-[calc(100%-16rem)] z-40 flex justify-between items-center px-margin-page h-16 border-b border-outline-variant/50">
-<div class="flex items-center gap-4">
-<h2 class="font-headline-lg text-headline-lg font-black tracking-tight text-primary">Collision Board</h2>
-</div>
-<div class="flex items-center gap-6">
-<button class="bg-tertiary-fixed-dim text-on-tertiary-container font-label-bold text-label-bold px-4 py-2 rounded flex items-center gap-2 hover:opacity-90 transition-opacity">
-<span class="material-symbols-outlined" style="font-size: 18px;">warning</span>
-                Resolve Collision
-            </button>
-<div class="flex items-center gap-4 text-on-surface-variant">
-<button class="hover:text-primary transition-colors relative">
-<span class="material-symbols-outlined">notifications</span>
-<span class="absolute top-0 right-0 w-2 h-2 bg-error rounded-full"></span>
-</button>
-<button class="hover:text-primary transition-colors">
-<span class="material-symbols-outlined">account_circle</span>
-</button>
-</div>
-</div>
-</header>
-<!-- Main Content Canvas -->
-<main class="ml-64 pt-16 h-screen overflow-y-auto bg-surface">
-<div class="p-margin-page max-w-[1600px] mx-auto flex flex-col gap-stack-md">
-<!-- Week-at-Risk Header -->
-<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-container-padding flex justify-between items-center">
-<div class="flex items-center gap-3">
-<span class="material-symbols-outlined text-outline">calendar_month</span>
-<h3 class="font-headline-sm text-headline-sm text-on-surface">Week-at-Risk Assessment</h3>
-</div>
-<div class="flex gap-2">
-<!-- Days -->
-<div class="w-12 h-12 flex flex-col items-center justify-center rounded bg-surface-container text-on-surface-variant">
-<span class="font-label-bold text-label-bold">MON</span>
-<div class="w-1.5 h-1.5 rounded-full bg-outline-variant mt-1"></div>
-</div>
-<div class="w-12 h-12 flex flex-col items-center justify-center rounded bg-surface-container text-on-surface-variant">
-<span class="font-label-bold text-label-bold">TUE</span>
-<div class="w-1.5 h-1.5 rounded-full bg-outline-variant mt-1"></div>
-</div>
-<div class="w-12 h-12 flex flex-col items-center justify-center rounded bg-error-container border border-error text-on-error-container shadow-sm ring-1 ring-error/20">
-<span class="font-label-bold text-label-bold">WED</span>
-<div class="w-1.5 h-1.5 rounded-full bg-error mt-1"></div>
-</div>
-<div class="w-12 h-12 flex flex-col items-center justify-center rounded bg-surface-container text-on-surface-variant">
-<span class="font-label-bold text-label-bold">THU</span>
-<div class="w-1.5 h-1.5 rounded-full bg-outline-variant mt-1"></div>
-</div>
-<div class="w-12 h-12 flex flex-col items-center justify-center rounded bg-surface-container text-on-surface-variant">
-<span class="font-label-bold text-label-bold">FRI</span>
-<div class="w-1.5 h-1.5 rounded-full bg-outline-variant mt-1"></div>
-</div>
-<div class="w-12 h-12 flex flex-col items-center justify-center rounded bg-surface-container text-on-surface-variant">
-<span class="font-label-bold text-label-bold">SAT</span>
-<div class="w-1.5 h-1.5 rounded-full bg-tertiary-fixed-dim mt-1"></div>
-</div>
-<div class="w-12 h-12 flex flex-col items-center justify-center rounded bg-surface-container text-on-surface-variant">
-<span class="font-label-bold text-label-bold">SUN</span>
-<div class="w-1.5 h-1.5 rounded-full bg-tertiary-fixed-dim mt-1"></div>
-</div>
-</div>
-</section>
-<!-- Main Grid Layout -->
-<div class="grid grid-cols-12 gap-gutter">
-<!-- Left Column (Primary Operations) -->
-<div class="col-span-12 xl:col-span-8 flex flex-col gap-stack-md">
-<!-- Shift & Career Grid -->
-<section class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden flex flex-col">
-<div class="p-container-padding border-b border-outline-variant bg-surface-container-low flex justify-between items-center">
-<h3 class="font-headline-sm text-headline-sm text-on-surface flex items-center gap-2">
-<span class="material-symbols-outlined text-outline" style="font-size: 20px;">grid_view</span>
-                                Shift &amp; Career Matrix
-                            </h3>
-<span class="font-label-bold text-label-bold text-on-surface-variant bg-surface px-2 py-1 rounded border border-outline-variant">This Week</span>
-</div>
-<div class="overflow-x-auto">
-<table class="w-full text-left border-collapse">
-<thead>
-<tr class="bg-surface border-b border-outline-variant text-on-surface-variant font-label-bold text-label-bold">
-<th class="p-3 w-1/4">Caregiver</th>
-<th class="p-3 w-1/4 border-l border-outline-variant">Morning (08:00 - 14:00)</th>
-<th class="p-3 w-1/4 border-l border-outline-variant">Afternoon (14:00 - 20:00)</th>
-<th class="p-3 w-1/4 border-l border-outline-variant">Evening (20:00 - 08:00)</th>
-</tr>
-</thead>
-<tbody>
-<!-- Sarah Row -->
-<tr class="border-b border-outline-variant relative">
-<td class="p-3 bg-surface-container-lowest">
-<div class="flex items-center gap-3">
-<div class="w-8 h-8 rounded-full bg-secondary-fixed flex items-center justify-center text-on-secondary-fixed-variant font-label-bold text-label-bold">SA</div>
-<div>
-<div class="font-body-sm text-body-sm font-semibold text-on-surface">Sarah</div>
-<div class="font-label-bold text-label-bold text-on-surface-variant">Daughter-in-law</div>
-</div>
-</div>
-</td>
-<td class="p-2 border-l border-outline-variant bg-surface-container-lowest">
-<div class="bg-secondary-fixed text-on-secondary-fixed-variant p-2 rounded text-xs flex flex-col gap-1 border border-secondary-fixed-dim">
-<span class="font-label-bold">Care Shift</span>
-<span class="font-data-mono text-[11px] opacity-80">Mother's Meds</span>
-</div>
-</td>
-<td class="p-2 border-l border-outline-variant bg-error-container relative">
-<!-- Collision Indicator -->
-<div class="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4IiBoZWlnaHQ9IjgiPjxwYXRoIGQ9Ik0wIDBMODggMEwwIDhaIiBmaWxsPSIjYmExYTFhIiBmaWxsLW9wYWNpdHk9IjAuMSIvPjwvc3ZnPg==')] opacity-50"></div>
-<div class="relative z-10 bg-surface-container-lowest border border-error text-on-surface p-2 rounded text-xs flex flex-col gap-1 shadow-sm">
-<div class="flex justify-between items-center">
-<span class="font-label-bold text-error flex items-center gap-1">
-<span class="material-symbols-outlined" style="font-size: 14px;">warning</span>
-                                                        Career-Risk Flag
-                                                    </span>
-</div>
-<div class="flex gap-1 mt-1">
-<span class="bg-surface-variant px-1 py-0.5 rounded font-data-mono text-[10px] text-on-surface-variant">Work Shift</span>
-<span class="bg-surface-variant px-1 py-0.5 rounded font-data-mono text-[10px] text-on-surface-variant">Care Shift</span>
-</div>
-</div>
-</td>
-<td class="p-2 border-l border-outline-variant bg-surface-container-lowest">
-<!-- Empty slot -->
-</td>
-</tr>
-<!-- Michael Row -->
-<tr class="border-b border-outline-variant">
-<td class="p-3 bg-surface-container-lowest">
-<div class="flex items-center gap-3">
-<div class="w-8 h-8 rounded-full bg-primary-fixed-dim flex items-center justify-center text-on-primary-fixed-variant font-label-bold text-label-bold">MI</div>
-<div>
-<div class="font-body-sm text-body-sm font-semibold text-on-surface">Michael</div>
-<div class="font-label-bold text-label-bold text-on-surface-variant">Son</div>
-</div>
-</div>
-</td>
-<td class="p-2 border-l border-outline-variant bg-surface-container-lowest"></td>
-<td class="p-2 border-l border-outline-variant bg-surface-container-lowest"></td>
-<td class="p-2 border-l border-outline-variant bg-surface-container-lowest">
-<div class="bg-surface-container text-on-surface-variant p-2 rounded text-xs flex flex-col gap-1 border border-outline-variant border-dashed">
-<span class="font-label-bold text-tertiary-container flex items-center gap-1">
-<span class="material-symbols-outlined" style="font-size: 14px;">help</span>
-                                                    Unconfirmed
-                                                </span>
-</div>
-</td>
-</tr>
-<!-- Paid Aide Row -->
-<tr>
-<td class="p-3 bg-surface-container-lowest">
-<div class="flex items-center gap-3">
-<div class="w-8 h-8 rounded-full bg-surface-variant flex items-center justify-center text-on-surface-variant font-label-bold text-label-bold border border-outline-variant">PA</div>
-<div>
-<div class="font-body-sm text-body-sm font-semibold text-on-surface">Agency Pro</div>
-<div class="font-label-bold text-label-bold text-on-surface-variant">Paid Aide</div>
-</div>
-</div>
-</td>
-<td class="p-2 border-l border-outline-variant bg-surface-container-lowest"></td>
-<td class="p-2 border-l border-outline-variant bg-surface-container-lowest">
-<div class="bg-surface-container-high text-on-surface p-2 rounded text-xs flex flex-col gap-1 border border-outline-variant">
-<span class="font-label-bold">Care Shift</span>
-<span class="font-data-mono text-[11px] opacity-80">Father Clinic Run</span>
-</div>
-</td>
-<td class="p-2 border-l border-outline-variant bg-surface-container-lowest"></td>
-</tr>
-</tbody>
-</table>
-</div>
-</section>
-<!-- Medical & Meds Timeline -->
-<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-container-padding flex flex-col gap-stack-sm">
-<div class="flex justify-between items-center mb-2">
-<h3 class="font-headline-sm text-headline-sm text-on-surface flex items-center gap-2">
-<span class="material-symbols-outlined text-outline" style="font-size: 20px;">timeline</span>
-                                Medical &amp; Event Timeline
-                            </h3>
-</div>
-<!-- Timeline Container -->
-<div class="relative w-full h-24 bg-surface rounded border border-outline-variant/50 overflow-hidden flex items-center px-4">
-<!-- Base Line -->
-<div class="absolute left-0 right-0 h-0.5 bg-outline-variant top-1/2 -translate-y-1/2"></div>
-<!-- Event Items -->
-<div class="relative z-10 flex w-full justify-between items-center">
-<!-- 8am Event -->
-<div class="flex flex-col items-center gap-1 translate-y-2">
-<div class="w-3 h-3 rounded-full bg-primary border-2 border-surface-container-lowest z-10"></div>
-<div class="bg-surface-container-lowest border border-outline-variant p-2 rounded shadow-sm flex flex-col items-center w-28">
-<span class="font-data-mono text-[10px] text-on-surface-variant">08:00 AM</span>
-<span class="font-label-bold text-[11px] text-on-surface text-center leading-tight mt-0.5">Mother Meds<br/>(Critical)</span>
-</div>
-</div>
-<!-- 11am Event -->
-<div class="flex flex-col items-center gap-1 -translate-y-14">
-<div class="bg-surface-container-lowest border border-outline-variant p-2 rounded shadow-sm flex flex-col items-center w-32 relative">
-<span class="font-data-mono text-[10px] text-on-surface-variant">11:00 AM</span>
-<span class="font-label-bold text-[11px] text-on-surface text-center leading-tight mt-0.5">Father Clinic Visit<br/>(Dr. Chen)</span>
-<!-- Connector line down -->
-<div class="absolute -bottom-6 left-1/2 w-px h-6 bg-outline-variant"></div>
-</div>
-<div class="w-3 h-3 rounded-full bg-surface-tint border-2 border-surface-container-lowest z-10 mt-5"></div>
-</div>
-<!-- 3pm Event -->
-<div class="flex flex-col items-center gap-1 translate-y-2">
-<div class="w-3 h-3 rounded-full bg-tertiary-fixed-dim border-2 border-surface-container-lowest z-10"></div>
-<div class="bg-tertiary-fixed border border-tertiary-container p-2 rounded shadow-sm flex flex-col items-center w-32">
-<span class="font-data-mono text-[10px] text-on-tertiary-container">03:00 PM</span>
-<span class="font-label-bold text-[11px] text-tertiary-container text-center leading-tight mt-0.5">Pharmacy Refill<br/>Alert</span>
-</div>
-</div>
-</div>
-</div>
-</section>
-</div>
-<!-- Right Column (Burden & Updates) -->
-<div class="col-span-12 xl:col-span-4 flex flex-col gap-stack-md">
-<!-- The Burden Meter -->
-<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-container-padding">
-<h3 class="font-headline-sm text-headline-sm text-on-surface mb-4 flex items-center gap-2">
-<span class="material-symbols-outlined text-outline" style="font-size: 20px;">speed</span>
-                            The Burden Meter
-                        </h3>
-<div class="flex flex-col gap-4">
-<!-- Son Meter -->
-<div>
-<div class="flex justify-between items-end mb-1">
-<span class="font-label-bold text-label-bold text-on-surface">Michael (Son)</span>
-<span class="font-data-mono text-xs text-error">High / Resentment Risk</span>
-</div>
-<div class="w-full h-2 bg-surface-container-high rounded-full overflow-hidden">
-<div class="h-full bg-error rounded-full" style="width: 85%;"></div>
-</div>
-<p class="font-body-sm text-[11px] text-on-surface-variant mt-1 leading-tight">Weekend coverage gap identified. Historical burden is skewing heavy.</p>
-</div>
-<!-- Daughter-in-law Meter -->
-<div>
-<div class="flex justify-between items-end mb-1">
-<span class="font-label-bold text-label-bold text-on-surface">Sarah (D-I-L)</span>
-<span class="font-data-mono text-xs text-on-surface-variant">Moderate</span>
-</div>
-<div class="w-full h-2 bg-surface-container-high rounded-full overflow-hidden">
-<div class="h-full bg-surface-tint rounded-full" style="width: 60%;"></div>
-</div>
-</div>
-<!-- Paid Aide Meter -->
-<div>
-<div class="flex justify-between items-end mb-1">
-<span class="font-label-bold text-label-bold text-on-surface">Agency Pro</span>
-<span class="font-data-mono text-xs text-secondary">Capacity Available</span>
-</div>
-<div class="w-full h-2 bg-surface-container-high rounded-full overflow-hidden">
-<div class="h-full bg-secondary-fixed-dim rounded-full" style="width: 20%;"></div>
-</div>
-<p class="font-body-sm text-[11px] text-on-surface-variant mt-1 leading-tight">Can take additional 8 hours this week to balance Michael.</p>
-</div>
-</div>
-</section>
-<!-- Handoff & Updates -->
-<section class="bg-surface-container-lowest border border-outline-variant rounded-xl flex flex-col overflow-hidden flex-1">
-<div class="bg-surface-container-low border-b border-outline-variant p-3 flex justify-between items-center">
-<h3 class="font-headline-sm text-headline-sm text-on-surface flex items-center gap-2">
-<span class="material-symbols-outlined text-outline" style="font-size: 20px;">forum</span>
-                                Care Handoff
-                            </h3>
-</div>
-<div class="p-container-padding flex-1 bg-surface-bright flex flex-col gap-3 overflow-y-auto">
-<!-- Checklist items -->
-<div class="flex items-start gap-3 bg-surface-container-lowest border border-outline-variant p-2 rounded">
-<div class="mt-0.5 text-primary">
-<span class="material-symbols-outlined" style="font-size: 18px;">check_box</span>
-</div>
-<div>
-<div class="font-label-bold text-label-bold text-on-surface opacity-50 line-through">Oxygen check &amp; tank rotation</div>
-<div class="font-body-sm text-[10px] text-on-surface-variant">Completed by Sarah at 09:15 AM</div>
-</div>
-</div>
-<div class="flex items-start gap-3 bg-surface-container-lowest border border-outline-variant p-2 rounded border-l-4 border-l-primary">
-<div class="mt-0.5 text-outline">
-<span class="material-symbols-outlined" style="font-size: 18px;">check_box_outline_blank</span>
-</div>
-<div>
-<div class="font-label-bold text-label-bold text-on-surface">Food prepped for evening</div>
-<div class="font-body-sm text-[10px] text-on-surface-variant">Pending - Next: Michael</div>
-</div>
-</div>
-<div class="flex items-start gap-3 bg-surface-container-lowest border border-outline-variant p-2 rounded border-l-4 border-l-error">
-<div class="mt-0.5 text-outline">
-<span class="material-symbols-outlined" style="font-size: 18px;">check_box_outline_blank</span>
-</div>
-<div>
-<div class="font-label-bold text-label-bold text-on-surface">Review new meds from clinic</div>
-<div class="font-body-sm text-[10px] text-error font-medium">Overdue - Waiting on Father return</div>
-</div>
-</div>
-</div>
-</section>
-<!-- Tools -->
-<section class="flex gap-2">
-<button class="flex-1 bg-surface-container-lowest border border-outline-variant hover:bg-surface-container-high text-on-surface font-label-bold text-label-bold py-3 rounded-xl flex items-center justify-center gap-2 transition-colors">
-<span class="material-symbols-outlined" style="font-size: 18px;">print</span>
-                            Print Fridge Plan
-                        </button>
-<button class="flex-1 bg-primary hover:bg-primary/90 text-on-primary font-label-bold text-label-bold py-3 rounded-xl flex items-center justify-center gap-2 transition-colors shadow-sm">
-<span class="material-symbols-outlined" style="font-size: 18px;">add_comment</span>
-                            Quick Status
-                        </button>
-</section>
-</div>
-</div>
-</div>
+<body>
+<main>
+  <header>
+    <div>
+      <div class="eyebrow">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 3 12a5.8 5.8 0 0 1 8-8l1 1 1-1a5.8 5.8 0 0 1 8 8zM9 11h6M12 8v6"/></svg>
+        가족 동행표
+      </div>
+      <h1>가족이 병원에 같이 갈 시간 맞추기</h1>
+      <p>같이 있어야 할 시간과 가족이 갈 수 있는 시간을 넣어 보세요.</p>
+    </div>
+    <button id="reset">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M4 10a8 8 0 1 1 1 7"/></svg>예시로 초기화
+    </button>
+  </header>
+
+  <div class="planner">
+    <section class="panel editor" aria-label="병원 일정과 가족이 갈 수 있는 시간">
+      <div class="field">
+        <div class="heading">
+          <h2 class="name">
+            <svg class="icon avatar hospital" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V3h16v18M2 21h20M9 21v-6h6v6M9 9h6m-3-3v6"/></svg>
+            병원 일정
+          </h2>
+          <span class="tag" id="duration"></span>
+        </div>
+        <div class="pair">
+          <input type="time" value="14:00" id="visitStart" aria-label="병원 일정 시작" required>
+          <span>–</span>
+          <input type="time" value="16:00" id="visitEnd" aria-label="병원 일정 끝" required>
+        </div>
+      </div>
+      <div class="field">
+        <div class="heading">
+          <h2 class="name">
+            <svg class="avatar" viewBox="0 0 48 48" aria-hidden="true">
+              <path fill="#244339" d="M8 35c4-10-3-25 12-28 17-4 17 13 20 27-6 6-23 7-32 1"/>
+              <path fill="#00755a" d="M5 48c0-16 37-18 38 0"/>
+              <path fill="#efb38b" d="M20 26h8v9q-4 5-8 0z"/>
+              <path fill="#ffd6ad" d="M14 21c6 1 12-6 13-8q2 6 7 7c2 16-20 16-20 1"/>
+              <path stroke="#143730" fill="none" stroke-width="1.6" stroke-linecap="round" d="M20 22v1m9-1v1m-7 3q2 2 4 0"/>
+            </svg>
+            누나
+          </h2>
+          <span class="tag on" id="olderStatus">동행 확정</span>
+        </div>
+        <div class="pair">
+          <input type="time" value="15:00" id="olderStart" aria-label="누나가 올 수 있는 시간" required>
+          <span>–</span>
+          <input type="time" value="16:00" id="olderEnd" aria-label="누나가 가야 하는 시간" required>
+        </div>
+      </div>
+      <div class="field">
+        <div class="heading">
+          <h2 class="name">
+            <svg class="avatar" viewBox="0 0 48 48" aria-hidden="true">
+              <path fill="#459f7f" d="M4 48c1-17 39-16 40 0"/>
+              <path fill="#e9a278" d="M20 27h8v9q-4 5-8 0z"/>
+              <path fill="#ffcba1" d="M13 15h22v7c-1 16-22 14-22 0z"/>
+              <path fill="#244339" d="M13 24C1 5 26 3 29 9c8-1 11 8 6 15l-4-9q-9 6-16 4z"/>
+              <path stroke="#143730" fill="none" stroke-width="1.6" stroke-linecap="round" d="M20 22v1m9-1v1m-7 3q2 2 4 0"/>
+            </svg>
+            동생
+          </h2>
+          <span class="tag" id="status">동행 가능</span>
+        </div>
+        <div class="pair">
+          <input type="time" value="14:00" id="youngerStart" aria-label="동생이 올 수 있는 시간" required>
+          <span>–</span>
+          <input type="time" value="15:00" id="youngerEnd" aria-label="동생이 가야 하는 시간" required>
+        </div>
+      </div>
+      <p id="error" role="alert"></p>
+      <button id="cover" aria-pressed="false" aria-controls="result">동생도 동행하기</button>
+    </section>
+    <section class="panel output" aria-label="병원 동행 시간표">
+      <div id="result" aria-live="polite" aria-atomic="true">
+        <div class="headline">
+          <div>
+            <p id="visit"></p>
+            <h2 id="gap"></h2>
+            <p id="total"></p>
+          </div>
+          <svg class="illustration" viewBox="0 0 295 160" aria-hidden="true">
+            <circle cx="74" cy="56" r="28" fill="#ffcf7e"/>
+            <path fill="#fff" d="M16 74q1-8 10-8 3-18 19-9 10-4 14 7 10 0 11 10zM244 56q3-11 10-9 9-21 24-2 13 0 14 11z"/>
+            <path fill="#c3e7d6" d="M2 160q57-99 147-39 89-83 143 39"/>
+            <path fill="#fafffb" d="M164 146V22h76v124zM240 146V69h32v77z"/>
+            <path fill="#85bfaa" d="M160 19h84v7h-84zM240 65h36v6h-36z"/>
+            <path fill="#00826b" d="M198 32h8v8h8v8h-8v8h-8v-8h-8v-8h8z"/>
+            <path fill="#a7d4c5" d="M174 63h14v16h-14zM195 63h14v16h-14zM216 63h14v16h-14zM174 87h14v16h-14zM195 87h14v16h-14zM216 87h14v16h-14zM248 81h15v20h-15zM187 115h30v31h-30z"/>
+            <path stroke="#fff" stroke-width="2" d="M202 115v31"/>
+            <path fill="#7dc4a2" d="M7 134q-3-14 12-15-2-40 16-42 18 2 16 40 17 20-10 24-23 3-34-7M241 141c-12-7-5-22 7-21 1-35 25-35 27 0 24-1 20 25 3 25z"/>
+            <path fill="none" stroke="#348562" stroke-width="3" stroke-linecap="round" d="M34 104v44m-8-31 8 10 9-13m218-3v36m-9-23 9 10 8-10"/>
+            <path fill="#aadcc4" d="M0 160q38-28 115-20 96-12 180 20"/>
+            <ellipse cx="135" cy="151" rx="86" ry="6" fill="#82bea6"/>
+            <g stroke-linecap="round" stroke-linejoin="round">
+              <path d="m79 101-7 40m17-42 10 40m78-40-8 43m19-40 6 39" stroke="#143730" stroke-width="13"/>
+              <path d="M68 147h11m19-2 10 1m58 1h11m15-1h10" stroke="#143730" stroke-width="8"/>
+              <path fill="#244339" d="M63 70c7-10-2-31 16-33 17-2 18 14 19 31l-9 8z"/>
+              <path fill="#00755a" d="M69 68q12-6 24 0l8 42H60z"/>
+              <path d="M69 76 56 100m37-25 16 21m60-23-14 23m40-20 14 21" stroke="#00755a" stroke-width="11"/>
+              <path d="M56 101l-3 5m156-8 3 5" stroke="#ffcba1" stroke-width="8"/>
+              <path fill="#ffcba1" d="M73 53q8 0 13-10l8 10c0 17-21 17-21 0M171 44h22v10c0 15-22 15-22 0z"/>
+              <path fill="#244339" d="M171 55c-10-12 1-22 12-20 9-2 18 12 10 20l-4-11q-8 6-16 4z"/>
+              <path fill="#4d9f7f" d="M169 68q15-7 27 1l4 41h-37z"/>
+              <path d="M171 75 155 96m40-20 14 21" stroke="#4d9f7f" stroke-width="11"/>
+              <path d="m124 112-3 30m12-30 5 30" stroke="#42665f" stroke-width="13"/>
+              <path d="M118 147h10m8 0h10" stroke="#143730" stroke-width="8"/>
+              <path d="M116 85 106 96m37-11 11 11" stroke="#e09145" stroke-width="12"/>
+              <path fill="#ffb961" d="M115 79q16-9 29 0l5 43h-40z"/>
+              <path d="M129 85v34" stroke="#e09145" stroke-width="2"/>
+              <path d="m110 97 8 3m34-3-8 3" stroke="#ffcba1" stroke-width="8"/>
+              <circle cx="127" cy="49" r="9" fill="#71857f"/>
+              <circle cx="129" cy="62" r="15" fill="#93a8a4"/>
+              <path fill="#ffcf9e" d="M118 64q7 0 11-9 6 7 12 8c0 17-23 17-23 1"/>
+              <path d="M79 54v1m10-1v1m-7 4q2 2 4 0m91-6v1m9-1v1m-6 4q2 2 4 0m-59 7v1m9-1v1m-7 4q2 2 4 0" fill="none" stroke="#143730" stroke-width="1.8"/>
+            </g>
+          </svg>
+        </div>
+        <div class="chart">
+          <div class="row"><span>시간</span><div class="axis" id="axis"></div></div>
+          <div class="row"><span>누나</span><div class="lane" id="older"></div></div>
+          <div class="row"><span>동생</span><div class="lane" id="younger"></div></div>
+          <div class="row combined"><span>동행표</span><div class="lane" id="combined"></div></div>
+          <div class="note">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></svg>
+            <p id="note"></p>
+          </div>
+        </div>
+      </div>
+      <div class="foot">
+        <p id="feedback" role="status">예시 일정 · 겹친 시간은 한 번만 세요.</p>
+        <button id="copy">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></svg>
+          가족에게 보낼 글 복사
+        </button>
+      </div>
+      <textarea id="fallback" aria-label="가족에게 보낼 글" rows="5" readonly hidden></textarea>
+    </section>
+  </div>
 </main>
-</body></html>
+<script>
+  const byId = id => document.getElementById(id);
+  const inputs = document.querySelectorAll('input');
+  const cover = byId('cover');
+  let assigned = false;
+  let summary = '';
+
+  function time(minutes) {
+    const pad = value => String(value).padStart(2, '0');
+    return pad(Math.floor(minutes / 60)) + ':' + pad(minutes % 60);
+  }
+
+  function range([a, b]) {
+    return time(a) + '–' + time(b);
+  }
+
+  function render() {
+    const fields = [['visit', '병원 일정'], ['older', '누나'], ['younger', '동생']];
+    let problem = '';
+    const [[start, end], older, younger] = fields.map(([key, name]) => {
+      const from = byId(key + 'Start');
+      const to = byId(key + 'End');
+      const a = from.valueAsNumber / 60000;
+      const b = to.valueAsNumber / 60000;
+      const invalid = !(a < b);
+      from.setAttribute('aria-invalid', String(invalid));
+      to.setAttribute('aria-invalid', String(invalid));
+      if (invalid && !problem) {
+        problem = name + ' · ' + (from.value && to.value
+          ? '같은 날 시작보다 늦은 종료 시간을 넣어 주세요.'
+          : '시작과 종료 시간을 모두 넣어 주세요.');
+      }
+      return [a, b];
+    });
+
+    byId('error').textContent = problem;
+    cover.disabled = byId('copy').disabled = Boolean(problem);
+    byId('fallback').hidden = true;
+    byId('status').textContent = assigned ? '동행 확정' : '동행 가능';
+    byId('status').classList.toggle('on', assigned);
+    cover.setAttribute('aria-pressed', String(assigned));
+    byId('feedback').textContent = !assigned && Array.from(inputs).every(input => input.value === input.defaultValue)
+      ? '예시 일정 · 겹친 시간은 한 번만 세요.' : '겹친 시간은 한 번만 세요.';
+    for (const id of ['axis', 'older', 'younger', 'combined']) byId(id).replaceChildren();
+    if (problem) {
+      byId('duration').textContent = '';
+      byId('olderStatus').textContent = '동행 확정';
+      byId('visit').textContent = '병원 동행표';
+      byId('gap').classList.add('open');
+      byId('gap').textContent = '시간 확인 필요';
+      cover.textContent = '시간을 확인해 주세요';
+      byId('total').textContent = '';
+      byId('note').textContent = problem;
+      return;
+    }
+
+    const duration = end - start;
+    const clip = ([a, b]) => [Math.max(start, a), Math.min(end, b)];
+    const [first, second] = [clip(older), clip(younger)];
+    const length = ([a, b]) => Math.max(0, b - a);
+    byId('olderStatus').textContent = length(first) ? '동행 확정' : '일정 밖';
+    if (!length(second)) byId('status').textContent = '일정 밖';
+    const shifts = (assigned ? [first, second] : [first]).filter(length).sort((a,b) => a[0] - b[0]);
+    const gaps = [];
+    let cursor = start;
+    for (const [a, b] of shifts) {
+      if (a > cursor) gaps.push([cursor, a]);
+      cursor = Math.max(cursor, b);
+    }
+    if (cursor < end) gaps.push([cursor, end]);
+    const missing = gaps.reduce((sum, gap) => sum + length(gap), 0);
+    const extra = length(second) - Math.max(0, Math.min(first[1], second[1]) - Math.max(first[0], second[0]));
+
+    byId('duration').textContent = '총 ' + duration + '분';
+    byId('visit').textContent = '병원 일정  ' + range([start, end]);
+    byId('gap').textContent = '빈 시간 ' + missing + '분';
+    byId('gap').classList.toggle('open', missing > 0);
+    byId('total').textContent = '전체 ' + duration + '분 중 ' + (duration - missing) + '분 동행';
+    byId('note').textContent = missing
+      ? gaps.map(range).join(', ') + '에 갈 가족을 찾아보세요.'
+      : '처음부터 끝까지 가족이 함께할 수 있어요.';
+    cover.textContent = assigned ? '동생 동행 취소' : extra
+      ? '동생이 ' + extra + '분 맡기' : '동생도 같이 가기';
+    if (!assigned && !length(second)) {
+      cover.disabled = true;
+      cover.textContent = '동생 시간은 병원 일정 밖이에요';
+    }
+
+    const ticks = [start, end];
+    if (duration > 1) ticks.splice(1, 0, start + Math.floor(duration / 2));
+    for (const value of ticks) {
+      const tick = document.createElement('span');
+      tick.textContent = time(value);
+      byId('axis').append(tick);
+    }
+
+    function bar(id, span, className, text) {
+      const lane = byId(id);
+      if (!length(span)) {
+        lane.textContent = '일정 밖';
+        return;
+      }
+      const segment = document.createElement('span');
+      segment.className = 'bar ' + className;
+      segment.style.left = (span[0] - start) * 100 / duration + '%';
+      segment.style.width = length(span) * 100 / duration + '%';
+      segment.title = text + ' ' + range(span);
+      segment.setAttribute('aria-label', segment.title);
+      segment.dataset.label = text;
+      lane.append(segment);
+      fitLabel(segment);
+    }
+
+    bar('older', first, 'older', length(first) + '분 확정');
+    bar('younger', second, assigned ? 'younger' : 'possible', length(second) + (assigned ? '분 확정' : '분 가능'));
+    cursor = start;
+    for (const [a, b] of gaps) {
+      if (a > cursor) bar('combined', [cursor, a], 'covered', '동행');
+      bar('combined', [a, b], 'missing', '빈 시간');
+      cursor = b;
+    }
+    if (cursor < end) bar('combined', [cursor, end], 'covered', missing ? '동행' : '동행 ' + duration + '분');
+
+    const lines = ['병원 동행표 ' + range([start, end])];
+    if (length(first)) lines.push('누나 ' + range(first));
+    if (assigned && length(second)) lines.push('동생 ' + range(second));
+    lines.push('빈 시간 ' + missing + '분' + (missing ? ' (' + gaps.map(range).join(', ') + ')' : ''));
+    summary = lines.join('\n');
+  }
+
+  inputs.forEach(input => input.addEventListener('input', render));
+  cover.addEventListener('click', () => {
+    assigned = !assigned;
+    render();
+    if (matchMedia('(max-width:805px)').matches) byId('result').scrollIntoView({block:'nearest'});
+  });
+  byId('reset').addEventListener('click', () => {
+    inputs.forEach(input => input.value = input.defaultValue);
+    assigned = false;
+    render();
+  });
+  byId('copy').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(summary);
+      byId('feedback').textContent = '동행표를 복사했어요.';
+    } catch {
+      const field = byId('fallback');
+      field.hidden = false;
+      field.value = summary;
+      field.select();
+      byId('feedback').textContent = '아래 글을 직접 복사해 주세요.';
+    }
+  });
+  function fitLabel(segment) {
+    segment.textContent = segment.dataset.label;
+    if (segment.scrollWidth > segment.clientWidth) segment.textContent = segment.dataset.label.match(/^\d+분/)?.[0] || '';
+    if (segment.scrollWidth > segment.clientWidth) segment.textContent = '';
+  }
+
+  window.addEventListener('resize', () => document.querySelectorAll('.bar').forEach(fitLabel));
+  render();
+</script>
+</body>
+</html>

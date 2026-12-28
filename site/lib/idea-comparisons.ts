@@ -9,6 +9,53 @@ type Comparison = {
 
 export function ideaComparison(id: string, input?: number): Comparison | undefined {
   switch (id) {
+    case '2026-06-17-p008': {
+      const control = { label: '동생이 맡는 시간', min: 0, max: 60, initial: 60, unit: '분' };
+      const gap = 60 - (input ?? control.initial);
+      return {
+        control, rows: [['처음 빈 시간', 60], ['남은 빈 시간', gap]], unit: '분',
+        headline: '빈 시간 ' + gap + '분',
+        note: '오후 2시부터 4시까지 병원에 함께 있어야 하는 예시예요. 누나는 3시부터 4시까지 맡아요. 앞 한 시간에서 동생이 2시부터 맡는 시간을 빼요.',
+      };
+    }
+    case '2026-05-05-p004': {
+      const control = { label: '보증으로 빼는 금액', min: 0, max: 4, initial: 4, unit: '만 원' };
+      const repair = 12 - (input ?? control.initial);
+      return {
+        control, rows: [['수리비', repair], ['새 제품 값', 19]], unit: '만 원',
+        headline: '수리가 ' + (19 - repair) + '만 원 저렴해요',
+        note: '헤드폰 수리 견적 12만 원에서 보증 금액을 뺀 예시예요. 부품을 기다리는 3일은 돈으로 환산하지 않았어요. 실제 보증 금액은 수리점에 확인하세요.',
+      };
+    }
+    case '2026-05-13-p004': {
+      const control = { label: '바꾼 표현', min: 0, max: 3, initial: 3, unit: '개' };
+      const left = 3 - (input ?? control.initial);
+      return {
+        control, rows: [['원래 표현', 3], ['남은 표현', left]], unit: '개',
+        headline: left === 3 ? '뻔한 표현이 그대로 3개예요' : '뻔한 표현 3개에서 ' + left + '개로',
+        note: '예시 글에 ‘고객 중심’, ‘혁신적인’, ‘최고의 가치’가 한 번씩 나와요. 직접 겪은 일로 바꾼 뒤 남은 표현만 세고 누가 쓴 글인지는 추측하지 않아요.',
+      };
+    }
+    case '2026-06-18-p006': {
+      const control = { label: '원료 B의 비율', min: 0, max: 100, initial: 50, unit: '%' };
+      const original = 2000 - 800 - 20 * 30;
+      const left = original + 20 * (30 - 20) * (input ?? control.initial) / 100;
+      return {
+        control, rows: [['A만 쓸 때', original], ['바꾼 뒤', left]], unit: '원',
+        headline: '한 봉지에 ' + left + '원 남아요',
+        note: '판매가 2,000원에서 기본 재료 30g 값 800원과 가루 20g 값만 빼요. 1g에 A는 30원, B는 20원이에요. 두 가루의 단백질을 75%, 기본 재료는 0%로 가정해 한 봉지 50g에 단백질은 15g이에요.',
+      };
+    }
+    case '2026-05-04-p004': {
+      const control = { label: '덜 살 커피', min: 1, max: 4, initial: 2, unit: '잔' };
+      const lastWeek = 4500 * 4;
+      const goal = 4500 * (input ?? control.initial);
+      return {
+        control, rows: [['지난주 지출', lastWeek], ['목표 지출', lastWeek - goal]], unit: '원',
+        headline: '이번 주 목표 ' + goal.toLocaleString('ko-KR') + '원 아끼기',
+        note: '지난주에 한 잔 4,500원인 커피를 네 번 산 예시예요. 이번 주에 덜 살 잔 수에 한 잔 값을 곱해 목표를 정해요. 실제로 덜 산 횟수는 직접 기록해요.',
+      };
+    }
     case '2026-09-03-p005': {
       const control = { label: '적은 내용', min: 0, max: 3, initial: 3, unit: '가지' };
       const filled = input ?? control.initial;

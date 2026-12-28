@@ -1,352 +1,438 @@
-<!DOCTYPE html>
-
-<html class="dark" lang="en"><head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>Hoard Overview - Budget Shame Goblin</title>
-<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&amp;family=Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,200..800&amp;family=Space+Grotesk:wght@300..700&amp;display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>이번 주 충동구매 줄이기 게임</title>
 <style>
-        .material-symbols-outlined {
-            font-family: 'Material Symbols Outlined';
-            font-weight: normal;
-            font-style: normal;
-            font-size: 24px;
-            line-height: 1;
-            letter-spacing: normal;
-            text-transform: none;
-            display: inline-block;
-            white-space: nowrap;
-            word-wrap: normal;
-            direction: ltr;
-            -webkit-font-feature-settings: 'liga';
-            -webkit-font-smoothing: antialiased;
-        }
-        
-        /* Subtle noise texture for the Hoard aesthetic */
-        .bg-noise {
-            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.03'/%3E%3C/svg%3E");
-        }
-    </style>
-<script id="tailwind-config">
-        tailwind.config = {
-            darkMode: "class",
-            theme: {
-                extend: {
-                    "colors": {
-                        "on-secondary-container": "#e59dff",
-                        "on-tertiary-fixed-variant": "#574500",
-                        "on-surface-variant": "#bdc9c3",
-                        "primary": "#77d8bc",
-                        "surface-variant": "#2f3638",
-                        "on-error": "#690005",
-                        "surface-container-low": "#161d1f",
-                        "error-container": "#93000a",
-                        "on-secondary-fixed-variant": "#6c228c",
-                        "on-surface": "#dde4e6",
-                        "secondary-fixed": "#f8d8ff",
-                        "inverse-on-surface": "#2b3234",
-                        "on-primary-fixed": "#002019",
-                        "surface-container-lowest": "#080f11",
-                        "on-tertiary-fixed": "#231b00",
-                        "primary-fixed": "#94f5d8",
-                        "on-error-container": "#ffdad6",
-                        "on-tertiary": "#3c2f00",
-                        "secondary": "#ecb2ff",
-                        "tertiary-fixed": "#ffe084",
-                        "secondary-fixed-dim": "#ecb2ff",
-                        "on-background": "#dde4e6",
-                        "on-primary-fixed-variant": "#005141",
-                        "outline-variant": "#3e4945",
-                        "on-tertiary-container": "#4e3e00",
-                        "on-secondary-fixed": "#320047",
-                        "tertiary-fixed-dim": "#eec209",
-                        "surface-container": "#1a2123",
-                        "on-secondary": "#520071",
-                        "tertiary": "#efc209",
-                        "error": "#ffb4ab",
-                        "primary-container": "#3da188",
-                        "surface-dim": "#0e1416",
-                        "surface": "#0e1416",
-                        "primary-fixed-dim": "#77d8bc",
-                        "secondary-container": "#6f258e",
-                        "outline": "#87938e",
-                        "on-primary-container": "#003026",
-                        "inverse-surface": "#dde4e6",
-                        "background": "#0e1416",
-                        "tertiary-container": "#cea700",
-                        "surface-container-high": "#242b2d",
-                        "surface-bright": "#333a3c",
-                        "inverse-primary": "#006b57",
-                        "surface-tint": "#77d8bc",
-                        "surface-container-highest": "#2f3638",
-                        "on-primary": "#00382c"
-                    },
-                    "borderRadius": {
-                        "DEFAULT": "0.25rem",
-                        "lg": "0.5rem",
-                        "xl": "0.75rem",
-                        "full": "9999px"
-                    },
-                    "spacing": {
-                        "unit": "8px",
-                        "stack-sm": "12px",
-                        "stack-lg": "48px",
-                        "container-max": "1200px",
-                        "margin-page": "40px",
-                        "stack-md": "24px",
-                        "gutter": "24px"
-                    },
-                    "fontFamily": {
-                        "data-mono": ["Space Grotesk"],
-                        "body-md": ["Manrope"],
-                        "h1": ["Newsreader"],
-                        "body-lg": ["Manrope"],
-                        "h2": ["Newsreader"],
-                        "label-caps": ["Space Grotesk"],
-                        "h3": ["Newsreader"]
-                    },
-                    "fontSize": {
-                        "data-mono": ["14px", { "lineHeight": "1.4", "letterSpacing": "0.05em", "fontWeight": "500" }],
-                        "body-md": ["16px", { "lineHeight": "1.5", "fontWeight": "400" }],
-                        "h1": ["48px", { "lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "700" }],
-                        "body-lg": ["18px", { "lineHeight": "1.6", "fontWeight": "400" }],
-                        "h2": ["32px", { "lineHeight": "1.2", "fontWeight": "600" }],
-                        "label-caps": ["12px", { "lineHeight": "1.2", "fontWeight": "700" }],
-                        "h3": ["24px", { "lineHeight": "1.3", "fontWeight": "600" }]
-                    }
-                }
-            }
-        }
-    </script>
+:root {
+  color-scheme:dark;
+  --bg:#0f1419; --surface:#1b2429; --well:#10191e; --edge:#3e5055; --muted:#b7c6cb;
+  --text:#f6fafc; --mint:#8ce6c7; --gold:#ffda55; --ink:#292015; --purple:#dec1ff; --error:#ffaea3;
+  --boss:#bc8bf7; --shade:#854bc2; --light:#e0c6ff;
+}
+* { box-sizing:border-box }
+body {
+  margin:0; min-height:100vh; display:grid; place-items:center; padding:32px 24px;
+  font:16px/1.5 "Segoe UI","Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+  font-variant-numeric:tabular-nums; color:var(--text); word-break:keep-all; overflow-wrap:anywhere;
+  background:radial-gradient(ellipse at 28% 30%,#30224488,transparent 53%),var(--bg);
+}
+h1,h2,p { margin:0 }
+button,input { color:inherit; font:inherit; border:0; background:none; border-radius:10px; min-width:0 }
+button { cursor:pointer; font-weight:700; padding:8px 12px; transition:background .15s,transform .15s }
+button:hover:not(:disabled) { background:#ffffff14 }
+button:active:not(:disabled) { transform:translateY(2px) }
+button:disabled { cursor:default; opacity:.48 }
+:focus-visible { outline:3px solid var(--purple); outline-offset:3px }
+[hidden] { display:none !important }
+main { width:min(100%,1064px); min-width:0 }
+header,.row { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap }
+header { margin-bottom:24px }
+h1 { font-size:clamp(24px,3vw,36px); line-height:1.3; letter-spacing:-.065em; display:flex; align-items:center; gap:14px }
+h1 svg { width:1.2em; flex:none }
+#week { font-size:15px; color:var(--muted); font-weight:600 }
+.board { display:grid; grid-template-columns:minmax(0,1.43fr) minmax(350px,1fr); gap:20px }
+#result,form { min-width:0; border-radius:24px; border:1px solid var(--edge) }
+#result {
+  display:flex; flex-direction:column; text-align:center; justify-content:space-between; align-items:stretch;
+  padding:24px 28px 28px; position:relative; overflow:hidden;
+  background:radial-gradient(ellipse at 50% 40%,#64498c80,transparent 57%),linear-gradient(#302645,#1b1c31);
+  border-color:#594471;
+}
+#result:focus { outline:none }
+#result::before {
+  content:""; position:absolute; inset:0; pointer-events:none; opacity:.19;
+  background:radial-gradient(#c6ace8 1px,transparent 1.4px) 50% 50%/18px 18px;
+  mask-image:linear-gradient(black,transparent 78%);
+}
+#result > * { position:relative }
+#name { color:var(--purple); font-size:19px; letter-spacing:-.04em }
+#state { display:flex; align-items:center; justify-content:center; gap:10px }
+#state::before,#state::after { content:"✦"; color:var(--purple); font-size:13px }
+#arena { width:100%; height:266px; display:block; margin:0 auto }
+h2 { font-size:23px; letter-spacing:-.045em; line-height:1.4 }
+#message { font-size:clamp(23px,2.4vw,32px); letter-spacing:-.05em; text-wrap:balance }
+#message strong { color:var(--gold) }
+#hint { color:var(--muted); margin-top:6px; font-weight:500 }
+#progress { margin-top:16px; font-weight:700 }
+#amount { color:var(--mint) }
+progress { border:0; width:100%; height:10px; border-radius:8px; overflow:hidden; display:block; margin:10px 0 16px }
+progress::-webkit-progress-bar { background:var(--bg) }
+progress::-webkit-progress-value { background:var(--mint) }
+progress::-moz-progress-bar { background:var(--mint) }
+#actions { display:flex; gap:8px }
+#undo { border:1px solid #847298; color:var(--purple); flex:none }
+.primary { background:var(--gold); color:var(--ink); width:100%; min-height:52px; font-size:18px; letter-spacing:-.03em }
+.primary:hover:not(:disabled) { background:#ffe883 }
+.primary:disabled { opacity:1; color:var(--ink); background:var(--mint) }
+form { padding:26px 28px; background:var(--surface); display:flex; flex-direction:column; gap:20px }
+.soft { color:var(--muted); text-decoration:underline; text-underline-offset:4px; font-size:14px; margin-right:-10px }
+fieldset { border:0; margin:0; padding:0; min-width:0; display:grid; gap:14px }
+label { font-size:15px; font-weight:600; color:var(--muted) }
+.field { display:flex; align-items:center; gap:4px; background:var(--well); padding:3px 14px; border:1px solid var(--edge); border-radius:10px; margin-top:6px }
+input { font-size:19px; font-weight:700; width:100%; padding:6px 0; appearance:textfield; text-align:right }
+input::-webkit-inner-spin-button,input::-webkit-outer-spin-button { appearance:none }
+input:focus { outline:none }
+.field:focus-within { border-color:var(--purple); box-shadow:0 0 0 2px #dec1ff40 }
+.field:has([aria-invalid=true]) { border-color:var(--error) }
+input:disabled { -webkit-text-fill-color:var(--text); opacity:1 }
+#item { text-align:left }
+.steps { display:grid; grid-template-columns:1fr 1fr; gap:14px }
+.steps .field { padding:3px 4px; justify-content:center }
+.steps input { width:3.3ch; padding:6px 0; margin-left:auto }
+.steps button { background:var(--surface); color:var(--mint); flex:none; width:36px; height:36px; font-size:23px; line-height:1; padding:0 }
+.steps button:last-child { margin-left:auto }
+fieldset:disabled .steps button { visibility:hidden }
+#expense { margin-top:auto; display:grid; gap:6px; color:var(--muted); font-size:15px }
+#expense b { font-size:17px; color:var(--text) }
+#expense #planned { color:var(--mint) }
+#error { color:var(--error); font-size:15px }
+.note { text-align:center; color:var(--muted); margin-top:16px; font-size:14px }
+#creature { transform-origin:230px 225px; animation:float 3s ease-in-out infinite }
+#eyes { transform-origin:230px 133px; animation:blink 5s infinite }
+#sparkles { transform-origin:center; animation:twinkle 2.2s infinite alternate ease-in-out }
+#fight,#dizzy,#trophy { display:none }
+.playing #arena { height:202px }
+.playing #fight,.wounded #dizzy,.won #trophy { display:block }
+.playing #smile,.wounded #eyes,.won #fight,.won #dizzy { display:none }
+.won #creature { animation:cheer 1s ease-in-out infinite }
+.won #arena { height:186px }
+@keyframes float { 50% { transform:translateY(-7px) rotate(-2deg) } }
+@keyframes blink { 0%,44%,49%,100% { transform:scaleY(1) } 47% { transform:scaleY(.08) } }
+@keyframes twinkle { to { transform:scale(.95); opacity:.45 } }
+@keyframes cheer { 50% { transform:translateY(-12px) rotate(4deg) } }
+@media (prefers-reduced-motion:reduce) {
+  *,*::before,*::after { animation:none !important; transition:none !important }
+}
+@media (max-width:850px) {
+  body { padding:20px 14px; align-items:start }
+  main { max-width:560px }
+  header { margin-bottom:14px }
+  h1 { gap:8px }
+  .board { grid-template-columns:100%; gap:14px }
+  #result,form { padding:18px; border-radius:18px }
+  #arena,.playing #arena,.won #arena { height:170px }
+  #name { font-size:16px }
+  #hint { font-size:14px }
+  form { gap:14px }
+  h2 { font-size:21px }
+  fieldset { gap:12px }
+  .steps { gap:10px }
+}
+@media (max-width:380px) {
+  body { padding:14px 10px }
+  #result,form { padding:14px }
+  h1 { font-size:clamp(17px,5.8vw,22px) }
+  #arena,.playing #arena,.won #arena { height:140px }
+  #message { font-size:21px }
+  .steps { grid-template-columns:1fr }
+  #actions { flex-wrap:wrap }
+  #undo { width:100% }
+  #progress,.primary { font-size:16px }
+}
+</style>
 </head>
-<body class="bg-background text-on-background min-h-screen font-body-md text-body-md overflow-x-hidden relative bg-noise">
-<!-- Ambient Cavern Glow -->
-<div class="fixed inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-secondary-container/10 via-background to-background z-0"></div>
-<!-- Shared Component: SideNavBar -->
-<nav class="fixed left-0 top-0 h-full z-40 flex flex-col bg-neutral-900/80 backdrop-blur-md h-screen w-64 border-r border-[#218C74]/30 shadow-[4px_0_24px_rgba(0,0,0,0.5)]">
-<div class="p-6 border-b border-[#218C74]/20 flex flex-col items-center">
-<img alt="Goblin Advisor Portrait" class="w-20 h-20 rounded-full mb-3 border-2 border-tertiary object-cover" data-alt="A highly detailed digital illustration of a wrinkled, green-skinned goblin advisor wearing spectacles and looking discerningly over a small ledger. The portrait is set against a dark, moody background with subtle gold rim lighting highlighting the goblin's features, embodying a gritty fantasy aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuByticc0-2HGf6b9EQWXhJ-BJEEu8c_ugjO9cm_pc7hhKMKY8H0KGGYypqQc_FTuGVkjiDvIYIzl-49Sh6PHlJ4cjhJvEcRcRdbxDi8NS84tArv7pAL3J_gqVee5XGVtFJt2poRap_2YuK4r4E8TGxcdBx5nlnJAqugDOY9rlX-bQJJZHKmR_7boY4unwLt5tOIHowFN2rTizaOzCH0gF179jDYDkAlR_RfxeWreN60XyHQKu6CjGBeNRKLswlZ2pcWF9MlkH4UjHI"/>
-<h2 class="text-2xl font-newsreader font-bold text-[#F1C40F]">Goblin Den</h2>
-<p class="text-slate-400 text-sm font-body-md">Hoarding since 1024 AD</p>
-</div>
-<div class="flex-1 overflow-y-auto py-4 flex flex-col gap-1">
-<a class="flex items-center gap-3 px-4 py-3 text-[#F1C40F] bg-emerald-950/40 border-r-2 border-[#F1C40F] active:scale-95 duration-150 font-serif font-newsreader font-bold" href="#">
-<span class="material-symbols-outlined">dashboard</span>
-                Hoard Overview
-            </a>
-<a class="flex items-center gap-3 px-4 py-3 text-slate-400 hover:text-emerald-400 hover:bg-emerald-900/20 transition-all duration-300 active:scale-95 duration-150 font-serif font-newsreader" href="#">
-<span class="material-symbols-outlined">swords</span>
-                The Arena
-            </a>
-<a class="flex items-center gap-3 px-4 py-3 text-slate-400 hover:text-emerald-400 hover:bg-emerald-900/20 transition-all duration-300 active:scale-95 duration-150 font-serif font-newsreader" href="#">
-<span class="material-symbols-outlined">history_edu</span>
-                Loot Pledges
-            </a>
-</div>
-<div class="p-4 border-t border-[#218C74]/20">
-<button class="w-full py-2 bg-[#F1C40F] text-black font-bold rounded-lg shadow-[0_0_10px_rgba(241,196,15,0.5)] hover:shadow-[0_0_20px_rgba(241,196,15,0.8)] transition-all font-body-md uppercase tracking-wide text-sm">Confess Spend</button>
-</div>
-<div class="p-4 flex flex-col gap-2 border-t border-[#218C74]/20">
-<a class="flex items-center gap-3 px-2 py-2 text-slate-400 hover:text-emerald-400 transition-colors font-body-md text-sm" href="#">
-<span class="material-symbols-outlined text-lg">settings</span>
-                Den Settings
-            </a>
-<a class="flex items-center gap-3 px-2 py-2 text-slate-400 hover:text-emerald-400 transition-colors font-body-md text-sm" href="#">
-<span class="material-symbols-outlined text-lg">door_open</span>
-                Retire
-            </a>
-</div>
-</nav>
-<!-- Shared Component: TopAppBar -->
-<header class="sticky top-0 w-full z-50 flex justify-between items-center px-8 h-16 ml-64 max-w-[calc(100%-16rem)] bg-neutral-950/60 backdrop-blur-lg docked full-width border-b border-[#218C74]/30 shadow-lg shadow-black/20">
-<div class="flex items-center gap-4">
-<span class="text-xl font-black text-[#F1C40F] tracking-tight font-serif font-newsreader">Budget Shame Goblin</span>
-</div>
-<nav class="flex gap-8">
-<a class="text-slate-400 hover:text-emerald-500 hover:text-emerald-300 transition-colors duration-200 font-serif font-newsreader text-lg" href="#">Weekly Mood</a>
-<a class="text-slate-400 hover:text-emerald-500 hover:text-emerald-300 transition-colors duration-200 font-serif font-newsreader text-lg" href="#">Guilt Meter</a>
-<a class="text-[#F1C40F] font-bold border-b-2 border-[#F1C40F] pb-1 hover:text-emerald-300 transition-colors duration-200 font-serif font-newsreader text-lg" href="#">Treasury</a>
-</nav>
-<div class="flex items-center gap-6">
-<span class="text-[#218C74] font-serif font-newsreader italic">Goblin Mood: Mischievous</span>
-<div class="flex gap-2">
-<button class="text-[#218C74] hover:text-emerald-300 focus:ring-2 focus:ring-[#8E44AD] rounded-full p-1 transition-colors"><span class="material-symbols-outlined">notifications</span></button>
-<button class="text-[#218C74] hover:text-emerald-300 focus:ring-2 focus:ring-[#8E44AD] rounded-full p-1 transition-colors"><span class="material-symbols-outlined">account_circle</span></button>
-</div>
-</div>
-</header>
-<!-- Main Content Canvas -->
-<main class="ml-64 relative z-10 pt-10 pb-20 px-gutter max-w-[container-max] mx-auto flex flex-col gap-stack-lg">
-<!-- Header Section -->
-<div class="pt-8 pb-6 pl-4 border-l-4 border-tertiary">
-<h1 class="font-h1 text-h1 text-on-surface mb-2 tracking-tight">The Hoard Overview</h1>
-<p class="font-body-lg text-body-lg text-on-surface-variant max-w-2xl">A summary of your meager pile. Try not to weep.</p>
-</div>
-<!-- Bento Grid Layout -->
-<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter">
-<!-- Weekly Goblin Mood Board (Hero Panel) -->
-<section class="col-span-1 lg:col-span-8 bg-surface-container-low/60 backdrop-blur-[12px] border border-primary/30 rounded-xl p-8 relative overflow-hidden group shadow-lg">
-<!-- Glowing Focus Border effect -->
-<div class="absolute inset-0 border-2 border-transparent group-hover:border-secondary/40 rounded-xl transition-colors duration-700 shadow-[0_0_20px_rgba(236,178,255,0)] group-hover:shadow-[0_0_20px_rgba(236,178,255,0.15)] pointer-events-none z-10"></div>
-<!-- Subtle internal gradient -->
-<div class="absolute inset-0 bg-gradient-to-br from-surface-container-highest/20 to-transparent pointer-events-none"></div>
-<div class="relative z-20">
-<h2 class="font-h2 text-h2 text-tertiary mb-8 flex items-center gap-3">
-<span class="material-symbols-outlined text-3xl">psychology_alt</span>
-                        Weekly Goblin Mood Board
-                    </h2>
-<div class="flex flex-col md:flex-row gap-8 items-start">
-<div class="w-40 h-40 md:w-56 md:h-56 rounded-full overflow-hidden border-4 border-surface-variant shadow-[0_0_40px_rgba(239,194,9,0.2)] shrink-0 relative">
-<div class="absolute inset-0 bg-secondary/10 mix-blend-overlay z-10"></div>
-<img alt="Goblin Hoarding Gold" class="w-full h-full object-cover" data-alt="A cinematic, low-angle shot of a grinning fantasy goblin surrounded by towering piles of glittering gold coins inside a dark, ancient stone vault. The scene is illuminated by shafts of dusty golden light piercing through cracks in the ceiling, contrasting with deep purple shadows in the background. The visual style is highly detailed, emphasizing the organic texture of the stone and the metallic gleam of the hoard." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBEdAjSNcFt0UJHiBIMwmssw3PbGeEdlxUAbC-xJsuLTNwB2XD-g7Bp_QUEMQJCn6UR6fUZu1NzdPFO3XLFLnx4s9pEsxMV0ZJzUeTuyl4wUs_A2bhG5p3bpgHpvjVzXL6LlrOUXY5X95kEWVUX0q7nhJYCIr9NukbuBCm8jB5o4tR8uPNhcF8Oj54lzXie4_1W3w3mkh94xm0VE2YUkt4OclusA1ReQ_zlDyVGWFDjRj2tVDV7j4nWbvfwjWtY15o2iMp7cQjLMLQ"/>
-</div>
-<div class="flex flex-col gap-6 flex-1">
-<div>
-<h3 class="font-label-caps text-label-caps text-primary tracking-[0.2em] mb-2 uppercase">Current State</h3>
-<div class="font-h1 text-4xl text-on-surface">Hoarding Enthusiastically</div>
-</div>
-<blockquote class="font-body-lg text-body-lg text-on-surface-variant italic border-l-2 border-primary/50 pl-4 py-1">
-                                "You actually managed to save some silver this week. I am... cautiously impressed. Don't ruin it by ordering another artisan coffee."
-                            </blockquote>
-<!-- Custom Component: The Treasure Pile Widget -->
-<div class="mt-2 p-5 bg-surface-container-lowest/80 rounded-lg border border-outline-variant/50 flex flex-col gap-3 relative overflow-hidden">
-<div class="absolute right-0 bottom-0 w-32 h-32 bg-tertiary/5 blur-2xl rounded-full pointer-events-none"></div>
-<div class="flex justify-between items-end mb-2">
-<span class="font-label-caps text-label-caps text-outline">Hoard Growth</span>
-<span class="font-data-mono text-data-mono text-tertiary font-bold">+12.4%</span>
-</div>
-<div class="flex items-end h-16 gap-2 w-full">
-<div class="w-1/5 bg-surface-variant rounded-t-sm h-1/4 relative overflow-hidden"><div class="absolute bottom-0 w-full bg-gradient-to-t from-tertiary-container to-tertiary h-full"></div></div>
-<div class="w-1/5 bg-surface-variant rounded-t-sm h-2/4 relative overflow-hidden"><div class="absolute bottom-0 w-full bg-gradient-to-t from-tertiary-container to-tertiary h-full"></div></div>
-<div class="w-1/5 bg-surface-variant rounded-t-sm h-[60%] relative overflow-hidden"><div class="absolute bottom-0 w-full bg-gradient-to-t from-tertiary-container to-tertiary h-full"></div></div>
-<div class="w-1/5 bg-surface-variant rounded-t-sm h-4/5 relative overflow-hidden"><div class="absolute bottom-0 w-full bg-gradient-to-t from-tertiary-container to-tertiary h-full"></div></div>
-<div class="w-1/5 bg-surface-variant rounded-t-sm h-full relative overflow-hidden"><div class="absolute bottom-0 w-full bg-gradient-to-t from-tertiary-container to-tertiary h-full shadow-[0_-5px_15px_rgba(239,194,9,0.5)]"></div></div>
-</div>
-</div>
-</div>
-</div>
-</div>
-</section>
-<!-- Spend Confession Inbox -->
-<section class="col-span-1 lg:col-span-4 bg-surface-container-low/60 backdrop-blur-[12px] border border-primary/30 rounded-xl p-8 flex flex-col relative shadow-lg">
-<h2 class="font-h3 text-h3 text-on-surface mb-8 flex items-center gap-3 border-b border-outline-variant/30 pb-4">
-<span class="material-symbols-outlined text-secondary">edit_document</span>
-                    Confession Inbox
-                </h2>
-<form class="flex flex-col gap-stack-md flex-1">
-<div class="flex flex-col gap-3">
-<label class="font-label-caps text-label-caps text-primary tracking-widest">What did you buy?</label>
-<div class="relative">
-<span class="material-symbols-outlined absolute left-0 bottom-3 text-outline-variant text-xl">shopping_bag</span>
-<input class="w-full bg-transparent text-on-surface font-body-md border-0 border-b-2 border-primary/30 focus:border-secondary focus:ring-0 pl-8 pr-4 py-3 placeholder:text-surface-variant transition-all hover:border-primary/60 outline-none" placeholder="e.g. Magic Beans" type="text"/>
-</div>
-</div>
-<div class="flex flex-col gap-3">
-<label class="font-label-caps text-label-caps text-primary tracking-widest">How much gold?</label>
-<div class="relative">
-<span class="absolute left-0 bottom-3 text-tertiary font-h3">$</span>
-<input class="w-full bg-transparent text-on-surface font-data-mono text-2xl border-0 border-b-2 border-primary/30 focus:border-secondary focus:ring-0 pl-6 pr-4 py-2 placeholder:text-surface-variant transition-all hover:border-primary/60 outline-none" placeholder="0.00" type="number"/>
-</div>
-</div>
-<div class="mt-auto pt-8 flex flex-col gap-4">
-<button class="w-full py-4 px-6 bg-surface-container border border-[#8E44AD] text-secondary font-bold font-body-md rounded-DEFAULT hover:bg-[#8E44AD]/20 hover:shadow-[0_0_20px_rgba(142,68,173,0.3)] transition-all flex items-center justify-center gap-2 group" type="button">
-                            Confess Sin
-                            <span class="material-symbols-outlined group-hover:translate-x-1 transition-transform">arrow_forward</span>
-</button>
-<button class="w-full py-3 px-6 bg-transparent border border-primary/50 text-primary font-body-md rounded-DEFAULT hover:bg-primary/10 transition-all" type="button">Nevermind, I lied</button>
-</div>
-</form>
-</section>
-<!-- Guilt Monster Clusters -->
-<section class="col-span-1 lg:col-span-12 mt-4">
-<div class="flex flex-col md:flex-row md:items-end justify-between mb-8 pb-4 border-b border-outline-variant/30 gap-4">
-<div>
-<h2 class="font-h2 text-h2 text-on-surface flex items-center gap-3">
-<span class="material-symbols-outlined text-error text-3xl">warning</span>
-                            Guilt Monster Clusters
-                        </h2>
-<p class="font-body-md text-body-md text-on-surface-variant mt-2">Where your gold is mysteriously vanishing.</p>
-</div>
-<button class="font-label-caps text-label-caps text-primary hover:text-secondary transition-colors flex items-center gap-1">
-                        View All Threats <span class="material-symbols-outlined text-sm">chevron_right</span>
-</button>
-</div>
-<div class="grid grid-cols-1 md:grid-cols-3 gap-gutter">
-<!-- Monster 1: Delivery Ogre -->
-<div class="bg-surface-container-low/50 backdrop-blur-md border border-outline-variant/50 rounded-xl p-6 hover:border-error/50 hover:bg-surface-container/80 transition-all duration-300 group shadow-md relative overflow-hidden">
-<div class="absolute -right-4 -top-4 w-24 h-24 bg-error/10 rounded-full blur-2xl group-hover:bg-error/20 transition-colors"></div>
-<div class="flex items-center gap-5 mb-6 relative z-10">
-<div class="w-14 h-14 rounded-lg bg-error-container/40 flex items-center justify-center border border-error/50 group-hover:scale-110 transition-transform duration-300 shadow-[0_0_15px_rgba(255,180,171,0.2)]">
-<span class="material-symbols-outlined text-error text-3xl" style="font-variation-settings: 'FILL' 1;">restaurant</span>
-</div>
-<div>
-<h3 class="font-h3 text-xl text-on-surface font-semibold">The Delivery Ogre</h3>
-<p class="font-data-mono text-data-mono text-outline mt-1">-$240.50</p>
-</div>
-</div>
-<!-- Guilt Indicator Component -->
-<div class="mt-4 relative z-10">
-<div class="flex justify-between font-label-caps text-label-caps mb-3">
-<span class="text-tertiary">Safe</span>
-<span class="text-error animate-pulse">Critical</span>
-</div>
-<div class="h-3 w-full bg-surface-container-highest rounded-full overflow-hidden border border-outline-variant/30">
-<div class="h-full bg-gradient-to-r from-tertiary via-secondary to-error w-[85%] relative shadow-[0_0_10px_rgba(255,180,171,0.5)]"></div>
-</div>
-<span class="material-symbols-outlined absolute -top-2 right-4 text-error text-sm drop-shadow-[0_0_8px_rgba(255,180,171,1)]">crisis_alert</span>
-</div>
-</div>
-<!-- Monster 2: Prime Imp -->
-<div class="bg-surface-container-low/50 backdrop-blur-md border border-outline-variant/50 rounded-xl p-6 hover:border-tertiary/50 hover:bg-surface-container/80 transition-all duration-300 group shadow-md relative overflow-hidden">
-<div class="absolute -right-4 -top-4 w-24 h-24 bg-tertiary/10 rounded-full blur-2xl group-hover:bg-tertiary/20 transition-colors"></div>
-<div class="flex items-center gap-5 mb-6 relative z-10">
-<div class="w-14 h-14 rounded-lg bg-tertiary-container/30 flex items-center justify-center border border-tertiary/50 group-hover:scale-110 transition-transform duration-300 shadow-[0_0_15px_rgba(239,194,9,0.1)]">
-<span class="material-symbols-outlined text-tertiary text-3xl" style="font-variation-settings: 'FILL' 1;">shopping_cart</span>
-</div>
-<div>
-<h3 class="font-h3 text-xl text-on-surface font-semibold">The Prime Imp</h3>
-<p class="font-data-mono text-data-mono text-outline mt-1">-$120.00</p>
-</div>
-</div>
-<!-- Guilt Indicator Component -->
-<div class="mt-4 relative z-10">
-<div class="flex justify-between font-label-caps text-label-caps mb-3">
-<span class="text-tertiary">Safe</span>
-<span class="text-secondary">Watchful</span>
-</div>
-<div class="h-3 w-full bg-surface-container-highest rounded-full overflow-hidden border border-outline-variant/30">
-<div class="h-full bg-gradient-to-r from-tertiary to-secondary w-[45%] relative"></div>
-</div>
-</div>
-</div>
-<!-- Monster 3: Subscription Siren -->
-<div class="bg-surface-container-low/50 backdrop-blur-md border border-outline-variant/50 rounded-xl p-6 hover:border-secondary/50 hover:bg-surface-container/80 transition-all duration-300 group shadow-md relative overflow-hidden">
-<div class="absolute -right-4 -top-4 w-24 h-24 bg-secondary/10 rounded-full blur-2xl group-hover:bg-secondary/20 transition-colors"></div>
-<div class="flex items-center gap-5 mb-6 relative z-10">
-<div class="w-14 h-14 rounded-lg bg-secondary-container/30 flex items-center justify-center border border-secondary/50 group-hover:scale-110 transition-transform duration-300 shadow-[0_0_15px_rgba(236,178,255,0.2)]">
-<span class="material-symbols-outlined text-secondary text-3xl" style="font-variation-settings: 'FILL' 1;">subscriptions</span>
-</div>
-<div>
-<h3 class="font-h3 text-xl text-on-surface font-semibold">Subscription Siren</h3>
-<p class="font-data-mono text-data-mono text-outline mt-1">-$85.99</p>
-</div>
-</div>
-<!-- Guilt Indicator Component -->
-<div class="mt-4 relative z-10">
-<div class="flex justify-between font-label-caps text-label-caps mb-3">
-<span class="text-tertiary">Safe</span>
-<span class="text-secondary">Danger</span>
-</div>
-<div class="h-3 w-full bg-surface-container-highest rounded-full overflow-hidden border border-outline-variant/30">
-<div class="h-full bg-gradient-to-r from-tertiary to-secondary w-[75%] relative shadow-[0_0_8px_rgba(236,178,255,0.4)]"></div>
-</div>
-</div>
-</div>
-</div>
-</section>
-</div>
+<body>
+<main>
+  <header>
+    <h1>
+      <svg viewBox="0 0 42 42" aria-hidden="true">
+        <path fill="#eda738" d="M5 12 20 3 36 11 39 23 32 34 19 40 6 33 3 21Z"/>
+        <path fill="#ffe586" d="m3 14 9-10 16-1 9 9-1 13-11 10H12L3 27Z"/>
+        <circle cx="20" cy="19" r="13" fill="#fcb944" stroke="#a8622c" stroke-width="2"/>
+        <path d="m20 9 3 7 7 3-7 3-3 7-3-7-7-3 7-3Z" fill="#fff3aa"/>
+      </svg>
+      이번 주 충동구매 줄이기 게임
+    </h1>
+    <span id="week"></span>
+  </header>
+  <div class="board">
+    <section id="result" tabindex="-1" aria-labelledby="message">
+      <div id="state"><b id="name"></b></div>
+      <svg id="arena" viewBox="0 0 460 272" role="img" aria-label="동전 더미를 지키는 장난꾸러기 괴물">
+        <defs>
+          <g id="coin" stroke="#38214b" stroke-width="3">
+            <circle cy="3" r="19" fill="#bb6b38"/>
+            <circle r="19" fill="#ffe38b"/>
+            <circle r="14" fill="#f9b742" stroke="#db8d3c" stroke-width="2"/>
+            <path d="M0-11 4-3 11 0 4 3 0 11-4 3-11 0-4-3Z" fill="#fff3a9" stroke="none"/>
+          </g>
+          <g id="stack" stroke="#261933" stroke-width="2.8">
+            <rect x="-24" y="-5" width="48" height="12" rx="5" fill="#d98d39"/>
+            <path d="M-18-3V5M-10-3V5M13-3V5" stroke="#ffdf6d" stroke-width="4"/>
+            <ellipse rx="24" ry="5.5" cy="-5" fill="#ffe185"/>
+          </g>
+          <path id="spark" d="M0-15Q2-2 13 0Q2 2 0 15Q-2 2-13 0Q-2-2 0-15" fill="#fbe49e"/>
+          <g id="ear" stroke-linejoin="round">
+            <path d="M165 104Q149 89 81 79L98 108 89 106Q109 148 151 151Z" fill="var(--boss)"/>
+            <path d="M151 115Q131 101 109 99L120 114 113 115Q129 134 148 134Z" fill="var(--shade)" stroke="none"/>
+            <path d="M115 139C98 177 140 163 131 145" fill="none" stroke="#ffcf62" stroke-width="6"/>
+          </g>
+        </defs>
+        <ellipse cx="230" cy="239" rx="167" ry="17" fill="#130d24" opacity=".62"/>
+        <g id="sparkles">
+          <use href="#spark" transform="translate(55 123) scale(.8)"/>
+          <use href="#spark" transform="translate(359 151)"/>
+          <use href="#spark" transform="translate(285 41) scale(.8)"/>
+          <use href="#spark" transform="translate(393 86) scale(.55)"/>
+          <use href="#spark" transform="translate(121 53) scale(.45)"/>
+          <use href="#spark" transform="translate(97 176) scale(.5)"/>
+          <circle cx="168" cy="24" r="3" fill="#d2aaff"/>
+          <circle cx="311" cy="71" r="4" fill="#d2aaff"/>
+          <circle cx="412" cy="134" r="3" fill="#d2aaff"/>
+          <use href="#coin" transform="translate(70 61) rotate(-24) scale(.75 1)"/>
+          <use href="#coin" transform="translate(354 42) rotate(30) scale(.85 1.1)"/>
+        </g>
+        <g id="creature" stroke="#24162f" stroke-width="5.5" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M171 160Q118 173 118 216L148 210 151 224 180 201M289 160Q342 173 342 216L312 210 309 224 280 201" fill="#855ac8"/>
+          <path d="M181 181Q144 218 168 238L199 237 204 229Q230 236 255 229L261 237 290 238Q310 225 279 181Z" fill="#8752bc"/>
+          <use href="#ear"/>
+          <use href="#ear" transform="translate(460) scale(-1 1)"/>
+          <path d="M154 104Q143 88 146 51Q161 79 187 77L184 100ZM306 104Q317 88 314 51Q299 79 273 77L276 100Z" fill="#ffce62"/><path d="m150 72 7-3m-4 18 14-8m143-7-7-3m4 18-14-8" stroke="#dc8435" stroke-width="5"/>
+          <path d="M139 140Q130 84 188 62L172 36Q196 37 213 48L216 19Q242 23 255 52L274 39 271 63Q331 85 321 140Q338 182 293 193Q231 216 167 193Q122 182 139 140Z" fill="var(--boss)"/>
+          <path d="M138 151Q144 182 189 183Q272 205 322 153Q328 188 285 193Q235 210 170 192Q133 182 138 151Z" fill="var(--shade)" stroke="none"/>
+          <path d="M177 81Q193 67 210 65M243 58Q239 44 229 39" fill="none" stroke="var(--light)" stroke-width="9"/>
+          <g id="eyes">
+            <path d="M158 108Q151 154 183 151Q208 149 210 124ZM302 108Q309 154 277 151Q252 149 250 124Z" fill="#fff5bb"/>
+            <path d="m151 104 59 19M309 104l-59 19" stroke-width="9"/>
+            <g fill="#24162f" stroke="none">
+              <ellipse cx="192" cy="132" rx="9" ry="12"/>
+              <ellipse cx="268" cy="132" rx="9" ry="12"/>
+            </g>
+            <path d="M191 129h1M267 129h1" stroke="white" stroke-width="6"/>
+          </g>
+          <g id="dizzy" stroke-width="7" fill="none">
+            <path d="m168 114 30 16-30 14m124-30-30 16 30 14"/>
+          </g>
+          <path d="M152 160h15M293 160h15" stroke="#ff9986" stroke-width="9"/>
+          <g id="smile">
+            <path d="M188 155Q230 164 272 155Q234 207 188 155Z" fill="#623454"/>
+            <path d="m198 157 7 15 10-12M262 157l-7 15-10-12" fill="#fffcee" stroke-width="2"/>
+          </g>
+          <g id="fight" fill="none">
+            <path d="M193 162Q226 176 266 156"/>
+            <path d="m248 164 10 11 4-17" fill="#fffcee" stroke-width="2"/>
+          </g>
+          <use href="#coin" transform="translate(230 212) scale(1.28)"/>
+          <path d="M184 191Q196 182 210 199L202 205Q218 207 205 216Q207 231 189 225Q164 212 184 191ZM276 191Q264 182 250 199L258 205Q242 207 255 216Q253 231 271 225Q296 212 276 191Z" fill="var(--boss)" stroke-width="4"/>
+          <g id="trophy">
+            <path d="m167 134q15-20 33 0m60 0q18-20 33 0M204 160Q229 188 256 160" fill="none"/>
+            <path d="M195 64 179 19 211 35 230 8 249 35 281 19 265 64Z" fill="#ffda55"/>
+            <path d="m230 30 10 14-10 12-10-12Z" fill="#c35387" stroke-width="3"/>
+          </g>
+        </g>
+        <use href="#stack" x="119" y="235"/><use href="#stack" x="116" y="224"/>
+        <use href="#stack" x="120" y="213"/><use href="#stack" x="117" y="202"/>
+        <use href="#coin" transform="translate(83 225) rotate(-25)"/>
+        <use href="#stack" x="147" y="244"/>
+        <use href="#stack" x="336" y="238"/><use href="#stack" x="331" y="227"/>
+        <use href="#stack" x="336" y="216"/><use href="#stack" x="335" y="205"/>
+        <use href="#stack" x="330" y="194"/>
+        <use href="#coin" transform="translate(374 222) rotate(14)"/>
+        <use href="#stack" x="305" y="245"/>
+      </svg>
+      <div aria-live="polite">
+        <h2 id="message">이번 주엔 몇 번 덜 살까요?</h2>
+        <p id="hint">한 번 덜 살 때마다 괴물의 동전을 되찾아요.</p>
+        <div id="progress" hidden>
+          <div class="row"><span id="count"></span><b id="amount"></b></div>
+          <progress id="bar" value="0" max="2" aria-label="이번 주 목표 달성률"></progress>
+        </div>
+      </div>
+      <div id="actions" hidden>
+        <button id="skip" class="primary">한 번 덜 샀어요!</button>
+        <button id="undo">기록 취소</button>
+      </div>
+    </section>
+    <form novalidate>
+      <div class="row">
+        <h2>내 소비 습관</h2>
+        <button type="button" class="soft" id="reset">초기화</button>
+      </div>
+      <fieldset>
+        <label>자주 사는 것
+          <span class="field"><input id="item" maxlength="16" required value="커피" autocomplete="off" placeholder="예) 야식"></span>
+        </label>
+        <label>한 번 살 때 가격
+          <span class="field"><input id="price" type="number" inputmode="numeric" min="1" max="9999999" required value="4500"> 원</span>
+        </label>
+        <div class="steps">
+          <div>
+            <label for="frequency">지난주 산 횟수</label>
+            <div class="field">
+              <button type="button" aria-label="지난주 횟수 줄이기">−</button>
+              <input id="frequency" type="number" min="1" max="99" required inputmode="numeric" value="4">번
+              <button type="button" aria-label="지난주 횟수 늘리기">+</button>
+            </div>
+          </div>
+          <div>
+            <label for="goal">이번 주 덜 살 횟수</label>
+            <div class="field">
+              <button type="button" aria-label="목표 줄이기">−</button>
+              <input id="goal" type="number" min="1" max="4" required inputmode="numeric" value="2">번
+              <button type="button" aria-label="목표 늘리기">+</button>
+            </div>
+          </div>
+        </div>
+      </fieldset>
+      <p id="error" role="alert" hidden></p>
+      <div id="expense">
+        <div class="row">지난주 지출<b id="spent"></b></div>
+        <div class="row">이번 주 목표 지출<b id="planned"></b></div>
+      </div>
+      <button class="primary" id="challenge">이번 주 도전 시작하기 →</button>
+      <button type="button" id="edit" hidden>목표 다시 정하기</button>
+    </form>
+  </div>
+  <p class="note" id="note"></p>
 </main>
-</body></html>
+<script>
+const $ = id => document.getElementById(id);
+const form = document.querySelector('form');
+const item = $('item'), price = $('price'), frequency = $('frequency'), goal = $('goal');
+const result = $('result'), fields = form.querySelector('fieldset');
+const money = value => value.toLocaleString('ko-KR') + '원';
+const storageKey = 'pf-2026-05-04-p004-week';
+let playing = false, skipped = 0, canStore = true;
+
+function weekStart() {
+  const date = new Date();
+  date.setHours(0, 0, 0, 0);
+  date.setDate(date.getDate() - (date.getDay() + 6) % 7);
+  return date;
+}
+const monday = weekStart(), sunday = new Date(monday);
+sunday.setDate(monday.getDate() + 6);
+const shortDate = date => (date.getMonth()+1) + '월 ' + date.getDate() + '일';
+$('week').textContent = shortDate(monday) + ' – ' + shortDate(sunday);
+
+function validate(showError = false) {
+  const times = frequency.valueAsNumber;
+  goal.max = frequency.validity.valid ? times : 99;
+  const errors = [
+    [item, !item.value.trim(), '자주 사는 물건을 적어 주세요.'],
+    [price, !price.validity.valid, '가격은 1원부터 9,999,999원까지 정수로 적어 주세요.'],
+    [frequency, !frequency.validity.valid, '지난주 산 횟수를 1~99 사이의 정수로 적어 주세요.'],
+    [goal, !goal.validity.valid, '덜 살 횟수는 1번부터 지난주 산 횟수까지 정할 수 있어요.']
+  ];
+  const error = errors.find(entry => entry[1]);
+  for (const [input, invalid] of errors) {
+    input.setAttribute('aria-invalid', String(showError && invalid));
+  }
+  $('error').hidden = !error || !showError;
+  $('error').textContent = error && showError ? error[2] : '';
+  if (error && showError) error[0].focus();
+  return !error;
+}
+
+function render() {
+  const valid = validate();
+  const unit = price.valueAsNumber, times = frequency.valueAsNumber, target = goal.valueAsNumber;
+  const won = playing && skipped === target;
+  $('spent').textContent = price.validity.valid && frequency.validity.valid ? money(unit * times) : '—';
+  $('planned').textContent = valid ? money(unit * (times - target)) : '—';
+  $('name').textContent = (item.value.trim() || '충동구매') + ' 괴물';
+  for (const input of [frequency, goal]) {
+    input.previousElementSibling.disabled = +input.value <= 1;
+    input.nextElementSibling.disabled = +input.value >= +input.max;
+  }
+  fields.disabled = playing;
+  $('challenge').hidden = playing;
+  $('edit').hidden = $('progress').hidden = $('actions').hidden = !playing;
+  result.classList.toggle('playing', playing);
+  result.classList.toggle('wounded', skipped > 0);
+  result.classList.toggle('won', won);
+  $('note').textContent = !playing ? '커피는 예시예요. 자주 사는 물건과 가격을 바꿔 보세요.'
+    : canStore ? '이 브라우저에 이번 주 일요일까지 기록을 저장해요.' : '브라우저 저장이 꺼져 있어요. 이 화면에서만 기록이 유지돼요.';
+  if (!playing) {
+    $('message').textContent = '이번 주엔 몇 번 덜 살까요?';
+    $('hint').textContent = '한 번 덜 살 때마다 괴물의 동전을 되찾아요.';
+    return;
+  }
+  const amount = document.createElement('strong');
+  amount.textContent = money(unit * target);
+  $('message').replaceChildren(won ? '이번 주 성공! ' : '이번 주 목표 ', amount, won ? ' 아꼈어요' : ' 아끼기');
+  $('hint').textContent = won ? target + '번 덜 사서 괴물을 이겼어요!'
+    : skipped ? '이제 ' + (target - skipped) + '번만 더 덜 사면 이겨요!' : '실제로 한 번 덜 살 때마다 아래에 기록해요.';
+  $('count').textContent = '덜 산 횟수 ' + skipped + ' / ' + target;
+  $('amount').textContent = '아낀 돈 ' + money(unit * skipped);
+  $('bar').max = target;
+  $('bar').value = skipped;
+  $('skip').disabled = won;
+  $('skip').textContent = won ? '목표 달성 ✓' : '한 번 덜 샀어요!';
+  $('undo').disabled = !skipped;
+}
+
+function save() {
+  try {
+    if (playing) {
+      localStorage.setItem(storageKey, JSON.stringify({
+        week: monday.getTime(), item:item.value, price:price.value, frequency:frequency.value, goal:goal.value, skipped
+      }));
+    } else localStorage.removeItem(storageKey);
+  } catch { canStore = false; }
+  render();
+}
+
+function restore() {
+  try {
+    const data = JSON.parse(localStorage.getItem(storageKey));
+    if (!data) return;
+    if (data.week !== monday.getTime()) return localStorage.removeItem(storageKey);
+    for (const field of [item, price, frequency, goal]) field.value = data[field.id];
+    if (typeof data.item === 'string' && item.value.length <= item.maxLength && validate()
+        && Number.isInteger(data.skipped) && data.skipped >= 0 && data.skipped <= +goal.value) {
+      playing = true;
+      skipped = data.skipped;
+    } else HTMLFormElement.prototype.reset.call(form);
+  } catch { canStore = false; }
+}
+
+function restart(resetValues) {
+  if (skipped && !confirm('이번 주 기록을 지우고 다시 시작할까요?')) return;
+  playing = false;
+  skipped = 0;
+  if (resetValues) HTMLFormElement.prototype.reset.call(form);
+  save();
+  item.focus();
+}
+
+form.addEventListener('input', render);
+for (const button of form.querySelectorAll('.steps button')) {
+  button.addEventListener('click', () => {
+    const input = button.parentElement.querySelector('input');
+    if (button === input.previousElementSibling) input.stepDown();
+    else input.stepUp();
+    render();
+  });
+}
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  if (playing || !validate(true)) return;
+  item.value = item.value.trim();
+  playing = true;
+  save();
+  result.focus();
+});
+$('skip').onclick = () => {
+  if (playing && skipped < +goal.value) {
+    skipped++;
+    save();
+    if ($('skip').disabled) $('undo').focus();
+  }
+};
+$('undo').onclick = () => {
+  if (skipped) {
+    skipped--;
+    save();
+    if (!skipped) $('skip').focus();
+  }
+};
+$('reset').onclick = () => restart(true);
+$('edit').onclick = () => restart(false);
+restore();
+render();
+</script>
+</body>
+</html>
