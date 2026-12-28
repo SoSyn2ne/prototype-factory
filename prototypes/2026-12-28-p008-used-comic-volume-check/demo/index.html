@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>중고 만화책 묶음에서 없는 권 찾기</title>
+<style>
+  :root {
+    --ink:#352947; --accent:#6936aa; --accent-dark:#522291; --muted:#675d6c;
+    --paper:#fff9e9; --page:#fffcf4; --line:#bdb19d; --lilac:#efe7ff; --error:#a22927;
+  }
+  * {box-sizing:border-box}
+  body {
+    margin:0; min-height:100vh; color:var(--ink); background:var(--paper);
+    background-image:radial-gradient(#a67d461b .9px,transparent 1px); background-size:10px 10px;
+    font:16px/1.5 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    letter-spacing:-.04em; word-break:keep-all; overflow-wrap:anywhere;
+  }
+  button,input,select {font:inherit; letter-spacing:inherit; color:inherit; border:none; background:none; padding:0; min-width:0}
+  button,select {cursor:pointer; font-weight:700}
+  button {display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:40px}
+  button:disabled {opacity:.38; cursor:default}
+  button:enabled:hover {color:var(--accent)}
+  button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible {outline:3px solid var(--accent); outline-offset:3px}
+  svg {display:block; flex-shrink:0}
+  .icon {width:1.25em; height:1.25em; stroke:currentColor; stroke-width:2; fill:none; stroke-linecap:round; stroke-linejoin:round}
+  .defs {position:absolute; width:0; height:0}
+  [hidden] {display:none!important}
+  main {width:min(936px,92%); margin:0 auto; padding:clamp(20px,6vh,64px) 0 24px}
+  .line {display:flex; align-items:center; justify-content:space-between; gap:16px}
+  header {border-bottom:2px solid var(--ink); padding-bottom:18px}
+  h1,h2,p {margin:0}
+  h1,h2,.actions,.edit {display:flex; align-items:center; gap:12px}
+  h1 {font-size:clamp(22px,2.5vw,32px); line-height:1.32; letter-spacing:-.065em; text-wrap:balance}
+  .logo {width:58px; height:56px}
+  .actions {font-size:14px; gap:20px}
+  #save {border:1.5px solid var(--ink); border-radius:9px; background:var(--page); padding:0 14px}
+  .controls {margin:24px 0 32px}
+  .edit {font-size:15px; font-weight:700; min-width:0}
+  .field,.pager {display:flex; align-items:center; background:var(--page); border:1.5px solid var(--line); border-radius:9px}
+  .field {padding:0 12px; gap:8px; min-width:0; color:var(--muted)}
+  #series {width:180px; font-size:17px; font-weight:700; color:var(--ink); min-height:42px}
+  .field:focus-within {outline:2px solid var(--accent)}
+  #series:focus-visible {outline:none}
+  #sample {color:var(--accent); font-size:13px; font-weight:bold; white-space:nowrap}
+  .pager {font-size:15px}
+  .pager button {width:42px; height:42px}
+  #range {height:42px; text-align:center; padding:0 6px}
+  .shelves {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(32px,6vw,80px)}
+  .legend {padding:0 3%; margin-bottom:20px}
+  h2 {gap:8px; font-size:22px; letter-spacing:-.055em}
+  .total {font-size:17px; color:var(--accent)}
+  .all {font-size:14px; text-decoration:underline; text-underline-offset:4px; color:var(--muted)}
+  .books {display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:1%; padding:0 5.5%}
+  .volume {position:relative; aspect-ratio:68/190; width:100%; border-radius:8px; transition:transform .15s ease}
+  .volume svg {width:100%; height:100%; overflow:visible}
+  .volume[aria-pressed="false"] {border:2px dashed #afa18c; background:#faf0da85; color:var(--muted)}
+  @media (hover:hover) {
+    .volume:enabled:hover {transform:translateY(-6px)}
+    .volume[aria-pressed="false"]:hover {border-color:var(--accent); background:var(--lilac)}
+  }
+  .plank {width:100%; position:relative; margin-top:-2px; pointer-events:none}
+  #result {
+    display:flex; align-items:center; gap:24px; margin-top:32px; padding:16px 32px 16px 20px;
+    border:2px solid var(--ink); border-radius:18px; background:var(--lilac); min-height:158px;
+    box-shadow:0 4px 0 var(--ink);
+  }
+  .art {width:162px}
+  .message {flex:1; min-width:0}
+  #headline {font-weight:800; font-size:clamp(21px,2.05vw,26px); letter-spacing:-.055em}
+  #headline strong {color:var(--accent)}
+  #hint,.detail {margin-top:5px; color:var(--muted); font-weight:600}
+  .detail {font-size:16px; font-variant-numeric:tabular-nums}
+  .detail b {display:inline-block; margin-right:12px; min-width:110px; color:var(--ink)}
+  #fresh b {color:var(--accent)}
+  .primary {gap:10px; padding:0 26px; min-height:58px; border-radius:12px; background:var(--accent); color:white; font-size:20px}
+  .primary:enabled:hover {background:var(--accent-dark); color:white}
+  .primary:active {transform:translateY(2px)}
+  .error {color:var(--error)}
+  #status {font-size:15px; font-weight:700; text-align:center; margin-top:16px}
+  #manual {display:block; width:100%; min-height:112px; padding:12px; margin-top:12px; font:inherit; color:inherit}
+  @media(max-width:860px) {
+    #result {gap:16px; padding:16px}
+    .art {width:115px}
+    .primary {padding:0 16px; font-size:18px}
+    h2 {font-size:19px}
+    .logo {width:46px; height:46px}
+    .actions {gap:14px}
+  }
+  @media(max-width:740px) {
+    main {width:min(92%,438px); padding-top:16px}
+    header.line {flex-wrap:wrap; gap:6px; padding-bottom:8px}
+    .actions {width:100%; justify-content:space-between}
+    .logo {width:40px; height:42px}
+    h1 {font-size:clamp(18px,5.4vw,23px); gap:8px}
+    .controls {gap:8px; margin:14px 0}
+    .edit {gap:6px; flex:1; font-size:13px}
+    .field {gap:2px; padding:0 7px; flex:1}
+    .field .icon {display:none}
+    #series {width:100%; min-height:40px; font-size:16px}
+    .pager {font-size:13px}
+    #range {height:40px; padding:0}
+    .pager button {width:32px; height:40px}
+    .shelves {grid-template-columns:100%; gap:8px}
+    .legend {margin-bottom:4px}
+    .books {padding:0 9%; gap:2%}
+    .volume {aspect-ratio:68/165}
+    .plank {margin-top:-3px}
+    .all {font-size:13px}
+    #result {flex-wrap:wrap; margin-top:16px; padding:12px; gap:10px}
+    .art {width:22%}
+    #headline {font-size:clamp(17px,4.8vw,20px)}
+    #hint,.detail {font-size:14px; margin:2px 0 0}
+    .detail b {min-width:86px; margin-right:6px}
+    .primary {width:100%; min-height:46px; font-size:17px}
+  }
+  @media(max-width:379px) {
+    .controls {flex-direction:column; gap:6px}
+    .edit,.pager {width:100%; justify-content:space-between}
+    #range {flex:1}
+    .books {padding:0 4%}
+    h2 {font-size:17px; gap:5px}
+    .total {font-size:15px}
+    .legend {gap:4px}
+    .art {display:none}
+    .actions {font-size:13px}
+    #save {padding:0 8px}
+  }
+  @media(prefers-reduced-motion:reduce) {
+    .volume {transition:none}
+    .volume:enabled:hover {transform:none}
+  }
+</style>
+</head>
+<body>
+<svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <symbol id="again" viewBox="0 0 24 24"><path d="M4 10a8.5 8.5 0 1 1 2 8M4 4v6h6"/></symbol>
+  <symbol id="bookmark" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></symbol>
+  <symbol id="pencil" viewBox="0 0 24 24"><path d="m4 16 13-13 4 4-13 13-5 1zM14 6l4 4"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="shelf" viewBox="0 0 24 24"><path d="M3 4h5v16H3zM8 6h5v14H8zM13 5l4-1 4 15-4 1zM4 15h3"/></symbol>
+  <symbol id="bag" viewBox="0 0 24 24"><path d="M5 7h14l1 14H4zM9 10V6a3 3 0 0 1 6 0v4"/></symbol>
+  <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></symbol>
+  <symbol id="duplicate" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M5 16a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2"/></symbol>
+  <symbol id="plank" viewBox="0 0 430 26">
+    <rect x="13" y="8" width="405" height="16" rx="5" fill="#b98049" opacity=".18"/>
+    <rect x="2" y="2" width="426" height="16" rx="5" fill="#efaf63" stroke="#352947" stroke-width="2.5"/>
+    <path d="M6 6h418" stroke="#ffdf9e" stroke-width="4"/>
+    <path d="M37 13h80m8 0h25m110-2h62m9 0h18" stroke="#b47747" stroke-width="1.2" stroke-linecap="round"/>
+    <circle cx="15" cy="10" r="2" fill="#352947"/><circle cx="415" cy="10" r="2" fill="#352947"/>
+  </symbol>
+  <path id="twinkle" d="M0 -7Q1-1 6 0Q1 1 0 7Q-1 1-6 0Q-1-1 0-7Z" fill="#fff5b8" stroke="#352947" stroke-width="1.4"/>
+  <g id="kitty">
+    <path d="M-22 3Q-25-6-21-23Q-19-26-10-15Q0-18 9-15Q18-25 20-23Q24-12 21-4Q29 17 1 18Q-24 19-22 3" fill="#fff4cf"/>
+    <path d="M-20-20L-13-13L-20-10ZM18-20L12-13L19-10Z" fill="#f58874" stroke="none"/>
+    <path d="M-9-2v3M9-2v3" stroke-width="3.8"/>
+    <path d="M-5 5q2 5 5 0q3 5 5 0M-1 3h2M-17 2l-8-2m8 6-8 2M17 2l8-2M17 6l8 2" fill="none" stroke-width="1.7"/>
+    <path d="M-6-16v5M0-16v6M6-16v5" stroke="#ee9652" stroke-width="3"/>
+  </g>
+  <g id="bunny">
+    <path d="M-14-10C-38-39-11-46-7-14L3-14C4-44 24-42 12-12C36 7 18 19-2 18S-31 1-14-10Z" fill="#fff5ec"/>
+    <path d="M-18-30l6 12M10-30l-2 12" stroke="#f6888c" stroke-width="3"/>
+    <path d="M-11-1v3M7-1v3" stroke-width="4"/>
+    <path d="M-5 5l6 4M1 5l-6 4" fill="none"/>
+    <path d="M-17 6h3M12 6h3" stroke="#f18a83" stroke-width="4"/>
+  </g>
+  <g id="frog">
+    <path d="M-22-1C-31-20-9-25-7-14H6C9-26 31-18 22-1C35 19-30 25-23-1Z" fill="#badf81"/>
+    <path d="M-15-11v3M15-11v3" stroke-width="4"/>
+    <path d="M-11 1Q0 4 11 1Q0 22-11 1Z" fill="#ee806e"/>
+    <path d="M-6-17L-11-28L-4-25L0-32L4-25L11-28L6-17Z" fill="#ffc849"/>
+  </g>
+  <g id="owl">
+    <path d="M-21-19L-10-14Q0-17 10-14L20-19Q31 17 0 21Q-30 17-21-19Z" fill="#f39861"/>
+    <circle cx="-10" cy="-2" r="10" fill="#fff3ca"/><circle cx="10" cy="-2" r="10" fill="#fff3ca"/>
+    <path d="M-9-4v4M9-4v4" stroke-width="5"/>
+    <path d="M-4 7L0 13L4 7Z" fill="#ffea63"/>
+    <path d="M-12-18Q-10-24 0-25T12-18ZM12-18h-12" fill="#aee8eb"/>
+  </g>
+  <g id="bear">
+    <circle cx="-15" cy="-12" r="9" fill="#fff7e5"/><circle cx="15" cy="-12" r="9" fill="#fff7e5"/>
+    <path d="M-21 1C-20-21 21-22 22 2Q27 20 0 19T-21 1Z" fill="#fff7e5"/>
+    <path d="M-11-1v2M11-1v2" stroke-width="4"/>
+    <ellipse cy="7" rx="9" ry="7" stroke="none" fill="#ffc581"/>
+    <path d="M-2 4h4L0 6Z" fill="#352947"/>
+    <path d="M0 6v4M-4 10h8M-18 17Q0 22 16 16L19 23Q0 30-19 23Z" fill="#f37770"/>
+  </g>
+</defs>
+</svg>
+<main>
+  <header class="line">
+    <h1>
+      <svg class="logo" viewBox="0 0 64 60" aria-hidden="true" fill="none" stroke="#352947" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+        <use href="#kitty" transform="translate(31 24) scale(.86)"/>
+        <path d="M3 25Q20 24 32 34Q44 24 61 25L58 50Q46 49 32 57Q18 49 6 50Z" fill="#9462ce"/>
+        <path d="M7 21Q20 21 32 30Q44 21 57 21L54 45Q45 44 32 52Q19 44 10 45Z" fill="#fff4d5"/>
+        <path d="M32 30v22M14 30l11 4M14 36l11 4M39 36l11-4" stroke-width="2"/>
+        <use href="#twinkle" x="56" y="10"/>
+      </svg>
+      중고 만화책 묶음에서 없는 권 찾기
+    </h1>
+    <div class="actions">
+      <button id="reset"><svg class="icon" aria-hidden="true"><use href="#again"/></svg>예시로 초기화</button>
+      <button id="save"><svg class="icon" aria-hidden="true"><use href="#bookmark"/></svg>이 기기에 저장</button>
+    </div>
+  </header>
+  <div class="controls line">
+    <label class="edit">
+      작품명
+      <span class="field"><input id="series" maxlength="40" autocomplete="off" placeholder="만화 제목"><svg class="icon" aria-hidden="true"><use href="#pencil"/></svg></span>
+      <span id="sample">예시</span>
+    </label>
+    <div class="pager">
+      <button id="prev" aria-label="이전 다섯 권"><svg class="icon" aria-hidden="true" style="transform:rotate(180deg)"><use href="#arrow"/></svg></button>
+      <select id="range" aria-label="표시할 권 번호"></select>
+      <button id="next" aria-label="다음 다섯 권"><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button>
+    </div>
+  </div>
+  <div class="shelves">
+    <section aria-labelledby="owned-title">
+      <div class="line legend">
+        <h2 id="owned-title"><svg class="icon" aria-hidden="true"><use href="#shelf"/></svg>내 책장 <span class="total" id="owned-total"></span></h2>
+        <button class="all" id="owned-all"></button>
+      </div>
+      <div id="owned" class="books"></div>
+      <svg class="plank" viewBox="0 0 430 26" aria-hidden="true"><use href="#plank"/></svg>
+    </section>
+    <section aria-labelledby="sale-title">
+      <div class="line legend">
+        <h2 id="sale-title"><svg class="icon" aria-hidden="true"><use href="#bag"/></svg>중고 매물 <span class="total" id="sale-total"></span></h2>
+        <button class="all" id="sale-all"></button>
+      </div>
+      <div id="sale" class="books"></div>
+      <svg class="plank" viewBox="0 0 430 26" aria-hidden="true"><use href="#plank"/></svg>
+    </section>
+  </div>
+  <section id="result" aria-label="비교 결과">
+    <svg class="art" viewBox="0 0 180 128" fill="none" stroke="#352947" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M10 83h20m-24 10h12m7 0h19M134 26l10-12M143 34l17-6" stroke-width="3.5"/>
+      <use href="#twinkle" x="35" y="35"/><use href="#twinkle" transform="translate(148 99) scale(1.4)"/>
+      <use href="#twinkle" transform="translate(18 57) scale(.6)"/>
+      <g transform="translate(88 67) rotate(-10)">
+        <path d="M-22 6q-19-19-43-19q-7 6 8 14q-10 10 11 12q0 10 18 8M32 1q28-23 46-20q6 3-6 14q8 9-9 12q-2 13-24 11" fill="#fffcef"/>
+        <use href="#kitty" transform="translate(0 -15) scale(1.72)"/>
+        <path d="M-18 -47Q-14-62 4-55L20-43Q0-47-18-40Z" fill="#7952bd"/>
+        <path d="M-18-41Q2-49 23-43Q20-35-18-38Z" fill="#ffbd54"/>
+        <rect x="-45" y="0" width="90" height="47" rx="5" fill="#ffb066"/>
+        <path d="M-43 45L-10 19H9L43 45M-43 2L0 30L43 2" fill="#ffca7b"/>
+        <circle cy="26" r="10" fill="#7947ba"/><use href="#twinkle" y="26" stroke="none"/>
+        <path d="M-36 4q1-15 17-6q6 12-8 12q-8 1-9-6M36 4q-1-15-17-6q-6 12 8 12q8 1 9-6" fill="#fff4cf"/>
+      </g>
+    </svg>
+    <div class="message" aria-live="polite">
+      <p id="headline"></p>
+      <p id="hint">책등을 눌러 가진 책과 매물을 표시하세요.</p>
+      <p id="fresh" class="detail" hidden></p>
+      <p id="overlap" class="detail" hidden></p>
+    </div>
+    <button class="primary" id="check"><svg class="icon" aria-hidden="true"><use href="#search"/></svg>없는 권 찾기</button>
+    <button class="primary" id="copy" hidden><svg class="icon" aria-hidden="true"><use href="#duplicate"/></svg>결과 복사</button>
+  </section>
+  <p id="status" role="status"></p>
+  <textarea id="manual" aria-label="복사할 결과" readonly hidden></textarea>
+</main>
+<script>
+  const byId = id => document.getElementById(id);
+  const storageKey = 'pf-2026-12-28-p008';
+  const defaults = { series: '달빛 우체국', owned: [1,3,5], sale: [1,2,3,4,5] };
+  const range = byId('range');
+  const groups = { owned: '내 책장', sale: '중고 매물' };
+  const books = {};
+  const characters = ['kitty', 'bunny', 'frog', 'owl', 'bear'];
+  const colors = ['#ff9280','#87d0f9','#ffce60','#b99af0','#6bd6ba'];
+  const limit = 200;
+
+  for (let n = 1; n <= limit; n += 5) range.add(new Option(n + ' ~ ' + (n+4) + '권', n));
+
+  function spine(n, selected) {
+    const i = (n-1) % 5;
+    const number = `<text x="34" y="46" text-anchor="middle" dominant-baseline="central" fill="${selected ? '#352947' : 'currentColor'}" stroke="none" font-family="Georgia,serif" font-size="${n < 100 ? 26 : 18}" font-weight="bold">${n}</text>`;
+    if (!selected) return `<svg aria-hidden="true" viewBox="0 0 68 190" preserveAspectRatio="none">
+      ${number}<path d="M25 108h18M34 99v18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+    </svg>`;
+    return `<svg aria-hidden="true" viewBox="0 0 68 190" preserveAspectRatio="none" stroke="#352947" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" fill="none">
+      <rect x="1.5" y="2" width="65" height="187" rx="7" fill="${colors[i]}"/>
+      <path d="M8 7v175" stroke="white" opacity=".3" stroke-width="5"/>
+      <path d="M61 7v176" stroke="#352947" opacity=".13" stroke-width="6"/>
+      <path d="M3 15h62M3 20h62M3 156h62M3 162h62" stroke-width="1.6"/>
+      <circle cx="34" cy="45" r="19" fill="#fff9e9" stroke-width="2"/>
+      ${number}
+      <use href="#twinkle" transform="translate(12 69) scale(.72)"/>
+      <circle cx="55" cy="69" r="2.5" fill="#fff9e9" stroke-width="1.5"/>
+      <use href="#${characters[i]}" transform="translate(34 108) rotate(${i % 2 ? 6 : -6})"/>
+      <path d="M13 132l-5 4m8 1-1 6" stroke-width="2"/>
+      <use href="#twinkle" transform="translate(52 136) scale(.88)"/>
+      <path d="M25 140h17v11H25zM25 140l8.5 6 8.5-6" fill="#fff5ce" stroke-width="1.8"/>
+      <path d="M28 174l5 5 8-9" stroke-width="3.8"/>
+    </svg>`;
+  }
+
+  function message(text, error = false) {
+    byId('status').textContent = text;
+    byId('status').classList.toggle('error', error);
+  }
+
+  function showPrompt() {
+    message('');
+    byId('headline').classList.remove('error');
+    byId('headline').textContent = books.sale.size
+      ? '매물 ' + books.sale.size + '권 중 내게 없는 책은?'
+      : '중고 매물을 골라 주세요.';
+    byId('fresh').hidden = byId('overlap').hidden = byId('copy').hidden = byId('manual').hidden = true;
+    byId('hint').hidden = byId('check').hidden = false;
+  }
+
+  function numbers() {
+    return Array.from({length:5}, (_, i) => Number(range.value) + i);
+  }
+
+  function drawGroup(key) {
+    const selected = books[key];
+    const visible = numbers();
+    byId(key + '-total').textContent = selected.size + '권';
+    const all = byId(key + '-all');
+    all.textContent = visible.every(n => selected.has(n)) ? '다섯 권 해제' : '다섯 권 선택';
+    all.setAttribute('aria-label', groups[key] + ' ' + all.textContent);
+    const shelf = byId(key);
+    visible.forEach((n, i) => {
+      const button = shelf.children[i] || document.createElement('button');
+      button.id = key + '-' + n;
+      button.className = 'volume';
+      button.setAttribute('aria-label', groups[key] + ' ' + n + '권');
+      button.setAttribute('aria-pressed', selected.has(n));
+      button.innerHTML = spine(n, selected.has(n));
+      button.onclick = () => {
+        if (selected.has(n)) selected.delete(n);
+        else selected.add(n);
+        drawGroup(key);
+        showPrompt();
+      };
+      if (!button.parentElement) shelf.append(button);
+    });
+    all.onclick = () => {
+      const remove = visible.every(n => selected.has(n));
+      for (const n of visible) remove ? selected.delete(n) : selected.add(n);
+      drawGroup(key);
+      showPrompt();
+    };
+  }
+
+  function drawPage() {
+    byId('prev').disabled = range.selectedIndex === 0;
+    byId('next').disabled = range.selectedIndex === range.options.length - 1;
+    for (const key of Object.keys(groups)) drawGroup(key);
+  }
+
+  function load(state) {
+    byId('series').value = state.series;
+    byId('sample').hidden = state.series !== defaults.series;
+    range.selectedIndex = 0;
+    for (const key of Object.keys(groups)) books[key] = new Set(state[key]);
+    drawPage();
+    showPrompt();
+  }
+
+  byId('prev').onclick = () => { range.selectedIndex--; drawPage(); };
+  byId('next').onclick = () => { range.selectedIndex++; drawPage(); };
+  range.onchange = drawPage;
+  byId('series').oninput = () => {
+    byId('sample').hidden = byId('series').value !== defaults.series;
+    showPrompt();
+  };
+  byId('reset').onclick = () => {
+    load(defaults);
+    message('예시로 돌아왔어요. 저장한 내용은 다시 저장할 때 바뀌어요.');
+  };
+
+  function title() {
+    const name = byId('series').value.trim();
+    if (!name) {
+      message('작품명을 입력해 주세요.', true);
+      byId('series').focus();
+    }
+    return name;
+  }
+
+  byId('save').onclick = () => {
+    const series = title();
+    if (!series) return;
+    try {
+      localStorage.setItem(storageKey, JSON.stringify({series, owned:[...books.owned], sale:[...books.sale]}));
+      message('작품명과 두 목록을 이 브라우저에 저장했어요.');
+    } catch {
+      message('이 브라우저에서는 저장할 수 없어요. 비교 후 결과를 복사하세요.', true);
+    }
+  };
+
+  function listOf(volumes) {
+    return volumes.map(n => n + '권').join(', ') || '없음';
+  }
+
+  byId('check').onclick = () => {
+    if (!title()) return;
+    message('');
+    const sale = [...books.sale].sort((a,b) => a-b);
+    if (!sale.length) {
+      byId('headline').textContent = '매물을 한 권 이상 골라 주세요.';
+      byId('headline').classList.add('error');
+      return;
+    }
+    const fresh = sale.filter(n => !books.owned.has(n));
+    const overlap = sale.filter(n => books.owned.has(n));
+    byId('headline').innerHTML = '새로 얻는 책은 <strong>' + fresh.length + '권</strong>';
+    byId('fresh').innerHTML = '<b>없는 권 번호</b> ' + listOf(fresh);
+    byId('overlap').innerHTML = '<b>겹치는 책 ' + overlap.length + '권</b> ' + listOf(overlap);
+    byId('hint').hidden = byId('check').hidden = true;
+    byId('fresh').hidden = byId('overlap').hidden = byId('copy').hidden = false;
+    byId('copy').focus({preventScroll:true});
+    byId('manual').value = [
+      byId('series').value.trim(),
+      '중고 매물 ' + sale.length + '권',
+      '새로 얻는 책 ' + fresh.length + '권 (' + listOf(fresh) + ')',
+      '겹치는 책 ' + overlap.length + '권 (' + listOf(overlap) + ')'
+    ].join('\n');
+  };
+
+  byId('copy').onclick = async () => {
+    const manual = byId('manual');
+    try {
+      await navigator.clipboard.writeText(manual.value);
+      message('비교 결과를 복사했어요.');
+    } catch {
+      manual.hidden = false;
+      manual.select();
+      message('아래 글을 선택해 직접 복사하세요.');
+    }
+  };
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey));
+    const valid = typeof saved?.series === 'string' && saved.series.trim() && saved.series.length <= 40 &&
+      Object.keys(groups).every(key => Array.isArray(saved[key]) &&
+        saved[key].every(n => Number.isInteger(n) && n >= 1 && n <= limit));
+    load(valid ? saved : defaults);
+    if (valid) message('이 브라우저에 저장한 두 목록을 불러왔어요.');
+    else if (saved) message('저장된 목록을 읽을 수 없어 예시를 표시했어요.', true);
+  } catch {
+    load(defaults);
+  }
+</script>
+</body>
+</html>

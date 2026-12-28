@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>원두별로 커피 분쇄기 눈금 찾기</title>
+<style>
+:root{
+  --paper:#fffdf7; --ground:#f6f1e6; --ink:#392317; --muted:#755d4d;
+  --wheat:#ffdea6; --line:#e4d7c5; --accent:#a83b16; --hover:#84280c; --peach:#fff1dd;
+  color:var(--ink); background:var(--ground); font:16px/1.5 "Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+  letter-spacing:-.03em; word-break:keep-all;
+}
+*{box-sizing:border-box}
+body,h1,h2,p{margin:0}
+body{min-height:100svh; display:grid; place-items:center; padding:32px 20px}
+main{width:min(952px,100%); min-width:0}
+button,input{font:inherit; letter-spacing:inherit; color:inherit; min-width:0}
+button{background:none; border:none; padding:0; font-weight:bold; cursor:pointer; touch-action:manipulation}
+button:disabled{opacity:.4; cursor:default}
+button:focus-visible,input:focus-visible,.choice:has(:focus-visible){outline:3px solid var(--accent); outline-offset:3px}
+button:not(:disabled):active{transform:translateY(1px)}
+.icon{width:20px; height:20px; flex:none; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round}
+.row,.link,.primary,.choice,.stepper,.edit,footer,.mark{display:flex; align-items:center}
+.row,footer{justify-content:space-between; gap:12px}
+.link,.primary,.edit,.mark{justify-content:center; gap:6px}
+header{margin:0 4px 24px}
+header .row{justify-content:start}
+.mark{width:46px; height:46px; flex:none; border-radius:50%; background:var(--ink)}
+.mark svg{width:33px; height:33px}
+h1{text-wrap:balance; font-size:clamp(24px,3.2vw,36px); line-height:1.28; letter-spacing:-.065em}
+h2{font-size:21px; letter-spacing:-.055em}
+header p{margin:10px 0 0 2px; color:var(--muted)}
+#result{display:grid; grid-template-columns:46% 54%; border:1px solid var(--line); border-radius:26px; overflow:hidden; background:var(--paper); box-shadow:0 8px 22px #48270008}
+.machine{background:var(--wheat); display:flex; flex-direction:column; align-items:center; justify-content:center; padding:20px 0 28px; gap:12px}
+.mill{width:100%; max-width:424px; display:block}
+#dial{cursor:grab; touch-action:none}
+#dial:active{cursor:grabbing}
+#pointer{transform-origin:210px 212px; transition:transform .4s cubic-bezier(.2,.65,.28,1)}
+#dial.dragging #pointer{transition:none}
+#ticks{font:bold 14px Arial,sans-serif; text-anchor:middle; fill:var(--ink)}
+#dialNumber{font:bold 37px Georgia,serif; fill:var(--paper); text-anchor:middle}
+.stepper{background:var(--paper); padding:8px; gap:12px; border-radius:100px; width:min(272px,92%); justify-content:space-between}
+.stepper button{flex:none; width:44px; height:44px; border-radius:50%; color:var(--paper); background:var(--ink); display:grid; place-items:center}
+.stepper label{display:flex; align-items:center; font-weight:bold; gap:8px}
+#current{width:50px; background:var(--peach); border:0; border-radius:8px; appearance:textfield; text-align:center; font:bold 25px/40px Georgia,serif; padding:0; color:var(--accent)}
+#current::-webkit-inner-spin-button,#current::-webkit-outer-spin-button{appearance:none}
+.log{padding:26px 34px 32px; min-width:0}
+.link{color:var(--accent); min-height:40px; font-size:15px}
+.link:hover{text-decoration:underline; text-underline-offset:4px}
+#list{display:grid; grid-template-columns:minmax(0,1fr); gap:8px; margin:12px 0 20px; max-height:250px; overflow-y:auto; padding:2px}
+.choice{position:relative; gap:12px; border-radius:14px; border:1px solid var(--line); padding:8px 10px 8px 12px; height:76px}
+.choice:has(:checked){border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent); background:var(--peach)}
+.choice:has(:focus-visible){outline-offset:-4px}
+.choice:hover{border-color:var(--accent)}
+.choice label{display:flex; align-items:center; flex:1; min-width:0; cursor:pointer; gap:12px; height:100%}
+.choice input{margin:0; flex:none; width:18px; height:18px; accent-color:var(--accent)}
+.choice svg.bag{width:45px; flex:none}
+.choice .details{min-width:0}
+.details strong,.details small{display:block; text-overflow:ellipsis; overflow:hidden; white-space:nowrap}
+.details strong{font-size:17px}
+.details small{color:var(--muted); font-size:14px; margin-top:2px}
+.edit{flex:none; width:40px; height:40px; border-radius:50%; color:var(--muted)}
+.edit:hover{background:var(--line); color:var(--ink)}
+.primary{width:100%; height:54px; border-radius:13px; background:var(--accent); color:var(--paper); font-size:18px; gap:10px}
+.primary:hover,.stepper button:enabled:hover{background:var(--hover)}
+#answer{display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:84px; margin-top:12px; padding:12px 16px; background:var(--ground); border-radius:13px}
+#message{font-size:15px; color:var(--muted)}
+#answer.active{background:var(--peach)}
+#answer.active #message{font-size:clamp(20px,2.1vw,26px); line-height:1.3; color:var(--ink); font-weight:bold; letter-spacing:-.055em}
+#hint{font-size:14px; color:var(--muted); margin-top:3px}
+#apply{font-size:14px; padding:8px 12px; border-radius:10px; background:var(--ink); color:var(--paper); flex:none}
+[hidden]{display:none!important}
+footer{margin:12px 4px 0; font-size:14px; color:var(--muted)}
+footer .link{flex:none; color:var(--muted); font-size:14px}
+dialog{width:min(420px,94vw); background:var(--paper); border:1px solid var(--line); color:var(--ink); border-radius:22px; padding:24px}
+dialog::backdrop{background:#27150a66}
+form{display:grid; gap:16px}
+form label{display:grid; gap:6px; font-weight:bold; font-size:15px}
+form input{width:100%; border:1px solid var(--line); padding:10px; font-size:16px; font-weight:normal; background:var(--paper); border-radius:10px}
+.numbers{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+form p{font-size:14px; color:var(--muted)}
+#error{color:var(--accent)}
+@media(max-width:880px){
+  .log{padding:24px 18px}
+  #result{grid-template-columns:43% 57%}
+}
+@media(max-width:720px){
+  body{padding:20px 12px}
+  main{max-width:500px}
+  header{margin:0 2px 16px}
+  .mark{width:36px; height:36px}
+  .mark svg{width:27px; height:27px}
+  header p{font-size:14px}
+  #result{grid-template-columns:minmax(0,1fr); border-radius:20px}
+  .machine{padding:8px 0 14px; gap:4px}
+  .mill{max-width:300px}
+  .stepper{padding:5px; font-size:15px; gap:4px; width:min(250px,94%)}
+  .stepper button{width:40px; height:40px}
+  .log{padding:12px 14px 16px}
+  #list{margin:8px 0 14px; max-height:222px}
+  .choice{height:67px; padding:6px 4px 6px 10px; gap:2px}
+  .choice label{gap:8px}
+  .choice svg.bag{width:36px}
+  .details strong{font-size:16px}
+  .details small{font-size:13px}
+  .primary{height:48px; font-size:16px}
+  #answer{flex-wrap:wrap; min-height:70px; padding:12px}
+  footer{display:block; margin-top:14px}
+}
+@media(max-width:350px){
+  body{padding:16px 8px}
+  .log{padding:10px}
+  .choice label{gap:5px}
+  .choice svg.bag{width:27px}
+  .choice input{width:15px; height:15px}
+  .details strong,.link{font-size:14px}
+  .details small{font-size:12px}
+  h2{font-size:18px}
+  dialog{padding:16px}
+  .numbers{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){#pointer{transition:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <path id="plus" d="M5 12H19M12 5V19"/>
+    <path id="back" d="M3 10A9 9 0 1 1 5 18M3 4V10H9"/>
+    <g id="bean" stroke="#382015" stroke-linecap="round">
+      <ellipse rx="17" ry="11" fill="#69381e" stroke-width="2"/>
+      <path d="M-15 0C-8-5 4 6 15 0" stroke="#d98f51" stroke-width="2.2" fill="none"/>
+      <path d="M-11-5Q-7-9-1-8" stroke="#aa6840" stroke-width="2" fill="none"/>
+    </g>
+    <symbol id="bag" viewBox="0 0 50 58" stroke="#442614" stroke-width="1.6" stroke-linejoin="round">
+      <path fill="currentColor" d="M8 4L41 3L42 12L46 50L42 54H4L8 13Z"/>
+      <path fill="#442614" opacity=".3" d="M40 11L37 49L42 54L46 50Z"/>
+      <path fill="none" d="M8 9L42 8M9 13L40 12M4 54L10 49H37L42 54"/>
+      <path fill="#fff1cf" d="M12 20L34 19L35 41H11Z"/>
+      <use href="#bean" transform="translate(23 30) rotate(-40) scale(.48)"/>
+    </symbol>
+  </defs>
+</svg>
+<main>
+  <header>
+    <div class="row">
+      <span class="mark" aria-hidden="true">
+        <svg viewBox="0 0 36 36" fill="#ffdda3">
+          <path d="M4 24C0 11 15 0 26 5C11 6 18 23 4 24M7 28C23 26 17 9 30 8C38 22 20 38 7 28"/>
+        </svg>
+      </span>
+      <h1>원두별로 커피 분쇄기 눈금 찾기</h1>
+    </div>
+    <p>원두를 고르면 지난번 눈금과 지금 몇 칸 돌리면 되는지 보여줘요.</p>
+  </header>
+  <div id="result">
+    <section class="machine" aria-label="내 분쇄기">
+      <svg class="mill" viewBox="0 0 420 360" aria-hidden="true" stroke="#392317" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+        <defs>
+          <clipPath id="hopper"><path d="M119 35H301L276 101H144Z"/></clipPath>
+          <path id="spark" d="M0-13Q1-1 10 0Q1 1 0 13Q-1 1-10 0Q-1-1 0-13" fill="#fff6d8" stroke-width="2"/>
+        </defs>
+        <ellipse cx="212" cy="328" rx="161" ry="13" fill="#da9e57" opacity=".55" stroke="none"/>
+        <use href="#spark" x="77" y="107"/>
+        <use href="#spark" x="338" y="64" transform="translate(85 16) scale(.75)"/>
+        <use href="#spark" x="360" y="243"/>
+        <path d="M80 194L57 190M88 171L72 159M80 218L67 224M335 136L346 122M344 157L366 152M342 180L358 184" stroke-width="4" fill="none"/>
+        <!-- Glass hopper with beans under a wooden lid. -->
+        <path d="M119 35H301L276 101H144Z" fill="#fff1cc"/>
+        <g clip-path="url(#hopper)">
+          <path d="M111 74L165 51L233 65L274 45L301 61V115H110Z" fill="#492419" stroke="none"/>
+          <use href="#bean" transform="translate(140 66) rotate(-35)"/>
+          <use href="#bean" transform="translate(169 57) rotate(12)"/>
+          <use href="#bean" transform="translate(200 65) rotate(-40)"/>
+          <use href="#bean" transform="translate(231 62) rotate(45)"/>
+          <use href="#bean" transform="translate(260 54) rotate(15)"/>
+          <use href="#bean" transform="translate(289 61) rotate(-35)"/>
+          <use href="#bean" transform="translate(157 84) rotate(23)"/>
+          <use href="#bean" transform="translate(185 84) rotate(-50)"/>
+          <use href="#bean" transform="translate(215 85) rotate(5)"/>
+          <use href="#bean" transform="translate(249 81) rotate(-38)"/>
+          <use href="#bean" transform="translate(278 85) rotate(28)"/>
+          <path d="M136 36L157 99M148 38L154 57" stroke="#fffaf1" stroke-width="6" opacity=".65"/>
+        </g>
+        <path d="M119 35L144 101H276L301 35" fill="none"/>
+        <rect x="113" y="18" width="194" height="20" rx="8" fill="#573021"/>
+        <path d="M124 24H293" stroke="#aa6b42" stroke-width="4"/>
+        <rect x="136" y="93" width="148" height="20" rx="6" fill="#643620"/>
+        <!-- Enamel body, feet and power switch. -->
+        <rect x="116" y="297" width="37" height="31" rx="7" fill="#47271c"/>
+        <rect x="268" y="297" width="37" height="31" rx="7" fill="#47271c"/>
+        <rect x="303" y="200" width="21" height="48" rx="8" fill="#60311c"/>
+        <path d="M147 105H273Q301 105 304 135L316 293Q318 313 298 313H122Q102 313 104 293L116 135Q119 105 147 105Z" fill="#de571f"/>
+        <path d="M119 270L128 138Q129 117 150 117H247" stroke="#ffaf59" stroke-width="7" fill="none"/>
+        <path d="M112 293Q111 306 126 306H296Q309 306 308 291L302 218" stroke="#a63a14" stroke-width="8" fill="none"/>
+        <circle cx="210" cy="217" r="87" fill="#953517"/>
+        <g id="dial">
+          <circle cx="210" cy="212" r="87" fill="#fff7e3"/>
+          <circle cx="210" cy="212" r="81" fill="none" stroke="#deba83" stroke-width="1.5"/>
+          <g id="ticks" stroke="none"></g>
+          <circle cx="210" cy="215" r="52" fill="#e0b98f" stroke="none"/>
+          <circle cx="210" cy="212" r="51" fill="#40251a"/>
+          <circle cx="210" cy="212" r="43" stroke="#76503a" stroke-width="2" stroke-dasharray="1 5" fill="none"/>
+          <g id="pointer"><path d="M203 174L210 151L217 174Z" stroke="#40251a" fill="#ffad50" stroke-width="2"/></g>
+          <text id="dialNumber" x="210" y="224" stroke="none">9</text>
+          <path d="M197 283H223" stroke-width="2.5"/>
+          <use href="#bean" transform="translate(210 271) rotate(-34) scale(.49)"/>
+        </g>
+        <use href="#bean" transform="translate(80 306) rotate(38) scale(1.15)"/>
+        <use href="#bean" transform="translate(51 321) rotate(-25)"/>
+        <use href="#bean" transform="translate(109 332) rotate(-12)"/>
+        <use href="#bean" transform="translate(338 306) rotate(-45) scale(1.12)"/>
+        <use href="#bean" transform="translate(368 322) rotate(25)"/>
+        <use href="#bean" transform="translate(305 333) rotate(-13)"/>
+      </svg>
+      <div class="stepper">
+        <button id="minus" aria-label="현재 눈금 한 칸 줄이기"><svg class="icon" viewBox="0 0 24 24"><path d="M5 12H19"/></svg></button>
+        <label>현재 눈금 <input id="current" type="number" min="1" max="12" value="9" required inputmode="numeric"></label>
+        <button id="plusOne" aria-label="현재 눈금 한 칸 늘리기"><svg class="icon" viewBox="0 0 24 24"><use href="#plus"/></svg></button>
+      </div>
+    </section>
+    <section class="log" aria-labelledby="logHeading">
+      <div class="row">
+        <h2 id="logHeading">원두 고르기</h2>
+        <button id="add" class="link"><svg class="icon" viewBox="0 0 24 24"><use href="#plus"/></svg>원두 추가</button>
+      </div>
+      <div id="list"></div>
+      <button id="recall" class="primary"><svg class="icon" viewBox="0 0 24 24"><use href="#back"/><path d="M12 7V12L16 14"/></svg>지난 눈금 불러오기</button>
+      <div id="answer">
+        <div role="status">
+          <p id="message"></p>
+          <p id="hint"></p>
+        </div>
+        <button hidden id="apply">맞췄어요</button>
+      </div>
+    </section>
+  </div>
+  <footer>
+    <p id="info">처음 세 원두는 예시예요. 같은 분쇄기의 눈금만 비교하세요.</p>
+    <button id="reset" class="link"><svg class="icon" viewBox="0 0 24 24"><use href="#back"/></svg>선택 초기화</button>
+  </footer>
+</main>
+<template id="entry">
+  <div class="choice">
+    <label>
+      <input type="radio" name="bean">
+      <svg aria-hidden="true" class="bag" viewBox="0 0 50 58"><use href="#bag"/></svg>
+      <span class="details"><strong></strong><small></small></span>
+    </label>
+    <button class="edit" title="기록 수정"><svg class="icon" viewBox="0 0 24 24"><path d="M4 20L5 15L17 3L21 7L9 19ZM14 6L18 10M13 20H21"/></svg></button>
+  </div>
+</template>
+<dialog id="editor" aria-labelledby="editHeading">
+  <form id="form">
+    <div class="row"><h2 id="editHeading"></h2><button class="edit" id="close" type="button" aria-label="닫기"><svg class="icon" viewBox="0 0 24 24"><path d="M5 5L19 19M5 19L19 5"/></svg></button></div>
+    <label>원두 이름<input id="beanName" required maxlength="32" placeholder="예) 과테말라 안티구아"></label>
+    <div class="numbers">
+      <label>눈금 (1~12)<input id="setting" type="number" required min="1" max="12" inputmode="numeric"></label>
+      <label>추출 시간 (초)<input id="seconds" type="number" min="1" max="3600" inputmode="numeric" placeholder="선택"></label>
+    </div>
+    <label>맛 메모<input id="taste" maxlength="60" placeholder="선택 · 과일 향, 부드러운 끝맛"></label>
+    <p>원두마다 최근 기록 한 건을 이 브라우저에 저장해요.</p>
+    <p id="error" role="alert" hidden></p>
+    <button class="primary" id="save">기록 저장</button>
+  </form>
+</dialog>
+<script>
+const $ = id => document.getElementById(id);
+const samples = [
+  {name:'에티오피아 예가체프', setting:6, seconds:28, taste:'복숭아 향과 산뜻한 맛'},
+  {name:'브라질 산토스', setting:10, seconds:32, taste:'고소한 견과류 맛'},
+  {name:'콜롬비아 수프리모', setting:8, seconds:30, taste:'달콤한 초콜릿 향'}
+];
+const key = 'pf.coffee-grind-recall.v1';
+let beans = samples, selected = 0, editing, recalled = false;
+const current = $('current'), dial = $('dial');
+const validSetting = n => Number.isInteger(n) && n >= 1 && n <= 12;
+try {
+  const saved = JSON.parse(localStorage.getItem(key));
+  if (Array.isArray(saved) && saved.length && saved.every(bean =>
+    bean && typeof bean.name === 'string' && validSetting(bean.setting)
+    && typeof bean.taste === 'string' && (bean.seconds === null || Number.isInteger(bean.seconds)))) {
+    beans = saved;
+  }
+} catch {
+  $('info').textContent = '저장한 기록을 열지 못해 예시를 불러왔어요.';
+}
+
+const angle = n => (n - 6.5) * 25;
+for (let n = 1; n <= 12; n++) {
+  const t = angle(n) * Math.PI / 180;
+  const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+  label.setAttribute('x', 210 + Math.sin(t) * 70);
+  label.setAttribute('y', 217 - Math.cos(t) * 70);
+  label.textContent = n;
+  $('ticks').append(label);
+}
+
+function update() {
+  const now = current.valueAsNumber, goal = beans[selected].setting;
+  const valid = validSetting(now), show = valid && recalled;
+  const delta = goal - now;
+  const target = goal + ([3,6,10].includes(goal) ? '으로' : '로');
+  $('minus').disabled = !valid || now === 1;
+  $('plusOne').disabled = !valid || now === 12;
+  $('answer').classList.toggle('active', show);
+  $('apply').hidden = !show || !delta;
+  $('pointer').style.transform = 'rotate(' + angle(show ? goal : valid ? now : 6.5) + 'deg)';
+  $('dialNumber').textContent = show ? goal : valid ? now : '–';
+  $('hint').textContent = '';
+  if (!valid) {
+    $('message').textContent = '현재 눈금을 1부터 12 사이의 정수로 입력해 주세요.';
+  } else if (!show) {
+    $('message').textContent = '현재 눈금 ' + now + '에서 몇 칸 돌려야 할까요?';
+    $('hint').textContent = '원두를 선택하고 지난 눈금을 불러오세요.';
+  } else if (!delta) {
+    $('message').textContent = '눈금이 ' + target + ' 같아요';
+    $('hint').textContent = '지금 눈금을 그대로 쓰세요.';
+  } else {
+    $('message').textContent = now + '에서 ' + target + ' ' + Math.abs(delta) + '칸';
+    $('hint').textContent = (delta < 0 ? '작은' : '큰') + ' 숫자 쪽으로 돌려요.';
+  }
+}
+function setCurrent(n) {
+  current.value = n;
+  update();
+}
+current.oninput = update;
+$('minus').onclick = () => setCurrent(current.valueAsNumber - 1);
+$('plusOne').onclick = () => setCurrent(current.valueAsNumber + 1);
+$('recall').onclick = () => {
+  if (!validSetting(current.valueAsNumber)) return current.focus();
+  recalled = true;
+  update();
+};
+$('apply').onclick = () => setCurrent(beans[selected].setting);
+
+function turn(e) {
+  const rect = dial.getBoundingClientRect();
+  const dx = e.clientX - rect.left - rect.width / 2;
+  const dy = e.clientY - rect.top - rect.height / 2;
+  if (Math.hypot(dx, dy) < rect.width * .12) return;
+  const n = Math.round(Math.atan2(dx, -dy) * 180 / Math.PI / 25 + 6.5);
+  recalled = false;
+  setCurrent(Math.max(1, Math.min(12, n)));
+}
+dial.onpointerdown = e => {
+  dial.setPointerCapture(e.pointerId);
+  dial.classList.add('dragging');
+  turn(e);
+};
+dial.onpointermove = e => { if (dial.hasPointerCapture(e.pointerId)) turn(e); };
+dial.onlostpointercapture = () => dial.classList.remove('dragging');
+
+function renderBeans() {
+  $('list').replaceChildren();
+  beans.forEach((bean, i) => {
+    const entry = $('entry').content.cloneNode(true);
+    const radio = entry.querySelector('input');
+    radio.checked = selected === i;
+    radio.value = i;
+    radio.onchange = () => {
+      selected = i;
+      recalled = false;
+      update();
+    };
+    entry.querySelector('.bag').style.color = ['#ed824e','#cca365','#8aa58c'][i % 3];
+    entry.querySelector('strong').textContent = bean.name;
+    entry.querySelector('small').textContent = [bean.seconds && bean.seconds + '초', bean.taste].filter(Boolean).join(' · ') || '메모 없음';
+    const edit = entry.querySelector('button');
+    edit.setAttribute('aria-label', bean.name + ' 기록 수정');
+    edit.onclick = () => openEditor(i);
+    $('list').append(entry);
+  });
+  const choice = $('list').children[selected];
+  $('list').scrollTop = choice.offsetTop - $('list').firstElementChild.offsetTop;
+  update();
+}
+function openEditor(i) {
+  editing = i;
+  const bean = beans[i];
+  $('editHeading').textContent = bean ? '원두 기록 수정' : '원두 추가';
+  $('beanName').value = bean?.name || '';
+  $('setting').value = bean?.setting ?? (validSetting(current.valueAsNumber) ? current.valueAsNumber : '');
+  $('seconds').value = bean?.seconds ?? '';
+  $('taste').value = bean?.taste || '';
+  $('error').hidden = true;
+  $('editor').showModal();
+  $('beanName').focus();
+}
+$('add').onclick = () => openEditor(beans.length);
+$('close').onclick = () => $('editor').close();
+$('form').onsubmit = e => {
+  e.preventDefault();
+  const name = $('beanName').value.trim();
+  if (!name || beans.some((bean, i) => i !== editing && bean.name === name)) {
+    $('error').hidden = false;
+    $('error').textContent = name ? '이미 있는 이름이에요. 다른 원두 이름을 적어 주세요.' : '원두 이름을 적어 주세요.';
+    return $('beanName').focus();
+  }
+  beans[editing] = {name, setting:$('setting').valueAsNumber, seconds:$('seconds').valueAsNumber || null, taste:$('taste').value.trim()};
+  try {
+    localStorage.setItem(key, JSON.stringify(beans));
+    $('info').textContent = '이 브라우저에 저장했어요. 같은 분쇄기의 눈금만 비교하세요.';
+  } catch {
+    $('info').textContent = '브라우저에 저장하지 못했어요. 이 화면을 닫으면 기록이 사라져요.';
+  }
+  selected = editing;
+  recalled = true;
+  $('editor').close();
+  renderBeans();
+  $('list').querySelector(':checked').focus({preventScroll:true});
+};
+$('reset').onclick = () => {
+  current.value = 9;
+  selected = 0;
+  recalled = false;
+  renderBeans();
+};
+renderBeans();
+</script>
+</body>
+</html>

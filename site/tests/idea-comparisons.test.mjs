@@ -48,6 +48,14 @@ test('gallery and detail charts reproduce the films and respond to a second inpu
     ['2026-12-27-p006', 0, [6, 2], [4, 4]],
     ['2026-12-27-p007', 1, [5, 1], [5, 2]],
     ['2026-12-27-p008', 3, [1, 3], [1, 4]],
+    ['2026-12-28-p001', 6, [3, 3], [3, 2]],
+    ['2026-12-28-p002', 2, [3, 1], [3, 0]],
+    ['2026-12-28-p003', 3, [3, 3], [3, 2]],
+    ['2026-12-28-p004', 8, [8, 6], [9, 6]],
+    ['2026-12-28-p005', 25, [80, 48], [100, 60]],
+    ['2026-12-28-p006', 1, [3, 4], [3, 5]],
+    ['2026-12-28-p007', 2, [6, 2], [6, 0]],
+    ['2026-12-28-p008', 3, [3, 2], [2, 3]],
     ['2026-07-08-p002', 0, [60, 68], [60, 73]],
     ['2026-07-10-p003', 0, [21000, 18000], [21000, 16000]],
     ['2026-07-15-p002', 20, [60, 60], [60, 45]],
@@ -89,6 +97,19 @@ test('December 27 charts explain shortages, completed tasks and balanced fabric'
   for (const pairs of [0, 1, 2]) {
     const { rows } = ideaComparison('2026-12-27-p006', pairs);
     assert.deepEqual(rows.map(([, n]) => n), [6 - pairs, 2 + pairs]);
+  }
+});
+
+test('December 28 examples handle full bunches, fixed seats and exact matches', () => {
+  assert.match(ideaComparison('2026-12-28-p001', 2).headline, /1단/);
+  assert.match(ideaComparison('2026-12-28-p002', 2).note, /4번/);
+  assert.match(ideaComparison('2026-12-28-p003', 3).headline, /모두/);
+  assert.match(ideaComparison('2026-12-28-p004', 6).headline, /그대로/);
+  assert.deepEqual(ideaComparison('2026-12-28-p005', 21).rows.map(([, n]) => n), [95, 57]);
+  assert.match(ideaComparison('2026-12-28-p006', 2).headline, /3개/);
+  assert.match(ideaComparison('2026-12-28-p007', 6).headline, /6mm/);
+  for (let n = 0; n <= 5; n++) {
+    assert.deepEqual(ideaComparison('2026-12-28-p008', n).rows.map(([, count]) => count), [n, 5 - n]);
   }
 });
 

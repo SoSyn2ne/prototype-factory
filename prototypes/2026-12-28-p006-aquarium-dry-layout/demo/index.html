@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>어항에 돌 놓아 보기</title>
+<style>
+  :root { --ink:#073947; --muted:#456765; --accent:#00746c; --paper:#f3f8f4; --gold:#ffc964; --line:#cbdfd9; }
+  * { box-sizing:border-box }
+  body { margin:0; color:var(--ink); background:var(--paper); font:16px/1.45 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif; letter-spacing:-.035em; word-break:keep-all }
+  main { width:min(900px,100% - 48px); margin:auto; padding:clamp(20px,4vh,48px) 0 20px }
+  header, .row, button, h1, .note { display:flex; align-items:center; gap:10px }
+  header, .row { justify-content:space-between }
+  header { padding-bottom:18px; border-bottom:1px solid var(--line); margin-bottom:18px }
+  h1,h2,p { margin:0 }
+  h1 { font-size:clamp(21px,3vw,30px); line-height:1.2; letter-spacing:-.065em }
+  h1 svg { width:44px; color:var(--accent) }
+  h2 { font-size:21px; letter-spacing:-.055em }
+  svg { width:20px; flex:none; fill:none; stroke:currentColor; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round }
+  button { border:none; padding:0; cursor:pointer; background:none; color:var(--muted); font:inherit; font-weight:700; letter-spacing:inherit; gap:6px; min-height:42px }
+  button:focus-visible { outline:3px solid var(--ink); outline-offset:3px }
+  #reset { font-size:14px }
+  #reset:hover { color:var(--accent) }
+  #space { color:white; background:var(--accent); border-radius:10px; padding:0 18px; min-height:44px }
+  #space:hover { background:var(--ink) }
+  #space:active { transform:translateY(1px) }
+  .row { margin-bottom:12px; flex-wrap:wrap }
+  .note { margin-right:auto; font-size:15px; color:var(--muted) }
+  .tank { width:100%; position:relative; overflow:hidden; border-radius:14px; box-shadow:0 1px 3px #07394714 }
+  .tank::after { content:""; position:absolute; inset:0; border-radius:inherit; box-shadow:inset 0 0 0 1px #17584c24,inset 0 0 0 5px #e8fffa52; pointer-events:none }
+  canvas { display:block; width:100%; height:100% }
+  #plan { aspect-ratio:900/222; min-height:158px; user-select:none; -webkit-user-select:none }
+  .edge { position:absolute; left:50%; transform:translateX(-50%); font-size:12px; font-weight:800; letter-spacing:.1em; color:var(--ink); text-shadow:0 0 4px white; pointer-events:none }
+  .stone { position:absolute; justify-content:center; min-height:36px; min-width:36px; transform:translate(-50%,-50%); touch-action:none; cursor:grab; border-radius:50% }
+  .stone:active { cursor:grabbing }
+  .stone span { background:var(--paper); color:var(--ink); width:clamp(21px,4vw,29px); aspect-ratio:1; display:grid; place-items:center; font:bold clamp(13px,2.2vw,17px)/1 Arial,sans-serif; border-radius:50%; box-shadow:0 1px 5px #0c273f66; pointer-events:none }
+  .stone.hidden span { background:var(--gold) }
+  .stone:hover span, .stone:focus-visible span { outline:2px solid white; outline-offset:3px }
+  #result { margin-top:24px }
+  #result h2 { font-size:24px }
+  #result b { color:var(--accent); font-weight:800 }
+  #detail { display:flex; align-items:center; gap:6px; color:var(--muted); font-size:15px; font-weight:600 }
+  .chip { border-radius:50%; background:var(--gold); color:var(--ink); font:bold 14px/23px Arial; width:23px; text-align:center }
+  #front { aspect-ratio:900/278; min-height:125px }
+  footer { margin-top:12px; font-size:13px; color:var(--muted); text-align:center }
+  @media (max-width:660px) {
+    main { width:calc(100% - 28px); padding:18px 0 }
+    header { padding-bottom:10px; margin-bottom:12px }
+    h1 svg { width:32px }
+    h1,header,.row { gap:6px }
+    .row { margin-bottom:10px }
+    .note { order:3; flex-basis:100%; font-size:13px }
+    #space { min-height:40px; font-size:14px; padding:0 12px }
+    #result { margin-top:18px }
+    #result h2 { font-size:20px }
+    #detail { font-size:13px; gap:4px }
+    .chip { font-size:12px; line-height:19px; width:19px }
+    h2 { font-size:17px }
+    .edge,footer { font-size:12px }
+    #front { min-height:158px }
+  }
+  @media (max-width:365px) {
+    main { width:calc(100% - 20px); padding-top:8px }
+    h1 { font-size:18px }
+    h1 svg { display:none }
+    #reset { gap:4px; font-size:12px }
+    #reset svg { width:16px }
+    #space { padding:0 9px; font-size:13px }
+    #front { min-height:132px }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1><svg viewBox="0 0 44 40" aria-hidden="true"><path d="M3 6h38v25a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z" fill="#caf4ef"/><path d="M3 12q5-3 11 0t12 0 15 0V6H3Z" fill="white"/><path d="M9 29q5-14 12 0Zm11 0q8-21 15 0Z" fill="currentColor"/><circle cx="20" cy="17" r="1.5"/><circle cx="29" cy="4" r="3.5" fill="#ffc964"/></svg>어항에 돌 놓아 보기</h1>
+    <button type="button" id="reset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg>처음으로</button>
+  </header>
+  <section aria-labelledby="view">
+    <div class="row">
+      <h2 id="view">위에서 보기</h2>
+      <p class="note" id="hint">돌을 끌거나 방향키로 옮겨 보세요.</p>
+      <button type="button" id="space"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h7m-3-4-4 4 4 4m16-4h-7m3-4 4 4-4 4M12 5v14"/></svg>돌 사이 벌리기</button>
+    </div>
+    <div id="plan" class="tank">
+      <canvas width="1800" height="444" aria-hidden="true"></canvas>
+      <span class="edge" style="top:6px">뒤쪽</span>
+      <span class="edge" style="bottom:6px">앞쪽</span>
+    </div>
+  </section>
+  <section id="result" aria-live="polite" aria-atomic="true">
+    <div class="row"><h2></h2><p id="detail"></p></div>
+    <div class="tank" id="front"><canvas width="1800" height="556" role="img"></canvas></div>
+  </section>
+  <footer>예시 · 완전히 가려진 돌만 빼고 세요.</footer>
+</main>
+<script>
+const plan = document.querySelector('#plan');
+const result = document.querySelector('#result');
+const front = document.querySelector('#front canvas');
+const W = 900, D = 222, floor = 235;
+const rocks = [
+  // Width, depth, height, position and the upper edge of each stone, from left to right.
+  {w:178,d:89,h:127,x:220,y:158,profile:[0,46,72,82,96,100,97,93,70,39,0],colors:['#d0d9bc','#84968a','#475f61','#253e48']},
+  {w:99,d:59,h:63,x:220,y:59,profile:[0,44,75,94,98,100,89,73,66,46,0],colors:['#ffdf9c','#cc9866','#915d43','#553c37']},
+  {w:153,d:86,h:92,x:452,y:113,profile:[0,35,57,66,87,97,100,89,64,51,0],colors:['#d2dbd0','#8ba5ac','#516e84','#293f53']},
+  {w:110,d:62,h:75,x:676,y:58,profile:[0,47,73,90,99,94,96,81,68,38,0],colors:['#d8d69e','#ada866','#7c794f','#444b38']},
+  {w:189,d:93,h:154,x:676,y:156,profile:[0,33,62,79,95,98,100,90,71,55,0],colors:['#d3cebe','#a19581','#716861','#3b4142']}
+];
+const initial = rocks.map(({x,y})=>({x,y}));
+const separated = [124,284,438,588,752];
+function randomStream(seed) {
+  return () => ((seed = Math.imul(seed,1664525)+1013904223 >>> 0) / 4294967296);
+}
+function layer(w,h) {
+  const canvas = document.createElement('canvas');
+  canvas.width = w*2;
+  canvas.height = h*2;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(2,2);
+  return ctx;
+}
+function oval(c,x,y,w,h,color,angle=0) {
+  c.beginPath();
+  c.ellipse(x,y,w,h,angle,0,Math.PI*2);
+  c.fillStyle = color;
+  c.fill();
+}
+function gradient(c,x,y,u,v,colors) {
+  const g = c.createLinearGradient(x,y,u,v);
+  colors.forEach((color,i)=>g.addColorStop(i/(colors.length-1),color));
+  return g;
+}
+function polygon(c,pts,color) {
+  c.beginPath();
+  for (const [x,y] of pts) c.lineTo(x,y);
+  c.closePath();
+  c.fillStyle = color;
+  c.fill();
+}
+function stoneArt(rock,i,top) {
+  const {w,d,h,colors,profile} = rock;
+  const height = top ? d : h;
+  const c = layer(w,height), rand = randomStream(148+i);
+  const outline = top ? Array.from({length:18},(_,k)=>{
+    const t=k*Math.PI/9, r=.89+rand()*.11;
+    return [w/2*(1+r*Math.cos(t)),height/2*(1+r*Math.sin(t))];
+  }) : profile.map((v,k)=>[w*k/10,height*(1-v/100)]);
+  polygon(c,outline,gradient(c,w*.28,0,w*.64,height,colors));
+  c.clip();
+  c.scale(w/100,height/100);
+  // Stone facets and seams stay fixed to the stone as it moves.
+  const ridge = 36+rand()*24;
+  polygon(c,[[0,58],[ridge,24],[79,17],[100,0],[0,0]],'#fff6d73d');
+  polygon(c,[[0,100],[25,63],[ridge,24],[51,59],[75,76],[46,100]],'#0b233922');
+  polygon(c,[[79,17],[69,53],[79,79],[100,99],[100,0]],'#09273e45');
+  polygon(c,[[0,46],[30,23],[ridge,24],[30,32],[10,71],[0,91]],'#ffffdc28');
+  polygon(c,[[0,85],[24,75],[51,85],[79,79],[100,89],[100,100],[0,100]],'#0618273d');
+  for(let j=0;j<12;j++) {
+    let x=rand()*110, y=rand()*100;
+    c.beginPath();
+    c.moveTo(x,y);
+    for(let t=0;t<6;t++) {
+      x-=rand()*10;
+      y+=rand()*9-2;
+      c.lineTo(x,y);
+    }
+    c.strokeStyle = j%2?'#fff9ce44':'#12252538';
+    c.lineWidth = rand()*.8+.2;
+    c.stroke();
+  }
+  for(let j=0;j<1250;j++) {
+    const r = rand()**4;
+    oval(c,rand()*100,rand()*100,r*1.3+.14,r*.68+.1,j%2?'#fcffd543':'#08203644',-.46);
+  }
+  if(!top) {
+    c.setTransform(2,0,0,2,0,0);
+    for(let j=0;j<w*2;j++) {
+      const x=rand()*w, y=height+rand()*1.8-1.5, radius=rand()*2.5+.6;
+      oval(c,x,y,radius,radius*.7,j%3===0?'#dbb26e':'#f8d795');
+    }
+  }
+  return c.canvas;
+}
+function backdrop(top) {
+  const H = top ? D : 278;
+  const c = layer(W,H), rand = randomStream(top ? 8 : 43);
+  c.fillStyle = gradient(c,0,0,0,H,['#bdf6ed','#63d2ca','#248e9c','#176677']);
+  c.fillRect(0,0,W,H);
+  function leaf(x,y,length,angle,breadth,palette) {
+    c.save();
+    c.translate(x,y);
+    c.rotate(angle);
+    c.scale(breadth,length);
+    c.fillStyle = gradient(c,0,0,0,-1,palette);
+    c.beginPath();
+    c.moveTo(0,0);
+    c.bezierCurveTo(-1.5,-.62,.15,-.48,-.18,-1);
+    c.bezierCurveTo(1,-.57,.5,-.21,0,0);
+    c.fill();
+    polygon(c,[[0,0],[-.1,-.53],[-.18,-1],[.11,-.56]],'#f5ffb64d');
+    c.restore();
+  }
+  if(!top) {
+    for(let j=0;j<12;j++){
+      const x=rand()*1080;
+      polygon(c,[[x,0],[x+rand()*80,0],[x-105,220],[x-218,220]],gradient(c,0,0,0,220,['#ffffee4d','#d1ffe700']));
+    }
+    for(let j=0;j<45;j++){
+      oval(c,rand()*W,rand()*10+4,rand()*56,rand()*2+.5,'#ffffff9c');
+    }
+    for(let j=0;j<360;j++){
+      const x=rand()*W;
+      const h=rand()*(50+Math.pow(Math.abs(x-448)/452,3)*142)+22;
+      leaf(x,227,h,(rand()-.5)*1.12,rand()*20+6,['#185965','#248b8852']);
+    }
+    for(const x of [18,75,305,332,528,794,856,896]) {
+      for(let j=0;j<20;j++) {
+        const length=(x<90||x>810?180:72)*(.4+rand()*.6);
+        leaf(x,229,length,(rand()-.5)*1.42,rand()*24+6,['#114758',j%2?'#38956f':'#8abf59']);
+      }
+    }
+    for(let j=0;j<310;j++) {
+      const r=rand()*1.2;
+      oval(c,rand()*W,rand()*200,r,r,'#f3ffff8a');
+    }
+  }
+  const sandY = top ? 0 : 214;
+  c.fillStyle = gradient(c,0,sandY,0,H,top?['#a8d9bb','#e3dfae','#ffe2a2']:['#bcb672','#ffdf9b','#edb770']);
+  c.fillRect(0,sandY,W,H-sandY);
+  for(let j=0;j<4200;j++) {
+    const x=rand()*W, y=sandY+rand()*(H-sandY);
+    const r=rand()**4*(top?2.1:1.6)+.3;
+    oval(c,x,y,r,r*.58,j%2?'#814f2e39':'#fffbe288',rand()-.5);
+  }
+  if(top) {
+    for(let j=0;j<15;j++){
+      const x=rand()*W;
+      c.beginPath();
+      c.ellipse(x,rand()*D,rand()*92+45,rand()*32+17,-.3,0,Math.PI*2);
+      c.strokeStyle='#fffee939';
+      c.lineWidth=rand()*5;
+      c.stroke();
+    }
+  }
+  for (const x of [24,68,344,562,817,875]){
+    const y=top ? (x===68||x===817?184:28) : 231;
+    for(let j=0;j<15;j++) {
+      const len=rand()*(x<90||x>810?62:30)+13;
+      leaf(x,y,len,(rand()-.5)*(top?6.28:2.9),rand()*9+6,['#08645e',j%3===0?'#d5e764':'#58b953']);
+    }
+  }
+  for(const x of [91,304,548,811]) {
+    for(let j=0;j<7;j++) {
+      const px=x+rand()*37, py=15+rand()*(top ? 185 : 168), r=rand()**3*7+1.5;
+      oval(c,px,py,r,r,'#f0ffff32');
+      c.lineWidth=.9;
+      c.strokeStyle='#f5ffffbd';
+      c.stroke();
+      oval(c,px-r*.34,py-r*.43,r*.33,r*.17,'#ffffffdb',-.6);
+    }
+  }
+  return c.canvas;
+}
+
+const sand = backdrop(true), water = backdrop(false);
+const overhead = plan.querySelector('canvas').getContext('2d');
+const view = front.getContext('2d');
+overhead.scale(2,2);
+view.scale(2,2);
+
+// All five stones rest on the same baseline. Sweep the front outlines from
+// nearest to farthest, at the horizontal resolution used by the canvas.
+function hiddenStones(ordered) {
+  const skyline = new Float32Array(W*2+1), hidden = [];
+  for(const r of ordered) {
+    let visible = false;
+    for(let x=2*r.x-r.w;x<2*r.x+r.w;x++) {
+      const p=(x-2*r.x+r.w)*5/r.w, j=Math.floor(p);
+      const height=Math.fround(r.h*(r.profile[j]+(p-j)*(r.profile[j+1]-r.profile[j]))/100);
+      if(height>skyline[x]) {
+        visible=true;
+        skyline[x]=height;
+      }
+    }
+    if(!visible) hidden.push(r);
+  }
+  return hidden;
+}
+
+function draw() {
+  const ordered = [...rocks].sort((a,b)=>b.y-a.y || b.id-a.id);
+  const hidden = hiddenStones(ordered).sort((a,b)=>a.id-b.id);
+  const count = rocks.length-hidden.length;
+  overhead.drawImage(sand,0,0,W,D);
+  view.drawImage(water,0,0,W,278);
+  for(const r of rocks) {
+    const {x,y,w,d,button}=r;
+    oval(overhead,x+3,y+6,w*.47,d*.49,'#4a492541');
+    overhead.drawImage(r.above,x-w/2,y-d/2,w,d);
+    oval(view,x,floor,w*.53,7,'#66432040');
+    button.style.left=x/W*100+'%';
+    button.style.top=y/D*100+'%';
+    button.classList.toggle('hidden',hidden.includes(r));
+    button.setAttribute('aria-label',r.id+'번 돌, '+(hidden.includes(r)?'정면에서 가려짐':'정면에서 보임'));
+  }
+  for(const r of ordered.reverse()) view.drawImage(r.face,r.x-r.w/2,floor-r.h,r.w,r.h);
+  const heading = '정면에서 <b>'+count+'개'+(count===5?' 다':'')+'</b> 보여요';
+  const detail = hidden.length ? hidden.map(r=>'<span class="chip">'+r.id+'</span>').join('')+'번 돌이 가려졌어요' : '가려진 돌이 없어요';
+  const title = result.querySelector('h2'), note = document.querySelector('#detail');
+  if(title.innerHTML!==heading) title.innerHTML=heading;
+  if(note.innerHTML!==detail) {
+    note.innerHTML=detail;
+    note.setAttribute('aria-label',hidden.length ? hidden.map(r=>r.id+'번').join(', ')+' 돌이 가려졌어요' : detail);
+  }
+  front.setAttribute('aria-label','어항 정면에 보이는 돌 '+rocks.filter(r=>!hidden.includes(r)).map(r=>r.id+'번').join(', '));
+}
+
+function move(rock,x,y) {
+  const {w,d} = rock;
+  const nx=Math.round(Math.max(w/2+5,Math.min(W-w/2-5,x)));
+  const ny=Math.round(Math.max(d/2+5,Math.min(D-d/2-5,y)));
+  // Keep footprints apart, including when the user moves straight through another stone.
+  const steps=Math.max(1,Math.ceil(Math.hypot(nx-rock.x,ny-rock.y)/5));
+  const startX=rock.x, startY=rock.y;
+  for(let s=1;s<=steps;s++) {
+    const px=Math.round(startX+(nx-startX)*s/steps), py=Math.round(startY+(ny-startY)*s/steps);
+    if(rocks.some(r=>r!==rock && ((px-r.x)*2/(w+r.w))**2+((py-r.y)*2/(d+r.d))**2<1)) break;
+    rock.x=px;
+    rock.y=py;
+  }
+  draw();
+}
+
+rocks.forEach((r,i)=>{
+  r.id=i+1;
+  r.above=stoneArt(r,i,true);
+  r.face=stoneArt(r,i,false);
+  const button = document.createElement('button');
+  r.button=button;
+  button.type='button';
+  button.className='stone';
+  button.id='stone'+r.id;
+  button.style.width=r.w/W*100+'%';
+  button.style.height=r.d/D*100+'%';
+  button.innerHTML='<span>'+r.id+'</span>';
+  button.setAttribute('aria-describedby','hint');
+  plan.append(button);
+  let start;
+  button.onpointerdown = event=>{
+    if(!event.isPrimary || event.button!==0) return;
+    start={px:event.clientX,py:event.clientY,x:r.x,y:r.y};
+    button.setPointerCapture(event.pointerId);
+  };
+  button.onpointermove = event=>{
+    if(!button.hasPointerCapture(event.pointerId)) return;
+    move(r,start.x+(event.clientX-start.px)*W/plan.clientWidth,start.y+(event.clientY-start.py)*D/plan.clientHeight);
+  };
+  button.onkeydown = event=>{
+    const delta={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[event.key];
+    if(!delta) return;
+    event.preventDefault();
+    const step=event.shiftKey?30:10;
+    move(r,r.x+delta[0]*step,r.y+delta[1]*step);
+  };
+});
+function arrange(spread) {
+  rocks.forEach((r,i)=>{
+    r.x=spread?separated[i]:initial[i].x;
+    r.y=initial[i].y;
+  });
+  draw();
+}
+document.querySelector('#space').onclick=()=>arrange(true);
+document.querySelector('#reset').onclick=()=>arrange(false);
+draw();
+</script>
+</body>
+</html>

@@ -65,6 +65,10 @@ async function stage(browser,cfg,base,record=false,scene=1) {
   if (['carehour','fixduel'].includes(cfg.art)) scripts.push('shift-fix-covers.js')
   if (['plainpost','barblend'].includes(cfg.art)) scripts.push('post-blend-covers.js')
   if (cfg.art==='snackboss') scripts.push('coffee-challenge-cover.js')
+  if (['stemorder','classseat'].includes(cfg.art)) scripts.push('flower-seat-covers.js')
+  if (['photopick','beandial'].includes(cfg.art)) scripts.push('photo-bean-covers.js')
+  if (['papercutroom','tankstone'].includes(cfg.art)) scripts.push('room-tank-covers.js')
+  if (['inkregister','comicstack'].includes(cfg.art)) scripts.push('ink-comic-covers.js')
   if (cfg.art==='peel') scripts.push('peel.js')
   for (const file of scripts) await page.addScriptTag({path:join(root,file)})
   const shots=record ? null : {}

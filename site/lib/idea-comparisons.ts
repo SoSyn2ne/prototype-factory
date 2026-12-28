@@ -404,6 +404,81 @@ export function ideaComparison(id: string, input?: number): Comparison | undefin
         note: '‘우리 최고!’를 긴 그림 한 장에 쓴 예시예요. 사람 수만큼 같은 너비로 나누고 왼쪽부터 순서대로 이어 들면 한 문장이 보여요.',
       };
     }
+    case '2026-12-28-p001': {
+      const control = { label: '꽃다발 수', min: 1, max: 12, initial: 4, unit: '개' };
+      const roses = 3 * (input ?? control.initial);
+      const separate = Math.ceil(roses / 10) + 1;
+      const together = Math.ceil((roses + 4) / 10);
+      return {
+        control, rows: [['따로 사면', separate], ['합쳐 사면', together]], unit: '단',
+        headline: '장미 ' + together + '단이면 돼요',
+        note: '한 단에 10송이인 예시예요. 꽃다발에 3송이씩 ' + roses + '송이, 탁자 장식 두 개에 2송이씩 더해요. 같은 장미를 합쳐 사면 ' + (10 * together - roses - 4) + '송이 남아요.',
+      };
+    }
+    case '2026-12-28-p002': {
+      const control = { label: '떼어 놓은 짝', min: 2, max: 3, initial: 3, unit: '쌍' };
+      const left = 3 - (input ?? control.initial);
+      return {
+        control, rows: [['바꾸기 전', 3], ['바꾼 뒤', left]], unit: '쌍',
+        headline: '붙어 앉은 짝 ' + left + '쌍',
+        note: '같은 줄에서 바로 옆에 앉은 세 짝을 고른 예시예요. 1~3번 자리를 고정하면 세 짝을 모두 떼어 놓을 수 있어요. 4번까지 고정하면 3번과 4번 짝은 그대로 남아요.',
+      };
+    }
+    case '2026-12-28-p003': {
+      const control = { label: '파일이 하나만 맞는 번호', min: 0, max: 3, initial: 2, unit: '개' };
+      const found = input ?? control.initial;
+      return {
+        control, rows: [['고객이 고른 사진', 3], ['찾은 원본', found]], unit: '장',
+        headline: found === 3 ? '사진 3장을 모두 찾았어요' : '사진 ' + found + '장 찾았어요. ' + (3 - found) + '개는 다시 확인해요',
+        note: '받은 번호 0102, 0104, 0199를 파일 이름 끝 네 자리와 비교하는 예시예요. 맞는 파일이 없거나 두 개 이상이면 그 번호를 다시 물어봐요.',
+      };
+    }
+    case '2026-12-28-p004': {
+      const control = { label: '지금 눈금', min: 1, max: 12, initial: 9, unit: '번' };
+      const now = input ?? control.initial;
+      return {
+        control, rows: [['지금 눈금', now], ['지난번 눈금', 6]], unit: '번',
+        headline: now === 6 ? '6번 눈금 그대로 쓰세요' : now + '에서 6으로 ' + Math.abs(now - 6) + '칸 돌려요',
+        note: '같은 분쇄기에서 이 원두를 지난번에 6번 눈금으로 간 예시예요. 지금 눈금과 저장한 눈금의 차이만큼 돌려요.',
+      };
+    }
+    case '2026-12-28-p005': {
+      const control = { label: '도면 축척 1 대', min: 20, max: 25, initial: 20, unit: '' };
+      const scale = input ?? control.initial;
+      const bed = Math.round(2000 / scale);
+      return {
+        control, rows: [['침대 도안', bed], ['책상 도안', Math.round(1200 / scale)]], unit: 'mm',
+        headline: '침대 도안 길이 ' + bed / 10 + 'cm',
+        note: '침대 200cm와 책상 120cm를 1 대 ' + scale + ' 비율로 줄인 예시예요. 그래프만 1mm 단위로 반올림했어요. 실제 크기로 인쇄하고 확인선을 자로 재 보세요.',
+      };
+    }
+    case '2026-12-28-p006': {
+      const control = { label: '옮긴 뒤 가려진 돌', min: 0, max: 2, initial: 0, unit: '개' };
+      const visible = 5 - (input ?? control.initial);
+      return {
+        control, rows: [['옮기기 전', 3], ['옮긴 뒤', visible]], unit: '개',
+        headline: visible === 5 ? '정면에서 5개 다 보여요' : '정면에서 ' + visible + '개 보여요',
+        note: '돌 다섯 개 중 뒤쪽의 두 개가 처음에 가려진 예시예요. 돌 사이를 벌린 뒤 정면에서 완전히 가려지는 돌만 빼요.',
+      };
+    }
+    case '2026-12-28-p007': {
+      const control = { label: '남은 가로 차이', min: 0, max: 6, initial: 0, unit: 'mm' };
+      const gap = input ?? control.initial;
+      return {
+        control, rows: [['처음 차이', 6], ['남은 차이', gap]], unit: 'mm',
+        headline: gap ? '왼쪽으로 ' + gap + 'mm 더 옮겨요' : '두 색이 딱 맞았어요',
+        note: '두 번째 색이 오른쪽으로 6mm 밀린 예시예요. 두 판의 십자표를 보고 왼쪽으로 옮긴 거리만큼 가로 차이가 줄어요.',
+      };
+    }
+    case '2026-12-28-p008': {
+      const control = { label: '책장에 없는 책', min: 0, max: 5, initial: 2, unit: '권' };
+      const fresh = input ?? control.initial;
+      return {
+        control, rows: [['새로 얻는 책', fresh], ['이미 가진 책', 5 - fresh]], unit: '권',
+        headline: fresh ? '새로 얻는 책은 ' + fresh + '권' : '다섯 권 모두 이미 있어요',
+        note: '1권부터 5권까지 묶어 파는 예시예요. 1권과 3권, 5권이 책장에 있다면 새로 얻는 책은 2권과 4권이에요.',
+      };
+    }
     case '2026-07-08-p002': {
       const control = { label: '월 주차비', min: 0, max: 15, initial: 5, unit: '만원' };
       const monthly = 68 + (input ?? control.initial);

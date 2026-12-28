@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>꽃집 주문에 필요한 꽃 단수 계산기</title>
+<style>
+:root {
+  --paper: #fffcf7; --ink: #42202e; --subtle: #765d60; --rule: #e5d7d1;
+  --accent: #a92147; --deep: #811535; --blush: #ffede8; --control: #fff;
+  --outline: #d7c5bf; --stitch: #d8a79e; --hover: #fbe0db;
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body {
+  margin: 0; background: var(--paper); color: var(--ink); word-break: keep-all;
+  font: 16px/1.5 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  font-variant-numeric: tabular-nums; letter-spacing: -.035em;
+}
+h1, h2, p { margin: 0 }
+svg { display: block; flex-shrink: 0 }
+button, input { font: inherit; letter-spacing: inherit; color: inherit; border: 0; padding: 0; min-width: 0 }
+button {
+  cursor: pointer; background: transparent; display: inline-flex; align-items: center;
+  justify-content: center; gap: 8px; font-weight: 700; border-radius: 8px;
+}
+button:hover { background: var(--hover) }
+button:active { transform: translateY(1px) }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
+main { width: min(1100px,92%); margin: clamp(24px,6.5vh,84px) auto 36px }
+header, .row, .summary { display: flex; align-items: center; justify-content: space-between; gap: 12px }
+header { border-bottom: 3px double var(--ink); padding-bottom: 24px; margin-bottom: 40px }
+h1 { font-size: clamp(24px,2.7vw,34px); line-height: 1.3; letter-spacing: -.065em }
+#reset { flex-shrink: 0; padding: 10px; font-size: 14px; color: var(--subtle); white-space: nowrap }
+.workspace { display: grid; grid-template-columns: 1.41fr 1fr; gap: clamp(32px,5vw,72px) }
+form, .ticket { min-width: 0 }
+form { padding: 4px 0 }
+.fields { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px }
+label { display: block; font-weight: 700; font-size: 16px }
+.field, .step {
+  background: var(--control); display: flex; align-items: center; min-width: 0;
+  border: 1px solid var(--outline); border-radius: 8px;
+}
+.field { margin-top: 8px; padding: 0 16px; color: var(--subtle); gap: 8px; white-space: nowrap; font-weight: 500 }
+input { width: 100%; background: transparent; font-size: 20px; font-weight: 700; color: var(--ink); text-align: center; height: 44px }
+.field input { height: 52px; text-align: left; font-size: 19px }
+#pack { text-align: right }
+input[type=number] { appearance: textfield }
+input::-webkit-inner-spin-button, input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0 }
+.help { color: var(--subtle); font-size: 14px; margin-top: 8px }
+.orders { margin: 32px 0 20px }
+.order { display: grid; grid-template-columns: 1fr 1.08fr 20px 1.08fr .72fr; align-items: center; gap: 8px; padding: 19px 0; border-bottom: 1px solid var(--rule) }
+.order.head { font-size: 14px; color: var(--subtle); padding: 0 0 10px; border-color: var(--subtle) }
+.order > :nth-child(2), .order > :nth-child(4) { text-align: center }
+.order > :last-child { text-align: right }
+.order strong { display: flex; align-items: center; gap: 8px; font-size: 17px }
+.order output { font-weight: 700; font-size: 18px }
+.times { font-size: 19px; color: var(--subtle); text-align: center }
+.step button { font-size: 22px; width: 33%; height: 44px; flex-shrink: 0; color: var(--accent); font-weight: 500 }
+.summary { margin: 0 0 24px; font-weight: 700 }
+.summary output { color: var(--accent); font-size: 26px; letter-spacing: -.06em }
+#combine { background: var(--accent); color: var(--control); width: 100%; height: 60px; font-size: 19px; gap: 14px }
+#combine:hover { background: var(--deep) }
+#error { color: var(--deep); font-weight: 700; margin-top: 8px }
+.ticket {
+  align-self: start; position: relative; background: var(--blush); padding: 0 8% 28px;
+  text-align: center; margin: 8px 0; scroll-margin-block: 16px;
+}
+.ticket::before, .ticket::after {
+  content: ""; position: absolute; left: 0; right: 0; height: 12px;
+  background: radial-gradient(8px circle at 50% 100%,var(--blush) 98%,transparent) center/16px 12px repeat-x;
+}
+.ticket::before { top: -11px }
+.ticket::after { bottom: -11px; transform: rotate(180deg) }
+#roses { width: 100%; height: 192px; margin: 0 auto 4px }
+.kicker { color: var(--accent); font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 12px; justify-content: center }
+.kicker::before, .kicker::after { content: ""; height: 1px; flex: 1; background: var(--stitch) }
+h2 { font-size: clamp(24px,2.45vw,32px); line-height: 1.35; margin: 10px 0 18px; letter-spacing: -.065em; overflow-wrap: anywhere }
+#result .row { font-size: 16px; margin: 7px 0 }
+#result .row b { font-size: 17px }
+#result .row:last-child { padding-top: 10px; border-top: 1px dashed var(--stitch) }
+#copy { width: 100%; margin-top: 12px; min-height: 46px; border: 1px solid var(--accent); color: var(--accent) }
+#hint { font-size: 14px; color: var(--subtle); margin: 22px 0 10px }
+#manual { width: 100%; resize: vertical; font: inherit; font-size: 14px }
+@media (max-width: 1060px) {
+  .order strong { font-size: 16px }
+  .order { gap: 4px; grid-template-columns: 1fr 1.2fr 16px 1.2fr .72fr }
+  .order svg { width: 28px }
+  .step button { width: 30% }
+  .fields { grid-template-columns: 1.2fr 1fr }
+}
+@media (max-width: 920px) {
+  main { max-width: 600px; margin-top: 24px }
+  header { margin-bottom: 24px; padding-bottom: 16px }
+  .workspace { display: block }
+  .ticket { margin: 32px auto 16px }
+  #roses { height: 164px }
+  h2 { font-size: 28px }
+}
+@media (max-width: 510px) {
+  header { align-items: flex-start; gap: 2px }
+  header .row { gap: 8px }
+  header .row svg { width: 34px }
+  h1 { font-size: 21px; text-wrap: balance }
+  #reset { font-size: 13px; gap: 4px; padding: 6px 2px; min-height: 40px }
+  .fields { gap: 10px }
+  .field { padding: 0 10px; font-size: 14px }
+  .field input { height: 44px; font-size: 17px }
+  label { font-size: 14px }
+  .orders { margin: 24px 0 12px }
+  .order { grid-template-columns: 1fr 14px 1fr; padding: 12px 0; gap: 6px }
+  .order.head { display: none }
+  .order strong { grid-column: 1/3; grid-row: 1 }
+  .order svg { width: 25px; height: 30px }
+  .order output { grid-column: 3; grid-row: 1; font-size: 16px }
+  .step::before { content: attr(data-label); font-size: 13px; color: var(--subtle); position: absolute; top: -24px; width: 100%; left: 0 }
+  .step { position: relative; margin-top: 24px }
+  .times { margin-top: 24px }
+  .summary { margin-bottom: 12px }
+  #combine { height: 52px; font-size: 17px }
+  .ticket { padding: 0 6% 22px }
+  h2 { font-size: 23px }
+  #roses { height: auto; max-height: 168px }
+}
+@media (max-width: 345px) {
+  header .row svg { display: none }
+  h1 { font-size: 18px }
+  .field svg { display: none }
+  .fields { grid-template-columns: 1fr 1fr }
+  .step input { font-size: 16px }
+  .step button { width: 29% }
+  .help { font-size: 13px }
+  #result .row, #result .row b { font-size: 15px }
+  h2 { font-size: 20px }
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="row">
+      <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true" fill="var(--accent)">
+        <path d="M22 15C6-4 38-4 22 15M22 29C6 48 38 48 22 29M15 22C-4 6-4 38 15 22M29 22C48 6 48 38 29 22" id="petal"/>
+        <use href="#petal" transform="rotate(45 22 22)"/><circle cx="22" cy="22" r="5"/>
+      </svg>
+      <h1>꽃집 주문에 필요한 꽃 단수 계산기</h1>
+    </div>
+    <button id="reset" type="reset" form="order">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5v6h6M3 11a9 9 0 1 1 2 7"/></svg>
+      예시로 초기화
+    </button>
+  </header>
+  <div class="workspace">
+    <form id="order" novalidate>
+      <div class="fields">
+        <label>꽃 이름과 색
+          <span class="field"><input id="flower" type="text" maxlength="20" required value="장미" placeholder="예) 분홍 장미" autocomplete="off">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="m4 15 11-11q2-2 4 0l1 1q2 2 0 4L9 20l-6 1 1-6Zm9-9 5 5"/></svg>
+          </span>
+        </label>
+        <label>한 단에 든 꽃
+          <span class="field"><input id="pack" type="number" min="1" max="999" required value="10" inputmode="numeric">송이</span>
+        </label>
+      </div>
+      <p class="help">품종과 색이 같은 꽃만 함께 계산해요.</p>
+      <div class="orders">
+        <div class="order head" aria-hidden="true"><span>주문 종류</span><span>주문 수량</span><span></span><span>하나에 쓸 꽃</span><span>필요한 꽃</span></div>
+        <div class="order">
+          <strong>
+            <svg width="35" height="46" viewBox="0 0 35 46" aria-hidden="true">
+              <path d="M16 32 12 44h12l-4-12L32 13 3 15Z" fill="#f4c697" stroke="#a66447"/>
+              <path d="M18 31 6 6l2 9-7-6c1 8 5 10 11 10m10 0c6 0 11-5 12-12l-8 6 2-11-9 20Z" fill="#607750"/>
+              <circle cx="10" cy="14" r="6" fill="#d84259"/><circle cx="19" cy="9" r="6" fill="#a92147"/><circle cx="24" cy="16" r="6" fill="#ff916e"/>
+              <path d="M17 31 6 18l22 4-9 9Z" fill="#ffe5c9"/><path d="M14 33h9" stroke="#a92147" stroke-width="4"/>
+            </svg>
+            꽃다발
+          </strong>
+          <div class="step" data-label="주문 수량"><input id="bouquets" aria-label="꽃다발 주문 수량" type="number" required min="0" max="999" value="4" inputmode="numeric"></div>
+          <span class="times" aria-hidden="true">×</span>
+          <div class="step" data-label="하나에 쓸 꽃"><input id="bouquetStems" aria-label="꽃다발 하나에 쓸 송이 수" type="number" required min="1" max="999" value="3" inputmode="numeric"></div>
+          <output id="bouquetTotal" for="bouquets bouquetStems"></output>
+        </div>
+        <div class="order">
+          <strong>
+            <svg width="35" height="46" viewBox="0 0 35 46" aria-hidden="true">
+              <path fill="#607750" d="M15 27C7 26 1 21 0 12l9 6-3-12 9 11 7 1 6-12 1 12 6-7q0 13-13 16Z"/>
+              <circle cx="17" cy="11" r="7" fill="#d84259"/><circle cx="10" cy="19" r="6" fill="#ff916e"/><circle cx="24" cy="18" r="7" fill="#a92147"/>
+              <path d="M4 23h27c-2 8-5 11-11 12l1 6h6v2H8v-2h6l1-6Q6 34 4 23Z" fill="#f3c89f" stroke="#a66447"/>
+              <path d="M8 27h19" stroke="#a66447"/>
+            </svg>
+            탁자 장식
+          </strong>
+          <div class="step" data-label="주문 수량"><input id="tables" aria-label="탁자 장식 주문 수량" type="number" required min="0" max="999" value="2" inputmode="numeric"></div>
+          <span class="times" aria-hidden="true">×</span>
+          <div class="step" data-label="하나에 쓸 꽃"><input id="tableStems" aria-label="탁자 장식 하나에 쓸 송이 수" type="number" required min="1" max="999" value="2" inputmode="numeric"></div>
+          <output id="tableTotal" for="tables tableStems"></output>
+        </div>
+      </div>
+      <div class="summary"><span>모두 필요한 꽃</span><output id="total"></output></div>
+      <button type="submit" id="combine">같은 꽃 합쳐 계산하기
+        <svg width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
+      </button>
+      <p id="error" role="alert" hidden></p>
+    </form>
+    <section class="ticket" id="result" aria-live="polite" aria-labelledby="answer">
+      <svg id="roses" viewBox="0 0 400 232" aria-hidden="true">
+        <defs>
+          <g id="leaf">
+            <path fill="currentColor" d="M0 0Q1-26 24-33l-3 5Q43-44 81-44 71-37 62-22l-2-4Q43-2 23-5l3 3Q13 3 0 0Z"/>
+            <path fill="none" stroke="#fff4be" stroke-opacity=".55" stroke-width="1.2" d="M1-1Q35-28 75-42M12-10 17-25M26-18 35-34M34-22 47-36M20-14 39-13M34-22 54-22M47-29 60-29"/>
+          </g>
+          <g id="sprig" fill="#fffefa" stroke="#dfac78" stroke-width=".7">
+            <path fill="none" stroke="#768249" stroke-width="1.7" d="M0 0Q13-65 89-80M25-49 24-79M44-62 77-52M61-71 68-91"/>
+            <path d="M24-88c2-14 11-7 7 1 13-5 13 7 2 7 12 6 0 14-4 4-1 14-11 7-7 0-9 7-12-5-2-7-13-2-6-13 4-5Z" id="floret"/>
+            <circle cx="26" cy="-82" r="3.4" fill="#e6a240" id="core"/>
+            <use href="#floret" x="43" y="-10"/><use href="#core" x="43" y="-10"/>
+            <use href="#floret" x="53" y="29"/><use href="#core" x="53" y="29"/>
+            <use href="#floret" x="64" y="1"/><use href="#core" x="64" y="1"/>
+          </g>
+        </defs>
+        <g color="#52633d">
+          <use href="#leaf" transform="translate(133 117) rotate(-121) scale(1.3 1.1)"/>
+          <use href="#leaf" transform="translate(202 120) rotate(-58) scale(1.12)"/>
+          <use href="#leaf" transform="translate(277 112) rotate(-15) scale(1.2)"/>
+          <use href="#leaf" transform="translate(284 124) rotate(31) scale(1.18 1.1)"/>
+          <use href="#leaf" transform="translate(236 144) rotate(68) scale(1.28 1)"/>
+          <use href="#leaf" transform="translate(119 125) rotate(-155) scale(1.18)"/>
+        </g>
+        <g color="#819358">
+          <use href="#leaf" transform="translate(153 123) rotate(-105) scale(1.25)"/>
+          <use href="#leaf" transform="translate(133 138) rotate(180) scale(1.17 .89)"/>
+          <use href="#leaf" transform="translate(232 122) rotate(-37) scale(1.18 .92)"/>
+          <use href="#leaf" transform="translate(268 123) rotate(45) scale(1.29 1)"/>
+          <use href="#leaf" transform="translate(188 144) rotate(162) scale(.98 1.2)"/>
+        </g>
+        <use href="#sprig" transform="translate(111 141) scale(-1 .83)"/>
+        <use href="#sprig" transform="translate(249 116) scale(.8 .9)"/>
+        <use href="#sprig" transform="translate(242 119) rotate(78) scale(.88)"/>
+        <g id="blooms"></g>
+      </svg>
+      <div class="kicker" id="mode">주문별로 따로 살 때</div>
+      <h2 id="answer"></h2>
+      <div id="items"></div>
+      <p id="hint">주문을 합치면 몇 단이 필요할까요?</p>
+      <button id="copy" type="button" hidden>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16H3V3h13v1"/></svg>
+        <span>장보기 목록 복사</span>
+      </button>
+      <textarea id="manual" aria-label="복사할 장보기 목록" rows="5" readonly hidden></textarea>
+    </section>
+  </div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+
+// Build each rose from overlapping, increasingly curled rings of petals.
+function rose(x, y, scale, angle, colors) {
+  let petals = '';
+  for (const [radius, count, turn] of [[67,6,0],[52,5,26],[38,5,63],[26,4,114],[17,3,148],[10,3,206]]) {
+    for (let i = 0; i < count; i++) {
+      const width = radius * (0.66 + 0.05 * (i % 3) + (6 - count) * 0.08);
+      const shade = colors[(i + count) % 3];
+      petals += `<g transform="rotate(${turn + i * 360 / count}) scale(${width / 50} ${radius / 70})">
+        <path fill="${shade}" d="M-35-26Q-54-43-43-56C-38-64-25-61-18-66Q-3-77 13-66C28-59 40-68 47-49Q56-27 15-9L-6-3Z"/>
+        <path fill="${colors[3]}" opacity=".68" d="M-39-49C-30-57-22-48-4-58Q13-65 32-55C45-52 45-39 30-20L-6-3Q-36-21-39-49Z"/>
+        <path fill="${colors[4]}" d="M-42-57Q-39-64-18-66Q-4-77 13-66Q30-57 40-61C20-43 7-67-9-59Q-28-48-42-57Z"/>
+        <path fill="none" stroke="${colors[4]}" stroke-width="1.25" opacity=".68" d="M-42-52Q-44-38-30-30M-36-46Q-36-33-22-28M36-45Q40-35 27-24M-31-52Q-17-49-8-55"/>
+      </g>`;
+    }
+  }
+  return `<g transform="translate(${x} ${y}) rotate(${angle}) scale(${scale} ${scale * .89})">${petals}<circle r="4" fill="${colors[3]}"/></g>`;
+}
+$('blooms').innerHTML =
+  rose(114, 108, .83, -18, ['#ff9990','#fe7e79','#ea5c63','#bc3f4a','#ffd7bb']) +
+  rose(275, 114, .78, 26, ['#ff7e70','#ffb287','#f48974','#d45147','#ffe5c8']) +
+  rose(195, 105, 1.17, -12, ['#eb4b63','#d23952','#bd2149','#900e34','#ff9c96']);
+
+const form = $('order');
+const fields = [...form.querySelectorAll('input')];
+const stems = count => count.toLocaleString('ko-KR') + '송이';
+let slip = '';
+for (const input of form.querySelectorAll('.step input')) {
+  for (const delta of [-1, 1]) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = delta === 1 ? '+' : '−';
+    button.setAttribute('aria-label', input.getAttribute('aria-label') + (delta === 1 ? ' 늘리기' : ' 줄이기'));
+    button.onclick = () => {
+      delta === 1 ? input.stepUp() : input.stepDown();
+      calculate(false);
+    };
+    input.insertAdjacentElement(delta === 1 ? 'afterend' : 'beforebegin', button);
+  }
+}
+function calculate(combined) {
+  const flower = $('flower').value.trim();
+  const pack = $('pack').valueAsNumber;
+  const bouquets = $('bouquets').valueAsNumber * $('bouquetStems').valueAsNumber;
+  const tables = $('tables').valueAsNumber * $('tableStems').valueAsNumber;
+  const total = bouquets + tables;
+  const invalid = fields.find(input => !input.validity.valid || !input.value.trim());
+  const error = invalid === $('flower') ? '꽃 이름을 입력해 주세요.'
+    : invalid ? (invalid.min === '0' ? '주문 수량은 0~999 사이의 정수로 입력해 주세요.' : '송이 수는 1~999 사이의 정수로 입력해 주세요.')
+    : !total ? '꽃다발이나 탁자 장식을 한 개 이상 입력해 주세요.' : '';
+  $('error').hidden = !error;
+  $('error').textContent = error;
+  $('bouquetTotal').textContent = $('bouquets').validity.valid && $('bouquetStems').validity.valid ? stems(bouquets) : '—';
+  $('tableTotal').textContent = $('tables').validity.valid && $('tableStems').validity.valid ? stems(tables) : '—';
+  $('total').textContent = error ? '—' : stems(total);
+  $('items').replaceChildren();
+  $('copy').hidden = !combined || !!error;
+  $('copy').querySelector('span').textContent = '장보기 목록 복사';
+  $('manual').hidden = true;
+  $('hint').hidden = combined || !!error;
+  slip = '';
+  if (error) {
+    $('mode').textContent = '주문 확인';
+    $('answer').textContent = '입력을 확인해 주세요';
+    if (combined) (invalid || $('bouquets')).focus();
+    return;
+  }
+  const a = Math.ceil(bouquets / pack), b = Math.ceil(tables / pack);
+  const needed = combined ? Math.ceil(total / pack) : a + b;
+  const spare = needed * pack - total;
+  $('mode').textContent = combined ? '꽃시장 장보기 목록' : '주문별로 따로 살 때';
+  $('answer').textContent = combined ? `${flower} ${needed}단이면 돼요` : `${flower} 총 ${needed}단`;
+  const rows = combined
+    ? [['따로 사면', `${a + b}단`], ['합쳐 사면', `${needed}단 · ${stems(needed * pack)}`]]
+    : [['꽃다발', `${stems(bouquets)} · ${a}단`], ['탁자 장식', `${stems(tables)} · ${b}단`]];
+  rows.push(['남는 꽃', stems(spare)]);
+  for (const [label, value] of rows) {
+    const row = document.createElement('div');
+    row.className = 'row';
+    row.textContent = label + ' ';
+    const amount = document.createElement('b');
+    amount.textContent = value;
+    row.append(amount);
+    $('items').append(row);
+  }
+  if (combined) {
+    slip = [`[꽃시장 장보기] ${flower} ${needed}단 (한 단 ${stems(pack)})`,
+      `꽃다발 ${stems(bouquets)} + 탁자 장식 ${stems(tables)} = ${stems(total)} 필요`,
+      `총 ${stems(needed * pack)} 구매 · 남는 꽃 ${stems(spare)}`].join('\n');
+    if (matchMedia('(max-width: 920px)').matches) $('result').scrollIntoView({block: 'nearest'});
+  }
+}
+form.oninput = () => calculate(false);
+form.onsubmit = event => { event.preventDefault(); calculate(true) };
+form.onreset = () => requestAnimationFrame(() => calculate(false));
+$('copy').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(slip);
+    $('copy').querySelector('span').textContent = '목록을 복사했어요';
+  } catch {
+    const manual = $('manual');
+    manual.value = slip;
+    manual.hidden = false;
+    manual.select();
+    $('copy').querySelector('span').textContent = '아래 내용을 직접 복사해 주세요';
+  }
+};
+calculate(false);
+</script>
+</body>
+</html>

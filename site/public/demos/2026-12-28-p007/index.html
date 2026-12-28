@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>두 색 판화 맞춰 찍기</title>
+<style>
+  :root {
+    --ink:#1e3041; --muted:#625f55; --line:#d2cbbd; --paper:#fffaf0; --desk:#f1ece1;
+    --accent:#bc3523; --second:#e1482b; --over:#122331;
+    font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    color:var(--ink); background:var(--paper); word-break:keep-all; letter-spacing:-.035em;
+  }
+  * { box-sizing:border-box }
+  body,h1,h2,p,figure { margin:0 }
+  button,input { color:inherit; font:inherit; cursor:pointer; touch-action:manipulation }
+  button { display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:0; background:none; border:0; border-radius:7px; font-weight:700; letter-spacing:inherit; min-height:42px }
+  :focus-visible { outline:3px solid var(--accent); outline-offset:4px }
+  button:active { transform:translateY(1px) }
+  svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; flex:none }
+  header { display:flex; align-items:center; gap:24px; padding:20px clamp(24px,4vw,72px); border-bottom:1px solid var(--line) }
+  h1 { display:flex; align-items:center; gap:14px; flex:1; font-size:clamp(21px,2vw,28px); letter-spacing:-.07em }
+  h1 svg { width:44px; height:44px; stroke:none }
+  #save { padding-inline:19px; color:var(--paper); background:var(--ink) }
+  #save:hover { background:var(--over) }
+  #reset:hover { color:var(--accent) }
+  main { display:grid; grid-template-columns:minmax(0,1fr) clamp(350px,32vw,460px); min-height:calc(100svh - 85px) }
+  section { display:grid; place-items:center; padding:36px clamp(24px,4vw,72px); background-color:var(--desk); background-image:radial-gradient(#91897436 .8px,transparent .8px); background-size:16px 16px }
+  figure { width:min(100%,696px); min-width:0 }
+  canvas { display:block; width:100%; height:auto; background:var(--paper); box-shadow:0 2px 4px #503c251b,0 12px 26px #503c2515; touch-action:none; cursor:grab }
+  canvas:active { cursor:grabbing }
+  figcaption { margin-top:24px; text-align:center; font-size:clamp(17px,1.5vw,21px); font-weight:800; line-height:1.45; letter-spacing:-.05em }
+  aside { display:flex; align-items:center; border-left:1px solid var(--line); padding:36px clamp(28px,3vw,56px) }
+  .controls { width:100%; max-width:380px; margin:auto }
+  h2 { font-size:21px; letter-spacing:-.05em }
+  h2, .axis { display:flex; align-items:center; justify-content:space-between; gap:8px }
+  #inkNames { font-size:14px; font-weight:600; color:var(--muted) }
+  #palettes { display:grid; grid-template-columns:repeat(4,1fr); gap:9px; margin-top:16px }
+  #palettes button { min-height:62px; gap:0; border:1px solid var(--line); isolation:isolate }
+  #palettes button:hover { background:var(--desk) }
+  #palettes button[aria-pressed=true] { box-shadow:inset 0 0 0 1px var(--ink); border-color:var(--ink) }
+  #palettes button::before,#palettes button::after { content:""; width:clamp(21px,2.25vw,32px); aspect-ratio:1; border-radius:100%; background:var(--a) }
+  #palettes button::after { margin-left:-10px; background:var(--b); mix-blend-mode:multiply }
+  hr { border:0; border-top:1px solid var(--line); margin:32px 0 }
+  p { margin-top:10px; font-size:15px; line-height:1.6; text-wrap:balance; color:var(--muted) }
+  .axis { font-size:16px; font-weight:700; margin-top:24px }
+  output { font:700 16px ui-monospace,Consolas,monospace; letter-spacing:0 }
+  .adjust { display:flex; align-items:center; gap:14px; margin-top:8px }
+  .adjust button { width:40px; min-height:40px; border:1px solid var(--line); flex:none }
+  .adjust button:hover { background:var(--desk) }
+  .adjust button:disabled { opacity:.35; cursor:default }
+  input[type=range] { appearance:none; min-width:0; width:100%; margin:0; height:40px; background:linear-gradient(var(--line),var(--line)) center/100% 4px no-repeat,linear-gradient(var(--muted),var(--muted)) center/2px 16px no-repeat; accent-color:var(--ink) }
+  input::-webkit-slider-thumb { appearance:none; width:21px; height:21px; border-radius:50%; border:2px solid var(--paper); background:var(--ink); outline:1px solid var(--ink) }
+  input::-moz-range-thumb { background:var(--ink); width:17px; height:17px; border-radius:50%; border:2px solid var(--paper); outline:1px solid var(--ink) }
+  #align { margin-top:32px; width:100%; min-height:56px; color:var(--paper); background:var(--accent); font-size:18px }
+  #align:hover { filter:brightness(.9) }
+  #align svg { width:24px; height:24px }
+  @media (max-width:840px) {
+    header { gap:16px; padding:12px 20px }
+    h1 { gap:8px }
+    h1 svg { width:34px; height:34px }
+    main { display:block }
+    section { padding:24px 16px 18px }
+    figcaption { margin-top:16px }
+    aside { padding:24px 20px; border:0; border-top:1px solid var(--line) }
+    .controls { max-width:580px }
+    #palettes button { min-height:48px }
+    #palettes button::before,#palettes button::after { width:26px }
+    hr { margin:20px 0 }
+    .axis,#align { margin-top:18px }
+    .adjust { margin-top:4px }
+  }
+  @media (max-width:520px) {
+    header { padding:12px 14px; gap:10px }
+    h1 { font-size:clamp(16px,5vw,21px) }
+    #reset span { display:none }
+    #reset { width:36px }
+    #save { padding-inline:12px; font-size:14px }
+    #save svg { width:17px }
+    h2 { font-size:18px }
+    #palettes { gap:6px; margin-top:12px }
+    aside { padding:20px 16px }
+  }
+  @media (max-width:355px) {
+    h1 svg,#save svg { display:none }
+    header { gap:4px; padding:8px }
+    #save { padding-inline:8px }
+    #inkNames { font-size:12px }
+    #palettes button::before,#palettes button::after { width:20px }
+    section { padding:18px 8px 14px }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1><svg viewBox="0 0 44 44" aria-hidden="true"><path fill="currentColor" d="M0 8h28v28H0z"/><circle fill="var(--second)" style="mix-blend-mode:multiply" cx="28" cy="22" r="16"/><path stroke="var(--paper)" d="M20 14v16m-8-8h16"/></svg>두 색 판화 맞춰 찍기</h1>
+  <button id="reset" aria-label="처음으로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M4 10a8.3 8.3 0 1 1 1 7"/></svg><span>처음으로</span></button>
+  <button id="save" aria-label="판화 PNG 저장"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>PNG 저장</button>
+</header>
+<main>
+  <section aria-label="판화 미리보기">
+    <figure id="result">
+      <canvas id="print" width="2040" height="1440" role="img" aria-label="해와 동백꽃 사이에 앉은 새를 두 색으로 찍은 판화"></canvas>
+      <figcaption aria-live="polite"></figcaption>
+    </figure>
+  </section>
+  <aside aria-label="판화 조정">
+    <div class="controls">
+      <h2>잉크 고르기 <span id="inkNames"></span></h2>
+      <div id="palettes" role="group" aria-label="두 잉크의 색 조합"></div>
+      <hr>
+      <h2>두 번째 판 옮기기</h2>
+      <p>그림을 끌거나 화살표를 눌러 네 모서리의 십자표를 겹쳐 보세요.</p>
+      <div class="axis"><label for="x">가로</label><output for="x" id="dx"></output></div>
+      <div class="adjust">
+        <button aria-label="왼쪽으로 1mm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
+        <input id="x" type="range" min="-8" max="8" value="6">
+        <button aria-label="오른쪽으로 1mm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+      </div>
+      <div class="axis"><label for="y">세로</label><output for="y" id="dy"></output></div>
+      <div class="adjust">
+        <button aria-label="위로 1mm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button>
+        <input id="y" type="range" min="-8" max="8" value="0">
+        <button aria-label="아래로 1mm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></button>
+      </div>
+      <button id="align"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><path d="M12 1v7m0 8v7M1 12h7m8 0h7"/></svg>십자표 맞추기</button>
+    </div>
+  </aside>
+</main>
+<script>
+const $ = selector => document.querySelector(selector);
+const canvas = $('#print'), x = $('#x'), y = $('#y');
+const inks = [
+  ['남색 · 다홍색','#18354a','#e14327'],
+  ['청록색 · 노란색','#095451','#eea51d'],
+  ['보라색 · 분홍색','#51325e','#eb6082'],
+  ['밤색 · 연두색','#61332b','#8ead46']
+];
+let palette = 0;
+const scale = 3; // 4 drawing units per mm, 12 pixels per mm on the exported print.
+function sheet() {
+  const layer = document.createElement('canvas');
+  layer.width = canvas.width;
+  layer.height = canvas.height;
+  const ctx = layer.getContext('2d');
+  ctx.scale(scale,scale);
+  return ctx;
+}
+const paper = sheet(), base = sheet(), moving = sheet();
+let seed = 12345;
+function random() {
+  seed = seed*16807 % 2147483647;
+  return seed/2147483647;
+}
+paper.fillStyle = '#fff8e5';
+paper.fillRect(0,0,680,480);
+for (let i=0; i<85000; i++) {
+  paper.fillStyle = i%2 ? '#a5854911' : '#ffffff50';
+  paper.fillRect(random()*680,random()*480,random()*1.5+.2,random()+.2);
+}
+function shape(c, path, width=0, cut=false) {
+  c.globalCompositeOperation = cut ? 'destination-out' : 'source-over';
+  if (width) { c.lineWidth = width; c.stroke(path); }
+  else c.fill(path);
+}
+function fill(c, d, cut=false) { shape(c,new Path2D(d),0,cut); }
+function line(c, d, w, cut=false) { shape(c,new Path2D(d),w,cut); }
+function dot(c, a,b,r,cut=false) {
+  const path = new Path2D();
+  path.arc(a,b,r,0,Math.PI*2);
+  shape(c,path,0,cut);
+}
+function place(c, a,b,angle,size,draw) {
+  c.save();
+  c.translate(a,b);
+  c.rotate(angle*Math.PI/180);
+  c.scale(size,size);
+  draw();
+  c.restore();
+}
+function leaf(c,a,b,angle,size=1) {
+  place(c,a,b,angle,size,()=>{
+    fill(c,'M0 0Q7-23 55-11Q39 14 0 0Z');
+    line(c,'M4-1Q18-6 43-10',1.5,true);
+    for(let i=0; i<5; i++) {
+      const t = 10+i*5;
+      line(c,`M${t} ${-1-i}l7 3`,1.1,true);
+    }
+  });
+}
+function flower(a,b,size) {
+  dot(base,a,b,27*size,true);
+  place(moving,a,b,15,size,()=>{
+    for (let i=0; i<5; i++) {
+      place(moving,0,0,72*i,1,()=>{
+        fill(moving,'M0 0Q-22-8-16-23Q-11-34-2-30Q6-37 15-26Q23-9 0 0');
+        line(moving,'M1-8L-5-22M4-8L6-25M-2-6L-12-17',1.5,true);
+      });
+    }
+    dot(moving,0,0,9,true);
+  });
+  dot(base,a,b,size*5);
+  for(let i=0; i<8; i++) {
+    dot(base,a+size*10*Math.cos(i*.785),b+size*10*Math.sin(i*.785),size*1.35);
+  }
+}
+function landscape() {
+  const a = base, b = moving;
+  dot(b,216,111,58);
+  for(let i=0; i<7; i++) {
+    line(b,`M148 ${127+i*6}q38 ${-6+random()*8} 130 -1`,.7+i*.35,true);
+  }
+  // The slanting branch and its finer offshoots.
+  fill(a,'M138 405Q262 345 394 329Q512 310 579 234Q532 306 413 337Q250 373 165 412Z');
+  line(a,'M181 397Q296 351 396 335M219 377L286 356M436 326Q502 306 521 290',2,true);
+  line(a,'M491 308Q535 300 584 312M384 334Q452 368 541 380M467 360L508 347M235 377Q259 391 319 401M131 293Q150 248 141 191M140 247L90 206M548 259Q560 237 556 192',4);
+  for(const spec of [
+    [190,392,167,1.25],[209,388,117,.78],[254,389,78,.91],[272,393,31,.95],
+    [287,396,-26,.94],[338,344,123,.85],[369,343,75,.86],[398,339,40,1.02],
+    [431,355,95,1.15],[473,366,73,1.06],[505,376,48,.99],[528,379,-3,1.3],
+    [552,373,-25,.98],[504,304,-66,.95],[526,303,46,1.02],[553,305,20,.9],
+    [557,259,8,.94],[570,247,-29,1.11],[557,233,-112,.8],[556,208,-40,.9],
+    [554,186,-105,.76],[146,211,-64,.92],[145,243,-8,.8],[136,255,180,.99],
+    [121,231,-125,.93],[113,221,179,.91],[140,270,164,.98],[139,279,-26,.79]
+  ]) leaf(a,...spec);
+  flower(104,166,1.08);
+  flower(495,368,1.15);
+  flower(597,278,.72);
+  flower(326,398,.85);
+  for (const spec of [[76,94,30,.88],[111,84,-109,.7],[526,66,28,1.2],[592,91,-56,.8],[586,93,60,.88]]) leaf(a,...spec);
+  for (const spec of [[352,82,-49,.72],[292,119,6,.86],[159,176,-16,.76],[541,141,3,.81],[591,190,-63,.75],[407,393,114,.7],[208,431,-14,.52]]) leaf(b,...spec);
+  for(const [cx,cy,s] of [[92,316,1],[305,68,1.15],[384,63,.72],[613,150,.85],[523,194,.65],[169,101,.7],[585,405,1.12],[132,115,.55],[463,71,.83],[367,427,.65]]) {
+    place(b,cx,cy,0,s,()=>fill(b,'M0-14Q2-2 11 0Q2 2 0 14Q-2 2-11 0Q-2-2 0-14Z'));
+  }
+  for (const [cx,cy] of [[91,116],[299,92],[345,109],[116,311],[207,202],[120,141],[599,117],[558,165],[541,85],[353,59],[389,418],[452,381],[308,425],[580,402]]) {
+    dot(b,cx,cy,3.7);
+    dot(b,cx+7,cy-9,2.4);
+  }
+  // Tiny birds passing in front of the sun.
+  line(a,'M173 98q16-3 25 8q3-14 20-21M227 110q11-4 17 5q2-11 14-15',3.2);
+}
+function bird() {
+  const a=base, b=moving;
+  // Legs gripping the branch.
+  line(a,'M315 276L336 338L323 349M335 337L353 346M373 296L394 325L382 337M392 326L412 332',5);
+  // Tail plumes.
+  fill(a,'M331 177Q177 251 75 358Q93 372 139 346L113 387Q162 391 226 336Q194 368 183 382Q258 356 329 247Z');
+  line(a,'M91 355Q221 269 295 225M115 364Q204 333 292 237M222 349L293 271',3,true);
+  for(let i=0; i<13; i++){
+    place(a,124+i*9,331-i*6,-36,1,()=>{
+      line(a,'M-1-4L6-11M-1 4L7 11',1.7,true);
+    });
+  }
+  for(let i=0; i<5; i++) {
+    dot(a,147+16*i,366-10*i,7,true);
+    dot(b,147+16*i,366-10*i,5.3);
+  }
+  // Crown, breast, and beak.
+  fill(a,'M233 226Q264 174 343 151C374 139 373 95 421 92Q467 87 477 131L521 147L476 158Q470 218 440 257C411 318 335 334 273 283Z');
+  line(a,'M470 141L505 146',2.5,true);
+  dot(a,445,126,13.5,true);
+  dot(a,445,126,8.6);
+  dot(a,448,123,2.9,true);
+  dot(a,422,157,15.5,true);
+  dot(b,422,157,13.5);
+  for(let i=0; i<10; i++){
+    place(a,390+i*3.8,133-Math.sin(i*.23)*15,-44+i*.85,1,()=>{
+      line(a,'M-3 0L10-2',1.4,true);
+    });
+  }
+  for(let i=0; i<7; i++) line(a,`M${454-i*3.4} ${151+i*4}l9 -5`,1.6,true);
+  fill(a,'M310 277Q406 226 408 182Q445 202 464 169C443 295 365 338 310 277',true);
+  fill(b,'M304 277Q403 228 414 191Q442 205 458 186C438 282 368 334 304 277');
+  for(let i=0; i<5; i++) {
+    for(let j=0; j<[3,4,4,4,3][i]; j++) {
+      const px=353+17*j+13*i, py=282-22*i-5*j;
+      place(b,px,py,-24,1,()=>line(b,'M-6-4Q-3 7 5 0',2.2,true));
+    }
+  }
+  // Wing with rows of gouge marks and a red inset.
+  const wing='M174 294Q218 237 255 197C313 134 424 143 400 211Q375 298 174 294Z';
+  fill(a,wing);
+  fill(b,wing,true);
+  line(a,'M178 291Q370 300 399 206Q410 169 365 158',3,true);
+  line(a,'M200 282Q244 255 304 217M211 291Q277 273 322 227M219 256Q264 212 292 201M275 284L350 234',2.5,true);
+  for(let i=0;i<11;i++){
+    place(a,228+i*7,254-i*4.5,-34,1,()=>line(a,'M-2-3L6-8',1.55,true));
+    place(a,266+i*6,270-i*3,-31,1,()=>line(a,'M-2-3L6-8',1.55,true));
+  }
+  const cap='M250 213C304 139 409 153 382 211Q365 248 303 252Q308 236 286 240Q292 222 269 229Q274 212 250 213Z';
+  fill(a,cap,true);
+  fill(b,'M260 209C308 148 401 158 377 209Q360 241 309 247Q310 233 292 234Q296 218 275 222Q276 209 260 209Z');
+  for(let j=0;j<4;j++) {
+    for(let i=0; i<5-j; i++){
+      const px=287+j*12+i*16, py=203+j*13-i*4;
+      place(b,px,py,-25,1,()=>line(b,'M-6-4Q-1 8 6-3',2.2,true));
+    }
+  }
+}
+function printPlates() {
+  seed = 502;
+  for (const [c,color] of [[base,inks[palette][1]],[moving,inks[palette][2]]]) {
+    c.clearRect(0,0,680,480);
+    c.fillStyle = c.strokeStyle = color;
+    c.lineCap = c.lineJoin = 'round';
+  }
+  landscape();
+  bird();
+  for(const c of [base,moving]) {
+    for(const cx of [46,634]) for(const cy of [46,434]){
+      place(c,cx,cy,0,1,()=>{
+        line(c,'M-12 0h24M0-12v24',2.4);
+        shape(c,new Path2D('M-8 0a8 8 0 1 0 16 0a8 8 0 1 0-16 0'),1.3);
+      });
+    }
+    // A stable grain keeps the same tiny gaps in each plate as it moves.
+    c.globalCompositeOperation='destination-out';
+    for(let i=0;i<46000;i++){
+      c.globalAlpha = random()*.88;
+      c.fillRect(50+580*random(),45+390*random(),random()*1.8+.2,random()*1.15+.1);
+    }
+    c.globalAlpha=1;
+  }
+}
+const palettes = $('#palettes');
+inks.forEach(([name,a,b],i) => {
+  const button = document.createElement('button');
+  button.setAttribute('aria-label',name);
+  button.title = name;
+  button.style.setProperty('--a',a);
+  button.style.setProperty('--b',b);
+  button.onclick = () => selectPalette(i);
+  palettes.append(button);
+});
+function selectPalette(i) {
+  palette = i;
+  $('#inkNames').textContent = inks[i][0];
+  Array.from(palettes.children).forEach((button,index) => {
+    button.setAttribute('aria-pressed',index===i);
+  });
+  printPlates();
+  refresh();
+}
+function refresh() {
+  const ctx = canvas.getContext('2d');
+  const dx=x.valueAsNumber, dy=y.valueAsNumber;
+  ctx.globalCompositeOperation='source-over';
+  ctx.drawImage(paper.canvas,0,0);
+  ctx.globalCompositeOperation='multiply';
+  ctx.drawImage(base.canvas,0,0);
+  ctx.drawImage(moving.canvas,dx*4*scale,dy*4*scale);
+  for (const axis of [x,y]) {
+    const value=axis.valueAsNumber;
+    $('#d'+axis.id).textContent=(value>0?'+':'')+value+'mm';
+    axis.previousElementSibling.disabled=value===Number(axis.min);
+    axis.nextElementSibling.disabled=value===Number(axis.max);
+    axis.setAttribute('aria-valuetext',value+'mm');
+  }
+  const offset = [
+    dx && (dx>0?'오른쪽':'왼쪽')+'으로 '+Math.abs(dx)+'mm',
+    dy && (dy>0?'아래':'위')+'로 '+Math.abs(dy)+'mm'
+  ].filter(Boolean);
+  $('figcaption').textContent=offset.length ? offset.join(', ')+' 밀렸어요' : '두 색이 딱 맞았어요';
+}
+for (const axis of [x,y]) {
+  axis.oninput=refresh;
+  axis.previousElementSibling.onclick=()=>{axis.stepDown(); refresh();};
+  axis.nextElementSibling.onclick=()=>{axis.stepUp(); refresh();};
+}
+let drag;
+canvas.onpointerdown = event => {
+  if (!event.isPrimary || event.button!==0) return;
+  canvas.setPointerCapture(event.pointerId);
+  drag={x:event.clientX,y:event.clientY,dx:x.valueAsNumber,dy:y.valueAsNumber};
+};
+canvas.onpointermove = event => {
+  if (!drag || !canvas.hasPointerCapture(event.pointerId)) return;
+  const mm=canvas.clientWidth/170;
+  x.value=drag.dx+Math.round((event.clientX-drag.x)/mm);
+  y.value=drag.dy+Math.round((event.clientY-drag.y)/mm);
+  refresh();
+};
+canvas.onlostpointercapture = () => {drag=null;};
+$('#align').onclick = () => { x.value=0; y.value=0; refresh(); };
+$('#reset').onclick = () => { x.value=x.defaultValue; y.value=y.defaultValue; selectPalette(0); };
+$('#save').onclick = () => {
+  canvas.toBlob(blob => {
+    if (!blob) {
+      $('figcaption').textContent='그림을 만들지 못했어요. 다시 저장해 주세요.';
+      return;
+    }
+    const link = document.createElement('a');
+    link.download='새와-동백.png';
+    link.href=URL.createObjectURL(blob);
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(link.href),10000);
+  });
+};
+selectPalette(0);
+</script>
+</body>
+</html>

@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>오려 쓰는 가구 배치 도안 만들기</title>
+<style>
+:root {
+  --ink:#15334b; --muted:#536b7f; --paper:#fff; --line:#d4e0e9;
+  --blue:#115c9d; --pale:#eaf5ff; --invalid:#a52d1d;
+  font:16px/1.5 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  color:var(--ink); background:#f4f7fa; word-break:keep-all; letter-spacing:-.035em;
+  font-variant-numeric:tabular-nums;
+}
+* { box-sizing:border-box }
+body { max-width:1192px; margin:auto; padding:clamp(22px,6vh,60px) 32px }
+button,input { font:inherit; letter-spacing:inherit; color:inherit }
+button { cursor:pointer; font-weight:700; border:0; background:none; padding:0 }
+button:disabled { opacity:.5; cursor:not-allowed }
+button:focus-visible,input:focus-visible { outline:3px solid var(--blue); outline-offset:3px }
+h1,h2,p,figure { margin:0 }
+h1 { font-size:clamp(23px,2.5vw,32px); letter-spacing:-.065em; line-height:1.25 }
+h2 { font-size:19px; letter-spacing:-.055em }
+header,.row,.caption,button,.item,.legend { display:flex; align-items:center; gap:8px }
+header,.row { justify-content:space-between }
+header { margin-bottom:28px; gap:20px }
+.caption { gap:16px }
+.caption p { margin-top:6px; color:var(--muted) }
+#logo { width:62px; flex:none }
+#introduction { min-width:0 }
+.icon { width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round }
+#print { justify-content:center; color:white; background:var(--blue); min-height:48px; padding:0 21px; border-radius:9px; flex:none }
+#print:enabled:hover { background:var(--ink) }
+main { display:grid; grid-template-columns:minmax(318px,34%) 1fr; overflow:hidden; border-radius:16px; border:1px solid var(--line); background:var(--paper); box-shadow:0 5px 20px #1a416107 }
+form { padding:30px clamp(20px,2.25vw,32px); display:flex; flex-direction:column; gap:24px }
+#reset { font-size:13px; color:var(--muted); gap:4px; padding:5px 0 }
+#reset .icon { width:16px; height:16px }
+#reset:hover { color:var(--blue); text-decoration:underline }
+.sizes { display:grid; grid-template-columns:23% 1fr 1fr; align-items:center; gap:12px; margin-top:22px }
+.axis { font-size:14px; font-weight:600; color:var(--muted) }
+.item { font-weight:700; gap:7px }
+.item .icon { color:var(--blue); width:23px; height:23px }
+label { position:relative }
+input { border:1px solid #bbcddc; width:100%; min-width:0; height:46px; font-size:18px; font-weight:700; border-radius:7px; padding:0 32px 0 12px; appearance:textfield }
+input::-webkit-inner-spin-button { appearance:none }
+label span { position:absolute; right:11px; top:50%; transform:translateY(-50%); color:var(--muted); font-size:14px; pointer-events:none }
+input:invalid { border:2px solid var(--invalid) }
+#error { font-size:14px; color:var(--invalid); font-weight:600; margin-top:12px }
+#error:empty { margin-top:0 }
+.choices { border-top:1px solid var(--line); padding-top:24px }
+.options { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; margin:15px 0 12px }
+.options button { justify-content:center; border:1px solid var(--line); border-radius:7px; min-height:44px; font-size:17px }
+.options button:hover { border-color:var(--blue) }
+.options [aria-pressed="true"] { color:var(--blue); border-color:var(--blue); background:var(--pale); box-shadow:inset 0 0 0 1px var(--blue) }
+#hint { color:var(--muted); font-size:15px }
+#hint b { color:var(--blue) }
+.guide { margin-top:auto; font-size:14px; color:var(--muted); background:#f2f6f9; border-radius:8px; padding:16px 18px; line-height:1.65 }
+.guide strong { display:block; color:var(--ink); margin-bottom:3px; font-size:15px }
+#result {
+  min-width:0; border-left:1px solid var(--line); background-color:#eef7ff;
+  background-image:linear-gradient(#81b1d52e 1px,transparent 1px),linear-gradient(90deg,#81b1d52e 1px,transparent 1px),
+    linear-gradient(#81b1d51c 1px,transparent 1px),linear-gradient(90deg,#81b1d51c 1px,transparent 1px);
+  background-size:80px 80px,80px 80px,16px 16px,16px 16px;
+  background-position:center center; display:flex; flex-direction:column; container-type:inline-size;
+}
+.tools { padding:20px 26px; font-size:14px; color:var(--muted); gap:8px }
+.tools h2 { font-size:16px; color:var(--ink) }
+.legend { font-size:13px; gap:6px }
+.legend i { width:30px; border-top:1.5px dashed var(--ink) }
+.objects {
+  --unit:min(3.6px,.59cqw,calc((50cqw - 72px) / var(--widest)),calc(360px / var(--tallest)));
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); flex:1;
+}
+figure { display:flex; flex-direction:column; align-items:center; gap:12px; padding:0 10px 24px }
+figcaption { font-size:clamp(14px,2.35cqw,18px); font-weight:700; white-space:nowrap }
+figcaption strong { margin-left:3px; color:var(--blue); font:bold clamp(19px,3.85cqw,29px)/1.3 Arial,sans-serif; letter-spacing:-.045em }
+.drawing { display:grid; place-items:center; flex:1; padding:0 0 34px 34px }
+.piece { position:relative; width:calc(var(--w) * var(--unit)); height:calc(var(--h) * var(--unit)); background:white; box-shadow:2px 4px 7px #213e561c }
+.piece::after { content:""; position:absolute; inset:0; border:1.5px dashed var(--ink) }
+.piece svg { width:100%; height:100%; display:block }
+.measure { color:var(--blue); position:absolute; display:flex; align-items:center; justify-content:center; border-inline:1px solid; font:600 14px Arial,sans-serif; white-space:nowrap; height:10px }
+.measure::before { content:""; position:absolute; inset-inline:0; height:1px; background:currentColor }
+.measure span { background:#eef7ff; padding:0 6px; color:var(--blue); position:relative }
+.horizontal { width:100%; top:calc(100% + 16px) }
+.vertical { width:calc(var(--h) * var(--unit)); bottom:-5px; left:-21px; transform-origin:0 50%; transform:rotate(-90deg) }
+#empty { margin:auto; padding:32px; text-align:center; font-weight:700 }
+.print-only,[hidden] { display:none !important }
+@media screen and (max-width:950px) {
+  body { padding:24px 16px }
+  form { gap:22px }
+  .item { gap:4px }
+  .sizes { gap:9px }
+  .options button { font-size:16px }
+}
+@media screen and (max-width:810px) {
+  body { max-width:690px }
+  #logo { width:44px }
+  .caption { gap:10px }
+  .caption p { font-size:14px }
+  header { margin-bottom:18px }
+  main { display:flex; flex-direction:column }
+  form { display:grid; grid-template-columns:1fr 1fr; gap:18px; padding:20px }
+  .choices { border:0; padding:0 }
+  .sizes { margin-top:12px }
+  .guide { grid-column:1/-1; padding:12px 15px }
+  .guide strong { display:inline; margin-right:4px }
+  #result { border:0; border-top:1px solid var(--line) }
+  .objects { min-height:350px }
+  .tools { padding:16px 20px }
+}
+@media screen and (max-width:635px) {
+  body { padding:18px 12px }
+  header { flex-wrap:wrap; gap:14px }
+  .caption { align-items:flex-start }
+  .caption p { font-size:13px }
+  #print { width:100%; min-height:43px }
+  form { display:flex; padding:16px; gap:18px }
+  .sizes { gap:8px; margin-top:8px }
+  h2 { font-size:17px }
+  .options { margin:8px 0 }
+  .guide { font-size:13px; padding:10px 12px }
+  .guide strong { font-size:14px }
+  input { height:42px; font-size:16px }
+  #hint { font-size:14px }
+  .objects { min-height:275px }
+  .legend i { width:20px }
+}
+@container (max-width:430px) {
+  .objects { grid-template-columns:1fr; --unit:min(3px,.94cqw,calc((100cqw - 64px) / var(--widest)),calc(320px / var(--tallest))) }
+  .tools { padding:15px 12px }
+  .tools h2 { font-size:14px }
+  .legend { font-size:12px }
+  figure { padding-top:8px }
+  .drawing { padding-left:25px }
+}
+@media screen and (max-width:352px) {
+  body { padding:14px 8px }
+  #logo,.item svg { display:none }
+  h1 { font-size:19px }
+  form { padding:14px 10px }
+  input { padding:0 25px 0 6px }
+  label span { font-size:12px; right:5px }
+  .sizes { grid-template-columns:17% 1fr 1fr; gap:8px 6px }
+  .item { font-size:14px }
+  .options button { font-size:14px }
+}
+@page { size:A4 portrait; margin:12mm }
+@media print {
+  :root,body,main,#result,.objects,figure,.drawing { display:block; max-width:none; min-height:0; margin:0; padding:0; border:0; border-radius:0; box-shadow:none; overflow:visible; background:white; color:black; container-type:normal }
+  header,form,.measure,.tools { display:none }
+  .print-only { display:block !important }
+  figcaption .print-only { display:inline !important; margin-left:4mm }
+  .print-only p { font-size:10pt }
+  .ruler { width:50mm; height:6mm; display:block; overflow:visible; margin:3mm 0 }
+  figure { margin-top:7mm; break-inside:avoid }
+  figcaption,figcaption strong { color:black; font-size:11pt; line-height:6mm }
+  .drawing { position:relative; margin-top:3mm; justify-items:start }
+  .piece { width:calc(var(--w) * 1mm); height:calc(var(--h) * 1mm); box-shadow:none; print-color-adjust:exact; -webkit-print-color-adjust:exact }
+  .piece::after { border:.25mm dashed black }
+  #bed .drawing { height:calc(var(--w) * 1mm) }
+  #bed .piece { position:absolute; left:0; top:100%; transform-origin:top left; transform:rotate(-90deg) }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="caption">
+    <svg id="logo" viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="#15334b" stroke-width="2.5" stroke-linejoin="round">
+      <g transform="rotate(-9 32 32)">
+        <path d="M10 5h32l12 12v41H10Z" fill="#fff"/>
+        <path d="M14 15h23M14 23h35M14 31h35M14 39h35M14 47h35M21 10v42M29 10v42M37 10v42M45 19v33" stroke="#b4d7eb" stroke-width="1.2"/>
+        <path d="M42 5v12h12" fill="#91ccff"/>
+        <path d="M6 39h34V22" stroke-dasharray="4 4" stroke-width="2"/>
+      </g>
+      <g transform="rotate(18 42 43)">
+        <path d="M37 50 54 18q7 3-9 27L49 50M49 50 31 18q-6 4 10 27L37 50" fill="#cadae6"/>
+        <circle cx="43" cy="41" r="1"/><g fill="#ffb44b"><circle cx="34" cy="53" r="7"/><circle cx="52" cy="53" r="7"/></g>
+        <path d="M34 52v2M52 52v2" stroke-linecap="round"/>
+      </g>
+    </svg>
+    <div id="introduction">
+      <h1>오려 쓰는 가구 배치 도안 만들기</h1>
+      <p>가구 크기를 넣으면 방 도면에 맞춰 오려 쓸 종이 도안을 만들어 줘요.</p>
+    </div>
+  </div>
+  <button id="print"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM17 11h1"/></svg>A4로 인쇄하기</button>
+</header>
+<main>
+  <form>
+    <section aria-labelledby="sizeHeading">
+      <div class="row">
+        <h2 id="sizeHeading">실제 가구 크기</h2>
+        <button id="reset" type="button"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3.5 10a8.5 8.5 0 1 1 1.3 7"/></svg>예시로 초기화</button>
+      </div>
+      <div class="sizes">
+        <span></span><span class="axis">길이</span><span class="axis">폭</span>
+        <span class="item"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M2 5v15M2 16h20v4M2 12h20v4M11 12V8h8q3 0 3 4"/><circle cx="6.5" cy="9.5" r="2.5"/></svg>침대</span>
+        <label><input id="bedLength" aria-label="침대 길이 (cm)" type="number" min="40" max="320" step=".1" required value="200" inputmode="decimal"><span>cm</span></label>
+        <label><input id="bedWidth" aria-label="침대 폭 (cm)" type="number" min="30" max="200" step=".1" required value="100" inputmode="decimal"><span>cm</span></label>
+        <span class="item"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M2 6h20v4H2zM4 10v10M20 10v10M12 10v5h8M15 12.5h2"/></svg>책상</span>
+        <label><input id="deskLength" aria-label="책상 길이 (cm)" type="number" min="40" max="320" step=".1" required value="120" inputmode="decimal"><span>cm</span></label>
+        <label><input id="deskWidth" aria-label="책상 폭 (cm)" type="number" min="30" max="200" step=".1" required value="60" inputmode="decimal"><span>cm</span></label>
+      </div>
+      <p id="error" role="alert"></p>
+    </section>
+    <section class="choices" aria-labelledby="scaleHeading">
+      <h2 id="scaleHeading">방 도면의 축척</h2>
+      <div class="options" role="group" aria-labelledby="scaleHeading">
+        <button type="button" id="scale" value="20" aria-pressed="false">1:20</button>
+        <button type="button" value="25" aria-pressed="true">1:25</button>
+        <button type="button" value="30" aria-pressed="false">1:30</button>
+        <button type="button" value="50" aria-pressed="false">1:50</button>
+      </div>
+      <p id="hint">도면 <b>1cm</b>가 실제 <b id="real"></b>예요.</p>
+    </section>
+    <div class="guide"><strong>A4 · 실제 크기(100%)로 인쇄하세요.</strong>인쇄한 종이의 확인선이 자로 재서 5cm면 점선을 따라 오려 보세요.</div>
+  </form>
+  <section id="result" aria-label="도안 미리보기">
+    <div class="row tools">
+      <h2>도안 미리보기</h2>
+      <span class="legend"><i></i>오리는 선</span>
+    </div>
+    <p id="empty" hidden>크기를 다시 입력하면 도안이 보여요.</p>
+    <div class="objects" aria-live="polite" aria-atomic="true">
+      <div class="print-only">
+        <h2>가구 배치 도안 · 1:<span id="ratio"></span></h2>
+        <svg class="ruler" viewBox="0 0 50 6" role="img" aria-label="확인선 5cm">
+          <defs><pattern id="ticks" width="10" height="6" patternUnits="userSpaceOnUse"><path d="M1 0v2M2 0v2M3 0v2M4 0v2M5 0v3.5M6 0v2M7 0v2M8 0v2M9 0v2" fill="none" stroke="black" stroke-width=".15"/></pattern></defs>
+          <rect width="50" height="6" fill="url(#ticks)"/><path d="M0 0H50M0 0v6M10 0v6M20 0v6M30 0v6M40 0v6M50 0v6" stroke="black" stroke-width=".3"/>
+        </svg>
+        <p>위 확인선이 5cm인지 자로 확인한 뒤 두 가구의 바깥 점선을 따라 오리세요.</p>
+      </div>
+      <figure id="bed">
+        <figcaption>침대 도안 길이 <strong></strong><span class="print-only"></span></figcaption>
+        <div class="drawing">
+          <div class="piece">
+            <svg viewBox="0 0 200 400" preserveAspectRatio="none" aria-hidden="true" fill="none" stroke="#163b5a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <defs>
+                <pattern id="flowers" width="66" height="67" patternUnits="userSpaceOnUse" patternTransform="rotate(-9)">
+                  <g stroke="none" fill="#f9fbff">
+                    <ellipse cx="32" cy="33" rx="5" ry="12"/>
+                    <ellipse cx="32" cy="33" rx="5" ry="12" transform="rotate(60 32 33)"/>
+                    <ellipse cx="32" cy="33" rx="5" ry="12" transform="rotate(120 32 33)"/>
+                    <circle cx="32" cy="33" r="4" fill="#ffbd4a"/>
+                    <path d="m3 3 5 4m-5 0 5-4" stroke="#a8d5fa" stroke-width="2"/>
+                  </g>
+                </pattern>
+                <pattern id="check" width="22" height="22" patternUnits="userSpaceOnUse">
+                  <path d="M0 6h22M6 0v22" stroke="#d88724" stroke-opacity=".42" stroke-width="8"/>
+                  <path d="M0 16h22M16 0v22" stroke="#fff2c6" stroke-width="2"/>
+                </pattern>
+              </defs>
+              <rect x="6" y="6" width="188" height="388" rx="12" fill="#ad6d43"/>
+              <rect x="6" y="6" width="188" height="23" rx="8" fill="#f2bb72"/>
+              <path d="M15 14h82m24 3h52M38 19h24" stroke="#cb8547" stroke-width="2"/>
+              <rect x="10" y="22" width="180" height="362" rx="15" fill="#ddecf4"/>
+              <path d="M20 92 41 81m111-38 25-7m-6 64-31-13M23 32l18 9" stroke="#a9c5da"/>
+              <g transform="rotate(-4 102 63)">
+                <rect x="41" y="40" width="120" height="60" rx="14" fill="#9ebbd1" stroke="none"/>
+                <path d="M39 32Q49 35 63 33Q97 29 138 34L161 31Q157 39 160 49Q164 62 159 79L162 93Q146 89 136 93Q105 99 65 94L37 95Q43 84 38 76Q34 63 39 47Z" fill="#fffdf8"/>
+                <path d="M42 84q60 10 111 0l4-21M47 37l8 6m98 39-10-5M43 65l8 1m100-26-7 7" stroke="#cadde9" stroke-width="3"/>
+              </g>
+              <path d="M10 123Q110 110 189 127L191 369Q191 386 174 386H24Q8 386 8 366Z" fill="#428bd1"/>
+              <path d="M10 127H190V365Q190 386 174 386H24Q10 386 10 366Z" fill="url(#flowers)" stroke="none"/>
+              <path d="M22 153q-9 56 0 113m154-96q9 42 2 88M29 371h120" stroke="#216baa" stroke-width="4" opacity=".65"/>
+              <path d="M11 139Q74 130 109 140L190 153L190 173Q135 174 96 157Q65 149 9 162Z" fill="#1b5a98" opacity=".55" stroke="none"/>
+              <path d="M8 110Q58 101 114 110Q159 119 190 112Q196 135 190 156Q152 160 111 152Q49 141 8 151Q4 128 8 110Z" fill="#fffef7"/>
+              <path d="M14 142Q57 134 113 144Q161 152 186 148" stroke="#84a8c3" stroke-width="1.5" stroke-dasharray="5 4"/>
+              <path d="M25 110q-3 19 8 26M168 119l-7 10" stroke="#cbdeeb" stroke-width="3"/>
+              <g transform="rotate(-3 100 322)">
+                <rect x="9" y="289" width="182" height="72" rx="4" fill="#ffce64"/>
+                <rect x="10" y="290" width="180" height="70" rx="4" fill="url(#check)" stroke="none"/>
+                <path d="M12 352H188" stroke="#995717" stroke-width="1.5"/>
+                <path d="M17 362v7m10-7 1 6m10-6v7m11-7-1 7m12-7v8m10-8-1 6m11-6v7m11-7 1 7m10-7v8m10-8v6m11-6 1 7m10-7v7m11-7-1 7m11-7v8m11-8v6m10-6 1 7" stroke="#ffbe47" stroke-width="4"/>
+              </g>
+            </svg>
+            <div class="measure horizontal"><span></span></div>
+            <div class="measure vertical"><span></span></div>
+          </div>
+        </div>
+      </figure>
+      <figure id="desk">
+        <figcaption>책상 도안 길이 <strong></strong><span class="print-only"></span></figcaption>
+        <div class="drawing">
+          <div class="piece">
+            <svg viewBox="0 0 400 200" preserveAspectRatio="none" aria-hidden="true" stroke="#173950" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round">
+              <defs><pattern id="keys" width="12" height="11" patternUnits="userSpaceOnUse"><rect x="1" y="1" width="9.5" height="8" rx="2" fill="#264a62" stroke="none"/></pattern></defs>
+              <rect x="7" y="8" width="386" height="184" rx="10" fill="#b3794e"/>
+              <rect x="7" y="8" width="386" height="176" rx="10" fill="#f1bb79"/>
+              <rect x="12" y="12" width="376" height="165" rx="7" fill="#ffd79e" stroke="none"/>
+              <path d="M17 48h38m36 0h121m63 0h103M17 93h361M20 143h357M43 24h96M31 83h101m87 83h54m62-68q16-10 40 0m-22 9q6 3 21 0M69 154h67M256 23h52m-41 6h23" stroke="#df9d61" stroke-width="2"/>
+              <rect x="120" y="31" width="155" height="141" rx="9" fill="#c48348" stroke="none" opacity=".47"/>
+              <rect x="120" y="24" width="150" height="52" rx="6" fill="#24435e"/>
+              <rect x="125" y="29" width="140" height="43" rx="4" fill="#5eade9" stroke="none"/>
+              <path d="M126 62q41-39 84-3l20 13H126" fill="#d8f4ff" stroke="none"/>
+              <path d="M191 72q38-36 74-22v22" fill="#176ead" stroke="none"/>
+              <circle cx="221" cy="43" r="7" fill="#ffe497" stroke="none"/>
+              <rect x="117" y="75" width="156" height="87" rx="6" fill="#c2d8e7"/>
+              <rect x="128" y="82" width="134" height="45" rx="3" fill="url(#keys)" stroke="none"/>
+              <rect x="172" y="119" width="49" height="8" rx="3" fill="#254961" stroke="none"/>
+              <rect x="171" y="133" width="49" height="22" rx="3" fill="#dce9f2" stroke="#829fb1" stroke-width="2"/>
+              <g transform="rotate(-12 62 128)">
+                <rect x="30" y="96" width="59" height="73" rx="4" fill="#e48c4d"/>
+                <rect x="28" y="91" width="58" height="72" rx="4" fill="#fffcf2"/>
+                <path d="M35 102h25m-25 9h39m-39 9h30m-30 9h36m-36 9h28" stroke="#80a2b4" stroke-width="2"/>
+                <path d="M22 100h10m-10 13h10m-10 13h10m-10 13h10m-10 13h10"/>
+                <path d="M75 99h8v50l-4 9-4-9Z" fill="#f87949" stroke-width="2"/>
+              </g>
+              <circle cx="59" cy="53" r="27" fill="#e0774a"/>
+              <circle cx="59" cy="53" r="21" fill="#926340"/>
+              <g transform="translate(59 53)">
+                <path d="M0 0Q-14-39-39-17Q-34 10 0 0Q-41-3-29 24Q-9 34 0 0Q-7 37 18 30Q30 13 0 0Q33 23 39-4Q22-19 0 0" fill="#338664"/>
+                <path d="M0 0Q-33-30-10-36Q9-32 0 0Q6-45 28-31Q38-13 0 0" fill="#82b97d"/>
+                <path d="m-25-10 25 10 16-21M8 18 0 0l24-3" stroke="#225b4e" stroke-width="2"/>
+              </g>
+              <g transform="rotate(9 337 60)">
+                <path d="M361 48q33 0 11 24h-11" stroke-width="9"/><path d="M361 48q33 0 11 24h-11" stroke="#fdf9f0" stroke-width="4"/>
+                <circle cx="333" cy="60" r="32" fill="#fefcf7"/><circle cx="333" cy="60" r="24" fill="#92522a" stroke="#612f1e"/>
+                <path d="M317 59q3-14 17-14" stroke="#ffd598" stroke-width="4"/>
+              </g>
+              <g transform="rotate(12 315 138)"><rect x="298" y="110" width="34" height="54" rx="17" fill="#f6f9fb"/><path d="M315 111v14m-16 1h32" stroke-width="2"/></g>
+            </svg>
+            <div class="measure horizontal"><span></span></div>
+            <div class="measure vertical"><span></span></div>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </section>
+</main>
+<script>
+  const find = selector => document.querySelector(selector);
+  const form = find('form');
+  const objects = find('.objects');
+  const scales = [...document.querySelectorAll('.options button')];
+  const fields = [...form.querySelectorAll('input')];
+  const format = number => Number(number.toFixed(2));
+  let scale = 25;
+
+  function draw(id, length, width) {
+    const figure = find('#' + id);
+    const long = length * 10 / scale;
+    const short = width * 10 / scale;
+    const [w, h] = id === 'bed' ? [short, long] : [long, short];
+    figure.style.setProperty('--w', w);
+    figure.style.setProperty('--h', h);
+    figure.querySelector('strong').textContent = format(long / 10) + 'cm';
+    figure.querySelector('.print-only').textContent = '폭 ' + format(short / 10) + 'cm · 실제 ' + length + ' × ' + width + 'cm';
+    figure.querySelector('.horizontal span').textContent = format(w) + 'mm';
+    figure.querySelector('.vertical span').textContent = format(h) + 'mm';
+    return { w, h };
+  }
+
+  function update() {
+    scales.forEach(button => button.setAttribute('aria-pressed', Number(button.value) === scale));
+    find('#real').textContent = scale + 'cm';
+    find('#ratio').textContent = scale;
+    const invalid = fields.find(field => !field.validity.valid);
+    find('#print').disabled = objects.hidden = Boolean(invalid);
+    find('#empty').hidden = !invalid;
+    find('#error').textContent = invalid
+      ? invalid.getAttribute('aria-label').replace(' (cm)', '') + '에 ' + invalid.min + '~' + invalid.max + 'cm를 소수 첫째 자리까지 입력하세요.'
+      : '';
+    if (invalid) return;
+    const [bedLength, bedWidth, deskLength, deskWidth] = fields.map(field => field.valueAsNumber);
+    const bed = draw('bed', bedLength, bedWidth);
+    const desk = draw('desk', deskLength, deskWidth);
+    objects.style.setProperty('--widest', Math.max(bed.w, desk.w));
+    objects.style.setProperty('--tallest', Math.max(bed.h, desk.h));
+  }
+
+  scales.forEach(button => button.addEventListener('click', () => {
+    scale = Number(button.value);
+    update();
+  }));
+  form.addEventListener('input', update);
+  find('#reset').addEventListener('click', () => {
+    fields.forEach(field => field.value = field.defaultValue);
+    scale = 25;
+    update();
+  });
+  find('#print').addEventListener('click', () => window.print());
+  update();
+</script>
+</body>
+</html>
