@@ -75,6 +75,10 @@ async function stage(browser,cfg,base,record=false,scene=1) {
   if (['starcost','guestcloset'].includes(cfg.art)) scripts.push('star-closet-covers.js')
   if (['eveningbell','whaleproof'].includes(cfg.art)) scripts.push('bell-whale-covers.js')
   if (cfg.art==='friendtrail') scripts.push('friend-map-cover.js')
+  if (['cocoacut','stageline'].includes(cfg.art)) scripts.push('bake-stage-covers.js')
+  if (['glasswords','whitepoints'].includes(cfg.art)) scripts.push('window-studio-covers.js')
+  if (['foldpages','pocketstars'].includes(cfg.art)) scripts.push('book-binder-covers.js')
+  if (['ballarc','cluehome'].includes(cfg.art)) scripts.push('ball-clues-covers.js')
   if (cfg.art==='peel') scripts.push('peel.js')
   for (const file of scripts) await page.addScriptTag({path:join(root,file)})
   const shots=record ? null : {}

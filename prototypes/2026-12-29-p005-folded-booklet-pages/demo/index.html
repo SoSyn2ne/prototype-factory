@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>반으로 접는 책 인쇄 순서 맞추기</title>
+<style>
+:root{--ink:#472729;--muted:#785451;--coral:#c33d33;--rose:#ef6453;--cream:#fffaf0;--line:#d9bba7;--gold:#ffd35b}
+*{box-sizing:border-box}
+body{margin:0;background:#fff7ed;color:var(--ink);font:16px/1.5 "Malgun Gothic",sans-serif;letter-spacing:-.035em;word-break:keep-all}
+main{width:min(928px,95%);margin:clamp(18px,5vh,54px) auto}
+h1,h2,p{margin:0}
+h1{font-size:clamp(20px,4.1vw,34px);letter-spacing:-.065em;line-height:1.25}
+h2{font-size:clamp(19px,3.6vw,29px);letter-spacing:-.05em}
+header,form,.tools,.pager,.controls,.headline,.mark,.stepper,.number,.heading,.spreads,.tabs{display:flex;align-items:center;gap:12px}
+header,.heading,form,.headline{justify-content:space-between}
+.mark svg{width:49px;flex-shrink:0;transform:rotate(-9deg)}
+header{margin:0 0 24px}
+button,input{font:inherit;color:inherit;letter-spacing:inherit}
+button{background:none;border:0;cursor:pointer;font-weight:700;padding:9px 13px;border-radius:8px;line-height:1.35;min-height:42px}
+button:hover:enabled{background:#0001}
+button:disabled{cursor:default;opacity:.38}
+:focus-visible{outline:3px solid #36638d;outline-offset:2px}
+button svg{height:18px;width:18px;vertical-align:-4px;margin-right:6px}
+#reset{flex-shrink:0;color:var(--muted);font-size:14px;padding:7px}
+form{border-top:2px solid var(--ink);padding:18px 0;flex-wrap:wrap}
+label{font-weight:700;line-height:1.4}
+label small,.dim{display:block;color:var(--muted);font-size:13px;font-weight:400}
+.stepper{border:1px solid var(--line);background:white;border-radius:9px;gap:0}
+.stepper button{font-size:22px;font-weight:400;width:42px;padding:4px}
+.number{padding:0 9px;gap:3px;font-weight:700}
+#pages{font-weight:800;text-align:center;font-size:23px;max-width:48px;width:3em;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;appearance:textfield}
+#pages::-webkit-inner-spin-button,#pages::-webkit-outer-spin-button{-webkit-appearance:none}
+#impose{display:flex;justify-content:center;align-items:center;gap:19px;background:var(--coral);font-size:17px;color:white;padding:13px 22px;box-shadow:0 3px #952d25}
+#impose svg{margin:0;width:24px}
+#impose:hover{background:#aa3028}
+#impose:active{transform:translateY(2px);box-shadow:none}
+#error{color:#a11f13;flex-basis:100%;font-weight:700}
+#error:empty{display:none}
+#result{background:linear-gradient(90deg,#d0856417 1px,transparent 1px),linear-gradient(#d0856417 1px,transparent 1px),#f7e0c9;background-size:22px 22px;border-radius:14px;box-shadow:inset 0 0 0 1px #a8685326;padding:22px 28px 24px}
+.headline{gap:8px}
+.tabs{border-radius:9px;padding:4px;gap:0;background:#ebcab2}
+.tabs button{padding:8px 14px;font-size:15px;min-height:38px;flex:1;white-space:nowrap}
+.tabs [aria-pressed=true]{background:#fffaf0;box-shadow:0 2px 4px #7a30281f;color:#8e281f}
+#subtitle{color:#714640;font-size:15px;margin-top:3px}
+#scene{width:100%;margin:20px auto 0;animation:lift .25s ease-out}
+@keyframes lift{from{transform:translateY(4px);opacity:.5}}
+@media(prefers-reduced-motion:reduce){#scene{animation:none}}
+.paper,.leaf{position:relative}
+.leaf{aspect-ratio:5/7;min-width:0;flex:1;background-color:var(--cream);overflow:hidden;border-radius:2px;container-type:inline-size}
+.leaf:not(.missing):after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.12;background:radial-gradient(#52281b 0.75px,transparent 1px);background-size:4px 4px}
+.page-art{width:100%;height:100%;display:block}
+.paper{box-shadow:0 2px 0 #cda387,0 4px 0 var(--cream),0 5px 0 #cda387,0 12px 16px -6px #63292054;border-radius:3px;display:flex}
+.paper .leaf+ .leaf{box-shadow:inset 1px 0 #965d4c22}
+.paper .leaf:first-child:not(:only-child):before,.paper .leaf+ .leaf:before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,transparent 80%,#7c483522 99%,#66311844)}
+.paper .leaf+.leaf:before{transform:scaleX(-1)}
+.missing{background:none}
+.paper:has(.missing){box-shadow:none}
+.paper:has(.missing) .leaf:not(.missing){box-shadow:0 5px 8px #5e342333}
+.numbered{position:absolute;left:10%;top:6%;font-size:22cqw;font-weight:800;line-height:1.1;letter-spacing:-.055em}
+.numbered small{font-size:.5em}
+.front{background:var(--rose);color:var(--cream)}
+.end{background:var(--gold)}
+.label{position:absolute;bottom:8%;left:0;right:0;text-align:center;font-size:10cqw;font-weight:700}
+.blank{background:repeating-linear-gradient(-45deg,#fdf5e8 0 7px,#f7e8d4 7px 8px)}
+.blank b{position:absolute;inset:0;display:grid;place-items:center;font-size:16cqw;color:#8e6254}
+.stack{display:flex;width:min(96%,750px);margin:36px auto 25px}
+.stack .leaf{box-shadow:0 0 0 1px #4a2a2512,2px 10px 12px #57372b30;transform:rotate(var(--r)) translateY(var(--y));margin:0 -1.1%}
+.stack .leaf:first-child{z-index:5}
+.stack .leaf:nth-child(2){z-index:4}.stack .leaf:nth-child(3){z-index:3}
+.stack .leaf:nth-child(4){z-index:2}
+.stack .leaf:last-child{margin-left:auto}
+.spreads{justify-content:center;gap:7%}
+.side{width:min(45%,315px)}
+.side>p{text-align:center;font-size:14px;font-weight:700;margin-bottom:8px}
+.pager{justify-content:center;gap:18px;margin-top:19px;font-size:15px;font-weight:700}
+.pager button{padding:7px 13px;background:#fff8ee;color:var(--ink);font-size:21px;min-height:36px;line-height:1}
+.tools{margin-top:15px;justify-content:space-between}
+.tools button{border:1px solid var(--line);background:white;font-size:14px}
+#directions{margin-top:21px;color:var(--muted);font-size:14px}
+#list{margin-top:24px;border-top:2px solid var(--ink);padding:17px 0}
+#list h2{font-size:20px}
+table{border-collapse:collapse;width:100%;margin-top:12px;table-layout:fixed;text-align:center;background:#fffcf6}
+th,td{border-bottom:1px solid #ead8c9;padding:8px;font-size:15px}
+th{background:#f3e2d1;font-weight:700}
+td:nth-child(2),td:nth-child(4){border-right:1px dashed #d9bbab}
+td:nth-child(3),th:nth-child(2){border-right:1px solid #d9bbab}
+td:first-child{padding:2px}
+td button{color:#9a2925;text-decoration:underline;text-underline-offset:4px}
+tr.active{background:#ffeddb}
+[hidden]{display:none!important}
+@media(max-width:710px){
+  main{width:92%;margin-top:19px}
+  header{margin-bottom:16px}
+  form{padding:14px 0}
+  #impose,.controls{width:100%}.controls{justify-content:space-between}
+  .mark svg{width:37px}
+  #result{padding:17px}
+  .headline{align-items:flex-start;flex-direction:column}
+  .tabs{width:100%}
+  .stack{margin:22px auto 17px}
+  .tools{align-items:flex-start;flex-wrap:wrap}
+  #subtitle{font-size:14px}
+}
+@media(max-width:510px){
+  #scene{margin-top:12px}.spreads{flex-wrap:wrap;row-gap:19px}.side{width:min(100%,295px)}
+  .mark{gap:6px}.mark svg{display:none}
+  #reset svg{display:none}
+  #reset{padding:4px}
+  .stack .leaf:nth-child(2),.stack .leaf:nth-child(4){display:none}
+  .stack .leaf:last-child{display:block}
+  .tabs button{padding:7px 5px;font-size:14px}
+  .stepper button{width:36px}
+  .controls{flex-wrap:wrap;gap:7px}
+  label small{font-size:12px}
+  td,th,td button{padding:7px 1px;font-size:13px}
+  .pager{gap:10px}
+  .heading{align-items:flex-start;flex-direction:column}
+}
+@media print{
+  body{background:white;color:#171010}main{width:100%;margin:0}
+  header,form,#scene,.tabs,.tools button,.heading button,.pager,#directions:only-child{display:none!important}
+  #result{background:none;box-shadow:none;padding:0}
+  #list{margin-top:16px}td:first-child button{color:inherit;text-decoration:none;padding:0;min-height:0}
+  tr,td,th{break-inside:avoid;padding:5px}
+}
+</style>
+</head>
+<body>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<g id="bird">
+  <path d="M32 60Q2 39 6 80L22 98" fill="#f3a222" stroke="#692c2b" stroke-width="2.7"/>
+  <path d="M42 49C44 19 62 10 85 13Q79 3 67 1Q83 -2 89 9Q98 -3 112 6L101 15C144 25 122 101 87 108C42 118 17 95 18 56Z" fill="#ffcd39" stroke="#692c2b" stroke-width="3"/>
+  <path d="M62 81Q18 101 29 47Q56 48 62 81Z" fill="#ec8f20" stroke="#682a26" stroke-width="2.7"/>
+  <path d="M43 59l9 9m-12 1 8 7" fill="none" stroke="#ffe868" stroke-width="3" stroke-linecap="round"/>
+  <path d="M119 44l22 7-22 11Z" fill="#f35b36" stroke="#682a26" stroke-linejoin="round" stroke-width="2.5"/>
+  <circle cx="98" cy="41" r="6.5" fill="#462327"/><circle cx="100" cy="39" r="2.3" fill="white"/><ellipse cx="84" cy="56" rx="10" ry="6" fill="#f4764e"/>
+  <path d="M61 108l-4 14h12m19-13 5 12h10" fill="none" stroke="#62282a" stroke-width="3" stroke-linecap="round"/>
+</g>
+<g id="bloom">
+  <path d="M-8 -8C-16 -27 15 -27 8 -8C27 -14 25 15 8 8C14 29 -15 26 -8 8C-28 18 -27 -17 -8 -8" fill="currentColor"/>
+  <circle r="6" fill="#fbba44"/>
+</g>
+</defs>
+</svg>
+<main>
+<header>
+  <div class="mark"><svg viewBox="0 0 150 130" aria-hidden="true"><use href="#bird"/></svg><h1>반으로 접는 책 인쇄 순서 맞추기</h1></div>
+  <button id="reset"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 10a7 7 0 1 1 1 4M3 3v7h7"/></svg>초기화</button>
+</header>
+<form novalidate>
+  <div class="controls">
+    <label for="pages">표지 포함 원고 쪽수<small>앞표지와 뒷표지를 모두 세세요.</small></label>
+    <div class="stepper"><button id="minus" type="button" aria-label="한 쪽 빼기">−</button><div class="number"><input id="pages" type="number" inputmode="numeric" min="4" max="48" value="10" required aria-describedby="error">쪽</div><button id="plus" type="button" aria-label="한 쪽 더하기">+</button></div>
+  </div>
+  <button id="impose">인쇄 순서 맞추기<svg viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M0 9h22M15 2l7 7-7 7"/></svg></button>
+  <p id="error" role="alert"></p>
+</form>
+<section id="result" aria-label="원고 미리보기">
+  <div class="headline">
+    <h2 id="message" aria-live="polite"></h2>
+    <div class="tabs" hidden>
+      <button id="flat" aria-pressed="true">인쇄 순서</button>
+      <button id="fold" aria-pressed="false">접어서 보기</button>
+    </div>
+  </div>
+  <p id="subtitle"></p>
+  <div id="scene"></div>
+  <div class="pager" hidden>
+    <button id="prev" aria-label="이전으로">←</button>
+    <span id="where" aria-live="polite"></span>
+    <button id="next" aria-label="다음으로">→</button>
+  </div>
+</section>
+<div class="tools">
+  <span class="dim">가로로 놓은 종이에 양면 인쇄 · 왼쪽으로 넘기는 책</span>
+  <button id="print" hidden>배열표 인쇄</button>
+</div>
+<section id="list" hidden>
+  <div class="heading"><h2>종이마다 놓을 원고 번호</h2><span class="dim">첫 장이 책의 가장 바깥을 감싸요.</span></div>
+  <table aria-label="종이별 인쇄 순서">
+    <thead><tr><th rowspan="2">종이</th><th colspan="2">앞면</th><th colspan="2">뒷면</th></tr><tr><th>왼쪽</th><th>오른쪽</th><th>왼쪽</th><th>오른쪽</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <p id="directions">가로 방향에서 짧은 변으로 넘겨 앞뒤를 확인해 보세요. 첫 장을 시험 인쇄한 뒤 각 장을 반으로 접어 순서대로 안에 끼워요.</p>
+</section>
+</main>
+<script>
+const $ = selector => document.querySelector(selector);
+const pages = $('#pages');
+let sheets = [], book = [], index = 0, folded = false;
+
+function leaf(n) {
+  if(n === undefined) return '<div class="leaf missing"></div>';
+  if(n === null) return '<div class="leaf blank"><b>빈쪽</b></div>';
+  const first = n === 1, last = n === pages.valueAsNumber;
+  const kind = first ? 'front' : last ? 'end' : '';
+  const label = first ? '앞표지' : last ? '뒷표지' : '';
+  let art;
+  if(first){
+    art = '<circle cx="100" cy="147" r="81" fill="#ffeacc"/><use href="#bird" x="26" y="84"/><path d="M15 136h15m-6-8v16M170 74h19m-9-10v20" stroke="#fff" stroke-width="5"/>';
+  }else if(last){
+    art = '<use href="#bloom" transform="translate(112 137) scale(2.1)" color="#dc4438"/><use href="#bloom" transform="translate(55 169) scale(1.1)" color="#fff5ce"/><use href="#bloom" transform="translate(142 192) scale(.8)" color="#fff5ce"/>';
+  }else{
+    const sky = ['#f49f7b','#f5bf37','#f7cab0'][n%3];
+    const flip = n%2 ? 'translate(200 0) scale(-1 1)' : '';
+    art = '<path d="M24 182Q24 95 100 95T176 182V217H24Z" fill="'+sky+'"/><circle cx="141" cy="121" r="15" fill="#ffedbb"/><path d="M24 173Q89 178 176 142V217H24Z" fill="#e96047"/><path d="M24 157Q93 161 176 193V217H24Z" fill="#ad3937"/><g transform="'+flip+'"><use href="#bird" transform="translate(48 113) scale(.62)"/></g><use href="#bloom" transform="translate(45 192) scale(.64)" color="#fff5d2"/><path d="M25 235H174M25 247H140" stroke="#e9bea1" stroke-width="4"/>';
+  }
+  return '<div class="leaf '+kind+'"><svg class="page-art" viewBox="0 0 200 280" aria-hidden="true">'+art+'</svg><span class="numbered">'+n+'<small>쪽</small></span><span class="label">'+label+'</span></div>';
+}
+function pending(){
+  sheets=[]; book=[];
+  const n=pages.valueAsNumber;
+  const valid=pages.validity.valid;
+  $('#minus').disabled=valid && n===4;
+  $('#plus').disabled=valid && n===48;
+  $('#error').textContent='';
+  pages.removeAttribute('aria-invalid');
+  for(const el of ['.tabs','.pager','#list','#print']) $(el).hidden=true;
+  $('#message').textContent=valid?'원고 '+n+'쪽 미리보기':'원고 쪽수를 확인해 주세요';
+  $('#subtitle').textContent=valid?'표지와 본문 일부예요. 인쇄할 때는 순서가 어떻게 바뀔까요?':'앞뒤 표지를 포함해 4~48쪽까지 만들 수 있어요.';
+  const visible = n===4 ? [1,2,3,4] : [1,2,3,4,n];
+  $('#scene').innerHTML=valid?'<div class="stack">'+visible.map((num,i)=>{
+    const r=(i-(visible.length-1)/2)*4;
+    return leaf(num).replace('<div ','<div style="--r:'+r+'deg;--y:'+Math.abs(r)+'%" ');
+  }).join('')+'</div>':'';
+}
+function spread(name,pair){
+  return '<div class="side"><p>'+name+'</p><div class="paper">'+pair.map(leaf).join('')+'</div></div>';
+}
+function show(pos,reading=folded){
+  index=pos;
+  folded=reading;
+  const end=reading?book.length/2:sheets.length-1;
+  $('#prev').disabled=index===0;
+  $('#next').disabled=index===end;
+  $('#flat').setAttribute('aria-pressed',String(!reading));
+  $('#fold').setAttribute('aria-pressed',String(reading));
+  const pair=[book[index*2-1],book[index*2]];
+  const html=reading?spread(index===0?'앞표지':index===end?'뒷표지':'접은 책',pair):
+    spread('앞면',sheets[index].slice(0,2))+spread('뒷면',sheets[index].slice(2));
+  $('#scene').innerHTML='<div class="spreads">'+html+'</div>';
+  $('#where').textContent=reading ? (index+1)+' / '+(end+1)+' 화면' : '종이 '+(index+1)+' / '+sheets.length+'장';
+  document.querySelectorAll('tbody tr').forEach((tr,i)=>tr.classList.toggle('active',!reading && i===index));
+}
+function arrange(event){
+  event.preventDefault();
+  if(!pages.validity.valid){
+    pending();
+    pages.setAttribute('aria-invalid','true');
+    $('#error').textContent='4부터 48까지 정수로 입력해 주세요.';
+    pages.focus();
+    return;
+  }
+  const n=pages.valueAsNumber;
+  const total=Math.ceil(n/4)*4;
+  const blanks=total-n;
+  book=Array.from({length:total},(_,i)=> i===total-1?n:i<n-1?i+1:null);
+  sheets=Array.from({length:total/4},(_,i)=>{
+    const left=2*i, right=total-left-1;
+    return [book[right],book[left],book[left+1],book[right-1]];
+  });
+  $('#message').textContent='종이 '+sheets.length+'장에 빈쪽 '+blanks+'개';
+  $('#subtitle').textContent=blanks?'뒷표지 바로 앞에 빈쪽을 넣으면 총 '+total+'쪽이 돼요.':'원고 '+n+'쪽이 빈쪽 없이 딱 맞아요.';
+  for(const el of ['.tabs','.pager','#list','#print']) $(el).hidden=false;
+  $('tbody').innerHTML=sheets.map((s,i)=>'<tr><td><button data-sheet="'+i+'" aria-label="종이 '+(i+1)+'번 보기">'+(i+1)+'장</button></td>'+s.map(p=>'<td>'+(p===null?'빈쪽':p+'쪽')+'</td>').join('')+'</tr>').join('');
+  show(0,false);
+}
+$('form').addEventListener('submit',arrange);
+pages.addEventListener('input',pending);
+for(const [id,amount] of [['#minus',-1],['#plus',1]]){
+  $(id).onclick=()=>{
+    pages.value=pages.validity.valid?pages.valueAsNumber+amount:10;
+    pending();
+  };
+}
+$('#reset').onclick=()=>{pages.value=10;pending()};
+$('#next').onclick=()=>show(index+1);
+$('#prev').onclick=()=>show(index-1);
+$('#fold').onclick=()=>show(0,true);
+$('#flat').onclick=()=>show(0,false);
+$('#print').onclick=()=>window.print();
+$('tbody').onclick=e=>{
+  const target=e.target.closest('[data-sheet]');
+  if(!target)return;
+  show(Number(target.dataset.sheet),false);
+  $('#flat').focus({preventScroll:true});
+  $('#result').scrollIntoView({block:'start'});
+};
+pending();
+</script>
+</body>
+</html>

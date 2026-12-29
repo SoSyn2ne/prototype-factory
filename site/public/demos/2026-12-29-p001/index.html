@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>브라우니 똑같이 자르기</title>
+<style>
+:root {
+  --ink:#432118; --cocoa:#803818; --green:#125649; --mint:#bce9d5;
+  --muted:#715548; --line:#dbbfa0; --paper:#fffbf1; --sand:#f9e9ce;
+}
+* {box-sizing:border-box}
+body {
+  margin:0; min-height:100vh; display:grid; align-items:start; justify-items:center;
+  padding:clamp(10px,3vw,40px); background:#f7e7cf;
+  background-image:linear-gradient(90deg,#fff5df70 50%,transparent 50%),linear-gradient(#fff5df70 50%,transparent 50%);
+  background-size:32px 32px;
+  color:var(--ink); font:16px/1.5 "Pretendard","Malgun Gothic",system-ui,sans-serif;
+  letter-spacing:-.03em; word-break:keep-all; overflow-wrap:anywhere;
+}
+main {width:min(100%,1010px); min-width:0; background:var(--paper); border-radius:20px; box-shadow:0 9px 28px #592e1015; padding:clamp(14px,3.2vw,36px)}
+header,.row,.summary,.sheet-head {display:flex; gap:12px; align-items:center; justify-content:space-between}
+header {padding-bottom:20px; border-bottom:2px solid; margin-bottom:24px}
+h1,h2,p {margin:0}
+h1 {font-size:clamp(21px,3.2vw,35px); line-height:1.25; letter-spacing:-.065em; display:flex; gap:12px; align-items:center}
+h1 svg {flex:none; width:1.36em; height:1.36em}
+h2 {font-size:20px; letter-spacing:-.045em}
+button,input {font:inherit; letter-spacing:inherit; color:inherit}
+button {cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:7px; background:transparent; border:0; padding:6px 3px; font-weight:700; min-height:40px}
+button:hover {color:var(--green); text-decoration:underline}
+button:focus-visible,input:focus-visible {outline:3px solid var(--green); outline-offset:3px}
+svg {width:20px; height:20px; flex:none}
+#reset {color:var(--muted); white-space:nowrap; font-size:14px}
+.work {display:grid; grid-template-columns:minmax(225px,29%) minmax(0,1fr); gap:clamp(16px,4vw,42px); align-items:center}
+form {padding-block:8px}
+.help,.foot {font-size:14px; color:var(--muted); line-height:1.65}
+.help {margin-top:4px}
+.pair {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:20px 0 16px}
+label {display:block; font-weight:700; font-size:15px}
+.box,.step {background:white; border:1px solid var(--line); border-radius:10px; display:flex; align-items:center; gap:4px; margin-top:6px; padding:0 10px}
+.box span,.step span {flex:none; white-space:nowrap; color:var(--muted); font-size:15px}
+input {appearance:textfield; border:0; background:none; min-width:0; width:100%; font:700 24px/1.25 system-ui,sans-serif; text-align:center; padding:10px 0}
+input::-webkit-inner-spin-button,input::-webkit-outer-spin-button {-webkit-appearance:none; margin:0}
+.box:focus-within,.step:focus-within {box-shadow:0 0 0 2px var(--green)}
+input:focus-visible {outline:none}
+.limit {color:var(--muted); font-size:13px}
+.step {justify-content:space-between; padding:5px}
+.step button {border-radius:7px; width:42px; background:var(--sand); font:600 23px/1 system-ui}
+.step button:not(:disabled):hover {background:var(--mint); text-decoration:none}
+.step button:disabled {opacity:.45;cursor:default}
+.step input {max-width:62px; padding-block:3px}
+.step div {display:flex; align-items:center}
+#divide {margin-top:20px; background:var(--green); color:#fffdf8; width:100%; padding:15px; font-size:18px; border-radius:11px}
+#divide:hover {background:#103d34; text-decoration:none}
+#divide:active {transform:translateY(1px)}
+#error {font-size:14px; font-weight:700; color:#9c3016}
+#error:not(:empty) {margin-top:8px}
+#result {min-width:0; border-radius:14px; padding:16px 20px 10px; background:var(--sand)}
+.summary {flex-wrap:wrap; justify-content:center; gap:6px 14px; padding-block:3px; min-height:45px; text-align:center}
+#answer {font-size:clamp(21px,2.45vw,29px); line-height:1.3; font-weight:800; letter-spacing:-.055em}
+#size {font-size:16px; color:var(--green); font-weight:700; font-variant-numeric:tabular-nums}
+canvas {display:block; width:100%; max-height:388px; aspect-ratio:600/377; object-fit:contain}
+#sheet {margin-top:22px; border-top:2px dotted var(--line); padding-top:12px}
+#sheet h2 {font-size:18px}
+.sheet-head {flex-wrap:wrap}
+#print {color:var(--green); font-size:15px}
+dl {margin:9px 0; display:grid; grid-template-columns:auto 1fr; gap:5px 18px; line-height:1.55}
+dt {font-weight:700; color:var(--cocoa)}
+dd {margin:0; min-width:0; font-variant-numeric:tabular-nums}
+[hidden] {display:none!important}
+@media(max-width:740px) {
+  body {align-items:start}
+  main {border-radius:14px}
+  header {padding-bottom:12px;margin-bottom:14px}
+  .work {grid-template-columns:minmax(0,1fr);gap:16px}
+  form {padding:0}
+  .pair {margin:10px 0; gap:8px}
+  #divide {margin-top:12px;padding:12px}
+  #result {padding:12px 3px 4px}
+  .summary {padding:0 5px}
+  #size {font-size:14px}
+  h2 {font-size:17px}
+  .help,.foot {font-size:13px}
+  dl {grid-template-columns:1fr;gap:2px; font-size:14px}
+  dd+dt {margin-top:8px}
+  #sheet {margin-top:15px}
+}
+@media(max-width:390px) {
+  h1 {gap:5px; font-size:clamp(17px,5.6vw,21px)}
+  h1 svg {display:none}
+  #reset {font-size:13px}
+  header {gap:3px}
+  .box {padding:0 5px}
+  input {font-size:21px}
+}
+@media print {
+  @page {size:A4; margin:15mm}
+  body,main {padding:0; display:block; width:100%; min-height:0; background:white; box-shadow:none}
+  form,button {display:none!important}
+  .work {display:block}
+  #result {padding:0; background:white}
+  header {margin-bottom:10px;padding-bottom:10px}
+  canvas {max-width:150mm; margin:auto}
+  dl {display:grid;grid-template-columns:auto 1fr;gap:4px 12px}
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>
+      <svg viewBox="0 0 48 48" aria-hidden="true">
+        <path fill="#612b1b" d="M3 18 29 7l16 10v16L19 44 3 34Z"/>
+        <path fill="#9b4828" d="m3 18 26-12 16 11-26 12Z"/>
+        <path fill="#38170f" d="M19 29 45 17v16L19 44Z"/>
+        <path fill="#ffcf80" d="m12 18 5-3 4 3-6 3zm11-5 5-3 5 4-6 2zm0 8 8-4 4 2-7 4z"/>
+        <path fill="none" stroke="#c57445" stroke-width="2" d="m8 28 6 4m11 3 6-3m4-2 4-2"/>
+      </svg>
+      브라우니 똑같이 자르기
+    </h1>
+    <button id="reset" type="button" aria-label="예시 값으로 초기화">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 4v6h6M4 10a8.5 8.5 0 1 1 1 7"/></svg>초기화
+    </button>
+  </header>
+  <div class="work">
+    <form novalidate>
+      <h2>브라우니 판 크기</h2>
+      <p class="help">가장자리를 다듬은 뒤 재 주세요.</p>
+      <div class="pair">
+        <label>가로<span class="box"><input id="width" type="number" inputmode="decimal" min="5" max="100" step=".1" value="30" required><span>cm</span></span></label>
+        <label>세로<span class="box"><input id="height" type="number" inputmode="decimal" min="5" max="100" step=".1" value="20" required><span>cm</span></span></label>
+      </div>
+      <div class="row"><label for="pieces">몇 조각으로 자를까요?</label><span class="limit">4~36개</span></div>
+      <div class="step">
+        <button type="button" id="less" aria-label="한 조각 줄이기">−</button>
+        <div><input id="pieces" type="number" inputmode="numeric" min="4" max="36" value="24" required><span>개</span></div>
+        <button type="button" id="more" aria-label="한 조각 늘리기">+</button>
+      </div>
+      <p role="alert" id="error"></p>
+      <button type="submit" id="divide">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="3" width="19" height="18" rx="2"/><path d="M9 3v18m6-18v18M3 12h18"/></svg>
+        자를 선 보기
+      </button>
+    </form>
+    <section id="result" aria-label="브라우니를 자를 위치">
+      <div class="summary" aria-live="polite"><p id="answer"></p><p id="size"></p></div>
+      <canvas role="img" width="1200" height="754"></canvas>
+    </section>
+  </div>
+  <section id="sheet" hidden>
+    <div class="sheet-head">
+      <h2 id="marks"></h2>
+      <button type="button" id="print">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 9V3h12v6M6 17H3V9h18v8h-3"/><path d="M6 14h12v7H6z"/></svg>
+        눈금표 인쇄
+      </button>
+    </div>
+    <dl><dt>왼쪽에서 오른쪽으로</dt><dd id="across"></dd><dt>위에서 아래로</dt><dd id="down"></dd></dl>
+    <p class="foot">양쪽 끝에서 같은 위치를 표시한 뒤 선으로 이어요. 눈금은 처음부터 잰 거리를 0.1cm까지 반올림했어요. 그림은 실제 크기와 달라요.</p>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id)
+const form = document.querySelector('form')
+const canvas = document.querySelector('canvas')
+const ctx = canvas.getContext('2d')
+const fmt = n => String(Math.round(n * 10) / 10)
+
+// Compare integer tenths of a centimetre to break ties exactly.
+function layout(w,h,count) {
+  let best = {long:Infinity,short:1}
+  for(let cols=1;cols<=count;cols++){
+    if(count % cols) continue
+    const rows=count/cols
+    const x=Math.round(w*10)*rows, y=Math.round(h*10)*cols
+    const long=Math.max(x,y), short=Math.min(x,y)
+    if(long*best.short <= best.long*short) best = {cols,rows,long,short}
+  }
+  return best
+}
+
+// Keep the same baked surface as the cutting lines appear.
+function draw(w,h,grid){
+  ctx.setTransform(2,0,0,2,0,0)
+  ctx.clearRect(0,0,600,377)
+  const scale=Math.min(436/w,277/h)
+  const W=w*scale,H=h*scale
+  const x=310-W/2,y=201-H/2
+  let seed=7239
+  const rand=()=> (seed=seed*16807%2147483647)/2147483647
+  function box(x,y,w,h,r,c){
+    ctx.fillStyle=c
+    ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()
+  }
+  function stroke(x,y,u,v,c,t){
+    ctx.strokeStyle=c;ctx.lineWidth=t
+    ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(u,v);ctx.stroke()
+  }
+  function oval(x,y,r,s,c,a=0){
+    ctx.fillStyle=c
+    ctx.beginPath();ctx.ellipse(x,y,r,s,a,0,2*Math.PI);ctx.fill()
+  }
+  function ruler(length,cm,parts){
+    box(0,-54,length,30,4,'#9dddc6')
+    for(let i=0;i<=cm;i++){
+      const p=i*scale
+      stroke(p,-24,p,i%5===0?-34:-29,'#196852',1.15)
+    }
+    if(length<75)return
+    ctx.fillStyle='#0a4234';ctx.textAlign='center';ctx.font='bold 16px system-ui'
+    if(parts&&parts>1&&length/parts>=42){
+      for(let i=1;i<parts;i++)ctx.fillText(fmt(cm*i/parts),i*length/parts,-36)
+    }else ctx.fillText(cm+' cm',length/2,-36)
+  }
+  ctx.save()
+  ctx.translate(x,y)
+  ruler(W,w,grid?.cols)
+  ctx.save();ctx.transform(0,1,1,0,0,0)
+  // The vertical edge uses ticks only, with upright numbers drawn below.
+  box(0,-62,H,38,4,'#9dddc6')
+  for(let i=0;i<=h;i++) stroke(i*scale,-24,i*scale,i%5===0?-35:-29,'#196852',1.15)
+  ctx.restore()
+  ctx.fillStyle='#0a4234';ctx.textAlign='center';ctx.font='bold 15px system-ui'
+  if(grid?.rows>1&&H/grid.rows>=27){
+    for(let i=1;i<grid.rows;i++)ctx.fillText(fmt(h*i/grid.rows),-45,i*H/grid.rows+5,32)
+  }else if(H>=22) ctx.fillText(String(h),-45,H/2+5,32)
+  ctx.save()
+  ctx.shadowColor='#73472455';ctx.shadowBlur=22;ctx.shadowOffsetY=12
+  box(-15,-15,W+30,H+35,15,'#7b5545')
+  ctx.restore()
+  box(W,H/2-47,58,94,15,'#804024')
+  box(W+5,H/2-47,53,89,15,'#bc6a39')
+  box(W+31,H/2-29,12,54,6,'#f9e9ce')
+  box(-15,-17,W+30,H+32,15,'#bf8b69')
+  box(-11,-13,W+22,H+24,11,'#ffdd9f')
+  box(-6,-6,W+12,H+14,10,'#69331c')
+  let crust=ctx.createRadialGradient(W/2,H/2,5,W/2,H/2,Math.hypot(W,H)/2)
+  crust.addColorStop(0,'#833d25');crust.addColorStop(.83,'#652a18');crust.addColorStop(1,'#34120e')
+  box(0,0,W,H,8,crust)
+  ctx.save();ctx.clip()
+  for(let i=0;i<W*H/55;i++){
+    const u=rand()*W,v=rand()*H,r=rand()
+    oval(u,v,0.5+r*r*11,0.45+r*r*4,rand()>.51?'#2e0c0a55':'#d47a5133',rand()*Math.PI)
+  }
+  for(let i=0;i<W*H/1650;i++){
+    let u=rand()*W,v=rand()*H
+    const angle=rand()*6
+    for(let j=0;j<5;j++){
+      const a=angle+rand()*2-1
+      const e=u+Math.cos(a)*rand()*13,f=v+Math.sin(a)*rand()*13
+      stroke(u,v+1,e,f+1,'#efa46c66',1.6)
+      stroke(u,v,e,f,'#37140fb0',1.7)
+      u=e;v=f
+    }
+  }
+  for(let i=0;i<W;i+=39)for(let j=0;j<H;j+=34){
+    ctx.save();ctx.translate(i+6+rand()*28,j+5+rand()*25);ctx.rotate(rand()*Math.PI)
+    if(rand()>.71){
+      oval(0,2,13,6,'#33110c')
+      oval(0,0,12,5.5,'#cc793f')
+      oval(-1,-1,11,4.5,'#f8c87b')
+      oval(-2,-2,7,2,'#ffe6b2')
+      stroke(-7,1,6,2,'#ac562b',1)
+    }else{
+      box(-7,-5,14,14,3,'#29110d')
+      box(-7,-7,14,13,3,'#4d2218')
+      stroke(-6,-6,3,-6,'#b46a4e',1.2)
+      stroke(-6,-5,-6,3,'#754332',1.3)
+    }
+    ctx.restore()
+  }
+  for(let i=0;i<W*H/220;i++)oval(rand()*W,rand()*H,rand()*1.5,.8,'#ffe4b990',rand()*6)
+  ctx.restore()
+  if(grid){
+    function seam(dx,dy,ex,ey){
+      stroke(dx,dy,ex,ey,'#1e0e0a',5)
+      ctx.setLineDash([7,4])
+      stroke(dx,dy,ex,ey,'#ecffce',2.5)
+      ctx.setLineDash([])
+      oval(dx,dy,4,4,'#baffe1')
+      oval(ex,ey,4,4,'#baffe1')
+    }
+    for(let i=1;i<grid.cols;i++)seam(i*W/grid.cols,-6,i*W/grid.cols,H+6)
+    for(let i=1;i<grid.rows;i++)seam(-6,i*H/grid.rows,W+6,i*H/grid.rows)
+  }
+  ctx.restore()
+}
+const marks=(cm,n)=>n===1?'자를 선 없음':Array.from({length:n-1},(_,i)=>fmt(cm*(i+1)/n)).join(' · ')+' cm'
+function show(submit=false){
+  const w=$('width').valueAsNumber,h=$('height').valueAsNumber,n=$('pieces').valueAsNumber
+  $('less').disabled=n<=4
+  $('more').disabled=n>=36
+  $('sheet').hidden=true
+  const bad=form.querySelector('input:invalid')
+  if(bad&&submit){
+    $('error').textContent=bad.id==='pieces'?'조각 수는 4~36 사이의 정수로 적어 주세요.':'가로와 세로는 5~100cm까지 소수 첫째 자리로 적어 주세요.'
+    bad.focus()
+  }else $('error').textContent=''
+  const grid=submit&&!bad?layout(w,h,n):null
+  const panel=w+' × '+h+' cm'
+  if(grid){
+    const {cols,rows}=grid
+    $('answer').textContent='가로 '+cols+'칸, 세로 '+rows+'칸'
+    $('size').textContent='한 조각 '+fmt(w/cols)+' × '+fmt(h/rows)+' cm'
+    $('marks').textContent=panel+' · '+n+'조각 눈금표'
+    $('across').textContent=marks(w,cols)
+    $('down').textContent=marks(h,rows)
+    $('sheet').hidden=false
+    if(matchMedia('(max-width:740px)').matches)$('result').scrollIntoView({block:'nearest'})
+  }else{
+    $('answer').textContent=bad?'크기를 확인해 주세요':panel
+    $('size').textContent=bad?'':(w===30&&h===20&&n===24?'예시 · ':'')+'브라우니 한 판'
+  }
+  canvas.setAttribute('aria-label',bad?'예시 브라우니 판':panel+' 브라우니'+(grid?' · '+$('answer').textContent:''))
+  draw(bad?30:w,bad?20:h,grid)
+}
+form.addEventListener('input',()=>show())
+form.addEventListener('submit',e=>{e.preventDefault();show(true)})
+$('reset').onclick=()=>{form.reset();show()}
+$('less').onclick=()=>{$('pieces').stepDown();show()}
+$('more').onclick=()=>{$('pieces').stepUp();show()}
+$('print').onclick=()=>window.print()
+show()
+</script>
+</body>
+</html>

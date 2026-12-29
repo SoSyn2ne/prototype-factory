@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>밴드가 바뀔 때 옮길 선 찾기</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--night:#080f1e;--muted:#aec2d8;--jade:#6df6db;--amber:#ffad69;--steel:#28405b}
+body{margin:0;color:#f4f8ff;background:radial-gradient(ellipse at 50% 12%,#193556 0%,var(--night) 74%) fixed;font:16px/1.5 "Malgun Gothic",system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{width:min(940px,calc(100% - 32px));margin:0 auto;padding:clamp(20px,4vh,60px) 0 24px}
+h1,h2,p,ol{margin:0}
+h1{font-size:clamp(21px,4vw,30px);letter-spacing:-.05em;line-height:1.3}
+header,footer,.bar,.actions,.title{display:flex;align-items:center;gap:12px}
+header,footer,.bar{justify-content:space-between}
+header{margin-bottom:22px}
+.title svg{flex:none;color:var(--jade)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border-radius:10px;background:transparent;border:1px solid #4d6884;min-height:44px;padding:9px 16px;font-weight:700;display:inline-flex;gap:8px;align-items:center;justify-content:center}
+button:hover{background:#233956}
+button:active{transform:translateY(1px)}
+button:focus-visible,input:focus-visible{outline:3px solid white;outline-offset:2px}
+button svg{width:19px;height:19px;flex:none}
+#reset{border:0;font-size:14px;color:#c9dbec;flex:none;padding:5px 8px}
+#result{background:#0b172a;overflow:hidden;border:1px solid #34546d;border-radius:20px}
+.bar{background:#142942;padding:14px 24px;min-height:80px;flex-wrap:wrap}
+h2{font-size:clamp(21px,4vw,29px);letter-spacing:-.05em;color:var(--jade)}
+.compared h2{color:var(--amber)}
+#guide{font-weight:600;color:#c7ddea}
+#plot{list-style:none;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:0;background:repeating-linear-gradient(90deg,#02081144,#02081100 11px,#02081133 24px)}
+#plot li{--light:var(--jade);min-width:0;display:flex;flex-direction:column;align-items:center;position:relative;text-align:center;isolation:isolate;background:linear-gradient(transparent 58%,#1a354c 58%,#122236 71%,#0c1829 84%);padding:0 4px 17px}
+#plot .switch{--light:var(--amber);background:linear-gradient(transparent 58%,#614137 58%,#372c2e 71%,#231e24 84%)}
+#plot li:before{content:"";position:absolute;top:8px;left:0;right:0;height:64%;background:linear-gradient(var(--light),transparent);opacity:.36;clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);z-index:-1}
+#plot li:after{content:"";position:absolute;height:7px;top:0;width:22%;border-radius:0 0 6px 6px;background:var(--light);box-shadow:0 0 20px var(--light)}
+.rig{width:100%;max-width:144px;color:var(--light);overflow:visible}
+.number{background:var(--light);box-shadow:0 0 0 4px #0004;color:#081421;display:grid;place-items:center;font:bold 19px/1 monospace;width:34px;height:34px;border-radius:50%;z-index:1}
+#plot b{color:white;font-size:17px;margin:8px 0 2px;line-height:1.35}
+#plot small{color:var(--light);font-size:13px;font-weight:bold}
+#plot .switch .number{border-radius:9px}
+#plot li.active{box-shadow:inset 0 0 0 2px #f9ffff}
+form{margin-top:22px}
+.fields{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.pair{display:grid;min-width:0;gap:7px;text-align:center}
+.mobile-head{display:none}
+label{min-width:0;display:block}
+label span{font-size:12px;letter-spacing:.02em;color:var(--muted);font-weight:600;display:block;margin-bottom:4px}
+input{width:100%;min-width:0;border:1px solid #3d5670;background:#13243b;text-align:center;border-radius:7px;padding:8px 3px;line-height:1.45}
+input:focus{background:#223b56}
+[aria-invalid=true]{border-color:#ffae98}
+.pair.changed label:last-child input{color:#ffd1a9;border-color:#d89760;background:#302321}
+footer{margin-top:21px}
+footer p{color:var(--muted);font-size:14px}
+.actions{flex:none;gap:10px}
+#compare{background:var(--jade);color:#082533;border-color:transparent;padding:11px 26px}
+#compare:hover{background:#a1ffea}
+.actions button{flex:none}
+#error{color:#ffba97;font-size:14px;font-weight:bold;margin-top:8px}
+[hidden],#sheet{display:none}
+@media(max-width:780px){
+ main{width:min(540px,calc(100% - 24px));padding:16px 0}
+ header{margin-bottom:14px;gap:4px;flex-wrap:wrap}
+ .title{gap:6px}
+ .title svg{display:none}
+ .bar{min-height:0;gap:1px;display:block;padding:14px}
+ #guide{font-size:14px}
+ #plot{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #plot li{padding-bottom:12px}
+ #plot b{font-size:14px;margin-top:6px}
+ #plot .number{font-size:16px;width:27px;height:27px}
+ #plot small{font-size:12px}
+ .rig{max-width:102px}
+ .fields{display:flex;flex-direction:column;gap:7px}
+ .pair,.mobile-head{display:grid;grid-template-columns:26px minmax(0,1fr) minmax(0,1fr);align-items:center;text-align:center;gap:6px}
+ .pair:before{content:attr(data-slot);font-weight:bold;color:var(--muted)}
+ label span{display:none}
+ .mobile-head{font-size:13px;color:var(--muted);margin-bottom:5px}
+ form{margin-top:16px}
+ footer, .actions{align-items:stretch;flex-direction:column}
+ .actions{width:100%}
+ #compare{order:-1}
+}
+@media(max-width:335px){
+ #plot{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #reset{min-height:36px}
+ .bar{padding:10px}
+}
+@media print{
+ :root{color-scheme:light}
+ body{background:white;color:black;font-size:13pt}
+ main{width:100%;padding:0}
+ #reset,form,.title svg,#result{display:none}
+ #sheet{display:block}
+ table{width:100%;border-collapse:collapse;margin:18px 0}
+ td,th{border:1px solid #888;padding:8px;max-width:160px;text-align:left}
+ caption{text-align:left;font-weight:bold;margin-bottom:12px}
+}
+</style>
+</head>
+<body>
+<main>
+ <header>
+  <div class="title">
+   <svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M4 16v4M11 10v16M18 4v28M25 12v12M32 16v4"/></svg>
+   <h1>밴드가 바뀔 때 옮길 선 찾기</h1>
+  </div>
+  <button id="reset" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" aria-hidden="true"><path d="M4 10a8 8 0 1 1 .7 6M4 4v6h6"/></svg>예시로 초기화</button>
+ </header>
+ <section id="result" aria-labelledby="summary">
+  <div class="bar" aria-live="polite"><h2 id="summary"></h2><p id="guide"></p></div>
+  <ol id="plot"></ol>
+ </section>
+ <form id="editor" novalidate autocomplete="off">
+  <div class="mobile-head" aria-hidden="true"><span>번호</span><span>첫 팀</span><span>다음 팀</span></div>
+  <div id="fields" class="fields"></div>
+  <p id="error" role="alert" hidden></p>
+  <footer>
+   <p>같은 번호의 이름을 비교해요. 쓰지 않는 곳은 ‘빈자리’로 적어 주세요.</p>
+   <div class="actions">
+    <button id="print" type="button" hidden><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true"><path d="M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6z"/></svg>전환표 인쇄</button>
+    <button id="compare" type="submit">두 팀 비교하기 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M3 12h17M13 5l7 7-7 7"/></svg></button>
+   </div>
+  </footer>
+ </form>
+ <section id="sheet">
+  <table><caption id="description"></caption><thead><tr><th>번호</th><th>첫 팀</th><th>다음 팀</th><th>작업</th><th>확인</th></tr></thead><tbody id="rows"></tbody></table>
+  <p>두 팀이 적은 이름을 비교한 표예요. 실제 연결 상태는 무대에서 확인하세요.</p>
+ </section>
+</main>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <linearGradient id="chrome"><stop stop-color="#7c96aa"/><stop offset=".45" stop-color="#f8ffff"/><stop offset=".78" stop-color="#bbcdd6"/><stop offset="1" stop-color="#65758a"/></linearGradient>
+ <linearGradient id="honey" x2="1" y2="1"><stop stop-color="#ffdc86"/><stop offset=".55" stop-color="#fa8b4e"/><stop offset="1" stop-color="#be4433"/></linearGradient>
+ <linearGradient id="ocean" x2=".9" y2="1"><stop stop-color="#63f3e2"/><stop offset=".5" stop-color="#158fb3"/><stop offset="1" stop-color="#185085"/></linearGradient>
+ <pattern id="mesh" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="#bad2db"/><path d="M0 0h4M0 0v4" stroke="#39526a" stroke-width="1.7"/></pattern>
+ <pattern id="ivory" width="21" height="36" patternUnits="userSpaceOnUse"><rect width="21" height="36" fill="#fbfaea"/><path d="M0 0v36M7 0v36M14 0v36" stroke="#293747" stroke-width="1"/><path d="M7 0v19M14 0v19" stroke="#0b1829" stroke-width="4"/></pattern>
+ <g id="micro">
+  <path d="M60 62V126m-23 4 23-10 24 10m-24-10v14" fill="none" stroke="#09121c" stroke-width="6" stroke-linecap="round"/>
+  <path d="M60 62V124m-23 4 23-10 24 10m-24-10v14" stroke="url(#chrome)" fill="none" stroke-width="3.5"/>
+  <path d="M71 63C90 80 42 99 63 124" stroke="#0b1320" fill="none" stroke-width="3"/>
+  <g transform="rotate(29 60 58)" stroke="#0d2237" stroke-width="2">
+   <path d="M32 47H77L88 53V63L77 67H32Z" fill="#234056"/>
+   <path d="M39 51H78" stroke="#658ba3" stroke-width="4"/>
+   <circle cx="32" cy="57" r="15" fill="url(#mesh)"/>
+   <path d="M32 43v28" stroke="#e8eeee" stroke-width="3"/><path d="M53 48v18" stroke="currentColor" stroke-width="4"/>
+   <circle cx="61" cy="65" r="5" fill="url(#chrome)"/>
+  </g>
+ </g>
+ <g id="electric">
+  <path d="M45 62q-5 15 9 21 14-3 13-18 13 14 4 24-3 5 5 12 13 16-1 28-15 12-40 3-16-7-10-23 6-8 11-15 3-4-2-10-7-12 11-22Z" fill="currentColor" stroke="#071426" stroke-width="4"/>
+  <path d="M32 110q-5 18 24 22" stroke="#fff" stroke-opacity=".4" stroke-width="3" fill="none"/>
+  <path d="M47 88q20 5 19-14 9 10-1 18-8 7 1 21H48Z" fill="#fff4ce"/>
+  <path d="M49 43h10v63H49z" fill="#533438" stroke="#112334" stroke-width="2"/>
+  <path d="M49 46l-5-14 4-8 12-1 3 9-4 14Z" fill="#ffc770"/>
+  <path d="M49 31H43m6 7H43m17-7h5m-5 7h5M49 54h10M49 65h10M49 75h10M49 84h10M49 92h10" stroke="#e6d6b5" stroke-width="2"/>
+  <path d="M45 114h18" stroke="#2e394a" stroke-width="7"/><path d="M52 42v72m4-72v72" stroke="#fff" stroke-width=".8"/>
+  <circle cx="69" cy="118" r="3" fill="#192c3b"/>
+ </g>
+ <g id="keys">
+  <path d="M30 83l59 49m1-49-60 49m-8 0h20m36 0h20" fill="none" stroke="#0d1525" stroke-width="7"/>
+  <path d="M30 82l59 48m1-48-60 48" stroke="#7999ac" stroke-width="3.5"/>
+  <circle cx="60" cy="107" r="5" fill="#c5dbe1"/>
+  <rect x="6" y="54" width="108" height="39" rx="6" fill="#101d30"/>
+  <rect x="6" y="50" width="108" height="37" rx="6" fill="#c75047" stroke="#481e36" stroke-width="2"/>
+  <rect x="12" y="60" width="96" height="24" fill="url(#ivory)" transform="translate(0 -8)"/>
+  <rect x="12" y="51" width="96" height="9" fill="#d76158"/>
+  <path d="M16 55h16m5 0h4m3 0h4m30 0h22" stroke="#702441" stroke-width="3"/>
+  <rect x="53" y="52" width="14" height="6" rx="2" fill="#80fff2"/>
+ </g>
+ <g id="kick">
+  <path d="M32 107l-12 22m65-22 15 22" stroke="url(#chrome)" stroke-width="6"/>
+  <circle cx="60" cy="87" r="43" fill="#213d59" stroke="url(#chrome)" stroke-width="4"/>
+  <circle cx="60" cy="87" r="37" fill="#faf6de" stroke="#051828" stroke-width="3"/>
+  <circle cx="60" cy="87" r="27" fill="#133352"/>
+  <path d="M46 92l5-9 5 6 6-12 5 13 5-7" fill="none" stroke="#78f5e3" stroke-width="3"/>
+  <path d="M35 57l-5-5m54 5 5-5M20 88h-5m84 0h5m-66 32-6 5m50-5 6 5" stroke="#c2d0d4" stroke-width="5"/>
+ </g>
+ <g id="box" stroke="#532d2e" stroke-width="2">
+  <path d="M23 51l52 6v75l-52-6Z" fill="url(#honey)"/>
+  <path d="M75 57l22-9v73l-22 11Z" fill="#9f482f"/>
+  <path d="M23 51l23-9 51 6-22 9Z" fill="#ffe3a7"/>
+  <path d="M28 57l42 5v64l-42-5Z" fill="none" opacity=".45"/>
+  <circle cx="49" cy="78" r="12" fill="#422c33"/>
+  <path d="M31 107l35 4m-35 3 35 4" stroke="#efbc74"/>
+ </g>
+ <g id="empty" fill="none" stroke="currentColor">
+  <circle cx="60" cy="88" r="31" stroke-dasharray="5 4" stroke-width="2.5"/>
+  <path d="M48 88H72" stroke-width="5" stroke-linecap="round"/>
+ </g>
+ <g id="amp">
+  <rect x="19" y="52" width="82" height="75" rx="7" fill="#0c1825" stroke="#a5c0cb" stroke-width="3"/>
+  <rect x="42" y="45" width="36" height="7" rx="3" fill="#a5c0cb"/>
+  <rect x="25" y="60" width="70" height="11" rx="2" fill="#fdc76e"/>
+  <path d="M32 66h45" stroke="#263444" stroke-width="5" stroke-dasharray="4 5"/>
+  <circle cx="60" cy="98" r="21" fill="url(#mesh)"/>
+  <circle cx="60" cy="98" r="9" fill="#395369"/>
+ </g>
+</defs>
+</svg>
+<script>
+const first = ['보컬','기타','건반 왼쪽','건반 오른쪽','베이스','큰북'];
+const next = ['보컬','기타','손님 마이크','빈자리','베이스','카혼'];
+const byId = id => document.getElementById(id);
+const form = byId('editor');
+const plot = byId('plot');
+const error = byId('error');
+const summary = byId('summary');
+const guide = byId('guide');
+const sheet = byId('rows');
+
+function instrument(name) {
+  if (!name || name === '빈자리') return '<use href="#empty"/>';
+  if (/마이크|보컬/.test(name)) return '<use href="#micro"/>';
+  if (/베이스/.test(name)) return '<use href="#electric" color="#3ac5b0" transform="rotate(-16 54 97)"/>';
+  if (/기타/.test(name)) return '<use href="#electric" color="#ff9e55" transform="rotate(18 54 97)"/>';
+  if (/건반|피아노/.test(name)) return '<use href="#keys"/>';
+  if (/카혼/.test(name)) return '<use href="#box"/>';
+  if (/북|드럼/.test(name)) return '<use href="#kick"/>';
+  return '<use href="#amp"/>';
+}
+function art(name) {
+  return '<svg class="rig" aria-hidden="true" viewBox="0 0 120 168">'+
+    '<ellipse cx="60" cy="132" rx="48" ry="7" fill="#051323" opacity=".62"/>'+
+    '<path d="M60 128C60 150 28 129 28 144S60 144 60 170" fill="none" stroke="currentColor" stroke-width="3"/>'+
+    instrument(name)+'</svg>';
+}
+function makeInput(pair, id, label, value, number) {
+  const field = document.createElement('label');
+  const text = document.createElement('span');
+  text.textContent = number+'번 · '+label;
+  const input = document.createElement('input');
+  input.type = 'text';
+  input.defaultValue = value;
+  input.id = id+number;
+  input.maxLength = 16;
+  input.setAttribute('aria-label',text.textContent);
+  input.setAttribute('aria-describedby','error');
+  input.addEventListener('focus', () => plot.children[number-1].classList.add('active'));
+  input.addEventListener('blur', () => plot.children[number-1].classList.remove('active'));
+  field.append(text,input);
+  pair.append(field);
+  return input;
+}
+const channels = first.map((name,i)=>{
+  const n = i + 1;
+  const pair = document.createElement('div');
+  pair.className = 'pair';
+  pair.dataset.slot = n;
+  byId('fields').append(pair);
+  const slot = document.createElement('li');
+  plot.append(slot);
+  return {n, pair, slot, a:makeInput(pair,'first','첫 팀',name,n), b:makeInput(pair,'next','다음 팀',next[i],n)};
+});
+function draw(compare) {
+  const changes = [];
+  sheet.replaceChildren();
+  for (const {n,pair,slot,a,b} of channels) {
+    const start = a.value.trim();
+    const end = b.value.trim();
+    const name = compare ? end : start;
+    const changed = start !== end;
+    const job = !changed ? '유지' : end === '빈자리' ? '선 빼기' : start === '빈자리' ? '선 연결' : '선 옮기기';
+    if (changed) changes.push(n+'번');
+    slot.classList.toggle('switch',compare && changed);
+    pair.classList.toggle('changed',compare && changed);
+    slot.innerHTML = art(name)+'<span class="number">'+n+'</span><b></b><small></small>';
+    slot.querySelector('b').textContent = name || '이름 필요';
+    slot.querySelector('small').textContent = compare ? job : '첫 팀';
+    const row = sheet.insertRow();
+    for (const text of [n,start,end,job,'□']) row.insertCell().textContent = text;
+  }
+  byId('result').classList.toggle('compared',compare);
+  summary.textContent = compare ? '바꿀 자리 '+changes.length+'곳' : '첫 팀 무대';
+  guide.textContent = compare ? (changes.length ? changes.join(' · ')+' 변경' : '모두 같은 이름이에요')+' / 그대로 '+(6-changes.length)+'곳' : '아래에 두 팀의 악기와 마이크를 적어 보세요.';
+  byId('print').hidden = !compare;
+  byId('description').textContent = '두 팀 전환표 · 바꿀 자리 '+changes.length+'곳';
+}
+function clearError() {
+  error.hidden = true;
+  for (const invalid of form.querySelectorAll('[aria-invalid]')) invalid.removeAttribute('aria-invalid');
+}
+form.addEventListener('input', () => {
+  clearError();
+  draw(false);
+});
+form.addEventListener('submit', e=>{
+  e.preventDefault();
+  clearError();
+  for (const input of form.querySelectorAll('input')) {
+    if (!input.value.trim()) {
+      input.setAttribute('aria-invalid','true');
+      error.textContent = input.getAttribute('aria-label')+' 이름을 적어 주세요. 쓰지 않는 곳은 ‘빈자리’라고 적어요.';
+      error.hidden = false;
+      input.focus();
+      return;
+    }
+  }
+  draw(true);
+  if (byId('result').getBoundingClientRect().top < 0) byId('result').scrollIntoView({block:'start'});
+});
+byId('reset').addEventListener('click',()=>{
+  form.reset();
+  clearError();
+  draw(false);
+});
+byId('print').addEventListener('click',()=>window.print());
+draw(false);
+</script>
+</body>
+</html>

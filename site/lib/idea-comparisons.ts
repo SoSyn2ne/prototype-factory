@@ -9,6 +9,90 @@ type Comparison = {
 
 export function ideaComparison(id: string, input?: number): Comparison | undefined {
   switch (id) {
+    case '2026-12-29-p001': {
+      const control = { label: '조각 수', min: 4, max: 36, initial: 24, unit: '조각' };
+      const pieces = input ?? control.initial;
+      // Equal areas make the shortest possible long side the closest fit to a square.
+      const longSide = (cols: number) => Math.max(30 / cols, 20 / (pieces / cols));
+      let across = pieces;
+      for (let cols = pieces - 1; cols >= 1; cols--) {
+        if (pieces % cols === 0 && longSide(cols) < longSide(across)) across = cols;
+      }
+      const down = pieces / across;
+      return {
+        control, rows: [['가로', across], ['세로', down]], unit: '칸',
+        headline: '가로 ' + across + '칸, 세로 ' + down + '칸',
+        note: '가장자리를 다듬은 가로 30cm, 세로 20cm 판을 나눠요. 같은 크기로 나누는 방법 중 정사각형에 가장 가까운 걸 골라요. 24조각이면 가로세로 5cm씩이에요.',
+      };
+    }
+    case '2026-12-29-p002': {
+      const control = { label: '다음 팀이 다르게 쓰는 자리', min: 0, max: 6, initial: 3, unit: '곳' };
+      const changes = input ?? control.initial;
+      return {
+        control, rows: [['바꿀 자리', changes], ['그대로 둘 자리', 6 - changes]], unit: '곳',
+        headline: changes ? '바꿀 자리 ' + changes + '곳' : '여섯 곳을 그대로 써요',
+        note: '두 팀의 연결표에서 같은 번호끼리 비교해요. 건반 두 자리를 손님 마이크와 빈자리로, 큰북을 카혼으로 바꾸면 3번, 4번, 6번을 확인해요.',
+      };
+    }
+    case '2026-12-29-p003': {
+      const control = { label: '안에 붙일 글자', min: 0, max: 4, initial: 3, unit: '줄' };
+      const inside = input ?? control.initial;
+      return {
+        control, rows: [['그냥 자르면', 4 - inside], ['방향 맞추면', 4]], unit: '줄',
+        headline: inside ? inside + '줄을 뒤집어 잘라요' : '네 줄 모두 그대로 잘라요',
+        note: '유리창 밖에서 똑바로 읽히는 줄 수를 비교해요. 투명 유리에 붙일 단색 글자 네 줄 중 안에 붙이는 줄만 좌우로 뒤집어 잘라요.',
+      };
+    }
+    case '2026-12-29-p004': {
+      const control = { label: '흰색 기준', min: 240, max: 255, initial: 250, unit: '' };
+      const threshold = input ?? control.initial;
+      const samples = [244, 246, 248, 250, 252, 253, 254, 255];
+      const marked = samples.filter(value => value < threshold).length;
+      return {
+        control, rows: [['기준 미만', marked], ['기준 이상', samples.length - marked]], unit: '곳',
+        headline: marked ? '8곳 중 ' + marked + '곳을 확인해요' : '8곳 모두 기준에 맞아요',
+        note: '모서리와 네 변의 가운데에서 빨강, 초록, 파랑 중 하나라도 기준보다 낮으면 표시해요. 예시 사진에서 찍은 여덟 점의 회색 값은 ' + samples.join(', ') + '예요.',
+      };
+    }
+    case '2026-12-29-p005': {
+      const control = { label: '표지 포함 원고', min: 4, max: 48, initial: 10, unit: '쪽' };
+      const pages = input ?? control.initial;
+      const sheets = Math.ceil(pages / 4);
+      const total = sheets * 4;
+      return {
+        control, rows: [['원고', pages], ['빈쪽 포함', total]], unit: '쪽',
+        headline: '종이 ' + sheets + '장에 빈쪽 ' + (total - pages) + '개',
+        note: '종이 한 장의 양면에 인쇄해 반으로 접으면 네 쪽이 돼요. 네 쪽씩 묶고 남은 자리는 뒷표지 바로 앞에 빈쪽으로 넣어요.',
+      };
+    }
+    case '2026-12-29-p006': {
+      const control = { label: '사진 카드', min: 1, max: 9, initial: 6, unit: '장' };
+      const cards = input ?? control.initial;
+      return {
+        control, rows: [['사진 카드', cards], ['장식 카드', 9 - cards]], unit: '장',
+        headline: cards === 9 ? '아홉 칸 모두 사진으로 채웠어요' : '장식 카드 ' + (9 - cards) + '장을 넣었어요',
+        note: '아홉 칸에서 사진 수를 빼면 장식할 칸이 남아요. 위아래에 세 장씩 놓으면 가운데 세 칸에 별자리 그림이 이어져요.',
+      };
+    }
+    case '2026-12-29-p007': {
+      const control = { label: '공이 튀는 높이', min: 4, max: 16, initial: 8, unit: '칸' };
+      const height = input ?? control.initial;
+      const curved = height * 3 / 4;
+      return {
+        control, rows: [['직선으로', height / 2], ['곡선으로', curved]], unit: '칸',
+        headline: '세 번째 그림은 높이 ' + curved + '칸',
+        note: '땅에서 떠나 다시 닿을 때까지 같은 시간 간격으로 아홉 장을 그려요. 세 번째 그림에서 곧게 오르면 최고 높이의 절반, 포물선을 그리면 4분의 3까지 올라요.',
+      };
+    }
+    case '2026-12-29-p008': {
+      const control = { label: '찾아갈 장소', min: 2, max: 6, initial: 4, unit: '곳' };
+      const places = input ?? control.initial;
+      return {
+        control, rows: [['전체 쪽지', places], ['숨길 쪽지', places - 1]], unit: '장',
+        headline: '쪽지 ' + places + '장 중 ' + (places - 1) + '장을 숨겨요',
+        note: '첫 쪽지는 손에 건네요. 소파, 책장, 식탁, 베개 순서라면 앞의 세 곳에 다음 쪽지를 두고 마지막 베개에 보물을 숨겨요.',
+      };
+    }
     case '2026-06-01-p008': {
       const control = { label: '쓸 횟수', min: 1, max: 24, initial: 12, unit: '번' };
       const uses = input ?? control.initial;

@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>통통 튀는 공 한 장씩 그려 보기</title>
+<style>
+:root{--ink:#241e4b;--purple:#5334ab;--paper:#f7f6ff;--lemon:#ffe65c;--soft:#e6e3f6;--muted:#625c7e;--chalk:#f7f6ff}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--ink);background:radial-gradient(circle,#40347816 1px,transparent 1.4px) 0 0/18px 18px,var(--paper);word-break:keep-all;letter-spacing:-.035em}
+main{margin:0 auto;width:min(920px,94%);padding:clamp(12px,4vh,38px) 0 26px}
+header,.flex,form,.row,.caption,.legend,.frames,.label{display:flex;align-items:center}
+header,.row,.caption,form{justify-content:space-between;gap:12px}
+h1,p{margin:0}
+h1{font-size:clamp(21px,3.2vw,34px);font-weight:900;letter-spacing:-.062em;line-height:1.24}
+header svg{width:54px;height:auto;flex-shrink:0}
+.flex{gap:10px}
+button,input{border:0;font:inherit;font-weight:750;color:inherit;background:none;letter-spacing:inherit}
+button{cursor:pointer;padding:0 13px;min-height:42px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+button:not(:disabled):hover{filter:brightness(.92)}
+button:not(:disabled):active{transform:translateY(1px)}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid #2485c5;outline-offset:2px}
+#reset{color:var(--muted);background:var(--soft);flex-shrink:0;font-size:14px}
+form{margin:22px 0 16px;justify-content:flex-start;flex-wrap:wrap}
+label{font-size:17px;font-weight:800}
+.stepper{display:flex;align-items:center;border-radius:12px;background:white;border:1px solid #c5bfdf;overflow:hidden}
+.stepper button{border-radius:0;background:#eeedf8;font-size:21px;width:44px}
+.stepper button:focus-visible{outline-offset:-4px}
+input{width:48px;font-size:21px;text-align:center;appearance:textfield;padding:3px 0}
+input::-webkit-inner-spin-button{appearance:none}
+.stepper span{padding-right:14px}
+#bounce{background:var(--purple);color:white;border-radius:12px;min-height:48px;padding:0 24px;font-size:17px;box-shadow:0 3px 0 var(--ink)}
+#bounce svg{color:var(--lemon)}
+#hint{font-size:14px;color:var(--muted);margin-left:auto}
+#hint.error{color:#a02148;font-weight:700}
+#result{border-radius:21px;overflow:hidden;background:#2b2459;color:var(--chalk);box-shadow:0 6px 14px #34216518}
+.legend{justify-content:space-between;padding:15px 24px 2px;font-size:14px;gap:8px;color:#dfd9fc;font-weight:650}
+.legend b{font-size:15px;color:white}
+.label{gap:9px}
+.label span{display:inline-flex;align-items:center;gap:6px}
+.label span:before{content:"";width:22px;border-top:2px dashed #ccbdfa}
+.label span:last-child:before{border-top:3px solid var(--lemon)}
+.label span[hidden]{display:none}
+canvas{display:block;width:100%;height:clamp(220px,36vw,306px);cursor:pointer}
+.caption{padding:14px 24px 17px;flex-wrap:wrap;background:#211c48}
+#outcome{font-size:clamp(18px,2.65vw,26px);font-weight:850;color:var(--lemon);letter-spacing:-.055em}
+#comparison{font-size:16px;font-weight:650}
+.row{flex-wrap:wrap;margin:20px 0 12px}
+#play{background:var(--ink);color:white;min-width:99px}
+.frames{flex:auto;justify-content:center;gap:4px}
+.frames button{background:white;padding:0;min-width:0;width:40px;flex:1;max-width:40px;border:1px solid #d6d0ec;font-size:15px}
+.frames button[aria-pressed=true]{background:var(--lemon);color:var(--ink);border-color:var(--ink);box-shadow:0 2px 0 var(--ink)}
+#save{background:#e5defe;color:#402580;min-width:146px}
+#tip,#notice{font-size:14px;color:var(--muted)}
+#notice{color:var(--purple);font-weight:700}
+@media(max-width:720px){
+ main{width:94%;padding-top:14px}
+ header svg{width:38px}
+ .flex{gap:6px}
+ header{gap:6px}
+ form{margin:15px 0 12px;gap:10px}
+ #hint{width:100%;margin:0}
+ .legend{padding:13px 13px 2px;font-size:12px;flex-wrap:wrap}
+ .caption{padding:12px 15px;gap:3px;display:grid}
+ #comparison{font-size:14px}
+ .frames{width:100%;order:-1;gap:3px}
+ .row{margin:12px 0;gap:10px}
+ .frames button{border-radius:7px}
+ #save{min-width:0}
+}
+@media(max-width:480px){
+ h1{font-size:21px}
+ header svg{display:none}
+ #reset{padding:0;width:41px}
+ #reset span{display:none}
+ #reset svg{display:inline-block}
+ .stepper{margin-left:auto}
+ #bounce{width:100%}
+ label{font-size:15px}
+ #hint:not(.error){display:none}
+ .row button{font-size:14px}
+ #save,#play{padding:0 8px;min-width:0}
+ #result{border-radius:14px}
+ .legend b{font-size:13px}
+ .label{gap:7px}
+ .label span:before{width:15px}
+}
+@media(max-width:320px){.stepper button{width:36px}input{width:40px}.stepper span{padding-right:9px}.row{gap:7px}#save svg{display:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div class="flex">
+ <svg viewBox="0 0 58 48" aria-hidden="true"><g stroke="#382767" stroke-width="2.8" stroke-linecap="round" fill="none"><path d="M4 41Q11 9 27 19" stroke-dasharray="3 6"/><path d="M23 34h8m-6 7h16"/><circle cx="39" cy="17" r="15" fill="#ffe65c"/><path d="M27 10Q43 12 39 32M41 3Q37 16 54 19"/></g></svg>
+ <h1>통통 튀는 공 한 장씩 그려 보기</h1>
+ </div>
+ <button id="reset" aria-label="처음으로"><svg viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8.5 8.5 0 1 1 1 7"/></svg><span>처음으로</span></button>
+</header>
+<form novalidate>
+ <label for="height">최고 높이</label>
+ <div class="stepper">
+  <button type="button" id="minus" aria-label="한 칸 낮추기">−</button>
+  <input id="height" type="number" inputmode="numeric" min="4" max="16" step="1" required value="8" aria-describedby="hint">
+  <span>칸</span>
+  <button type="button" id="plus" aria-label="한 칸 높이기">+</button>
+ </div>
+ <button id="bounce"><svg viewBox="0 0 24 24"><path d="M2 19Q10 -7 17 10" stroke-dasharray="2 4"/><circle cx="18" cy="15" r="4" fill="currentColor"/></svg>공 튀겨 보기</button>
+ <p id="hint" role="status">4칸에서 16칸까지 고를 수 있어요.</p>
+</form>
+<section id="result" aria-label="공의 움직임 비교">
+ <div class="legend"><b>같은 시간 간격으로 그린 9장</b><div class="label"><span>직선</span><span id="arcLabel" hidden>곡선</span></div></div>
+ <canvas id="court" role="img" aria-label="공이 움직이는 높이 그림"></canvas>
+ <div class="caption" aria-live="polite"><p id="outcome"></p><p id="comparison"></p></div>
+</section>
+<div class="row">
+ <button id="play"><svg viewBox="0 0 24 24"><path d="M6 4v16l13-8Z" fill="currentColor"/></svg>재생</button>
+ <div class="frames" role="group" aria-label="그림 선택"></div>
+ <button id="save"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>9컷 그림 띠 저장</button>
+</div>
+<p id="tip">숫자를 누르거나 ← → 키로 한 장씩 넘겨 보세요. 공의 중심을 따라 그리면 돼요.</p>
+<p id="notice" role="status"></p>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const court = $('court'), field = $('height');
+let height = 8, curved = false, index = 2, timer = null;
+const ordinals = ['첫','두','세','네','다섯','여섯','일곱','여덟','아홉'];
+const frames = document.querySelector('.frames');
+const point = (i, arc) => {
+  const t = i / 8;
+  return height * (arc ? 4*t*(1-t) : 1-Math.abs(2*t-1));
+};
+function ball(c,x,y,r,angle) {
+  c.save();
+  c.translate(x,y);
+  c.rotate(angle);
+  const fill = c.createRadialGradient(-.36*r,-.48*r,0,0,0,r);
+  fill.addColorStop(0,'#fffab0');
+  fill.addColorStop(.63,'#ffdf44');
+  fill.addColorStop(1,'#ed9a17');
+  c.fillStyle = fill;
+  c.beginPath(); c.arc(0,0,r,0,2*Math.PI); c.fill();
+  c.clip();
+  c.lineWidth = r*.14;
+  c.strokeStyle = '#fffce7';
+  for(const sign of [-1,1]){
+    c.beginPath();
+    c.moveTo(sign*r*.85,-r);
+    c.bezierCurveTo(-sign*r*.06,-r*.45,-sign*r*.06,r*.45,sign*r*.85,r);
+    c.stroke();
+  }
+  c.restore();
+}
+function geometry(w,h){
+  const margin = w<440 ? 30 : 50;
+  const scale = height + (16-height)*.22;
+  return {x:margin,dx:(w-2*margin)/8, y:h-44,dy:(h-80)/scale};
+}
+function draw(){
+  const w = court.clientWidth, h = court.clientHeight;
+  const scale = Math.max(1,window.devicePixelRatio||1);
+  court.width = Math.round(w*scale);
+  court.height = Math.round(h*scale);
+  const c = court.getContext('2d');
+  c.scale(scale,scale);
+  const {x,dx,y,dy} = geometry(w,h);
+  const X = i => x+dx*i, Y = (i,arc=curved) => y-point(i,arc)*dy;
+  const r = Math.min(19,dx*.36);
+  function line(x1,y1,x2,y2,color,width=1){
+    c.beginPath(); c.moveTo(x1,y1); c.lineTo(x2,y2);
+    c.strokeStyle=color; c.lineWidth=width; c.stroke();
+  }
+  c.font = 'bold '+(w<440 ? 11 : 13)+'px system-ui';
+  c.textBaseline='middle'; c.textAlign='right';
+  for(let k=0;k<=height;k++){
+    const v=y-dy*k;
+    line(x*.78,v,w-x*.52,v,k%4?'#40376c':'#5c508a');
+    if(k===height || (k%4===0 && (height-k)*dy>=14)){c.fillStyle='#d0c8fc';c.fillText(k,x*.62,v)}
+  }
+  for(let i=0;i<9;i++){
+    line(X(i),18,X(i),y+13,'#463d75');
+    c.textAlign='center'; c.fillStyle=i===index?'#ffe65c':'#c9c0ec';
+    c.fillText(i+1,X(i),h-13);
+  }
+  c.setLineDash([6,6]); c.lineJoin='round';
+  c.beginPath();c.moveTo(X(0),y);c.lineTo(X(4),Y(4));c.lineTo(X(8),y);
+  c.lineWidth=2;c.strokeStyle='#c3b9fa';c.stroke();c.setLineDash([]);
+  if(curved){
+    c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(X(4),y-2*height*dy,X(8),y);
+    c.strokeStyle='#ffde64';c.lineWidth=2;c.stroke();
+    for(let i=1;i<8;i++){
+      if(i===4)continue;
+      c.beginPath();c.arc(X(i),Y(i,false),r*.47,0,Math.PI*2);
+      c.strokeStyle='#c8bcf6';c.lineWidth=1.7;c.stroke();
+    }
+  }
+  line(X(index),Y(index),X(index),y+14,'#ffdf5685',2);
+  for(let i=0;i<=8;i++){
+    c.globalAlpha=i===index?1:.55;
+    if(i===index){
+      c.beginPath();c.arc(X(i),Y(i),r*1.42,0,Math.PI*2);
+      c.strokeStyle='#fff6ae';c.lineWidth=2;c.stroke();
+    }
+    ball(c,X(i),Y(i),i===index?r:r*.77,i*.83);
+  }
+  c.globalAlpha=1;
+}
+function show(i){
+  index=i;
+  const v=point(i,curved), linear=point(i,false);
+  $('outcome').textContent = curved ? ordinals[i]+' 번째 그림은 높이 '+v+'칸' : '직선으로 그리면 '+v+'칸';
+  $('comparison').textContent = curved ? '직선 '+linear+'칸  →  곡선 '+v+'칸' : ordinals[i]+' 번째 그림을 골랐어요.';
+  $('arcLabel').hidden=!curved;
+  $('tip').textContent=curved ? '꼭대기에 가까워지면 높이가 조금씩 바뀌어요. 숫자나 ← → 키로 한 장씩 넘겨 보세요.' : '숫자를 누르거나 ← → 키로 한 장씩 넘겨 보세요. 공의 중심을 따라 그리면 돼요.';
+  [...frames.children].forEach((el,j)=>el.setAttribute('aria-pressed',j===i));
+  court.setAttribute('aria-label',(curved?'곡선':'직선')+'으로 그린 공의 높이. '+Array.from({length:9},(_,n)=>point(n,curved)+'칸').join(', '));
+  draw();
+}
+function stop(){
+  clearInterval(timer);timer=null;
+  $('play').innerHTML='<svg viewBox="0 0 24 24"><path d="M6 4v16l13-8Z" fill="currentColor"/></svg>재생';
+}
+function pick(i){stop();show(i)}
+for(let i=0;i<=8;i++){
+  const btn=document.createElement('button');
+  btn.textContent=i+1;btn.setAttribute('aria-label',ordinals[i]+' 번째 그림');
+  btn.onclick=()=>pick(i);
+  frames.append(btn);
+}
+court.onclick=e=>{
+  const {x,dx}=geometry(court.clientWidth,court.clientHeight);
+  pick(Math.min(8,Math.max(0,Math.round((e.offsetX-x)/dx))));
+};
+document.addEventListener('keydown',e=>{
+  if(e.target===field || e.altKey || e.ctrlKey || e.metaKey)return;
+  if(!['ArrowLeft','ArrowRight'].includes(e.key))return;
+  e.preventDefault();
+  pick((index+(e.key==='ArrowRight'?1:8))%9);
+  if(frames.contains(document.activeElement))frames.children[index].focus();
+});
+$('play').onclick=()=>{
+  if(timer){stop();return}
+  show(0);
+  $('play').innerHTML='<svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="5"/></svg>멈춤';
+  timer=setInterval(()=>{show(index+1);if(index===8)stop()},200);
+};
+function change(){
+  stop();
+  const ok=field.validity.valid;
+  field.setAttribute('aria-invalid',!ok);
+  $('hint').classList.toggle('error',!ok);
+  $('hint').textContent=ok?'4칸에서 16칸까지 고를 수 있어요.':'4부터 16 사이의 정수를 입력해 주세요.';
+  $('minus').disabled=ok&&field.valueAsNumber===4;
+  $('plus').disabled=ok&&field.valueAsNumber===16;
+  $('play').disabled=$('save').disabled=!ok;
+  $('notice').textContent='';
+  if(!ok)return false;
+  height=field.valueAsNumber;
+  return true;
+}
+field.oninput=()=>{if(change()){curved=false;show(2)}};
+function adjust(delta){
+  field.value=Math.min(16,Math.max(4,height+delta));
+  field.oninput();
+}
+$('minus').onclick=()=>adjust(-1);
+$('plus').onclick=()=>adjust(1);
+document.querySelector('form').onsubmit=e=>{
+  e.preventDefault();
+  if(!change()){field.focus();return}
+  curved=true;show(2);
+};
+$('reset').onclick=()=>{field.value=8;field.oninput()};
+$('save').onclick=()=>{
+  stop();
+  const strip=document.createElement('canvas');
+  strip.width=2520;strip.height=420;
+  const c=strip.getContext('2d');
+  c.fillStyle='#241d4b';c.fillRect(0,0,2520,420);
+  c.fillStyle='#fff';c.font='bold 25px sans-serif';
+  c.fillText('통통 튀는 공 한 장씩 그려 보기   ·   '+(curved?'곡선':'직선')+'   ·   최고 높이 '+height+'칸',24,43);
+  for(let i=0;i<9;i++){
+    const left=280*i, floor=328, dy=222/height;
+    c.fillStyle='#faf9ff';c.fillRect(left+5,70,270,330);
+    for(let k=0;k<=height;k++){
+      c.fillStyle=k%4?'#e0dcf0':'#ada8ca';c.fillRect(left+18,floor-k*dy,244,1.5);
+    }
+    c.fillStyle='#493484';c.font='bold 22px sans-serif';
+    c.fillText((i+1)+' / 9     '+point(i,curved)+'칸',left+25,380);
+    ball(c,left+40+i*25,floor-point(i,curved)*dy,21,i*.83);
+  }
+  strip.toBlob(blob=>{
+    if(!blob){$('notice').textContent='그림을 저장하지 못했어요. 다시 시도해 주세요.';return}
+    const url=URL.createObjectURL(blob), link=document.createElement('a');
+    link.href=url;link.download='공-9컷-'+height+'칸.png';link.click();
+    setTimeout(()=>URL.revokeObjectURL(url),30000);
+    $('notice').textContent='그림 띠를 PNG 파일로 만들었어요.';
+  },'image/png');
+};
+show(2);
+new ResizeObserver(draw).observe(court);
+</script>
+</body>
+</html>

@@ -66,6 +66,14 @@ test('gallery and detail charts reproduce the films and respond to a second inpu
     ['2026-12-28-p006', 1, [3, 4], [3, 5]],
     ['2026-12-28-p007', 2, [6, 2], [6, 0]],
     ['2026-12-28-p008', 3, [3, 2], [2, 3]],
+    ['2026-12-29-p001', 12, [4, 3], [6, 4]],
+    ['2026-12-29-p002', 2, [2, 4], [3, 3]],
+    ['2026-12-29-p003', 2, [2, 4], [1, 4]],
+    ['2026-12-29-p004', 245, [1, 7], [3, 5]],
+    ['2026-12-29-p005', 16, [16, 16], [10, 12]],
+    ['2026-12-29-p006', 7, [7, 2], [6, 3]],
+    ['2026-12-29-p007', 12, [6, 9], [4, 6]],
+    ['2026-12-29-p008', 5, [5, 4], [4, 3]],
     ['2026-07-08-p002', 0, [60, 68], [60, 73]],
     ['2026-07-10-p003', 0, [21000, 18000], [21000, 16000]],
     ['2026-07-15-p002', 20, [60, 60], [60, 45]],
@@ -155,6 +163,29 @@ test('December 28 examples handle full bunches, fixed seats and exact matches', 
   for (let n = 0; n <= 5; n++) {
     assert.deepEqual(ideaComparison('2026-12-28-p008', n).rows.map(([, count]) => count), [n, 5 - n]);
   }
+});
+
+test('brownie cuts give the requested count and the squarest pieces on a 30 by 20 cm tray', () => {
+  for (let n = 4; n <= 36; n++) {
+    const [cols, rows] = ideaComparison('2026-12-29-p001', n).rows.map(([, count]) => count);
+    assert.equal(cols * rows, n);
+    const ratio = c => Math.max(30 * n / (20 * c * c), 20 * c * c / (30 * n));
+    for (let c = 1; c <= n; c++) {
+      if (n % c === 0) assert.ok(ratio(cols) < ratio(c) || (ratio(cols) === ratio(c) && cols >= c));
+    }
+  }
+});
+
+test('December 29 examples preserve thresholds, fractional heights and blank counts', () => {
+  const pair = (slot, n) => ideaComparison('2026-12-29-p00' + slot, n).rows.map(([, count]) => count);
+  assert.deepEqual(pair(2, 0), [0, 6]);
+  assert.deepEqual(pair(3, 4), [0, 4]);
+  assert.deepEqual(pair(4, 244), [0, 8]);
+  assert.deepEqual(pair(4, 255), [7, 1]);
+  assert.equal(ideaComparison('2026-12-29-p005', 45).headline, '종이 12장에 빈쪽 3개');
+  assert.deepEqual(pair(6, 9), [9, 0]);
+  assert.deepEqual(pair(7, 5), [2.5, 3.75]);
+  assert.deepEqual(pair(8, 2), [2, 1]);
 });
 
 test('waitlist guests must be available for the entire slot starting at 15:00', () => {
