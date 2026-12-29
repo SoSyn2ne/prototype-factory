@@ -9,6 +9,57 @@ type Comparison = {
 
 export function ideaComparison(id: string, input?: number): Comparison | undefined {
   switch (id) {
+    case '2026-07-14-p002': {
+      const control = { label: '쓸 기간', min: 1, max: 24, initial: 12, unit: '개월' };
+      const months = input ?? control.initial;
+      const rent = 21 * months;
+      const own = 66 + (7 + 3) * months;
+      return {
+        control, rows: [['계속 대여', rent], ['직접 세탁', own]], unit: '만 원',
+        headline: rent === own ? '두 방법 모두 ' + rent + '만 원이 들어요'
+          : (rent > own ? '직접 빨면 ' : '빌리면 ') + Math.abs(rent - own) + '만 원 아껴요',
+        note: '월 대여료가 18만 원에서 21만 원으로 올랐어요. 직접 사면 처음에 66만 원, 매달 세탁비 7만 원과 인건비 3만 원이 들어요. 여섯 달째 비용이 같아져요.',
+      };
+    }
+    case '2026-08-13-p004': {
+      const control = { label: '색연필 한 세트', min: 1, max: 20, initial: 8, unit: '천 원' };
+      const duplicate = (input ?? control.initial) + 5;
+      return {
+        control, rows: [['각자 사면', 25 + 2 * duplicate], ['나눠 사면', 25 + duplicate]], unit: '천 원',
+        headline: (duplicate * 1000).toLocaleString('ko-KR') + '원 덜 써요',
+        note: '두 집의 목록에 색연필과 5천 원짜리 가위가 겹쳐요. 두 품목을 한 번씩만 사면 나머지 네 가지 값 25,000원에 색연필과 가위 값을 한 번만 더해요.',
+      };
+    }
+    case '2026-09-02-p006': {
+      const control = { label: '인상 한도', min: 0, max: 25, initial: 10, unit: '%' };
+      const rate = Math.min(input ?? control.initial, 20);
+      const base = 100000;
+      const price = base + base * rate / 100;
+      return {
+        control, rows: [['평소', base], ['빈방 요금', price]], unit: '원',
+        headline: rate ? '이틀만 ' + price.toLocaleString('ko-KR') + '원으로 바꿨어요' : '평소 요금을 유지해요',
+        note: '가상 축제 사흘 동안 빈방은 2개, 1개, 0개예요. 마지막 날은 빼고 나머지 이틀의 하루 요금에 희망 인상률 20%와 내가 정한 한도 중 작은 값을 적용해요.',
+      };
+    }
+    case '2026-08-11-p005': {
+      const control = { label: '살펴볼 시간', min: 1, max: 6, initial: 2, unit: '초' };
+      const seconds = input ?? control.initial;
+      const moving = seconds * 5;
+      return {
+        control, rows: [['움직일 때', moving], ['신문 모드', seconds]], unit: '회',
+        headline: moving + '회에서 ' + seconds + '회로 줄었어요',
+        note: '기차가 움직이면 1초에 5번, 신문 모드에서는 정보만 1초에 한 번 바뀌어요. 첫 화면부터 달라진 횟수를 세요. 실제 잔상은 기기마다 달라요.',
+      };
+    }
+    case '2026-09-03-p008': {
+      const control = { label: '색칠할 부분', min: 1, max: 3, initial: 3, unit: '곳' };
+      const painted = input ?? control.initial;
+      return {
+        control, rows: [['칠한 부분', painted], ['남은 부분', 3 - painted]], unit: '곳',
+        headline: ['한', '두', '세'][painted - 1] + ' 부분을 방 색으로 칠했어요',
+        note: '모자, 상의, 바지 세 곳 중 주변 색을 입힌 곳을 세요. 친구에게 화면을 건네면 10초 안에 숨은 사람을 찾는 놀이가 시작돼요.',
+      };
+    }
     case '2026-12-29-p001': {
       const control = { label: '조각 수', min: 4, max: 36, initial: 24, unit: '조각' };
       const pieces = input ?? control.initial;

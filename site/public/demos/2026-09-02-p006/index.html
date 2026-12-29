@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>동네 행사일 숙박 요금 달력</title>
+<style>
+:root{--ink:#182943;--muted:#53647b;--line:#d4dce4;--wash:#edf2f7;--paper:#fff;--sea:#204780;--accent:#a3420f;--sand:#fff2dc;--glow:#ffce87;--danger:#ac251b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--wash);font:15px/1.5 system-ui,'Malgun Gothic',sans-serif;letter-spacing:-.035em;color:var(--ink);word-break:keep-all;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+main{width:min(916px,94%);margin:clamp(14px,4vh,36px) auto}
+h1,h2,p{margin:0}
+header,.row,.date,.actions,.controls,.form-price,.rooms,.price,.tag{display:flex;align-items:center}
+header,.row,.date,.actions{justify-content:space-between;gap:10px}
+header{margin-bottom:18px}
+h1{font-size:clamp(19px,3.4vw,27px);letter-spacing:-.06em}
+h1 svg{width:1.12em;vertical-align:-.15em;margin-right:.35em;color:var(--sea)}
+button,input,select,textarea{border:1px solid var(--line);border-radius:8px;padding:9px 11px;font:inherit;letter-spacing:inherit;background:var(--paper);color:var(--ink);max-width:100%}
+input,select,textarea{width:100%}
+input,select{height:42px}
+textarea{display:block;resize:vertical;line-height:1.6}
+button,summary,select{cursor:pointer}
+button{font-weight:700;white-space:nowrap}
+button:hover{border-color:var(--sea);background:var(--wash)}
+:focus-visible{outline:3px solid #3272d2;outline-offset:2px}
+#reset{padding:7px 10px;font-size:13px}
+.sheet{background:var(--paper);border-radius:18px;overflow:hidden;box-shadow:0 4px 14px #132f5310}
+.hero{isolation:isolate;position:relative;background:var(--ink);padding:23px 27px;color:white;display:grid;gap:7px;align-content:center;min-height:161px}
+#bay{position:absolute;right:0;bottom:0;width:100%;height:100%;z-index:-2}
+.hero:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#132747 8%,#132747e6 26%,#13274796 48%,transparent 67%)}
+.tag{color:var(--glow);font-weight:700;gap:9px;font-size:14px}
+.tag span:first-child{border:1px solid #ffce878c;border-radius:5px;padding:2px 7px;font-size:12px}
+#note{font-size:14px;color:#e1ecff}
+h2{font-size:clamp(24px,3.55vw,33px);letter-spacing:-.05em;line-height:1.27}
+.hero p,.hero h2{max-width:63%}
+.grid,.fields{display:grid;grid-template-columns:repeat(3,1fr)}
+.day{padding:19px 24px 16px;border-right:1px solid var(--line)}
+.day:last-child{border-right:none}
+.date strong{font-size:19px}
+.date span{font-weight:700;font-size:13px;line-height:24px;padding:0 8px;border-radius:5px;background:var(--wash);color:var(--muted)}
+.day.changed{background:var(--sand)}
+.changed .date span{background:var(--glow);color:#753110}
+.day.full{background:repeating-linear-gradient(-45deg,#f0f3f7 0 6px,#eaeff4 6px 8px)}
+.full .date span{color:white;background:var(--muted)}
+.rooms{margin:14px 0;gap:6px;color:var(--muted);font-size:14px;font-weight:600}
+.rooms input{width:56px;padding:4px 5px;text-align:center;font-weight:800;height:34px}
+.meter{margin-left:auto;display:flex;gap:3px;width:min(36%,85px)}
+.meter i{flex:1;height:9px;border-radius:3px;background:#cbd5e2}
+.meter .vacant{background:#4073b9}
+.price{gap:10px;min-height:41px;flex-wrap:wrap;line-height:1.25}
+.price b{font-size:clamp(22px,2.6vw,27px);letter-spacing:-.04em}
+.changed b{color:var(--accent)}
+.full b{font-size:21px;color:var(--muted)}
+.price small{font-size:13px;color:var(--muted)}
+.controls{gap:16px;padding:18px 24px 14px;border-top:1px solid var(--line);align-items:flex-end}
+.controls label{flex:1}
+.controls label:first-child{flex:1.28}
+.controls label:nth-child(3){color:var(--accent)}
+.controls input{font-size:18px;font-weight:700;padding:5px 7px 5px 10px}
+#cap{background:#fffaf2;border-color:#e6b786}
+.controls button{height:44px}
+#apply{background:var(--sea);border-color:var(--sea);color:white;padding:0 20px;font-size:17px}
+#apply:hover{background:var(--ink)}
+label{font-size:14px;font-weight:650;display:block}
+label>input,label>select,.form-price{margin-top:5px}
+.form-price{gap:6px}
+.actions{gap:7px}
+#hint{padding:0 24px 17px;color:var(--muted);font-size:13px}
+#hint.bad{color:var(--danger);font-weight:700}
+details{margin-top:14px;padding:0 23px;background:white;border-radius:14px}
+summary{padding:15px 0;font-weight:750}
+summary span{color:var(--muted);font-size:13px;font-weight:500;margin-left:9px}
+.fields{gap:14px 17px;padding:0 0 18px}
+.fields label:nth-child(5){grid-column:span 2}
+.history{margin-top:2px;padding:14px 4px}
+.row{margin-bottom:9px}
+.row strong{font-size:16px}
+.row button{font-size:13px}
+#undo{margin-left:auto}
+#copy{color:var(--sea)}
+#copyNote{color:var(--sea);font-weight:650;font-size:13px}
+footer{font-size:12px;color:var(--muted);margin-top:4px}
+footer a{color:inherit}
+[hidden]{display:none!important}
+@media(max-width:800px){
+ .day{padding:15px 13px}.controls{gap:10px;padding:16px}.hero{padding:20px}
+ .price{gap:5px}.date strong{font-size:17px}.controls button{font-size:14px}
+}
+@media(max-width:680px){
+ .controls,.fields{display:grid;grid-template-columns:1fr 1fr}
+ .controls label:first-child,.actions,.fields label:first-child,.fields label:nth-child(4),.fields label:nth-child(5){grid-column:1/-1}
+ .actions button{flex:1}#apply{flex:1.5}.hero:before{background:linear-gradient(90deg,#132747eb,#132747aa 55%,transparent)}
+ .day{padding:12px 10px}.date{align-items:flex-start;flex-direction:column;gap:6px}.rooms{margin:8px 0;flex-wrap:wrap}
+ .meter{display:none}.rooms input{width:44px}.price{flex-direction:column;align-items:flex-start;min-height:55px;gap:3px}.price b{font-size:20px}
+ #hint{padding:0 16px 12px}.hero p,.hero h2{max-width:78%}.hero{min-height:166px}
+ summary span{display:block;margin:5px 0 0}details{padding:0 16px}
+}
+@media(max-width:510px){
+ main{width:95%}header{margin-bottom:12px}h1{font-size:18px}h1 svg{display:none}
+ .hero{padding:16px 14px 68px;min-height:198px}.hero p,.hero h2{max-width:none}
+ .hero:before{background:linear-gradient(#132747 8%,#132747e6 38%,#13274775 63%,transparent 80%)}
+ #bay{height:165px}.grid{grid-template-columns:1fr}.day{display:grid;grid-template-columns:1fr 1.25fr 1.1fr;align-items:center;border:0;border-bottom:1px solid var(--line);padding:12px 14px;gap:7px}
+ .date strong{font-size:15px}.date span{font-size:12px;line-height:19px;padding:0 5px}
+ .rooms{font-size:13px;gap:3px;margin:0}.rooms input{width:41px;padding:2px}
+ .price{min-height:0;text-align:right;align-items:flex-end}.full b,.price b{font-size:17px}
+ .price small{font-size:12px}.fields{grid-template-columns:1fr}.row{flex-wrap:wrap}
+ .controls input{font-size:16px}
+}
+@media(max-width:350px){
+ .day{grid-template-columns:1fr 1.22fr}.rooms{justify-self:end}.price{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:flex-end;gap:8px}
+ .actions{flex-wrap:wrap}.actions button{padding:7px}#apply{padding:7px;font-size:15px}.controls{padding:12px;gap:10px}
+ .hero{padding-bottom:72px}.tag{font-size:12px}#badge{flex-shrink:0}h2{font-size:22px}.row{gap:6px}#undo{margin-left:0}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <h1><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><rect x="3" y="6" width="26" height="23" rx="5"/><path d="M3 13h26M10 3v6m12-6v6M10 19h4m4 0h4m-12 5h4"/></svg>동네 행사일 숙박 요금 달력</h1>
+ <button id="reset" type="button">↺ 초기화</button>
+</header>
+<form id="rates" novalidate>
+<div class="sheet">
+ <div id="result">
+  <div class="hero">
+   <canvas id="bay" width="1832" height="328" aria-hidden="true"></canvas>
+   <div class="tag"><span id="badge"></span><span id="dates"></span></div>
+   <h2 id="answer" aria-live="polite"></h2>
+   <p id="note"></p>
+  </div>
+  <div class="grid" id="days"></div>
+ </div>
+ <div class="controls">
+  <label>평소 1박 요금<span class="form-price"><input id="base" type="number" value="100000" min="1" max="9999999" required>원</span></label>
+  <label>올려 볼 비율<span class="form-price"><input id="raise" type="number" value="20" min="0" max="100" required>%</span></label>
+  <label>인상 한도<span class="form-price"><input id="cap" type="number" value="10" min="0" max="100" required>%</span></label>
+  <div class="actions"><button type="button" id="keep">유지하기</button><button type="submit" id="apply">요금 조정하기 →</button></div>
+ </div>
+ <p id="hint" role="status"></p>
+</div>
+<details id="setup">
+ <summary>행사와 숙소 설정<span id="setupLine"></span></summary>
+ <div class="fields">
+  <label>행사 이름<input id="eventName" maxlength="40" value="바다 등불 축제" required></label>
+  <label>행사 첫날 · 3일간<input id="start" type="date" value="2027-01-15" min="2000-01-01" max="2099-12-29" required></label>
+  <label>행사 소식<select id="status"><option value="yes">확정</option><option value="maybe">미확정</option><option value="no">취소</option></select></label>
+  <label>전체 객실 수<input id="rooms" type="number" min="1" max="10" value="5" required></label>
+  <label>확인한 곳<input id="source" maxlength="100" value="마을 행사 안내문과 숙소 예약장 · 예시" required></label>
+ </div>
+ <label>요금을 정한 이유<input id="memo" maxlength="160" value="예약한 손님은 그대로 두고 빈방에만 한도를 적용해요." required></label>
+ <p style="padding:11px 0 15px;font-size:13px">값을 바꾸면 검토 전으로 돌아갑니다. 바뀐 내용을 확인한 뒤 다시 결정해 주세요.</p>
+</details>
+</form>
+<section class="history" hidden>
+ <div class="row"><strong>요금 검토 기록</strong><button id="undo">결정 취소</button><button id="copy">기록 복사</button></div>
+ <textarea id="report" rows="6" aria-label="검토 기록" readonly></textarea>
+ <p id="copyNote" role="status"></p>
+</section>
+<footer>입력한 조건만 쓰는 예시입니다. 실제 예약 요금은 바뀌지 않으며 수요를 예측하지 않습니다.</footer>
+</main>
+<template id="slot">
+ <article class="day">
+  <div class="date"><strong></strong><span></span></div>
+  <label class="rooms">빈방 <input type="number" required min="0" max="5"><span></span></label>
+  <div class="price"><b></b><small></small></div>
+ </article>
+</template>
+<script>
+const $ = id => document.getElementById(id)
+const form = $('rates')
+const won = n => n.toLocaleString('ko-KR')+'원'
+const cells = [2,1,0].map((n,i)=>{
+ const el = $('slot').content.firstElementChild.cloneNode(true)
+ const field=el.querySelector('input')
+ field.id='vacancy'+i
+ field.defaultValue=n
+ $('days').append(el)
+ return {el,field}
+})
+// A small painted harbor, anchored to the right edge when the calendar narrows.
+function paint(){
+ const canvas=$('bay'),w=canvas.clientWidth,h=canvas.clientHeight
+ canvas.width=w*2;canvas.height=h*2
+ const c=canvas.getContext('2d')
+ c.scale(h/164*2,h/164*2)
+ c.translate(w*164/h-916,0)
+ let seed=7268
+ const rnd=()=>((seed=seed*16807%2147483647)/2147483647)
+ const rect=(x,y,w,h,f)=>{c.fillStyle=f;c.fillRect(x,y,w,h)}
+ const circle=(x,y,r,f)=>{c.fillStyle=f;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill()}
+ const poly=(a,f)=>{c.fillStyle=f;c.beginPath();a.forEach(([x,y])=>c.lineTo(x,y));c.closePath();c.fill()}
+ const glow=(x,y,r,t)=>{const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,t);g.addColorStop(1,'#ffb96200');circle(x,y,r,g)}
+ const sky=c.createLinearGradient(0,0,0,123)
+ ;['#102449','#304784','#bb7295','#ffac77'].forEach((f,i)=>sky.addColorStop(i/3,f))
+ rect(-500,0,1416,164,sky)
+ for(let i=0;i<100;i++)circle(400+rnd()*515,3+rnd()*77,.2+rnd()*.8,'#ffedd4')
+ glow(646,36,53,'#ffde9a99');circle(646,36,15,'#fff1be')
+ for(let i=0;i<16;i++)rect(438+rnd()*471,53+rnd()*39,10+rnd()*50,1+rnd()*2,'#ffc8a548')
+ poly([[290,116],[445,57],[559,100],[587,91],[622,113],[683,94],[743,70],[787,83],[847,63],[916,38],[916,130]],'#594675')
+ poly([[318,121],[468,80],[530,109],[556,103],[636,124],[732,101],[797,104],[908,56],[940,125]],'#2a4268')
+ rect(-500,120,1416,44,'#244375')
+ for(let i=0;i<150;i++)rect(470+rnd()*436,121+rnd()*44,3+rnd()*18,.3+1.5*rnd(),'#84a6d948')
+ for(let i=0;i<30;i++)rect(634+rnd()*23,120+rnd()*41,3+rnd()*15,1.4,'#ffd593aa')
+ for(let i=0;i<56;i++)rect(456+rnd()*155,110+rnd()*9,2+rnd()*4,1.2,'#ffd290')
+ for(let i=0;i<16;i++)rect(696+rnd()*46,119+rnd()*44,3+rnd()*8,1.7,'#ffa357ae')
+ poly([[655,144],[708,121],[814,110],[916,94],[916,164],[620,164]],'#122d46')
+ function pine(x,y,s){
+  rect(x-1,y-s,3,s,'#101f38')
+  for(let j=0;j<3;j++)poly([[x-s*(.15+j*.04),y-s*(.54-j*.22)],[x+s*(.15+j*.04),y-s*(.54-j*.22)],[x,y-s*(1-j*.2)]],'#0f2b3a')
+ }
+ for(let i=0;i<12;i++)pine(838+rnd()*95,128,44+rnd()*50)
+ function inn(x,y,s){
+  c.save();c.translate(x,y);c.scale(s,s)
+  rect(0,-66,90,66,'#b75e44');rect(77,-66,15,66,'#773e47')
+  poly([[-10,-60],[26,-93],[71,-93],[103,-60]],'#111e37')
+  poly([[-10,-60],[26,-93],[54,-60]],'#ffd79f')
+  poly([[-3,-60],[26,-87],[49,-60]],'#9b5045')
+  rect(21,-75,10,11,'#ffdd86')
+  rect(0,-62,95,5,'#131f34')
+  for(let r=0;r<2;r++){
+   for(let j=0;j<5;j++){
+    const bx=7+j*14,by=-51+r*28
+    rect(bx-2,by-2,13,21,'#612d37')
+    rect(bx,by,9,16,'#ffcb68');glow(bx+4,by+9,19,'#ffb036a6')
+    rect(bx+4,by,1,16,'#90403f');rect(bx,by+6,9,1,'#90403f')
+   }
+   rect(-4,-32+r*28,99,5,'#152539')
+  }
+  for(let j=0;j<21;j++)rect(j*4,-41,1.5,11,'#18273b')
+  rect(-2,-41,86,2,'#18273b')
+  c.restore()
+ }
+ inn(706,123,.62);inn(759,127,1.02);inn(837,131,.65)
+ pine(750,132,59);pine(898,146,97);pine(867,148,52)
+ for(let i=0;i<66;i++)circle(680+rnd()*235,137+rnd()*26,rnd()*9,'#103839')
+ for(let i=0;i<35;i++)circle(677+rnd()*239,138+rnd()*26,rnd()*2.3,'#e68b52')
+ const lamp=(x,y,r)=>{
+  glow(x,y,r*3.6,'#ff9e46a3');rect(x-r*.3,y-r*1.2,r*.6,r*2.45,'#a44e34')
+  circle(x,y,r,'#ff873c');circle(x,y,r*.76,'#ffb746');circle(x,y,r*.54,'#ffdf93')
+ }
+ if($('status').value==='yes'){
+  for(const [x,y,r] of [[579,71,6],[603,27,4],[683,64,4],[557,40,4],[700,18,3],[612,97,3]])lamp(x,y,r)
+  c.strokeStyle='#172038';c.lineWidth=1.4;c.beginPath();c.moveTo(738,-4);c.quadraticCurveTo(833,57,916,-4);c.stroke()
+  for(let i=1;i<10;i++){const t=i/10;lamp(738+178*t,1+122*t*(1-t),i%2?6:4)}
+ }
+}
+new ResizeObserver(paint).observe($('bay'))
+const number=id=>$(id).valueAsNumber
+const text=id=>$(id).value.trim()
+const statusNames={yes:'확정',maybe:'미확정',no:'취소'}
+function render(decision=''){
+ const status=$('status').value
+ const base=number('base'),cap=number('cap'),ask=number('raise'),total=number('rooms')
+ const first=$('start').valueAsDate
+ const validTotal=$('rooms').validity.valid
+ cells.forEach(({field})=>{field.max=validTotal?total:10})
+ const fields=[...form.querySelectorAll('input')]
+ const bad=fields.find(field=>!field.validity.valid||!field.value.trim())
+ const days=cells.map(({field},i)=>{
+  const date=first&&new Date(first.getTime()+86400000*i)
+  const label=date? (date.getUTCMonth()+1)+'월 '+date.getUTCDate()+'일 '+ '일월화수목금토'[date.getUTCDay()]:'날짜 미정'
+  field.setAttribute('aria-label',label+' 빈방 수')
+  return {label,available:field.valueAsNumber}
+ })
+ const percent=Math.min(ask,cap)
+ const n=days.filter(x=>x.available>0).length
+ const rate=decision==='adjust' && status==='yes' ? Math.floor(base*(100+percent)/100):base
+ const change=decision && !bad && rate>base && n>0
+ const event=text('eventName')||'행사 이름을 넣어 주세요'
+ const range=first ? first.getUTCFullYear()+'년 '+days[0].label+' ~ '+days[2].label:'날짜를 선택해 주세요'
+ const message=status==='no'?'취소된 행사의 요금은 유지해요':status==='maybe'?'행사가 확정될 때까지 요금을 유지해요':!n?'사흘 모두 만실이에요':change?['','하루만 ','이틀만 ','사흘 모두 '][n]+won(rate)+'으로 바꿨어요':'평소 요금을 유지했어요'
+ $('answer').textContent=decision&&!bad?message:event
+ $('badge').textContent='행사 '+statusNames[status]
+ $('dates').textContent=range
+ $('note').textContent=bad?'아래 입력값을 확인해 주세요':decision?event+' · '+(change?'빈방에만 '+percent+'% 적용':'기존 예약 유지'): '전체 객실 '+total+'개 중 남은 방을 날짜별로 확인해 보세요.'
+ $('setupLine').textContent=event+' · '+statusNames[status]+' · 전체 '+(validTotal?total:'—')+'개 객실'
+ cells.forEach(({el,field},i)=>{
+  const {label,available}=days[i]
+  const full=available===0, altered=!!change&&!full
+  el.classList.toggle('full',full)
+  el.classList.toggle('changed',altered)
+  el.querySelector('.date strong').textContent=label
+  el.querySelector('.date span').textContent=full?'만실':altered?'+'+percent+'%':decision&&!bad?'유지':'평소 요금'
+  el.querySelector('.rooms span').textContent='/ '+(validTotal?total:'—')+'개'
+  let meter=el.querySelector('.meter')
+  if(!meter){meter=document.createElement('span');meter.className='meter';meter.setAttribute('aria-hidden','true');field.parentNode.append(meter)}
+  meter.replaceChildren()
+  for(let j=0;validTotal&&j<total;j++){
+   const mark=document.createElement('i')
+   if(j<available)mark.className='vacant'
+   meter.append(mark)
+  }
+  el.querySelector('b').textContent=full?'조정 제외':$('base').validity.valid?won(altered?rate:base):'—'
+  el.querySelector('small').textContent=full?'예약 완료':altered?'+'+won(rate-base):'1박'
+ })
+ const hint=$('hint')
+ hint.classList.toggle('bad',!!bad)
+ if(bad){
+  if(bad.id.startsWith('vacancy'))hint.textContent='빈방 수는 0부터 전체 객실 수까지 정수로 적어 주세요.'
+  else if(bad.type==='number')hint.textContent=bad.closest('label').firstChild.textContent+' 항목에 '+bad.min+'~'+Number(bad.max).toLocaleString('ko-KR')+' 사이의 정수를 입력해 주세요.'
+  else hint.textContent=bad.closest('label').firstChild.textContent+' 항목을 확인해 주세요.'
+  if(decision){
+   if(bad.closest('details'))$('setup').open=true
+   bad.focus()
+  }
+ }else if(status!=='yes')hint.textContent=message+' · 요금은 바뀌지 않아요.'
+ else if(!n)hint.textContent='빈방이 없어 조정할 날짜가 없어요.'
+ else if(decision==='keep')hint.textContent='요금을 올리지 않았어요. 검토 기록은 아래에서 복사할 수 있어요.'
+ else hint.textContent=(ask>cap?'희망 인상률 '+ask+'%보다 낮은 한도 '+cap+'%를 적용해요.':'인상 한도 안에서 '+percent+'%까지 올릴 수 있어요.')+' 만실인 날과 이미 예약한 방은 제외해요.'
+ document.querySelector('.history').hidden=!decision||!!bad
+ $('copyNote').textContent=''
+ $('report').value=!decision||bad?'':[
+  event+' · '+statusNames[status]+' · '+range,
+  '평소 '+won(base)+' / 희망 인상률 '+ask+'% / 인상 한도 '+cap+'%',
+  ...days.map(day=>day.label+' · 빈방 '+day.available+'/'+total+'개 · '+(!day.available?'만실로 제외':won(rate))),
+  '결정 · '+message,
+  '확인한 곳 · '+text('source'),
+  '검토 이유 · '+text('memo'),
+  '숙소 검토용 예시로 실제 예약은 바뀌지 않습니다.'
+ ].join('\n')
+}
+form.oninput=e=>{if(e.target===$('status'))paint();render()}
+form.onsubmit=e=>{e.preventDefault();render('adjust')}
+$('keep').onclick=()=>render('keep')
+$('undo').onclick=()=>{render();$('apply').focus()}
+$('reset').onclick=()=>{form.reset();$('setup').open=false;paint();render()}
+$('copy').onclick=async()=>{
+ const report=$('report')
+ try{
+  await navigator.clipboard.writeText(report.value)
+  $('copyNote').textContent='검토 기록을 복사했어요.'
+ }catch{
+  report.focus();report.select()
+  $('copyNote').textContent='기록을 선택했어요. 기기에서 복사해 주세요.'
+ }
+}
+render()
+</script>
+</body>
+</html>

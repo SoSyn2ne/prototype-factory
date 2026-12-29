@@ -7,6 +7,11 @@ const values = (slot, input) => example(slot, input).rows.map(([, value]) => val
 
 test('gallery and detail charts reproduce the films and respond to a second input', () => {
   for (const [id, before, oldRows, newRows] of [
+    ['2026-07-14-p002', 4, [84, 106], [252, 186]],
+    ['2026-08-13-p004', 10, [55, 40], [51, 38]],
+    ['2026-09-02-p006', 5, [100000, 105000], [100000, 110000]],
+    ['2026-08-11-p005', 3, [15, 3], [10, 2]],
+    ['2026-09-03-p008', 2, [2, 1], [3, 0]],
     ['2026-06-01-p008', 6, [3, 4], [3, 2]],
     ['2026-06-04-p004', 3, [4, 3], [4, 2]],
     ['2026-07-06-p006', 30, [480, 510], [480, 570]],
@@ -92,6 +97,19 @@ test('gallery and detail charts reproduce the films and respond to a second inpu
   }
   assert.match(ideaComparison('2026-08-26-p002', 7).headline, /35개/);
   assert.match(ideaComparison('2026-08-13-p002', 6).headline, /같아요/);
+});
+
+test('linen costs break even after six months and event prices stop at the requested increase', () => {
+  const linen = months => ideaComparison('2026-07-14-p002', months);
+  assert.match(linen(5).headline, /빌리면 11만 원/);
+  assert.deepEqual(linen(6).rows.map(([, value]) => value), [126, 126]);
+  assert.match(linen(6).headline, /두 방법 모두/);
+  assert.match(linen(7).headline, /직접 빨면 11만 원/);
+  const event = cap => ideaComparison('2026-09-02-p006', cap);
+  assert.match(event(0).headline, /유지/);
+  for (const cap of [19, 20, 21, 25]) {
+    assert.equal(event(cap).rows[1][1], cap === 19 ? 119000 : 120000);
+  }
 });
 
 test('telescope costs distinguish a tie from a rounded price per use', () => {

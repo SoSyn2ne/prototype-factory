@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>방 안 색깔로 위장하는 숨바꼭질</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#392551;--violet:#704494;--line:#dac7e9;--paper:#fffaf2;--honey:#ffcc61;--mint:#86e0c3}
+body{margin:0;background:radial-gradient(ellipse at top,#f9f5ff77,transparent 75%),repeating-linear-gradient(90deg,#f3eaff 0 17px,#efe6ff 17px 34px);font:500 15px/1.52 "Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.04em;color:var(--ink);word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:1064px;margin:auto;padding:clamp(18px,6vh,60px) 22px}
+header,.row,.counter,.head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{margin-bottom:8px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(19px,3.2vw,31px);font-weight:950;letter-spacing:-.07em;line-height:1.2}
+.head{justify-content:flex-start}
+.head svg{width:52px;flex:none}
+.subtitle{margin-bottom:22px;font-size:16px;color:#604477}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:22px;align-items:start}
+#result{border:3px solid var(--ink);border-radius:23px;background:var(--ink);box-shadow:0 7px #4422601a;overflow:hidden;min-width:0}
+.frame{position:relative;background:#483354}
+canvas{width:100%;display:block;aspect-ratio:720/392;cursor:crosshair;touch-action:none;background:#eedbc1}
+canvas:focus-visible{outline-offset:-5px}
+#caption{color:white;min-height:77px;padding:13px 19px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+#answer{font-size:clamp(17px,2.1vw,23px);font-weight:900;line-height:1.23;letter-spacing:-.055em}
+#help{margin-top:4px;color:#f2defd;font-size:14px}
+#spots{display:flex;gap:4px}
+#spots i{border:2px solid white;width:25px;height:25px;border-radius:50%}
+button,input{font:inherit;letter-spacing:inherit;color:inherit;min-width:0}
+button{cursor:pointer;border:1.5px solid var(--line);background:#fffcff;border-radius:12px;display:inline-flex;align-items:center;gap:7px;justify-content:center;font-weight:800;padding:9px 12px;line-height:1.35;min-height:41px}
+button:hover{border-color:var(--violet);filter:saturate(1.16)}
+button:active{transform:translateY(2px)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #5638e4;outline-offset:3px}
+#reset{flex-shrink:0;background:none;border:none;font-size:14px;padding-inline:2px}
+#reset span{font-size:21px}
+aside{background:var(--paper);padding:21px 18px;border:2px solid var(--ink);box-shadow:0 6px #3925511c;border-radius:22px;min-width:0}
+h2{font-size:20px;letter-spacing:-.06em}
+p.small{font-size:14px;color:#664e73;margin:8px 0 12px}
+.counter{gap:0;background:white;border:1px solid #d2bddf;border-radius:12px}
+.counter button{background:none;border:none;font-size:20px;padding:4px 10px}
+#parts{border:none;background:none;width:28px;font-weight:900;text-align:center;font-size:18px;appearance:textfield;-moz-appearance:textfield}
+#parts::-webkit-inner-spin-button,#parts::-webkit-outer-spin-button{appearance:none}
+.row label{font-weight:800}
+.palette{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:15px}
+.palette button{flex-direction:column;background:white;border:1.5px solid #d8c8e2;padding:9px 3px 6px;font-size:14px;gap:4px}
+.palette i{height:35px;width:35px;border-radius:52% 44% 55% 46%;box-shadow:inset 0 0 0 2px #38254d25}
+.palette [aria-pressed=true]{box-shadow:0 0 0 2px var(--violet)}
+#auto{font-size:13px;min-height:30px;background:none;border:none;color:var(--violet);padding:3px 0 5px}
+.primary{width:100%;background:var(--honey);border:2px solid var(--ink);box-shadow:0 4px var(--ink);font-size:18px;min-height:53px;font-weight:900}
+.primary:active{box-shadow:0 1px var(--ink)}
+.side-actions{display:grid;gap:10px;margin-top:17px}
+.roomlinks{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-top:18px}
+.roomlinks button{font-size:14px;min-height:37px;padding:7px 10px}
+#message{color:#9a2244;font-weight:700;margin-top:9px}
+.muted{color:#664e73;font-size:13px;line-height:1.55;margin-top:9px}
+#clock{font-size:46px;line-height:1.5;font-weight:900;font-variant-numeric:tabular-nums}
+#veil{position:absolute;inset:0;background:var(--ink);text-align:center;display:grid;align-content:center;justify-items:center;gap:12px;color:#fff5dd;font-size:clamp(16px,2vw,22px);font-weight:900}
+#start{background:var(--honey);color:var(--ink);border:none;padding:13px 22px;font-size:19px}
+[hidden]{display:none!important}
+@media(max-width:920px){.workspace{grid-template-columns:minmax(0,1fr) 240px;gap:14px}aside{padding:17px 12px}.counter button{padding-inline:8px}}
+@media(max-width:760px){main{max-width:660px;padding:18px 13px}.workspace{display:block}aside{margin-top:14px;padding:15px}.head svg{width:38px}.subtitle{font-size:14px;margin-bottom:13px}.palette button{flex-direction:row}.palette i{width:24px;height:24px}#caption{padding:12px;min-height:68px}#help{font-size:13px}#spots i{height:16px;width:16px}.muted{font-size:12px}.primary{min-height:47px}.palette{margin-top:10px}.side-actions{margin-top:12px}}
+@media(max-width:420px){main{padding-inline:9px}.head{gap:6px}.head svg{width:29px}#reset{gap:1px;font-size:12px}.row{gap:4px}#spots i{width:13px;height:13px}#caption{flex-wrap:wrap}.palette button{font-size:13px}.palette i{height:17px;width:17px}}
+@media(max-width:325px){.palette button{flex-direction:column}aside{padding:11px}.row label{font-size:14px}#answer{font-size:16px}#start{font-size:16px;padding:8px 16px}.head svg{display:none}#result{border-radius:16px}#veil{gap:6px}}
+</style>
+<main>
+<header>
+ <div class="head">
+ <svg viewBox="0 0 62 51" aria-hidden="true"><g stroke="#392551" stroke-width="3" stroke-linejoin="round"><path d="M6 24 8 4 21 14Q30 10 40 14L54 5 55 25C66 52 0 53 6 24" fill="#ffb253"/><path d="M13 31q12-15 18-5 8-10 18 5C50 49 12 49 13 31" fill="#fff4df" stroke="none"/><path d="M18 25v4m25-4v4m-15 0h5l-2 3z" stroke-linecap="round"/></g></svg>
+ <h1>방 안 색깔로 위장하는 숨바꼭질</h1>
+ </div>
+ <button id="reset"><span aria-hidden="true">↺</span>처음부터</button>
+</header>
+<p class="subtitle">방 색으로 사람을 칠해 숨겨요. 친구가 10초 안에 사람을 찾으면 이겨요!</p>
+<div class="workspace">
+ <div id="result">
+  <div class="frame">
+   <canvas id="room" tabindex="0" width="1440" height="784" role="application" aria-label="숨바꼭질 그림. 방향키로 사람 또는 조준점을 옮겨요. 엔터로 선택해요."></canvas>
+   <div id="veil" hidden>친구에게 화면을 건네세요<button id="start">10초 찾기 시작</button></div>
+  </div>
+  <div id="caption">
+   <div role="status"><div id="answer"></div><div id="help"></div></div>
+   <span id="spots" aria-hidden="true"><i></i><i></i><i></i></span>
+  </div>
+ </div>
+ <aside>
+  <section id="setup">
+   <div class="row"><label for="parts">칠할 부분 수</label><div class="counter"><button id="minus" aria-label="한 곳 빼기">−</button><input id="parts" type="number" min="1" max="3" step="1" required value="3"><button id="plus" aria-label="한 곳 더하기">＋</button></div></div>
+   <div class="palette">
+    <button data-zone="0" aria-pressed="false"><i></i>모자</button>
+    <button data-zone="1" aria-pressed="false"><i></i>상의</button>
+    <button data-zone="2" aria-pressed="false"><i></i>바지</button>
+   </div>
+   <button id="auto">↺ 주변 색 다시 뽑기</button>
+   <p class="small" id="hint">색을 직접 바꾸려면 위에서 칠할 곳을 고르고 방 안의 색을 짚어요.</p>
+   <button class="primary" id="hide">방 색으로 숨기기</button>
+   <div class="roomlinks"><button id="upload">내 사진 열기</button><button id="example">예시 방</button><input type="file" id="file" accept="image/jpeg,image/png,image/webp" hidden></div>
+   <p class="muted">사진은 이 기기에서만 열려요. 민감한 정보가 없는 밝은 사진을 골라 주세요.</p>
+  </section>
+  <section id="play" hidden>
+   <h2 id="turn"></h2>
+   <div id="clock" hidden></div>
+   <p id="rule" class="small"></p>
+   <div class="side-actions">
+    <button class="primary" id="pass">친구에게 건네기</button>
+    <button id="replay">정답 다시 보기</button>
+    <button id="again">다른 곳에 숨기기</button>
+    <button id="save">그림 저장</button>
+   </div>
+  </section>
+  <p role="alert" id="message"></p>
+ </aside>
+</div>
+<p class="muted">화면에서만 하는 놀이예요. 실제로 숨거나 움직일 필요가 없어요. 키보드는 그림 안에서 방향키와 Enter를 써요.</p>
+</main>
+<script>
+'use strict'
+const $=id=>document.getElementById(id)
+const room=$('room'), W=720,H=392, off=document.createElement('canvas')
+off.width=room.width;off.height=room.height
+const pen=room.getContext('2d'), bg=off.getContext('2d',{willReadFrequently:true})
+bg.scale(2,2);pen.scale(2,2)
+let g=bg
+const dark='#442749',cream='#fff0c1',gold='#ffb448',purple='#8861ab',teal='#4dada8'
+function render(fill,stroke=dark,width=2.4){
+ if(fill){g.fillStyle=fill;g.fill()}
+ if(stroke){g.strokeStyle=stroke;g.lineWidth=width;g.stroke()}
+}
+function box(x,y,w,h,r,fill,stroke=dark,weight){
+ g.beginPath();g.roundRect(x,y,w,h,r);render(fill,stroke,weight)
+}
+function oval(x,y,a,b,fill,stroke=dark,weight){
+ g.beginPath();g.ellipse(x,y,a,b,0,0,Math.PI*2);render(fill,stroke,weight)
+}
+function shape(d,fill,stroke=dark,width=2.4){
+ const p=new Path2D(d)
+ if(fill){g.fillStyle=fill;g.fill(p)}
+ if(stroke){g.strokeStyle=stroke;g.lineWidth=width;g.stroke(p)}
+}
+function local(x,y,draw,scale=1){
+ g.save();g.translate(x,y);g.scale(scale,scale);draw();g.restore()
+}
+function star(x,y,s,color=cream){
+ local(x,y,()=>shape('M0 -9 Q1 -2 7 0 Q1 1 0 9 Q-1 1 -7 0 Q-1 -1 0 -9',color,null),s)
+}
+function sprig(x,y,size){
+ local(x,y,()=>{
+  for (let i=-2;i<=2;i++){
+   g.save();g.rotate(i*.48)
+   const u=i%2===0?'#348e82':'#8dca72'
+   shape('M0 0 Q-9 -19 0 -45 Q8 -61 14 -66 Q25 -32 0 0',u)
+   shape('M0 1 Q3 -31 10 -53',null,'#335a53',1.7)
+   g.restore()
+  }
+  shape('M-26 -6H26L19 26Q0 31 -19 26Z','#df7950')
+  box(-30,-11,60,10,4,'#ffb471')
+  shape('M-22 6L-12 14L0 5L12 14L22 6',null,cream,3)
+ },size)
+}
+function book(x,y,w,h,c,angle=0){
+ local(x,y,()=>{
+  g.rotate(angle);box(0,-h,w,h,2,c,dark,1.8);box(3,-h+5,w-6,4,1,cream,null)
+  box(3,-9,w-6,2,1,cream,null)
+ })
+}
+function kitty(x,y,scale){
+ local(x,y,()=>{
+  shape('M25 11 Q50 25 57 8 Q58 -2 51 1 Q47 4 49 8 Q44 16 25 2',gold)
+  oval(6,3,30,14,gold)
+  shape('M-23 -9 L-20 -30 L-10 -21 Q0 -24 8 -21 L19 -30 L21 -8 Q22 7 0 8 Q-25 7 -23 -9',gold)
+  oval(-1,1,13,6,cream,null)
+  shape('M-14 -6 q3 -5 7 0 M4 -6 q3 -5 7 0 M-5 0q2 3 4 0q2 3 4 0',null,dark,2)
+  oval(-16,11,8,5,cream);oval(3,11,8,5,cream)
+ },scale)
+}
+function drawRoom(){
+ g=bg;g.lineJoin='round';g.lineCap='round'
+ const wall=g.createLinearGradient(0,0,W,H)
+ wall.addColorStop(0,'#f6c4a1');wall.addColorStop(.48,'#ffd791');wall.addColorStop(1,'#f2b6ac')
+ box(0,0,W,H,0,wall,null)
+ for(let x=0;x<W;x+=28){
+  box(x,0,9,284,0,'#ef9b791c',null)
+  for(let y=12;y<258;y+=49)star(x+8,y+(x%56?24:0),.56,'#fff0c1ad')
+ }
+ box(-5,270,730,26,4,cream);box(-5,294,730,114,1,'#d58a64')
+ for(let i=0;i<6;i++){
+  let y=306+i*18
+  shape('M0 '+y+'h720',null,'#a76157',1.8)
+  for(let j=0;j<4;j++)box(j*230-(i%3)*84,y,2,17,0,'#a76157',null)
+ }
+ oval(362,342,284,64,'#805385');oval(362,340,266,56,'#c989a3',cream,3)
+ for(let i=0;i<16;i++)star(115+31*i,345,1.1)
+ // A window, lavender hills and a warm striped curtain.
+ box(194,12,226,163,16,'#bb7553')
+ box(202,20,210,147,9,'#9fdfdc')
+ oval(344,65,27,27,'#ffcf56','#f9a652')
+ for(let i=0;i<2;i++)local(238+i*105,53+i*47,()=>{
+  shape('M-23 5Q-31 -3 -19 -7 Q-11 -23 2 -10 Q15 -15 16 -4 Q30 -2 25 5Z',cream,null)
+ })
+ shape('M204 118Q259 64 306 110 Q361 89 410 132 V164H204Z','#a991ca',null)
+ shape('M204 148Q254 119 301 137 Q365 95 410 117 V164H204Z','#5aa89c',null)
+ box(301,20,10,144,1,cream);box(201,85,211,9,1,cream)
+ box(186,162,243,14,5,'#f9c291')
+ box(165,8,280,7,3,dark)
+ for(let i=0;i<2;i++)local(i?430:185,11,()=>{
+  if(i)g.scale(-1,1)
+  shape('M-6 0H64Q56 63 17 99L28 164Q8 171 -13 163Z','#dc6366')
+  shape('M16 3 Q18 57 6 97L4 158M40 3Q34 62 12 97L19 158',null,'#a34e5f',3)
+  box(-12,94,32,11,3,gold)
+ })
+ // Bookcase and tiny collection.
+ box(24,44,134,260,9,'#95614f');box(33,55,116,228,5,'#5e404d')
+ for(const y of [122,195,269])box(28,y,126,9,2,'#eca071')
+ for(let i=0;i<5;i++)book(38+i*16,121,15,[44,57,50,46,55][i],[teal,'#e75d60',gold,purple,cream][i])
+ book(134,121,13,53,'#82bf8c',-.32)
+ for(let i=0;i<3;i++)book(89+i*18,194,17,44+i*5,['#eb7667',teal,gold][i])
+ sprig(60,176,.55)
+ box(45,216,85,52,5,'#c29dd9')
+ box(62,224,53,15,4,cream)
+ for(let i=0;i<4;i++)box(57+16*i,248,9,9,3,'#684b73',null)
+ sprig(67,23,.72);box(101,24,38,19,4,'#f1ac54')
+ // Gallery print.
+ box(459,25,96,115,5,'#aa6847');box(465,31,84,103,3,cream)
+ box(473,39,68,87,1,'#e89ca1',null)
+ oval(509,70,20,20,'#ffcb54',null)
+ shape('M473 123L473 88L487 78L501 99L520 68L541 98V125Z','#357d80',null)
+ star(488,58,.8);star(527,54,.65)
+ // Teal corduroy couch with three tucked cushions.
+ oval(373,300,205,27,'#72435766',null)
+ box(204,278,17,30,3,'#93594f');box(522,278,17,30,3,'#93594f')
+ box(177,155,387,129,31,'#2b777d')
+ for(let i=0;i<3;i++){
+  const x=185+i*122
+  box(x,160,126,101,22,'#71bfb0')
+  shape('M'+(x+11)+' 185 q2 -18 21 -18h66',null,'#a0e1c3',4)
+  for(let k=0;k<2;k++)oval(x+37+52*k,204,4,4,'#438d84','#428b89',2)
+  box(x,241,126,39,12,'#499894')
+ }
+ box(179,269,386,25,10,'#36767e')
+ for(let i=0;i<2;i++){
+  const x=i?531:163
+  box(x,214,43,80,14,'#52948e');box(x-3,210,49,24,12,'#94d6ba')
+ }
+ local(260,210,()=>{
+  g.rotate(-.18);box(-37,-32,74,64,11,'#f2a249')
+  for(let i=-1;i<=1;i++)shape('M-32 '+(i*14+4)+'l16 -8 16 8 16 -8 16 8',null,cream,4)
+ })
+ local(489,218,()=>{
+  g.rotate(.15);box(-31,-31,62,62,12,'#9a6abd')
+  for(let i=0;i<6;i++){g.rotate(Math.PI/3);oval(0,12,7,12,'#efb4bf',null)}
+  oval(0,0,8,8,cream,null)
+ })
+ // Warm lamp and radio cabinet.
+ box(628,70,7,159,3,'#bd725a');oval(631,213,35,7,'#ffd279')
+ oval(631,90,29,16,cream)
+ shape('M601 23 Q630 13 661 23 L685 86 Q634 102 576 86Z','#ee8c55')
+ shape('M613 23L604 88 M647 23L657 88',null,'#ffd37e',7)
+ box(583,211,115,91,9,'#ae564b')
+ box(580,203,121,13,5,'#edac70')
+ box(593,227,96,30,3,'#eb9e72');oval(640,242,5,5,gold)
+ for(let i=0;i<5;i++)book(599+i*16,298,16,30+(i%3)*3,[cream,teal,purple][i%3])
+ box(594,157,91,45,8,'#9065a2')
+ box(602,165,47,27,4,'#ebae89')
+ for(let i=0;i<5;i++)shape('M609 '+(170+i*4)+'h33',null,dark,1.2)
+ oval(666,179,11,11,cream);shape('M666 171v5',null,dark)
+ oval(82,352,59,11,'#643f5255',null);sprig(83,311,1.5)
+ oval(580,344,73,14,'#623c5a55',null);kitty(561,318,1.6)
+ oval(476,355,21,21,'#f19966')
+ shape('M462 339Q457 361 485 373 M474 335Q465 353 496 355 M458 365Q493 359 484 335',null,cream,2)
+ shape('M493 360q29 12 32 2t42 3',null,'#fda36b',4)
+}
+const basePosition={x:373,y:215}
+let pos, mode, zone, custom, picked, photo, clock, deadline, miss, target, attempted, reveal=0, fileRequest=0
+const chips=[...document.querySelectorAll('[data-zone]')]
+const spots=[...$('spots').children]
+const count=()=>Number($('parts').value)
+const words=['','한','두','세']
+function sample(x,y){
+ const [r,g,b]=bg.getImageData(Math.round(2*x),Math.round(2*y),1,1).data
+ return 'rgb('+[r,g,b].join(',')+')'
+}
+function choose(){
+ picked=[-64,0,62].map((dy,i)=>custom[i]||sample(pos.x,pos.y+dy))
+ chips.forEach((chip,i)=>{
+  chip.firstElementChild.style.background=picked[i]
+  chip.setAttribute('aria-pressed',String(i===zone))
+  chip.disabled=i>=count()
+  spots[i].style.background=i<count()?picked[i]:'#66527a'
+  spots[i].style.opacity=i<count()?1:.3
+ })
+ $('hint').textContent=zone<0?'색을 직접 바꾸려면 위에서 칠할 곳을 고르고 방 안의 색을 짚어요.':chips[zone].textContent+'에 쓸 색을 방에서 짚어요. 한 번 더 누르면 선택이 풀려요.'
+ $('minus').disabled=count()<=1
+ $('plus').disabled=count()>=3
+}
+function character(revealed){
+ const size=mode==='edit'||revealed
+ const color=(k,c)=>size||k>=count()?c:picked[k]
+ const line=k=>size||k>=count()?dark:'rgba(48,25,63,.42)'
+ const part=(d,k,c)=>shape(d,color(k,c),line(k),size?3:1.75)
+ local(pos.x,pos.y,()=>{
+  if(size){
+   oval(0,87,49,8,'#34193844',null)
+   star(-54,-53,1.1);star(55,-14,.8);star(46,-67,.75)
+  }
+  part('M-31 31 L29 31 L34 76 Q21 80 7 77 L0 50 L-6 77 Q-24 80 -34 76Z',2,'#56386c')
+  part('M-34 72 Q-51 73 -43 87 H-6V73Z M9 73V87 H44 Q48 73 33 72Z',2,cream)
+  part('M-24 -24 Q-39 -20 -47 17 L-37 22 L-31 15 L-31 33 Q-3 41 32 33 L29 13 L37 22 L48 16 Q39 -20 20 -24Z',1,'#994ecc')
+  part('M-45 18Q-54 39 -35 31L-36 21Z M45 17Q56 38 36 31L36 21Z',1,'#ffd8a6')
+  if(size||count()<2){
+   shape('M-20 19q20 8 40 0M-10 -13v12 M10 -13v12',null,'#623f8e',3)
+   star(0,8,1.2,cream)
+  }
+  oval(0,-40,34,28,color(0,'#ffd69c'),line(0))
+  if(size){
+   shape('M-33 -40L-35 -58H34L31 -41Q14 -43 9 -54Q8 -48 0 -44L1 -51Q-8 -41 -33 -40',dark)
+   oval(-11,-36,2.7,4.5,dark,null);oval(12,-36,2.7,4.5,dark,null)
+   oval(-21,-30,5,3,'#fa9d80',null);oval(22,-30,5,3,'#fa9d80',null)
+   shape('M-5 -30Q0 -25 5 -30',null,dark,2.6)
+  }else{
+   oval(-10,-37,2.5,3.4,dark,null);oval(10,-37,2.5,3.4,dark,null)
+  }
+  part('M-37 -60 Q-37 -89 -2 -88 Q34 -88 36 -59Z',0,'#ffae44')
+  box(-41,-65,82,14,6,color(0,'#ffd462'),line(0))
+  if(size){
+   for(let i=-2;i<=2;i++)shape('M'+(i*11)+' -69l'+(-i*2)+' -10',null,'#df7636',2)
+   star(10,-57,.69)
+  }
+ })
+}
+function draw(){
+ g=pen
+ g.lineJoin='round';g.lineCap='round'
+ g.drawImage(off,0,0,W,H)
+ const found=mode==='end'&&performance.now()<reveal
+ if(mode!=='ready'){
+  if(mode==='hunt')g.globalAlpha=.67
+  character(found)
+  g.globalAlpha=1
+ }
+ if(mode==='edit'&&zone<0){
+  g.setLineDash([6,5]);box(pos.x-53,pos.y-94,106,188,21,null,'white',2);g.setLineDash([])
+ }
+ if(found){
+  oval(pos.x,pos.y,61,94,null,cream,5)
+  oval(pos.x,pos.y,65,98,null,'#e34164',3)
+ }
+ if(mode==='hunt'&&miss){
+  local(miss.x,miss.y,()=>{oval(0,0,17,17,'#fff6dc');shape('M-7 -7L7 7 M7 -7L-7 7',null,'#c32e44',4)})
+ }
+ if(target&&(mode==='hunt'||mode==='edit')){
+  local(target.x,target.y,()=>{
+   oval(0,0,15,15,null,'white',5);oval(0,0,15,15,null,dark,2)
+   shape('M-10 0H10 M0 -10V10',null,dark,2)
+  })
+ }
+}
+function say(answer,help){
+ $('answer').textContent=answer
+ $('help').textContent=help
+}
+function state(next){
+ mode=next
+ miss=null;target=null
+ clearInterval(clock)
+ $('message').textContent=''
+ $('setup').hidden=mode!=='edit'
+ $('play').hidden=mode==='edit'
+ $('veil').hidden=mode!=='ready'
+ $('clock').hidden=mode!=='hunt'
+ $('pass').hidden=mode!=='hidden'
+ $('save').hidden=!(mode==='end'||mode==='hidden')
+ $('replay').hidden=mode!=='end'
+ $('again').hidden=mode==='hunt'
+ $('spots').hidden=mode==='hunt'||mode==='ready'
+ room.tabIndex=mode==='edit'||mode==='hunt'?0:-1
+ room.style.touchAction=mode==='edit'?'none':'auto'
+ draw()
+}
+function explain(title,tip){
+ $('turn').textContent=title
+ $('rule').textContent=tip
+}
+function edit(){
+ zone=-1;custom=[]
+ choose();state('edit')
+ say('어디로 숨을까요?','사람을 끌거나 방 안을 짚어 자리를 정해요.')
+}
+function reset(){
+ fileRequest++
+ photo=false
+ $('parts').value='3'
+ $('file').value=''
+ pos={...basePosition}
+ drawRoom()
+ edit()
+}
+$('reset').onclick=reset
+$('example').onclick=reset
+function update(){
+ if(zone>=count())zone=-1
+ $('message').textContent=$('parts').validity.valid?'':'칠할 부분은 1부터 3까지 숫자로 넣어 주세요.'
+ choose();draw()
+}
+$('parts').oninput=update
+;['minus','plus'].forEach((id,i)=>$(id).onclick=()=>{
+ $('parts').value=Math.max(1,Math.min(3,Math.round(count())+(i?1:-1)))
+ update()
+})
+chips.forEach((c,i)=>c.onclick=()=>{zone=i===zone?-1:i;target=null;choose();draw()})
+$('auto').onclick=edit
+$('hide').onclick=()=>{
+ if(!$('parts').validity.valid){update();$('parts').focus();return}
+ fileRequest++
+ state('hidden')
+ say(words[count()]+' 부분을 방 색으로 칠했어요','친구에게 건네기 전에는 숨은 자리를 보여 주지 마세요.')
+ explain('숨을 준비 끝!','친구에게 건네기를 누르면 그림이 가려져요. 친구가 시작을 누르는 순간부터 10초를 세요.')
+}
+$('pass').onclick=()=>{
+ state('ready')
+ say('숨은 사람을 찾아요','시작을 누르고 사람을 짚어요.')
+ explain('친구 차례','숨은 사람이 보이면 바로 짚어 보세요. 틀려도 시간 안에 다시 고를 수 있어요.')
+ $('start').focus({preventScroll:true})
+}
+function again(){
+ pos={x:Math.round(71+Math.random()*578),y:Math.round(98+Math.random()*194)}
+ edit()
+}
+$('again').onclick=again
+function showSolution(){
+ reveal=performance.now()+3000;draw()
+ setTimeout(()=>{if(mode==='end')draw()},3050)
+}
+$('replay').onclick=showSolution
+function end(won){
+ const took=Math.max(.1,10-(deadline-performance.now())/1000)
+ state('end')
+ say(won?'찾았어요! '+took.toFixed(1)+'초 걸렸어요':'시간 끝! 여기 숨어 있었어요','분홍색 테두리 안에 있던 사람이에요.')
+ explain(won?'찾은 친구가 이겼어요':'숨은 친구가 이겼어요','시도 '+attempted+'번 · 아래에서 정답을 3초 동안 다시 볼 수 있어요.')
+ showSolution()
+}
+function tick(){
+ const time=deadline-performance.now()
+ if(time<=0){end(false);return}
+ $('clock').textContent=(Math.ceil(time/100)/10).toFixed(1)+'초'
+}
+$('start').onclick=()=>{
+ attempted=0
+ state('hunt')
+ deadline=performance.now()+10000
+ say('숨은 사람을 짚어 보세요!','10초 안에 찾으면 이겨요.')
+ explain('남은 시간','그림을 누르거나 방향키로 동그라미를 옮긴 뒤 Enter를 눌러요.')
+ room.focus({preventScroll:true});room.scrollIntoView({block:'nearest',behavior:'instant'})
+ tick()
+ clock=setInterval(tick,60)
+}
+function move(p){
+ pos={x:Math.max(55,Math.min(W-55,Math.round(p.x))),y:Math.max(96,Math.min(H-96,Math.round(p.y)))}
+ $('message').textContent=pos.x===55||pos.x===W-55||pos.y===96||pos.y===H-96?'사람이 잘리지 않게 방 안쪽으로 옮겼어요.':''
+ choose();draw()
+}
+function act(p){
+ if(mode==='hunt'){
+  if(performance.now()>=deadline){end(false);return}
+  attempted++
+  if(Math.abs(p.x-pos.x)<43&&Math.abs(p.y-pos.y)<=89){end(true);return}
+  miss=p
+  say('거기에는 없어요!','시간이 끝나기 전에 다시 짚어 보세요.')
+  draw()
+ }else if(mode==='edit'){
+  if(zone<0){move(p);return}
+  custom[zone]=sample(p.x,p.y)
+  $('message').textContent=''
+  target=null;zone=-1;choose();draw()
+ }
+}
+function point(e){
+ const b=room.getBoundingClientRect()
+ return {x:Math.max(0,Math.min(W-1,(e.clientX-b.x)*W/b.width)),y:Math.max(0,Math.min(H-1,(e.clientY-b.y)*H/b.height))}
+}
+let dragging=null
+room.onpointerdown=e=>{
+ if(!e.isPrimary)return
+ dragging=mode==='edit'&&zone<0?e.pointerId:null
+ if(dragging!==null)room.setPointerCapture(e.pointerId)
+ act(point(e))
+}
+room.onpointermove=e=>{if(mode==='edit'&&dragging===e.pointerId&&room.hasPointerCapture(e.pointerId))move(point(e))}
+room.onlostpointercapture=room.onpointercancel=room.onpointerup=()=>{dragging=null}
+room.onkeydown=e=>{
+ const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key]
+ if(!d&&e.key!=='Enter'&&e.key!==' ')return
+ e.preventDefault()
+ const picking=mode==='hunt'||zone>=0
+ const p=picking?(target||{x:W/2,y:H/2}):pos
+ if(!d){if(picking)act(p);return}
+ const v=e.shiftKey?40:12
+ const q={x:Math.max(0,Math.min(W-1,p.x+d[0]*v)),y:Math.max(0,Math.min(H-1,p.y+d[1]*v))}
+ if(picking){target=q;draw()}else move(q)
+}
+$('upload').onclick=()=>{try{$('file').click()}catch{$('message').textContent='사진을 열 권한이 없어요. 예시 방에서 놀 수 있어요.'}}
+$('file').oncancel=()=>{$('message').textContent='사진을 고르지 않아 지금 방을 그대로 써요.'}
+$('file').onchange=async()=>{
+ const f=$('file').files[0]
+ $('file').value=''
+ if(!f)return
+ const req=++fileRequest
+ if(!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>12*1024*1024){
+  $('message').textContent='12MB 이하의 JPG, PNG, WebP 사진을 골라 주세요.';return
+ }
+ $('message').textContent='방 사진을 여는 중이에요.'
+ try{
+  const img=await createImageBitmap(f)
+  try{
+   if(req!==fileRequest)return
+   const s=Math.max(W/img.width,H/img.height),w=s*img.width,h=s*img.height
+   const test=document.createElement('canvas')
+   test.width=32;test.height=18
+   const t=test.getContext('2d')
+   t.drawImage(img,(W-w)*16/W,(H-h)*9/H,w*32/W,h*18/H)
+   const raw=t.getImageData(0,0,32,18).data
+   let total=0
+   for(let i=0;i<raw.length;i+=4)total+=(raw[i]+raw[i+1]+raw[i+2])*raw[i+3]/765
+   if(total/(32*18)<38){$('message').textContent='너무 어두워요. 불을 켠 방 사진을 골라 주세요.';return}
+   bg.fillStyle=cream;bg.fillRect(0,0,W,H)
+   bg.drawImage(img,(W-w)/2,(H-h)/2,w,h)
+   photo=true
+   pos={...basePosition};edit()
+  }finally{img.close()}
+ }catch{if(req===fileRequest)$('message').textContent='사진을 읽지 못했어요. 파일 권한을 확인하거나 다른 사진을 골라 주세요.'}
+}
+$('save').onclick=()=>{
+ const solved=mode==='end'
+ const old=reveal;reveal=solved?Infinity:0
+ draw()
+ const link=document.createElement('a')
+ link.download=solved?'숨바꼭질-정답.png':'숨바꼭질-문제.png'
+ link.href=room.toDataURL('image/png')
+ link.click()
+ reveal=old;draw()
+ $('message').textContent=(solved?'정답':'문제')+' 그림 저장을 요청했어요.'+(photo?' 방 사진도 함께 저장돼요.':'')
+}
+reset()
+</script>
+</html>

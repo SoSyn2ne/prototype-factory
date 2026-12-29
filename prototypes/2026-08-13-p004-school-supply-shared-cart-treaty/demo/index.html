@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>새 학기 준비물 나눠 사기</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#163f40;--accent:#08675d;--blue:#1d6995;--dim:#496763;--paper:#fffef8;--edge:#d6e2d9;--gold:#ffcf5f;--warning:#934116}
+body{margin:0;font:15px/1.4 "Pretendard","Malgun Gothic",sans-serif;letter-spacing:-.025em;word-break:keep-all;overflow-wrap:anywhere;background:repeating-linear-gradient(transparent 0 29px,#9cc6af4a 29px 30px),#e8f4eb;color:var(--ink)}
+button,input,textarea{font:inherit;letter-spacing:inherit;color:inherit;min-width:0}
+button{cursor:pointer;border:none;border-radius:9px;background:transparent;font-weight:700;padding:8px 10px;transition:background .15s}
+button:hover{background:#0001}
+button:focus-visible,input:focus-visible,summary:focus-visible,textarea:focus-visible{outline:3px solid #297dbd;outline-offset:1px}
+input,textarea{background:#fff;border:1px solid #bed3ce;border-radius:6px;padding:5px 7px;width:100%}
+input:invalid{border-color:var(--warning)}
+input[type=number]{appearance:textfield;-moz-appearance:textfield;text-align:right}
+input::-webkit-inner-spin-button{appearance:none}
+input[type=checkbox]{appearance:none;margin:0;padding:0;width:23px;height:23px;display:block;border:1.5px solid #b9cfca;background:#fff;border-radius:7px;cursor:pointer}
+input:checked{background:var(--blue);border-color:var(--blue)}
+input:checked:before{content:"";display:block;width:10px;height:5px;border-left:2px solid white;border-bottom:2px solid white;transform:translate(4px,5px) rotate(-45deg)}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(21px,3.1vw,31px);line-height:1.25;letter-spacing:-.055em}
+h2{font-size:19px}
+main{max-width:1050px;margin:clamp(0px,4vh,55px) auto;padding:0 18px}
+header,.bar,.tools,.amounts,.bagHead,.settings{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{margin-bottom:20px}
+.title{display:flex;gap:12px;align-items:center}
+.title svg{width:52px;height:52px;transform:rotate(-10deg)}
+#reset{font-size:14px}
+.sheet{background:var(--paper);border:1px solid #ccded0;border-radius:18px;box-shadow:0 6px 0 #f7fbf6,0 7px 0 #ceded3,0 14px 30px #183e3010;padding:24px 24px 16px}
+.workspace{display:grid;grid-template-columns:40% 1fr;gap:26px;align-items:start}
+.editor{min-width:0}
+.bar{margin-bottom:11px;gap:6px}
+.small{font-size:13px;color:var(--dim)}
+.head,.row{display:grid;grid-template-columns:minmax(0,1fr) 68px 53px 53px 30px;align-items:center;gap:3px;text-align:center}
+.head{color:var(--dim);font-size:13px;font-weight:bold;border-bottom:2px solid var(--ink);padding-bottom:6px}
+.head span:first-child{text-align:left;padding-left:7px}
+.row{min-height:48px;border-bottom:1px solid var(--edge);font-weight:700}
+.row input:not([type=checkbox]){border-color:transparent;background:transparent}
+.row input:focus,.row input:hover{background:#fff;border-color:#b8cdc7}
+.row label{display:flex;align-items:center;justify-content:center;min-height:39px;cursor:pointer}
+.row button{font-size:18px;color:#547972;line-height:1;padding:7px 2px}
+.row.both{background:#ffefbd}
+.row.neither{background:#ffe3d9}
+#add{font-size:14px;color:var(--accent);padding:10px 4px}
+#split{width:100%;padding:13px;color:white;font-weight:800;background:var(--accent);font-size:18px}
+#split:hover{background:#02504a}
+#result{min-width:0;border-radius:13px;background:radial-gradient(#aecfb773 .85px,transparent 1px) 0 0/14px 14px,#e6f3e9;padding:15px 17px 14px}
+#result h2{font-size:clamp(20px,2vw,27px);text-align:center;letter-spacing:-.06em;margin-top:1px}
+.mark{background:linear-gradient(transparent 61%,#ffda84 61% 94%,transparent 94%)}
+.amounts{justify-content:center;font-size:16px;gap:9px;line-height:1.5;font-weight:700;margin-top:4px}
+.amounts s{color:var(--dim);font-weight:500}
+.bags{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:5px 0 0}
+.bag{min-width:0}
+.pack{width:100%;max-width:178px;display:block;margin:auto;filter:drop-shadow(0 6px 3px #11484118)}
+.ticket{background:var(--paper);padding:11px 12px;border-radius:9px;box-shadow:0 2px 0 #b2d1c9;margin-top:-6px;position:relative}
+.bagHead{font-size:16px;font-weight:800;gap:3px}
+.meter{height:6px;background:#e1ece9;border-radius:5px;overflow:hidden;margin:6px 0 3px}
+.meter i{height:100%;display:block;background:#289783;border-radius:inherit}
+.over .meter i{background:#c84d25}
+.over .small,.alert{color:var(--warning)}
+.pills{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px;border-top:1px dashed #c3cebf;padding-top:8px;min-height:31px}
+.pills>*{font-size:13px;font-weight:700;background:#edf4ef;border-radius:5px;line-height:1.4;max-width:100%;padding:4px 6px}
+.pills button{background:#dceff9;color:#165780}
+.pills .dup{background:#ffdf8b;color:#6a3907}
+#tip{text-align:center;margin-top:13px;font-size:13px;color:var(--ink);font-weight:700}
+#status{font-weight:bold;font-size:14px}
+#status:not(:empty){margin-top:10px}
+.tools{border-top:1px dashed #b3cfc3;margin-top:18px;padding-top:14px}
+details{flex:1 0 160px}
+summary{cursor:pointer;font-weight:700;padding:7px 0}
+.settings{margin-top:10px;align-items:start}
+fieldset{flex:1;min-width:0;padding:12px;border:1px solid var(--edge);border-radius:9px}
+fieldset label{display:block;margin-top:6px;font-size:13px;color:var(--dim)}
+fieldset input{display:block;margin-top:3px;color:var(--ink);max-width:100%;height:35px}
+legend{font-weight:bold}
+.buttons{display:flex;flex-wrap:wrap;gap:7px}
+.buttons button{border:1px solid #bcd1ca;font-size:14px}
+#feedback:not(:empty){padding:8px 0}
+#fallback{height:150px}
+.foot{margin-top:16px;font-size:13px;text-align:center;color:var(--dim)}
+#printList{display:none}
+@media(max-width:920px){
+.workspace{grid-template-columns:42% 1fr;gap:14px}
+.sheet{padding:16px}.head,.row{grid-template-columns:minmax(0,1fr) 57px 38px 38px 25px}.row input:not([type=checkbox]){padding:5px 2px}
+#result{padding:10px}.ticket{padding:9px}.bagHead{font-size:14px}
+}
+@media(max-width:765px){
+main{max-width:551px;padding:12px;margin:auto}
+header{gap:4px;margin-bottom:12px}.title svg{width:36px;height:36px}.title{gap:6px}
+.workspace{display:flex;flex-direction:column}.workspace>*{width:100%}
+.row{min-height:42px}.buttons{width:100%}.buttons>*{flex-grow:1}
+#result{scroll-margin-top:8px}.bagHead{font-size:16px}
+}
+@media(max-width:415px){
+main{padding:8px}.sheet{border-radius:11px;padding:10px 8px}.title{flex-wrap:wrap}#reset{font-size:12px;padding:6px 0}
+.head,.row{grid-template-columns:minmax(0,1fr) 54px 37px 37px 23px;gap:1px}
+.row{font-size:14px}.head{font-size:12px}.bags{gap:5px}.ticket{padding:8px 6px}
+#result{padding:8px 5px 12px}.amounts{font-size:14px;gap:5px}
+.bagHead{font-size:14px}.bagHead span{width:100%}.settings{display:grid}
+.bar h2{font-size:17px}.pills>*{padding:4px;font-size:12px}
+}
+@media(max-width:310px){.title svg{display:none}.row{font-size:13px}.head,.row{grid-template-columns:minmax(0,1fr) 48px 34px 34px 21px}.head{font-size:11px}input[type=checkbox]{width:21px;height:21px}.small{font-size:12px}}
+@media print{
+@page{size:A4 portrait;margin:16mm}
+body{background:white;color:black}main{display:none}#printList{display:block}#printList h1{margin-bottom:2em}
+#printList h2{margin:1.2em 0 .5em}#printList p{padding:7px 0;border-bottom:1px dotted #999}
+#printList article{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="title">
+<svg viewBox="0 0 64 64" fill="none" stroke="#144b4a" stroke-width="2.5" stroke-linejoin="round" aria-hidden="true">
+<rect x="8" y="7" width="40" height="50" rx="5" fill="#4f9d9a"/><rect x="13" y="5" width="38" height="49" rx="4" fill="#fffef8"/>
+<path d="M22 17h21M22 24h18M22 31h20M22 38h13" stroke="#9fcabc"/><path d="M6 16h11M6 25h11M6 34h11M6 43h11" stroke-linecap="round"/>
+<path fill="#ffcd54" d="m30 48 20-28 9 6-21 27-12 5Z"/><path fill="#ed845f" d="m50 20 3-4 9 6-3 4Z"/><path d="M30 48l8 5"/>
+</svg>
+<h1>새 학기 준비물 나눠 사기</h1>
+</div>
+<button id="reset">↺ 예시로 초기화</button>
+</header>
+<div class="sheet">
+<div class="workspace">
+<section class="editor">
+<div class="bar"><h2>누가 살 건가요?</h2><span class="small">두 집 모두 사는 물건은 노란색</span></div>
+<div class="head"><span>준비물</span><span>값(천 원)</span><span>우리 집</span><span>큰집</span><span></span></div>
+<div id="rows"></div>
+<button id="add">＋ 준비물 추가</button>
+<button id="split">겹치는 준비물 나누기 →</button>
+<p id="status" class="alert" role="alert"></p>
+</section>
+<section id="result" tabindex="-1" aria-live="polite"></section>
+</div>
+<div class="tools">
+<details>
+<summary>집별 예산과 구매 기한</summary>
+<div class="settings" id="settings"></div>
+</details>
+<div class="buttons">
+<button id="copy">목록 복사</button>
+<button id="print">준비물표 인쇄</button>
+</div>
+</div>
+<div id="feedback" role="status"></div>
+<textarea id="fallback" aria-label="복사할 준비물 목록" readonly hidden></textarea>
+</div>
+<p class="foot">한 물건은 한 집에서 한 번만 사요. 예시 금액과 날짜는 바꿀 수 있어요. 변경한 내용은 이 화면에만 남아요.</p>
+</main>
+<section id="printList"></section>
+<script>
+const $=id=>document.getElementById(id)
+const homes=['우리 집','큰집']
+const money=n=>(n*1000).toLocaleString('ko-KR')+'원'
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const numWord=n=>n===1?'한':n===2?'두':n
+const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
+let items,budgets,assigned,serial
+function backpack(i,ids) {
+ const dark=i?'#20597a':'#196456', mid=i?'#479cc2':'#39a98e',light=i?'#87d1df':'#6dd5af'
+ const crayons=['#fa8c54','#f8cd4f','#8ac6bb','#f397ae']
+ const icons=[
+  crayons.map((c,j)=>'<g transform="translate('+j*8+',0)"><path d="M0 64V26L4 16 8 26V64" fill="'+c+'"/><path d="M0 26L4 16 8 26Z" fill="#ffe2aa"/><path d="M4 16v4"/></g>').join(''),
+  '<g transform="translate(10 3) rotate(15 8 37)"><path d="m-4 60 19-29M18 60-3 31" stroke="#d1d9dc" stroke-width="6"/><g fill="none" stroke="#914b32" stroke-width="9"><circle r="9" cx="-4" cy="22"/><circle r="9" cx="18" cy="22"/></g><g fill="none" stroke="#ff8653" stroke-width="6"><circle r="9" cx="-4" cy="22"/><circle r="9" cx="18" cy="22"/></g></g>',
+  '<g transform="rotate(-14 12 63)"><rect x="0" y="22" width="45" height="53" rx="3" fill="#ffbb65"/><path d="M7 22v46"/><rect x="13" y="29" width="26" height="13" rx="2" fill="#fff8de"/></g>',
+  '<g transform="rotate(12 12 63)"><rect x="2" y="28" width="29" height="41" rx="5" fill="#ffa2a3"/><path d="M2 43H31V63H2Z" fill="#f7efce"/></g>',
+  '<g transform="rotate(-8 12 63)"><rect x="-7" y="17" width="48" height="55" rx="6" fill="#fff9e1"/>'+crayons.map((c,j)=>'<circle cx="'+(j%2?27:7)+'" cy="'+(j<2?30:46)+'" r="7" fill="'+c+'"/>').join('')+'</g>',
+  '<rect x="5" y="20" width="23" height="50" rx="3" fill="#fff7dc"/><rect x="3" y="17" width="27" height="14" rx="3" fill="#9b8ebd"/><path d="M6 39H27V55H6Z" fill="#ffce59"/>'
+ ]
+ return `<svg class="pack" viewBox="0 0 210 168" stroke="#183f43" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true">
+ <ellipse cx="105" cy="153" rx="94" ry="8" stroke="none" fill="#19423720"/>
+ <path d="M77 58Q78 6 104 7Q133 6 132 58H121Q121 18 104 18Q90 19 89 58Z" fill="${dark}"/>
+ <rect x="35" y="37" width="140" height="104" rx="27" fill="${dark}"/>
+ ${ids.slice(0,4).map((id,j)=>'<g transform="translate('+(29+118/(ids.slice(0,4).length+1)*(j+1))+' 0)">'+icons[id%6]+'</g>').join('')}
+ <rect x="20" y="87" width="170" height="58" rx="11" fill="${dark}"/>
+ <rect x="33" y="53" width="144" height="101" rx="21" fill="${mid}"/>
+ <path d="M34 81Q35 54 55 54H154Q173 54 176 79Q118 87 34 81" fill="${light}" stroke="none"/>
+ <path d="M34 78Q105 87 176 78" fill="none"/>
+ <path d="M35 67Q105 77 174 67" stroke="#fff6c2" stroke-dasharray="4 4" fill="none"/>
+ <path d="M144 72v19h9V72Z" fill="#ffcb55"/>
+ <rect x="47" y="97" width="116" height="48" rx="14" fill="${dark}"/>
+ <rect x="47" y="93" width="116" height="48" rx="14" fill="${light}"/>
+ <path d="M48 108h114"/><path d="M59 105v16h8v-16Z" fill="#ffb94d"/>
+ <path d="M102 69l5 9 10 1-7 7 1 10-9-5-9 5 1-10-7-7 10-1Z" fill="#ffdc6b"/>
+ <rect x="77" y="114" width="57" height="21" rx="4" fill="#fff8de" stroke-width="1.5"/>
+ <text x="106" y="129" font-weight="800" font-size="14" fill="#163f40" stroke="none" text-anchor="middle">${ids.length}개</text>
+ </svg>`
+}
+function reset(){
+ serial=6
+ assigned=null
+ items=[['색연필',8,3],['가위',5,3],['연습장',6,2],['지우개',2,1],['물감',12,1],['풀',5,2]].map(([name,cost,mask],id)=>({id,name,cost,mask}))
+ const day=new Date()
+ day.setDate(day.getDate()+7)
+ const due=[day.getFullYear(),String(day.getMonth()+1).padStart(2,'0'),String(day.getDate()).padStart(2,'0')].join('-')
+ budgets=homes.map(()=>({amount:20,due}))
+ $('settings').innerHTML=homes.map((home,i)=>`<fieldset><legend>${home}</legend>
+ <label>예산(천 원)<input type="number" id="limit${i}" min="0" max="99999" value="20"></label>
+ <label>언제까지 살까요?<input id="due${i}" type="date" value="${due}"></label></fieldset>`).join('')
+ document.querySelector('details').open=false
+ renderRows()
+ update()
+}
+function renderRows(){
+ $('rows').innerHTML=items.map(({id,name,cost,mask},j)=>`<div class="row" data-j="${j}">
+ <input aria-label="${j+1}번 준비물" class="name" value="${esc(name)}" maxlength="30">
+ <input type="number" min="1" max="9999" step="1" class="cost" id="${id===0?'pencils':'price'+id}" aria-label="${esc(name||'새 준비물')} 값(천 원)" value="${cost||''}">
+ ${homes.map((h,i)=>`<label><input type="checkbox" data-i="${i}" aria-label="${esc(name||'새 준비물')} ${h}" ${mask&(1<<i)?'checked':''}></label>`).join('')}
+ <button aria-label="${esc(name||'새 준비물')} 삭제">×</button>
+ </div>`).join('')||'<p>목록이 비었어요. 아래에서 준비물을 추가해 주세요.</p>'
+}
+function issue(){
+ if(!items.length)return '준비물을 한 개 이상 넣어 주세요.'
+ const seen=new Set()
+ for(const [j,item] of items.entries()){
+  const n=item.name.trim().toLowerCase()
+  if(!n)return (j+1)+'번 준비물 이름을 적어 주세요.'
+  if(seen.has(n))return '이름이 같은 준비물은 한 줄에서 두 집을 선택하세요.'
+  seen.add(n)
+  if(!(item.cost>0&&item.cost<=9999&&Number.isInteger(item.cost)))return '값은 1~9,999 사이 정수로 적어 주세요. 단위는 천 원이에요.'
+  if(!item.mask)return (j+1)+'번 준비물을 살 집을 선택하세요.'
+ }
+ if(budgets.some(b=>!Number.isInteger(b.amount)||b.amount<0||b.amount>99999))return '집별 예산은 0~99,999 사이 정수로 설정하세요.'
+ return ''
+}
+function totals(masks){
+ return homes.map((_,i)=>items.reduce((n,x,j)=>n+(masks[j]&(1<<i)?x.cost:0),0))
+}
+function divide(){
+ const mask=items.map(x=>x.mask)
+ const both=items.map((x,j)=>x.mask===3?j:-1).filter(j=>j!==-1)
+ let best=Infinity,difference=Infinity
+ for(let n=0;n<2**both.length;n++){
+  const test=mask.slice()
+  both.forEach((j,i)=>test[j]=(n&(1<<i))?2:1)
+  const costs=totals(test)
+  const over=costs.reduce((s,c,i)=>s+Math.max(c-budgets[i].amount,0),0)
+  const gap=Math.abs(costs[0]-costs[1])
+  if(over<best||over===best&&gap<difference){
+   best=over
+   difference=gap
+   assigned=test
+  }
+ }
+}
+function update(){
+ $('feedback').textContent=''
+ $('fallback').hidden=true
+ const error=issue()
+ const masks=items.map(x=>x.mask)
+ const active=assigned||masks
+ const costs=totals(active)
+ const before=totals(masks).reduce((s,x)=>s+x,0)
+ const saving=before-costs[0]-costs[1]
+ const shared=masks.filter(m=>m===3).length
+ document.querySelectorAll('.row').forEach((row,i)=>{
+  row.classList.toggle('both',masks[i]===3)
+  row.classList.toggle('neither',!masks[i])
+ })
+ $('status').textContent=error
+ const title=error?'목록을 확인해 주세요':assigned?saving?money(saving)+' 덜 써요':'겹치는 준비물이 없어요':shared?numWord(shared)+' 가지가 겹쳐요':'준비물을 나눠 볼까요?'
+ $('result').innerHTML=`<h2><span class="mark">${title}</span></h2>
+ <div class="amounts">${error?'이름과 가격, 살 집을 확인하세요':assigned?'<s>'+money(before)+'</s> → <strong>'+money(before-saving)+'</strong>':'각자 사면 '+money(before)}</div>
+ <div class="bags">${homes.map((home,i)=>{
+  const selected=items.filter((x,j)=>active[j]&(1<<i))
+  const b=budgets[i],over=costs[i]-b.amount
+  const stat=over>0?money(over)+' 초과':'예산 '+money(b.amount)
+  const due=!b.due?'기한 미정':(b.due<today()?'기한 지남 · ':'')+b.due.slice(5).replace('-','/')+'까지'
+  return `<div class="bag">${backpack(i,selected.map(x=>x.id))}
+    <div class="ticket ${over>0?'over':''}">
+     <div class="bagHead">${home}<span>${error?'—':money(costs[i])}</span></div>
+     <div class="meter"><i style="width:${error?0:Math.min(100,100*costs[i]/Math.max(1,b.amount))}%"></i></div>
+     <p class="small">${error?'입력 확인':stat}</p><p class="small ${b.due&&b.due<today()?'alert':''}">${due}</p>
+     <div class="pills">${selected.map(x=>{
+      const name=esc(x.name.trim()||'이름 미정')
+      return assigned?`<button data-move="${x.id}" title="다른 집으로 옮기기" aria-label="${name} ${homes[1-i]}으로 옮기기">${name} ⇄</button>`:`<span class="${x.mask===3?'dup':''}">${name}</span>`
+     }).join('')||'<span>살 물건 없음</span>'}</div>
+    </div>
+   </div>`
+ }).join('')}</div>
+ <p id="tip">${assigned?'물건 이름을 누르면 다른 집으로 옮겨요.':'겹친 물건을 나누면 예산 초과가 가장 적은 조합을 찾아요.'}</p>`
+ $('split').textContent=assigned?'예산에 맞춰 다시 나누기':'겹치는 준비물 나누기 →'
+}
+$('rows').oninput=e=>{
+ const t=e.target, row=t.closest('.row'),x=items[row.dataset.j]
+ if(t.type==='checkbox')x.mask^=1<<Number(t.dataset.i)
+ if(t.type==='text'){
+  x.name=t.value
+  const name=x.name.trim()||'새 준비물'
+  row.querySelector('.cost').setAttribute('aria-label',name+' 값(천 원)')
+  row.querySelectorAll('input[type=checkbox]').forEach((box,i)=>box.setAttribute('aria-label',name+' '+homes[i]))
+  row.querySelector('button').setAttribute('aria-label',name+' 삭제')
+ }
+ if(t.type==='number')x.cost=t.value===''?null:+t.value
+ assigned=null
+ update()
+}
+$('rows').onclick=e=>{
+ if(e.target.tagName!=='BUTTON')return
+ items.splice(+e.target.closest('.row').dataset.j,1)
+ assigned=null
+ renderRows()
+ update()
+}
+$('add').onclick=()=>{
+ if(items.length>=12){$('status').textContent='한 번에 12가지까지 나눌 수 있어요.';return}
+ items.push({id:serial++,name:'',cost:1,mask:0})
+ assigned=null
+ renderRows()
+ update()
+ $('rows').querySelector('.row:last-child .name').focus()
+}
+$('settings').oninput=e=>{
+ const t=e.target,b=budgets[Number(t.id.slice(-1))]
+ if(t.type==='date')b.due=t.value
+ else b.amount=t.value===''?null:+t.value
+ update()
+}
+$('split').onclick=()=>{
+ if(issue()){update();return}
+ divide()
+ update()
+ if(matchMedia('(max-width:765px)').matches)$('result').scrollIntoView({block:'start'})
+}
+$('result').onclick=e=>{
+ const b=e.target.closest('[data-move]')
+ if(!b||issue())return
+ const j=items.findIndex(x=>x.id===+b.dataset.move)
+ assigned[j]=3-assigned[j]
+ update()
+ $('result').querySelector('[data-move="'+b.dataset.move+'"]').focus({preventScroll:true})
+}
+function checklist(){
+ if(issue()||!assigned){
+  $('feedback').textContent=issue()||'먼저 겹치는 준비물을 나눠 주세요.'
+  return
+ }
+ const c=totals(assigned)
+ return homes.map((h,i)=>{
+  const b=budgets[i], diff=c[i]-b.amount
+  const heading=[h,b.due?b.due+'까지':'기한 미정',money(c[i]),diff>0?'예산 '+money(diff)+' 초과':''].filter(Boolean).join(' · ')
+  const list=items.filter((x,j)=>assigned[j]&(1<<i)).map(x=>'□ '+x.name.trim()+'   '+money(x.cost))
+  return [heading,...(list.length?list:['살 물건 없음'])]
+ })
+}
+function preparePrint(){
+ const list=checklist()
+ if(!list){
+  $('printList').textContent=$('feedback').textContent
+  return false
+ }
+ $('printList').innerHTML='<h1>새 학기 준비물 챙기기</h1>'+list.map(([head,...lines])=>'<article><h2>'+esc(head)+'</h2>'+lines.map(v=>'<p>'+esc(v)+'</p>').join('')+'</article>').join('')
+ return true
+}
+window.addEventListener('beforeprint',preparePrint)
+$('print').onclick=()=>{
+ if(preparePrint())window.print()
+}
+$('copy').onclick=async()=>{
+ const list=checklist()
+ if(!list)return
+ const text='새 학기 준비물 챙기기\n\n'+list.map(x=>x.join('\n')).join('\n\n')
+ try{
+  await navigator.clipboard.writeText(text)
+  $('feedback').textContent='두 집의 목록을 복사했어요.'
+ }catch{
+  $('feedback').textContent='아래 목록을 직접 복사해 주세요.'
+  $('fallback').hidden=false
+  $('fallback').value=text
+  $('fallback').select()
+ }
+}
+$('reset').onclick=reset
+reset()
+</script>
+</body>
+</html>
