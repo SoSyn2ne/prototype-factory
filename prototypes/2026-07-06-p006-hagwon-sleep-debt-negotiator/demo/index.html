@@ -1,363 +1,437 @@
-<!DOCTYPE html>
-
-<html lang="en"><head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>Sleep Debt Negotiator - Input Dashboard</title>
-<!-- Tailwind CSS & Plugins -->
-<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-<!-- Google Fonts -->
-<link href="https://fonts.googleapis.com" rel="preconnect"/>
-<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&amp;family=Work+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
-<!-- Material Symbols -->
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
-<!-- Tailwind Configuration -->
-<script id="tailwind-config">
-      tailwind.config = {
-        darkMode: "class",
-        theme: {
-          extend: {
-            "colors": {
-                    "inverse-on-surface": "#f2f1ec",
-                    "surface-container-highest": "#e4e2dd",
-                    "on-tertiary-fixed-variant": "#623f18",
-                    "on-primary-fixed": "#032013",
-                    "on-primary-fixed-variant": "#304d3d",
-                    "on-tertiary-container": "#ffffff",
-                    "primary-container": "#5f7d6b",
-                    "surface": "#fbf9f4",
-                    "on-surface-variant": "#424843",
-                    "on-secondary-fixed-variant": "#334a54",
-                    "surface-variant": "#e4e2dd",
-                    "on-tertiary": "#ffffff",
-                    "inverse-primary": "#aeceb9",
-                    "secondary-container": "#cbe3f0",
-                    "surface-container-low": "#f5f3ee",
-                    "surface-container-high": "#eae8e3",
-                    "primary": "#476453",
-                    "tertiary-fixed-dim": "#f0bd8b",
-                    "tertiary-container": "#986e42",
-                    "on-secondary-container": "#4f6671",
-                    "surface-dim": "#dbdad5",
-                    "on-tertiary-fixed": "#2c1600",
-                    "secondary": "#4b626d",
-                    "on-surface": "#1b1c19",
-                    "tertiary": "#7d562c",
-                    "inverse-surface": "#30312e",
-                    "on-primary-container": "#ffffff",
-                    "surface-container-lowest": "#ffffff",
-                    "outline-variant": "#c2c8c2",
-                    "outline": "#727973",
-                    "error": "#ba1a1a",
-                    "background": "#fbf9f4",
-                    "on-secondary": "#ffffff",
-                    "on-error-container": "#93000a",
-                    "on-background": "#1b1c19",
-                    "on-primary": "#ffffff",
-                    "primary-fixed-dim": "#aeceb9",
-                    "surface-tint": "#476554",
-                    "on-error": "#ffffff",
-                    "tertiary-fixed": "#ffdcbd",
-                    "surface-bright": "#fbf9f4",
-                    "on-secondary-fixed": "#051e28",
-                    "secondary-fixed": "#cee6f3",
-                    "secondary-fixed-dim": "#b2cad7",
-                    "surface-container": "#f0eee9",
-                    "primary-fixed": "#c9ead5",
-                    "error-container": "#ffdad6"
-            },
-            "borderRadius": {
-                    "DEFAULT": "0.25rem",
-                    "lg": "0.5rem",
-                    "xl": "0.75rem",
-                    "full": "9999px"
-            },
-            "spacing": {
-                    "unit": "8px",
-                    "stack-lg": "32px",
-                    "stack-sm": "8px",
-                    "margin-desktop": "64px",
-                    "container-max": "1200px",
-                    "gutter": "24px",
-                    "margin-mobile": "20px",
-                    "stack-md": "16px",
-                    "stack-xl": "64px"
-            },
-            "fontFamily": {
-                    "body-md": ["Work Sans"],
-                    "label-md": ["Work Sans"],
-                    "headline-md": ["Manrope"],
-                    "label-sm": ["Work Sans"],
-                    "headline-xl-mobile": ["Manrope"],
-                    "headline-lg": ["Manrope"],
-                    "body-lg": ["Work Sans"],
-                    "headline-xl": ["Manrope"]
-            },
-            "fontSize": {
-                    "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
-                    "label-md": ["14px", {"lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "500"}],
-                    "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
-                    "label-sm": ["12px", {"lineHeight": "16px", "fontWeight": "600"}],
-                    "headline-xl-mobile": ["30px", {"lineHeight": "36px", "letterSpacing": "-0.01em", "fontWeight": "700"}],
-                    "headline-lg": ["32px", {"lineHeight": "40px", "fontWeight": "600"}],
-                    "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
-                    "headline-xl": ["40px", {"lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "700"}]
-            }
-          }
-        }
-      }
-    </script>
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>학원 시간에 따라 잠잘 시간 비교하기</title>
 <style>
-        /* Custom gentle shadow for surfaces */
-        .soft-elevation-1 {
-            box-shadow: 0 4px 24px -4px rgba(71, 100, 83, 0.08), 0 2px 8px -2px rgba(71, 100, 83, 0.04);
-        }
-        
-        /* Input custom styles */
-        .warm-input {
-            background-color: var(--color-surface-container-low, #f5f3ee);
-            border: 1px solid transparent;
-            transition: all 0.2s ease;
-        }
-        .warm-input:focus {
-            background-color: var(--color-surface-container-lowest, #ffffff);
-            border-color: var(--color-primary, #476453);
-            box-shadow: 0 0 0 2px rgba(71, 100, 83, 0.1);
-            outline: none;
-        }
-    </style>
+:root{
+  --ink:#152855; --muted:#546584; --accent:#31579c; --page:#eff4fc; --surface:#fff;
+  --tint:#e6efff; --line:#d9e2f1; --gold:#ffcf78; --bus:#efaa44; --prep:#8bcacb;
+  --sleep:#466ab2; --error:#a52b43; --radius:20px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 "Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.035em;word-break:keep-all;font-variant-numeric:tabular-nums}
+h1,h2,p{margin:0}
+main{width:min(1144px,94%);margin:clamp(20px,6vh,64px) auto 32px}
+header,.row,.label,.timeHead,#fees,.heroText,.unit,.legend,.copy{display:flex;align-items:center;gap:8px}
+header,.row,.timeHead,#fees{justify-content:space-between}
+header{margin-bottom:24px}
+h1{font-size:clamp(22px,2.4vw,30px);line-height:1.3;letter-spacing:-.065em}
+.mark{width:50px;height:50px;flex-shrink:0;margin-right:4px}
+button,input,textarea{font:inherit;letter-spacing:inherit;color:inherit}
+button{padding:0;background:none;border:none;cursor:pointer;font-weight:700}
+button:hover{filter:brightness(.89)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+#reset{color:var(--muted);padding:8px 0;flex-shrink:0;font-size:14px}
+.icon{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.workspace{display:grid;grid-template-columns:346px 1fr;gap:24px;align-items:start}
+form,#result{background:var(--surface);border-radius:var(--radius);box-shadow:0 6px 22px #2244770b;min-width:0}
+form{padding:23px 24px 24px}
+h2{font-size:19px;letter-spacing:-.05em}
+form .row span{font-size:13px;font-weight:700;color:var(--accent);background:var(--tint);padding:3px 9px;border-radius:6px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0 0}
+label{display:block;font-size:14px;font-weight:600;color:var(--muted)}
+.unit{margin-top:5px;height:44px;gap:4px;background:var(--page);color:var(--muted);padding:0 12px;border:1px solid var(--line);border-radius:10px;white-space:nowrap}
+.unit:focus-within{border-color:var(--accent);box-shadow:0 0 0 2px var(--tint)}
+.unit:has(input:invalid){border-color:var(--error)}
+input{color:var(--ink);border:none;background:transparent;font-size:17px;min-width:0;width:100%;height:100%;outline:0!important;font-weight:700;letter-spacing:0;padding:0}
+input[type=time]{font-size:15px}
+input::-webkit-calendar-picker-indicator{padding:0;margin:0;cursor:pointer}
+input[type=number]{appearance:textfield}
+input::-webkit-inner-spin-button{appearance:none}
+.alt{border-top:1px solid var(--line);padding-top:15px;margin-top:19px}
+.fields .wide{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.wide .unit{width:calc(50% - 6px);margin:0}
+#earlier{margin-top:20px;width:100%;min-height:51px;border-radius:12px;padding:10px;justify-content:center;background:var(--accent);color:var(--surface);font-size:17px;gap:12px}
+#earlier[aria-pressed=true]{background:var(--tint);color:var(--accent)}
+#earlier[aria-pressed=true] .icon{transform:rotate(180deg)}
+#error{color:var(--error);margin-top:10px;font-size:14px}
+#result{overflow:hidden;scroll-margin:16px}
+.night{position:relative;isolation:isolate;background:#142956;color:var(--surface);min-height:220px;overflow:hidden}
+.scene{position:absolute;z-index:-1;right:0;bottom:0;height:100%}
+.night::before{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(90deg,#142956 0%,#142956f0 13%,#142956aa 32%,transparent 61%)}
+.heroText{position:relative;align-items:flex-start;flex-direction:column;gap:4px;padding:34px 28px 20px}
+#headline{font-size:clamp(19px,1.7vw,22px);font-weight:700}
+#heroValue{font-size:clamp(30px,3.3vw,43px);letter-spacing:-.075em;line-height:1.35;color:var(--gold)}
+#heroInfo{font-size:16px;color:#e4eeff;margin-top:7px}
+.times{padding:21px 26px 20px}
+.legend{font-size:13px;color:var(--muted);gap:14px}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend span:before{content:"";width:10px;height:10px;border-radius:3px;background:var(--bus)}
+.legend span:nth-child(2):before,.prep{background:var(--prep)}
+.legend span:nth-child(3):before,.sleep{background:var(--sleep)}
+.schedule{margin-top:14px}
+.schedule .row{font-size:14px}
+.schedule .row b{font-size:16px}
+.schedule .row strong{font-size:18px;color:var(--accent)}
+.schedule .steps{display:flex;align-items:center;gap:12px;justify-content:space-between;color:var(--muted);font-size:14px}
+.steps b{color:var(--ink);margin-left:5px;white-space:nowrap}
+.track{height:13px;display:flex;justify-content:flex-end;border-radius:5px;overflow:hidden;background:var(--page);margin:6px 0}
+.track i{display:block;height:100%}
+.bus{background:var(--bus);border-radius:5px 0 0 5px}
+.hint{margin:20px 0 8px;padding:18px 12px;text-align:center;background:var(--page);color:var(--muted);border-radius:10px;font-size:15px}
+#fees{margin-top:16px;border-top:1px solid var(--line);padding-top:14px;font-size:15px}
+#feeText{font-weight:700}
+.copy{border:1px solid var(--line);border-radius:9px;color:var(--accent);font-size:14px;padding:8px 12px}
+footer{margin:15px 2px 0;font-size:14px;color:var(--muted);display:flex;gap:7px}
+#manual{width:100%;min-height:145px;font-size:14px;margin-top:12px}
+[hidden]{display:none!important}
+@media(max-width:1100px){
+  .workspace{grid-template-columns:320px 1fr;gap:16px}
+  form{padding:20px 16px}
+  .times{padding:20px}
+  .heroText{padding-left:20px}
+  .schedule .steps{gap:4px;font-size:13px}
+  .scene{height:90%}
+  .night::before{background:linear-gradient(90deg,#142956,#142956bb 35%,transparent 86%),linear-gradient(180deg,#142956 10%,transparent 35%)}
+  #fees{flex-wrap:wrap}
+}
+@media(max-width:920px){
+  main{max-width:730px}
+  .workspace{grid-template-columns:1fr}
+  .scene{height:100%}
+}
+@media(max-width:580px){
+  main{max-width:450px;margin-top:16px}
+  header{margin-bottom:14px}
+  h1{font-size:19px;max-width:170px}
+  .mark{width:38px;height:38px;margin:0}
+  .fields{gap:10px}
+  .wide .unit{width:calc(50% - 5px);margin-top:0}
+  .night{min-height:290px}
+  .scene{height:auto;width:152%}
+  .night::before{background:linear-gradient(#142956 39%,transparent 62%)}
+  .heroText{padding:18px 16px 0;gap:2px}
+  #heroInfo{font-size:14px;margin-top:2px}
+  #heroValue{font-size:29px}
+  .times{padding:16px}
+  .timeHead{flex-wrap:wrap}
+  .legend{gap:8px;font-size:12px}
+  .steps span,.steps b{display:block}
+  .steps b{margin:1px 0;white-space:normal}
+  #fees{align-items:stretch;flex-direction:column}
+  .copy{justify-content:center;padding:11px}
+  footer{font-size:13px}
+}
+@media(max-width:350px){
+  .mark{display:none}
+  h1{font-size:17px;max-width:140px}
+  .unit{padding:0 5px}
+  label,#reset{font-size:13px}
+  form,.times{padding:14px 10px}
+  input[type=time]{font-size:13px}
+  .unit{font-size:12px}
+  .unit input[type=number]{font-size:16px}
+  .schedule .steps{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+  .steps b{margin-left:4px;display:inline}
+  .night{min-height:240px}
+  .night::before{background:linear-gradient(#142956 44%,transparent 61%)}
+  #heroValue{font-size:24px}
+  #headline{font-size:17px}
+  #heroInfo{max-width:215px}
+  .heroText{padding:16px 12px 0}
+}
+</style>
 </head>
-<body class="bg-surface text-on-surface font-body-md min-h-screen flex flex-col antialiased">
-<!-- TopNavBar -->
-<nav class="fixed top-0 left-0 w-full z-50 flex justify-between items-center px-margin-mobile md:px-margin-desktop h-16 bg-surface shadow-sm transition-all duration-200 ease-in-out">
-<div class="font-headline-md text-headline-md font-bold text-primary flex items-center gap-2">
-<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">spa</span>
-            Sleep Debt Negotiator
+<body>
+<main>
+  <header>
+    <div class="label">
+      <svg class="mark" viewBox="0 0 48 48" aria-hidden="true">
+        <rect width="48" height="48" rx="15" fill="#19366f"/>
+        <path fill="#ffcf78" d="M24 9a15 15 0 1 0 15 18A15 15 0 0 1 24 9"/>
+        <path d="m34 8 1.5 5 5 1.5-5 1.5-1.5 5-1.5-5-5-1.5 5-1.5Z" fill="#fff"/>
+      </svg>
+      <h1>학원 시간에 따라 잠잘 시간 비교하기</h1>
+    </div>
+    <button class="label" id="reset" type="button">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v6h6M4 10a8 8 0 1 1 1 7"/></svg>예시로 초기화
+    </button>
+  </header>
+  <div class="workspace">
+    <form id="plan" novalidate>
+      <div class="row"><h2>지금 다니는 반</h2><span id="example">예시</span></div>
+      <div class="fields">
+        <label>수업 끝나는 시각<span class="unit"><input type="time" id="end" value="21:30" required></span></label>
+        <label>일어나는 시각<span class="unit"><input type="time" id="wake" value="07:00" required></span></label>
+        <label>집까지 이동<span class="unit"><input type="number" id="commute" min="0" max="720" value="30" inputmode="numeric" required>분</span></label>
+        <label>씻고 잘 준비<span class="unit"><input type="number" id="ready" min="0" max="720" value="60" inputmode="numeric" required>분</span></label>
+        <label class="wide">한 달 학원비<span class="unit"><input type="number" id="tuition" min="0" max="9999" value="35" inputmode="numeric" required>만 원</span></label>
+      </div>
+      <div class="row alt"><h2>이른 반</h2><span id="otherEnd">20:00 종료</span></div>
+      <div class="fields">
+        <label>앞당길 시간<span class="unit"><input type="number" id="minutes" min="0" max="720" value="90" inputmode="numeric" required>분</span></label>
+        <label>한 달 학원비<span class="unit"><input type="number" id="otherTuition" min="0" max="9999" value="30" inputmode="numeric" required>만 원</span></label>
+      </div>
+      <p role="alert" id="error" hidden></p>
+      <button id="earlier" class="label" type="submit" aria-pressed="false" aria-controls="result">
+        <span id="action">이른 반과 비교하기</span>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
+      </button>
+    </form>
+    <section id="result" aria-live="polite" aria-label="시간표와 한 달 학원비">
+      <div class="night">
+        <svg class="scene" viewBox="0 0 774 220" aria-hidden="true">
+          <defs>
+            <linearGradient id="sky" x2="0" y2="1">
+              <stop stop-color="#13295a"/><stop offset=".54" stop-color="#4468ae"/><stop offset=".83" stop-color="#c198b8"/><stop offset="1" stop-color="#ffb774"/>
+            </linearGradient>
+            <radialGradient id="glow"><stop stop-color="#ffcf78" stop-opacity=".45"/><stop offset="1" stop-color="#ffcf78" stop-opacity="0"/></radialGradient>
+            <linearGradient id="glass" x2="0" y2="1"><stop stop-color="#fff0b1"/><stop offset="1" stop-color="#ed9651"/></linearGradient>
+            <linearGradient id="light"><stop stop-color="#fff2b9" stop-opacity=".6"/><stop offset="1" stop-color="#fff2b9" stop-opacity="0"/></linearGradient>
+            <pattern id="windows" width="34" height="31" patternUnits="userSpaceOnUse">
+              <path d="M2 1h8v7H2zm12 0h8v7h-8zm12 0h6v7h-6zM2 15h8v7H2zm12 0h8v7h-8zm12 0h6v7h-6z" fill="#455888"/>
+              <path d="M2 1h8v7H2zm12 0h8v7h-8zm0 14h8v7h-8z" fill="url(#glass)"/>
+            </pattern>
+            <g id="apt">
+              <path fill="#2a4177" d="M0 10h50v108H0zM12 5h24v5H12z"/>
+              <path fill="#182e60" d="M50 10h14v108H50zM36 5h9v5h-9z"/>
+              <path fill="url(#windows)" d="M5 17h40v96H5z"/>
+              <path stroke="#6474a4" stroke-width="2" d="M0 10h50M12 5h24"/>
+            </g>
+            <g id="pine" fill="#102752">
+              <path d="M-3 0v-12h-16l10-16h-6l10-18h-5L0-68l10 22H5l10 18H9l10 16H3V0Z"/>
+              <path fill="#1c3c65" d="M-19-12l10-16h-6l10-18h-5L0-68v56Z"/>
+            </g>
+            <g id="house">
+              <path d="M0 60V25L25 4l26 21v35z" fill="#dd8870"/>
+              <path d="M51 60V25H90v35Z" fill="#834c66"/>
+              <path d="M-6 26 25 0h43l27 26H50L25 6 1 26Z" fill="#20305b"/>
+              <path d="M-6 26 25 0h43" fill="none" stroke="#6779a8" stroke-width="3"/>
+              <path d="M7 35h12v14H7zm24 0h12v14H31zm29-1h21v14H60z" fill="url(#glass)"/>
+              <path d="M13 35v14m24-14v14m33-15v14" stroke="#aa6457" stroke-width="2"/>
+              <circle cx="25" cy="22" r="5" fill="#ffe5a1"/>
+            </g>
+            <g id="lamp">
+              <path d="M0 0v-63q0-7 7-7h13" fill="none" stroke="#112854" stroke-width="4"/>
+              <circle cx="20" cy="-66" r="27" fill="url(#glow)"/>
+              <path d="M9-69h22a3 3 0 0 1-3 4H12a3 3 0 0 1-3-4" fill="#ffdf85"/>
+              <path d="M15-65-10 0h60L25-65Z" fill="#ffe18d" opacity=".08"/>
+            </g>
+            <g id="spark"><path fill="#ffdf94" d="M0-6 1-1 5 0 1 1 0 6-1 1-5 0-1-1Z"/></g>
+            <g id="wheel">
+              <circle r="12" fill="#10234a"/><circle r="7" fill="#788cae"/><circle r="4" fill="#33486a"/><circle r="1.5" fill="#dce6e9"/>
+            </g>
+          </defs>
+          <rect width="774" height="220" fill="url(#sky)"/>
+          <circle cx="634" cy="51" r="65" fill="url(#glow)"/>
+          <path fill="#ffe5a0" d="M640 24a28 28 0 1 0 21 39 28 28 0 0 1-21-39"/>
+          <g fill="#fdedbf">
+            <circle cx="310" cy="32" r="1.5"/><circle cx="400" cy="43" r="1"/><circle cx="436" cy="19" r="1.5"/>
+            <circle cx="527" cy="15" r="1"/><circle cx="552" cy="56" r="1.2"/><circle cx="496" cy="53" r="1"/>
+            <circle cx="579" cy="32" r="1.7"/><circle cx="601" cy="76" r="1.4"/><circle cx="651" cy="39" r="1.3"/>
+            <circle cx="713" cy="25" r="1.3"/><circle cx="753" cy="51" r="1.6"/><circle cx="691" cy="77" r="1"/>
+          </g>
+          <use href="#spark" x="375" y="24"/><use href="#spark" x="471" y="63"/><use href="#spark" x="563" y="22"/><use href="#spark" x="681" y="53"/>
+          <path d="m464 45 49-28-47 31q-5 1-2-3" fill="#aec9f0"/>
+          <path d="M355 99q9-12 23-11 18-30 48-5 14-3 21 11h34v5zm165-22q6-8 16-8 8-13 23-12t20 11q10-2 17 9zM674 53q6-9 15-9 25-30 48 0 19 0 26 9z" fill="#a8bee2" opacity=".24"/>
+          <path fill="#495c9b" d="M0 141h180q112-85 221-14 93-65 195-5 100-68 178-22v100H0Z"/>
+          <g opacity=".78">
+            <use href="#apt" transform="translate(349 106) scale(.72)"/><use href="#apt" transform="translate(400 84) scale(.82)"/>
+            <use href="#apt" transform="translate(459 103) scale(.74)"/><use href="#apt" transform="translate(516 91) scale(.82)"/>
+            <use href="#apt" transform="translate(571 110) scale(.72)"/><use href="#apt" transform="translate(648 99) scale(.71)"/>
+          </g>
+          <use href="#apt" transform="translate(689 66)"/><use href="#apt" transform="translate(749 85)"/>
+          <path fill="#203666" d="M0 135h160q124-41 220 3 61-7 129 13 102-31 160-13t105-15v73H0Z"/>
+          <use href="#house" transform="translate(323 142) scale(.79)"/>
+          <use href="#house" transform="translate(617 132)"/>
+          <use href="#pine" transform="translate(693 194) scale(.85)"/>
+          <use href="#house" transform="translate(706 150) scale(.72)"/>
+          <use href="#pine" transform="translate(758 196) scale(1.32)"/>
+          <use href="#pine" transform="translate(734 194) scale(.7)"/>
+          <use href="#pine" transform="translate(403 195) scale(1.08)"/>
+          <use href="#pine" transform="translate(436 192) scale(.67)"/>
+          <use href="#pine" transform="translate(593 196) scale(1.25)"/>
+          <use href="#lamp" x="608" y="196"/><use href="#lamp" x="420" y="196"/>
+          <path fill="#162952" d="M0 190h774v30H0Z"/>
+          <path stroke="#5c6892" stroke-width="3" d="M300 194h474"/>
+          <path stroke="#bbaea8" stroke-width="2" stroke-dasharray="25 24" d="M320 211h454"/>
+          <ellipse cx="510" cy="200" rx="93" ry="6" fill="#0d1c40"/>
+          <g transform="translate(441 136)">
+            <path fill="url(#light)" d="m147 45 84-8v30l-84-16z"/>
+            <path fill="#ffb23e" d="M0 52V9q0-8 10-8h111q11 0 15 9l12 25v17a5 5 0 0 1-5 5H6q-6 0-6-5"/>
+            <path fill="#ffda72" d="M2 9q0-8 10-8h109q9 0 13 8Z"/>
+            <path fill="#243762" d="M2 9h132l13 27H2Z"/>
+            <path fill="url(#glass)" d="M8 13h18v19H8zm22 0h18v19H30zm22 0h18v19H52zm22 0h18v19H74zm23 0h18v19H97zm22 0h12l10 19h-22Z"/>
+            <path d="M12 32q0-6 5-6a4 4 0 1 1 5 0q3 1 3 6zm24 0q0-5 4-5a4 4 0 1 1 5 0l2 5zm41 0q0-6 5-6a4 4 0 1 1 5 0q3 1 3 6zm45 0q0-6 3-6a4 4 0 1 1 5 0l3 6z" fill="#674963"/>
+            <path d="M1 44h145" stroke="#ffefae" stroke-width="4"/>
+            <path d="M95 35h22v21H95Z" fill="#243762"/><path d="M98 35h6v17h-6zm10 0h6v17h-6Z" fill="#e49040"/>
+            <path d="M0 52h148" stroke="#d36734" stroke-width="5"/>
+            <path d="M0 43h6v6H0z" fill="#f0443b"/><path d="M140 43h8v6h-8z" fill="#fff1a6"/>
+            <use href="#wheel" x="24" y="55"/><use href="#wheel" x="126" y="55"/>
+          </g>
+        </svg>
+        <div class="heroText">
+          <h2 id="headline"></h2>
+          <strong id="heroValue"></strong>
+          <p id="heroInfo"></p>
         </div>
-<!-- Desktop Nav Links -->
-<div class="hidden md:flex space-x-stack-lg items-center h-full pt-1">
-<a class="h-full flex items-center text-primary border-b-2 border-primary font-label-md text-label-md transition-colors" href="#">Dashboard</a>
-<a class="h-full flex items-center text-on-surface-variant hover:text-primary transition-colors font-label-md text-label-md" href="#">Tradeoffs</a>
-<a class="h-full flex items-center text-on-surface-variant hover:text-primary transition-colors font-label-md text-label-md" href="#">Scenarios</a>
-<a class="h-full flex items-center text-on-surface-variant hover:text-primary transition-colors font-label-md text-label-md" href="#">Agreements</a>
-</div>
-<div class="flex items-center space-x-stack-sm">
-<button class="p-2 text-on-surface-variant hover:text-primary transition-colors rounded-full hover:bg-surface-container-high">
-<span class="material-symbols-outlined">notifications</span>
-</button>
-<button class="p-2 text-on-surface-variant hover:text-primary transition-colors rounded-full hover:bg-surface-container-high">
-<span class="material-symbols-outlined">settings</span>
-</button>
-<img alt="Parent profile avatar" class="w-8 h-8 rounded-full border border-outline-variant ml-2" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCrsLRyUL2S9_z4YB7l5umxa7OMmJBc3Is0DtuTFs0aGQgGrbX05dNGxghcYh9gBkzf9UCSeqZCXE5SGkDoBwhmLz8HrJEc4rp2nxnen4U47pdpgrXEqvCMSBw05Pi1O6TVW_LM_17I5TkvX8WwyHGu4qrcNriONdeTWNQioFIZD5mYJhOt-SykcLorkGEbJpMyTKQV2iUpLrLmzgIYrnj9ILW-g0wz7O2XX6dF4-Xse5uM2--lkZ_Y-P4gsYHlxFVJGdhID9nY_GSP"/>
-</div>
-</nav>
-<div class="flex flex-1 pt-16">
-<!-- SideNavBar -->
-<aside class="hidden lg:flex flex-col p-stack-md gap-stack-sm h-full w-64 fixed left-0 top-16 bg-surface-container-low border-r border-outline-variant/20 z-40">
-<div class="flex items-center gap-stack-sm mb-stack-md p-2">
-<img alt="Child profile" class="w-12 h-12 rounded-full border-2 border-surface" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBZ0s-4R8mvOroI9erARf8QU1K5F615_ITWYMlMbGbdXeTFHr_Xa-wq2ZHuplLdcvE84amH7JYpo7jT3QEyvzG-yeXbpoHDVi5TvSIMGBVaQcXZ1An_ywgeqF2hnEuNoq69iqdkvvkUfWhK50ohXHW_vqIUco0yEscYWUSjhsBn5UP20E4CggWlxUd4V5xoEtJ3UBF3gC7Ofwcpf-zmBmgsYwrLBLqQj4yDi1_OTNLnlVOgYc_doLNRwQ3t8NemmjnRLHT-Hy0XoMtc"/>
-<div>
-<div class="font-headline-lg text-headline-lg text-primary text-xl leading-tight">Min-jun's Plan</div>
-<div class="font-label-md text-label-md text-secondary mt-1 flex items-center gap-1">
-<span class="material-symbols-outlined text-[16px]">bedtime</span> Current Sleep: 5.5h
-                    </div>
-</div>
-</div>
-<nav class="flex flex-col gap-1 flex-1">
-<a class="flex items-center gap-3 px-4 py-3 bg-secondary-container text-on-secondary-container rounded-lg font-bold font-label-md text-label-md transition-all duration-300 ease-in-out" href="#">
-<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">edit_note</span> Input Dashboard
-                </a>
-<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-high rounded-lg font-label-md text-label-md transition-all duration-300 ease-in-out" href="#">
-<span class="material-symbols-outlined">balance</span> Tradeoff Analysis
-                </a>
-<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-high rounded-lg font-label-md text-label-md transition-all duration-300 ease-in-out" href="#">
-<span class="material-symbols-outlined">published_with_changes</span> Negotiation
-                </a>
-<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-high rounded-lg font-label-md text-label-md transition-all duration-300 ease-in-out" href="#">
-<span class="material-symbols-outlined">assignment_turned_in</span> Family Agreement
-                </a>
-</nav>
-<button class="mt-auto w-full flex items-center justify-center gap-2 bg-primary text-on-primary font-label-md text-label-md py-3 rounded-lg hover:bg-surface-tint transition-colors">
-<span class="material-symbols-outlined text-[18px]">add_circle</span>
-                Start New Negotiation
-            </button>
-</aside>
-<!-- Main Canvas -->
-<main class="flex-1 w-full lg:pl-64 overflow-y-auto">
-<div class="max-w-container-max mx-auto p-margin-mobile md:p-margin-desktop space-y-stack-xl">
-<!-- Page Header -->
-<header class="max-w-2xl">
-<h1 class="font-headline-xl-mobile md:font-headline-xl text-headline-xl-mobile md:text-headline-xl text-on-surface mb-2">Understand the Current Rhythm</h1>
-<p class="font-body-lg text-body-lg text-on-surface-variant">Let's map out Min-jun's weekly commitments without judgment. Seeing the whole picture helps us find gentle opportunities to restore balance and sleep.</p>
-</header>
-<!-- Bento Grid Layout -->
-<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter">
-<!-- Sleep Baseline (Wide Card) -->
-<section class="lg:col-span-12 bg-surface-container-lowest rounded-[24px] p-stack-lg soft-elevation-1 border border-outline-variant/20">
-<div class="flex items-center gap-2 mb-stack-md">
-<span class="material-symbols-outlined text-secondary text-[28px]" style="font-variation-settings: 'FILL' 1;">nightlight</span>
-<h2 class="font-headline-md text-headline-md text-on-surface">Sleep Baseline</h2>
-</div>
-<div class="grid grid-cols-1 md:grid-cols-3 gap-stack-lg">
-<div class="space-y-4">
-<div>
-<label class="block font-label-md text-label-md text-on-surface-variant mb-1">Average Bedtime</label>
-<input class="warm-input w-full px-4 py-3 rounded-lg font-body-md text-on-surface" type="time" value="01:30"/>
-</div>
-<div>
-<label class="block font-label-md text-label-md text-on-surface-variant mb-1">Average Wake Time</label>
-<input class="warm-input w-full px-4 py-3 rounded-lg font-body-md text-on-surface" type="time" value="07:00"/>
-</div>
-</div>
-<!-- Sleep Recovery Visualizer -->
-<div class="md:col-span-2 bg-surface-container-low rounded-xl p-stack-md flex flex-col justify-center border border-outline-variant/30">
-<div class="flex justify-between items-end mb-2">
-<div>
-<div class="font-label-sm text-label-sm text-secondary uppercase tracking-wider">Current Sleep Duration</div>
-<div class="font-headline-lg text-headline-lg text-on-surface flex items-baseline gap-1">
-                                            5.5 <span class="font-body-md text-body-md text-on-surface-variant">hours</span>
-</div>
-</div>
-<div class="text-right">
-<div class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Healthy Target</div>
-<div class="font-label-md text-label-md text-primary">8.0 hours</div>
-</div>
-</div>
-<!-- Recovery Bar (Blue/Teal toned for health, not red for deficit) -->
-<div class="w-full h-4 bg-surface-container-highest rounded-full overflow-hidden mt-2 flex">
-<div class="h-full bg-secondary-fixed-dim w-[68%] relative">
-<!-- Subtle pattern overlay for the filled bar -->
-<div class="absolute inset-0 opacity-20" style="background-image: radial-gradient(var(--color-on-secondary-fixed-variant) 1px, transparent 1px); background-size: 4px 4px;"></div>
-</div>
-<div class="h-full w-[32%] bg-surface-container-high"></div>
-</div>
-<p class="font-label-sm text-label-sm text-on-surface-variant mt-3 text-center">
-                                    Regaining <span class="text-secondary font-bold">2.5 hours</span> will significantly lower daily cortisol levels and improve focus.
-                                </p>
-</div>
-</div>
-</section>
-<!-- Class Cost Stack (Main List) -->
-<section class="lg:col-span-8 bg-surface-container-lowest rounded-[24px] p-stack-lg soft-elevation-1 border border-outline-variant/20 flex flex-col">
-<div class="flex justify-between items-center mb-stack-md">
-<div class="flex items-center gap-2">
-<span class="material-symbols-outlined text-tertiary text-[28px]" style="font-variation-settings: 'FILL' 1;">menu_book</span>
-<h2 class="font-headline-md text-headline-md text-on-surface">Class Cost Stack</h2>
-</div>
-<button class="text-primary hover:bg-primary-container/20 p-2 rounded-full transition-colors">
-<span class="material-symbols-outlined">add</span>
-</button>
-</div>
-<p class="font-body-md text-body-md text-on-surface-variant mb-stack-md">List all current academies and tutoring. Consider the total time investment, including travel.</p>
-<div class="space-y-stack-sm flex-1">
-<!-- Hagwon Item 1 -->
-<div class="group relative bg-surface-container-low rounded-xl p-4 border border-outline-variant/10 hover:border-primary/30 transition-all hover:soft-elevation-1">
-<div class="flex justify-between items-start mb-3">
-<div>
-<div class="flex items-center gap-2 mb-1">
-<span class="inline-block px-2 py-0.5 bg-secondary-container text-on-secondary-container rounded-md font-label-sm text-[10px] uppercase font-bold tracking-wider">Math</span>
-<h3 class="font-label-md text-label-md font-bold text-on-surface">Advanced Calculus Prep</h3>
-</div>
-<p class="font-label-sm text-label-sm text-on-surface-variant">Daechi-dong Main Campus</p>
-</div>
-<div class="text-right">
-<div class="font-label-md text-label-md font-bold text-on-surface">₩650,000</div>
-<div class="font-label-sm text-label-sm text-on-surface-variant">/ month</div>
-</div>
-</div>
-<div class="flex items-center gap-6 pt-3 border-t border-outline-variant/10">
-<div class="flex items-center gap-1.5 text-on-surface-variant">
-<span class="material-symbols-outlined text-[16px]">schedule</span>
-<span class="font-label-sm text-label-sm">3 days / week (9h total)</span>
-</div>
-<div class="flex items-center gap-1.5 text-on-surface-variant">
-<span class="material-symbols-outlined text-[16px]">directions_bus</span>
-<span class="font-label-sm text-label-sm">45m one-way</span>
-</div>
-</div>
-</div>
-<!-- Hagwon Item 2 -->
-<div class="group relative bg-surface-container-low rounded-xl p-4 border border-outline-variant/10 hover:border-primary/30 transition-all hover:soft-elevation-1">
-<div class="flex justify-between items-start mb-3">
-<div>
-<div class="flex items-center gap-2 mb-1">
-<span class="inline-block px-2 py-0.5 bg-[#f0bd8b]/30 text-[#623f18] rounded-md font-label-sm text-[10px] uppercase font-bold tracking-wider">English</span>
-<h3 class="font-label-md text-label-md font-bold text-on-surface">TEPS Intensive Speaking</h3>
-</div>
-<p class="font-label-sm text-label-sm text-on-surface-variant">Online / Zoom</p>
-</div>
-<div class="text-right">
-<div class="font-label-md text-label-md font-bold text-on-surface">₩320,000</div>
-<div class="font-label-sm text-label-sm text-on-surface-variant">/ month</div>
-</div>
-</div>
-<div class="flex items-center gap-6 pt-3 border-t border-outline-variant/10">
-<div class="flex items-center gap-1.5 text-on-surface-variant">
-<span class="material-symbols-outlined text-[16px]">schedule</span>
-<span class="font-label-sm text-label-sm">2 days / week (4h total)</span>
-</div>
-<div class="flex items-center gap-1.5 text-on-surface-variant">
-<span class="material-symbols-outlined text-[16px]">home</span>
-<span class="font-label-sm text-label-sm">0m commute</span>
-</div>
-</div>
-</div>
-</div>
-</section>
-<!-- Emotional Context (Sidebar Card) -->
-<section class="lg:col-span-4 bg-surface-container-lowest rounded-[24px] p-stack-lg soft-elevation-1 border border-outline-variant/20 flex flex-col">
-<div class="flex items-center gap-2 mb-stack-md">
-<span class="material-symbols-outlined text-primary text-[28px]" style="font-variation-settings: 'FILL' 1;">psychology_alt</span>
-<h2 class="font-headline-md text-headline-md text-on-surface">Emotional Context</h2>
-</div>
-<p class="font-body-md text-body-md text-on-surface-variant mb-stack-lg">Understanding the "why" behind the schedule helps in finding sustainable compromises.</p>
-<div class="space-y-stack-md flex-1">
-<div>
-<label class="block font-label-md text-label-md text-on-surface mb-2">Primary Academic Goal</label>
-<select class="warm-input w-full px-4 py-3 rounded-lg font-body-md text-on-surface appearance-none cursor-pointer">
-<option>Maintain Top 10% in cohort</option>
-<option>Preparation for Science High School</option>
-<option>General university readiness</option>
-<option>Catching up in weak subjects</option>
-</select>
-</div>
-<div>
-<label class="block font-label-md text-label-md text-on-surface mb-2 flex items-center gap-2">
-                                    Peer Pressure Level
-                                    <span class="material-symbols-outlined text-[16px] text-outline cursor-help" title="How much of the schedule is driven by what peers are doing?">info</span>
-</label>
-<div class="flex gap-2">
-<button class="flex-1 py-2 rounded-lg bg-surface-container-high border border-outline-variant/30 text-on-surface-variant font-label-sm hover:bg-surface-container transition-colors">Low</button>
-<button class="flex-1 py-2 rounded-lg bg-secondary-container border border-secondary/30 text-on-secondary-container font-label-sm font-bold shadow-sm">Moderate</button>
-<button class="flex-1 py-2 rounded-lg bg-surface-container-high border border-outline-variant/30 text-on-surface-variant font-label-sm hover:bg-surface-container transition-colors">High</button>
-</div>
-</div>
-<div>
-<label class="block font-label-md text-label-md text-on-surface mb-2">Parental Notes &amp; Worries</label>
-<textarea class="warm-input w-full px-4 py-3 rounded-lg font-body-md text-on-surface resize-none" placeholder="e.g., 'I worry he looks exhausted on Sunday mornings, but all his friends are taking this math class.'" rows="4"></textarea>
-<p class="font-label-sm text-label-sm text-outline mt-2 text-right">This is a safe space. No judgment here.</p>
-</div>
-</div>
-</section>
-</div>
-</div>
-<!-- Footer -->
-<footer class="w-full py-stack-lg px-margin-mobile md:px-margin-desktop mt-stack-xl flex flex-col md:flex-row justify-between items-center bg-surface-container-highest border-t border-outline-variant/20">
-<div class="font-headline-md text-headline-md text-primary mb-4 md:mb-0">
-<span class="material-symbols-outlined align-middle mr-1">spa</span>
-                    Sleep Debt Negotiator
-                </div>
-<div class="text-center md:text-left mb-4 md:mb-0">
-<p class="font-label-sm text-label-sm text-secondary opacity-80 hover:opacity-100 transition-opacity">© 2024 Supportive Advisor Navigation. Prioritizing sustainable balance for Korean families.</p>
-</div>
-<div class="flex gap-4">
-<a class="font-label-sm text-label-sm text-on-surface-variant hover:text-primary transition-colors" href="#">Privacy Policy</a>
-<a class="font-label-sm text-label-sm text-on-surface-variant hover:text-primary transition-colors" href="#">Sleep Science Sources</a>
-<a class="font-label-sm text-label-sm text-on-surface-variant hover:text-primary transition-colors" href="#">Help Center</a>
-</div>
-</footer>
+      </div>
+      <div class="times">
+        <div class="timeHead">
+          <h2>저녁부터 아침까지</h2>
+          <div class="legend"><span>이동</span><span>잘 준비</span><span>잠잘 시간</span></div>
+        </div>
+        <div id="rows"></div>
+        <p class="hint" id="hint"></p>
+        <div id="fees">
+          <span id="feeText"></span>
+          <button class="copy" type="button" id="copy">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5V4a2 2 0 0 0-2-2H5a3 3 0 0 0-3 3v8q0 2 3 2"/></svg>
+            <span id="copyText">가족 시간표 복사</span>
+          </button>
+        </div>
+        <textarea id="manual" aria-label="복사할 가족 시간표" readonly hidden></textarea>
+      </div>
+    </section>
+  </div>
+  <footer>
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/></svg>
+    두 반 모두 집까지 이동하고 씻는 시간은 같아요. 잠잘 시간은 누울 때부터 일어날 때까지로 계산해요.
+  </footer>
 </main>
-</div>
-</body></html>
+
+<template id="schedule">
+  <div class="schedule">
+    <div class="row"><b></b><strong></strong></div>
+    <div class="track" aria-hidden="true"><i class="bus"></i><i class="prep"></i><i class="sleep"></i></div>
+    <div class="steps"><span>수업 끝<b></b></span><span>집 도착<b></b></span><span>누울 때<b></b></span><span>기상<b></b></span></div>
+  </div>
+</template>
+
+<script>
+  const get = id => document.getElementById(id);
+  const plan = get('plan');
+  const day = 1440;
+  const duration = minutes => {
+    const h = Math.floor(minutes / 60);
+    const m = minutes % 60;
+    return [h && h + '시간', m && m + '분'].filter(Boolean).join(' ') || '0분';
+  };
+  function clock(minutes) {
+    const t = (minutes + day) % day;
+    return [Math.floor(t / 60), t % 60].map(n => String(n).padStart(2, '0')).join(':');
+  }
+  function dated(minutes) {
+    return (minutes < 0 ? '전날 ' : minutes >= day ? '다음 날 ' : '') + clock(minutes);
+  }
+  const won = amount => amount ? amount.toLocaleString('ko-KR') + '만 원' : '0원';
+  let compare = false;
+
+  function readPlan() {
+    const bad = plan.querySelector('input:invalid');
+    if (bad) {
+      const name = bad.closest('label').firstChild.textContent;
+      const label = bad.id === 'otherTuition' ? '이른 반 ' + name : name;
+      return {bad, message: bad.type === 'time' ? label + '을 입력해 주세요.' :
+        label + ' 항목에 0부터 ' + bad.max + ' 사이의 정수를 입력해 주세요.'};
+    }
+    const end = get('end').valueAsNumber / 60000;
+    const morning = get('wake').valueAsNumber / 60000;
+    const wake = morning < end ? morning + day : morning;
+    const commute = get('commute').valueAsNumber;
+    const ready = get('ready').valueAsNumber;
+    const earlier = get('minutes').valueAsNumber;
+    if (end + commute + ready >= wake) {
+      return {bad:get('wake'), message:'기상 시각까지 잠잘 시간이 없어요. 수업과 기상 시각, 이동과 준비 시간을 확인해 주세요.'};
+    }
+    function schedule(name, finish, fee) {
+      const home = finish + commute;
+      const bed = home + ready;
+      return {name, finish, home, bed, sleep:wake - bed, fee};
+    }
+    return {
+      now:schedule('지금 반', end, get('tuition').valueAsNumber),
+      other:schedule('이른 반', end - earlier, get('otherTuition').valueAsNumber),
+      commute, ready, wake, earlier
+    };
+  }
+
+  function render() {
+    const {now, other, commute, ready, wake, earlier, bad, message} = readPlan();
+    get('error').hidden = !bad;
+    get('error').textContent = message || '';
+    get('otherEnd').textContent = bad ? '확인 필요' : dated(other.finish) + ' 종료';
+    get('earlier').setAttribute('aria-pressed', String(compare));
+    get('action').textContent = compare ? '지금 반만 보기' : '이른 반과 비교하기';
+    get('copyText').textContent = '가족 시간표 복사';
+    get('manual').hidden = true;
+    get('manual').value = '';
+    get('rows').replaceChildren();
+    get('hint').hidden = compare && !bad;
+    get('fees').hidden = !!bad;
+    if (bad) {
+      get('headline').textContent = '시간표 확인';
+      get('heroValue').textContent = '입력값을 확인해요';
+      get('heroInfo').textContent = '';
+      get('hint').textContent = message;
+      get('feeText').textContent = '';
+      return;
+    }
+
+    const gain = earlier ? '잠잘 시간 ' + duration(earlier) + ' 늘어요' : '잠잘 시간은 같아요';
+    const delta = other.fee - now.fee;
+    const feeChange = delta ? won(Math.abs(delta)) + (delta > 0 ? ' 늘어요' : ' 줄어요') : '같아요';
+    get('headline').textContent = compare ? gain : '지금 반에서 잠잘 시간';
+    get('heroValue').textContent = (compare ? duration(now.sleep) + ' → ' + duration(other.sleep) : duration(now.sleep));
+    get('heroInfo').textContent = compare ? '한 달 학원비는 ' + feeChange :
+      clock(now.bed) + '에 누워 ' + clock(wake) + '에 일어나요';
+    get('hint').textContent = dated(other.finish) + '에 끝나는 반과 잠잘 시간, 학원비를 비교해 보세요.';
+    get('feeText').textContent = '한 달 학원비  ' + won(now.fee) + (compare ? ' → ' + won(other.fee) : '');
+    const family = ['우리 가족 시간표'];
+    const total = wake - (compare ? other.finish : now.finish);
+    for (const s of compare ? [now, other] : [now]) {
+      const row = get('schedule').content.cloneNode(true);
+      row.querySelector('b').textContent = s.name;
+      row.querySelector('strong').textContent = duration(s.sleep);
+      row.querySelectorAll('.track i').forEach((part, i) => {
+        part.style.width = ([commute, ready, s.sleep][i] / total * 100) + '%';
+      });
+      const times = [s.finish, s.home, s.bed, wake].map(dated);
+      row.querySelectorAll('.steps b').forEach((label, i) => label.textContent = times[i]);
+      get('rows').append(row);
+      family.push(s.name + ' · 한 달 ' + won(s.fee), '수업 끝 ' + times[0] + ' → 집 도착 ' + times[1] +
+        ' → 눕기 ' + times[2] + ' → 기상 ' + times[3], '잠잘 시간 ' + duration(s.sleep));
+    }
+    if (compare) family.push(gain + '. 한 달 학원비는 ' + feeChange + '.');
+    get('manual').value = family.join('\n');
+  }
+
+  plan.addEventListener('input', () => {
+    compare = false;
+    get('example').hidden = true;
+    render();
+  });
+  get('reset').addEventListener('click', () => {
+    plan.reset();
+    compare = false;
+    get('example').hidden = false;
+    render();
+  });
+  plan.addEventListener('submit', event => {
+    event.preventDefault();
+    const {bad} = readPlan();
+    if (bad) return bad.focus();
+    compare = !compare;
+    render();
+    if (get('result').getBoundingClientRect().bottom > innerHeight) {
+      get('result').scrollIntoView({block:'nearest'});
+    }
+  });
+  get('copy').addEventListener('click', async () => {
+    const text = get('manual');
+    try {
+      await navigator.clipboard.writeText(text.value);
+      get('copyText').textContent = '복사했어요';
+    } catch {
+      text.hidden = false;
+      text.focus();
+      text.select();
+      get('copyText').textContent = '아래 글을 복사해 주세요';
+    }
+  });
+  render();
+</script>
+</body>
+</html>

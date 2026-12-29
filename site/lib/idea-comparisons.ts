@@ -9,6 +9,56 @@ type Comparison = {
 
 export function ideaComparison(id: string, input?: number): Comparison | undefined {
   switch (id) {
+    case '2026-06-01-p008': {
+      const control = { label: '쓸 횟수', min: 1, max: 24, initial: 12, unit: '번' };
+      const uses = input ?? control.initial;
+      const cost = (60 - 36) / uses;
+      const rounded = Number(cost.toFixed(2));
+      return {
+        control, rows: [['빌려 쓰면', 3], ['사서 쓰면', rounded]], unit: '만 원',
+        headline: cost === 3 ? '한 번에 3만 원으로 같아요' : '사면 한 번에 ' + (cost === rounded ? '' : '약 ') + rounded + '만 원',
+        note: '망원경을 60만 원에 사서 36만 원에 되파는 예시예요. 차액 24만 원을 쓸 횟수로 나눠 한 번 빌리는 값 3만 원과 비교해요. 관리비와 거래 비용은 뺐어요.',
+      };
+    }
+    case '2026-06-04-p004': {
+      const control = { label: '청첩장 추천 색', min: 1, max: 4, initial: 2, unit: '가지' };
+      const colors = input ?? control.initial;
+      return {
+        control, rows: [['가진 옷', 4], ['색이 맞는 옷', colors]], unit: '벌',
+        headline: '가진 옷 4벌 중 ' + colors + '벌이 맞아요',
+        note: '추천 색마다 옷이 한 벌씩 있는 예시예요. 남색과 연두색이면 정장과 원피스가 맞고, 분홍색을 추가하면 한 벌 더 맞아요.',
+      };
+    }
+    case '2026-07-06-p006': {
+      const control = { label: '수업을 앞당긴 시간', min: 0, max: 120, initial: 90, unit: '분' };
+      const earlier = input ?? control.initial;
+      const hours = Math.floor(earlier / 60);
+      const minutes = earlier % 60;
+      const gain = [hours && hours + '시간', minutes && minutes + '분'].filter(Boolean).join(' ');
+      return {
+        control, rows: [['지금 반', 480], ['이른 반', 480 + earlier]], unit: '분',
+        headline: earlier ? '잠잘 시간 ' + gain + ' 늘어요' : '잠잘 시간은 같아요',
+        note: '밤 9시 반에 수업이 끝나면 집까지 30분, 씻고 준비하는 데 1시간이 걸리는 예시예요. 밤 11시부터 아침 7시까지 480분에 수업을 앞당긴 만큼 더해요.',
+      };
+    }
+    case '2026-06-17-p006': {
+      const control = { label: 'AI를 쓴 단계', min: 0, max: 3, initial: 1, unit: '단계' };
+      const assisted = input ?? control.initial;
+      return {
+        control, rows: [['AI 없이 작업', 3 - assisted], ['AI 도움', assisted]], unit: '단계',
+        headline: ['AI를 쓴 단계가 없어요', '세 단계 중 한 단계에 AI를 썼어요', '세 단계 중 두 단계에 AI를 썼어요', '세 단계 모두 AI를 썼어요'][assisted],
+        note: '고래 그림의 밑그림, 채색, 마무리 세 단계를 작가가 직접 표시한 예시예요. AI가 조금이라도 도운 단계는 한 번만 세요. 작품을 인증하는 자료는 아니에요.',
+      };
+    }
+    case '2026-04-27-p004': {
+      const control = { label: '새로 만든 카드', min: 0, max: 3, initial: 1, unit: '장' };
+      const cards = input ?? control.initial;
+      return {
+        control, rows: [['만들기 전', 2], ['전체 발자국', 2 + cards]], unit: '개',
+        headline: cards ? ['세', '네', '다섯'][cards - 1] + ' 번째 발자국이 생겼어요' : '발자국이 2개 그대로예요',
+        note: '발자국 2개로 시작하는 예시예요. 커피, 산책, 게임 중 다른 미션으로 카드를 만들 때마다 하나씩 더해요. 같은 미션은 한 번만 세고 메시지는 보내지 않아요.',
+      };
+    }
     case '2026-07-16-p002': {
       const control = { label: '남은 실', min: 0, max: 24, initial: 16, unit: 'm' };
       const thread = input ?? control.initial;

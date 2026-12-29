@@ -7,6 +7,11 @@ const values = (slot, input) => example(slot, input).rows.map(([, value]) => val
 
 test('gallery and detail charts reproduce the films and respond to a second input', () => {
   for (const [id, before, oldRows, newRows] of [
+    ['2026-06-01-p008', 6, [3, 4], [3, 2]],
+    ['2026-06-04-p004', 3, [4, 3], [4, 2]],
+    ['2026-07-06-p006', 30, [480, 510], [480, 570]],
+    ['2026-06-17-p006', 2, [1, 2], [2, 1]],
+    ['2026-04-27-p004', 2, [2, 4], [2, 3]],
     ['2026-07-16-p002', 20, [10, 10], [10, 8]],
     ['2026-07-15-p005', 1, [7, 8], [6, 8]],
     ['2026-07-10-p005', 1, [7, 8], [7, 10]],
@@ -79,6 +84,23 @@ test('gallery and detail charts reproduce the films and respond to a second inpu
   }
   assert.match(ideaComparison('2026-08-26-p002', 7).headline, /35개/);
   assert.match(ideaComparison('2026-08-13-p002', 6).headline, /같아요/);
+});
+
+test('telescope costs distinguish a tie from a rounded price per use', () => {
+  const cost = uses => ideaComparison('2026-06-01-p008', uses);
+  assert.deepEqual(cost(8).rows.map(([, n]) => n), [3, 3]);
+  assert.match(cost(8).headline, /같아요/);
+  assert.match(cost(7).headline, /약 3\.43만 원/);
+  assert.equal(cost(7).rows[1][1], 3.43);
+});
+
+test('class times, art credits and invitation cards handle the ends of their ranges', () => {
+  assert.match(ideaComparison('2026-07-06-p006', 0).headline, /같아요/);
+  assert.match(ideaComparison('2026-07-06-p006', 60).headline, /1시간 늘어요/);
+  for (let n = 0; n <= 3; n++) {
+    assert.deepEqual(ideaComparison('2026-06-17-p006', n).rows.map(([, count]) => count), [3 - n, n]);
+    assert.deepEqual(ideaComparison('2026-04-27-p004', n).rows.map(([, count]) => count), [2, 2 + n]);
+  }
 });
 
 test('material limits, household counts and unfilled camp slots stay visible', () => {
