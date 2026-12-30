@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>한국 여행 결제 연습 카드</title>
+<style>
+:root{--ink:#102c54;--blue:#154bd0;--sky:#cdeaff;--paper:#fff;--line:#c5d6eb;--gray:#4b6482;--sun:#ffda55;--green:#007755;--red:#b92e40;--soft:#eef5ff}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#f3f8ff;font:16px/1.45 system-ui,"Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.025em}
+button,select{min-width:0;font:inherit;font-weight:700;letter-spacing:inherit;color:inherit;border:1px solid var(--line);border-radius:12px;min-height:44px;background:var(--paper);cursor:pointer;padding:8px 14px}
+button:disabled{opacity:.55;cursor:default}
+button:enabled:hover,select:hover{border-color:var(--blue);box-shadow:0 2px 0 var(--blue)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(17px,2.2vw,26px);letter-spacing:-.055em}
+h2{font-size:clamp(21px,2.3vw,29px);letter-spacing:-.05em;line-height:1.3}
+small,.muted{font-size:14px;font-weight:500;color:var(--gray)}
+main{max-width:1120px;margin:auto;padding:24px}
+header,.row,.response,.foot,.phrase{display:flex;align-items:center;justify-content:space-between;gap:14px}
+header{justify-content:flex-start}
+header svg{width:42px;flex:none}
+#reset{margin-left:auto;border:0;background:transparent;font-size:14px;padding:4px;color:var(--gray)}
+nav,.tray,.pockets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+nav{margin:20px 0 16px;position:relative}
+nav button{display:flex;justify-content:center;align-items:center;gap:10px;padding:11px 5px;border-radius:40px}
+nav button[aria-current]{background:var(--blue);color:var(--paper);border-color:var(--blue)}
+nav b{display:grid;place-items:center;background:var(--soft);color:var(--blue);border-radius:50%;width:25px;height:25px;font-size:14px}
+nav [aria-current] b{background:var(--sun);color:var(--ink)}
+.board{background:var(--paper);border-radius:24px;overflow:hidden;box-shadow:0 4px 18px #27497b0d}
+.panel{display:grid;grid-template-columns:40% minmax(0,1fr)}
+.scene{background:var(--sky);display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding-top:24px}
+.scene svg{display:block;width:100%;max-width:430px}
+.scene select{font-size:14px;padding:6px 12px;border-radius:10px;max-width:96%;color:var(--ink);border-color:transparent}
+#station{font-size:14px;font-weight:800;letter-spacing:.11em;color:var(--blue);margin:10px 0 0}
+.scene g[hidden], [hidden]{display:none}
+#greenLight,.solved #redLight{display:none}
+.solved #greenLight{display:block}
+.solved .barrier{transform:scaleX(.15)}
+.barrier{transform-origin:141px 190px;transition:transform .35s}
+.wallet{padding:26px 30px}
+.wallet p{margin:6px 0 18px}
+.tray button{padding:12px 4px 10px;line-height:1.4;color:var(--ink);background:var(--soft);border:2px solid transparent}
+.tray svg{display:block;width:min(100%,100px);margin:0 auto 8px;pointer-events:none}
+.tray button[aria-pressed=true]{border-color:var(--blue);color:var(--blue)}
+.tray button:hover{transform:translateY(-3px)}
+.tray small{display:block;margin-top:3px;font-size:13px}
+.pockets{margin-top:14px}
+.pockets button{background:transparent;min-height:82px;border:2px dashed var(--line);padding:6px 3px}
+.pockets button[aria-pressed=true],.pockets .over{background:#fff7d9;border-color:#ba8b00}
+.pockets span{display:block;font-size:13px;font-weight:600;color:var(--gray);margin-bottom:5px}
+.pockets .filled{border-style:solid;background:var(--soft);border-color:transparent}
+.response{padding:22px 28px;background:var(--ink);color:var(--paper)}
+#result{min-width:0}
+#result strong{display:block;font-size:clamp(20px,2vw,26px);letter-spacing:-.045em;color:var(--sun)}
+#result span{display:block;margin-top:4px;color:#d8eaff;font-size:15px}
+#next{background:var(--sun);color:var(--ink);min-height:50px;border:0;flex:none;padding:10px 20px}
+#next:focus-visible{outline-color:var(--paper)}
+.phrase{padding:17px 24px;justify-content:flex-start;flex-wrap:wrap;gap:4px 14px}
+.phrase b{font-size:14px;color:var(--blue)}
+.phrase [lang]{letter-spacing:0}
+.foot{margin-top:18px;align-items:flex-start}
+.foot p{max-width:680px}
+.primary{background:var(--blue);color:var(--paper);border:0}
+.foot button{flex-shrink:0}
+dialog{width:min(94%,500px);border:0;border-radius:20px;color:inherit;padding:24px}
+dialog::backdrop{background:#081e40a8}
+dialog .row{flex-wrap:wrap;gap:8px}
+#card{font:inherit;font-size:15px;background:var(--soft);border-radius:12px;padding:12px;white-space:pre-wrap;word-break:keep-all;user-select:all}
+#notice{margin-top:12px}
+@media(max-width:870px){
+main{padding:18px}.wallet{padding:20px 15px}.tray,.pockets{gap:6px}.panel{grid-template-columns:36% minmax(0,1fr)}
+.scene{justify-content:space-around}.response{padding:18px}.foot{flex-wrap:wrap}
+}
+@media(max-width:690px){
+main{padding:14px}.panel{display:block}.scene{position:relative;align-items:flex-start;min-height:130px;justify-content:center;padding:15px 10px}
+.scene svg{width:47%;max-height:148px;position:absolute;right:0;bottom:0}
+.scene select{font-size:13px;max-width:56%;padding:4px}
+#station{font-size:11px;letter-spacing:.04em;margin-left:5px}
+nav{gap:5px;margin:12px 0}nav button{font-size:14px;gap:4px;padding:7px 0}nav b{height:19px;width:19px;font-size:12px}
+header{gap:7px}header svg{width:30px}#reset{font-size:12px;flex-shrink:0}
+.wallet{padding:17px 12px}.wallet p{font-size:13px;margin:5px 0 12px}.tray button{font-size:14px}.tray svg{width:74%}
+.tray small{font-size:11px}.pockets{margin-top:9px}.pockets button{min-height:66px;font-size:14px}.pockets span{font-size:12px}
+.response{flex-wrap:wrap;gap:10px;padding:15px}#result span{font-size:14px}#next{width:100%;min-height:44px}
+.phrase{padding:14px;gap:4px 10px}.foot{flex-direction:column-reverse;margin-top:12px}.foot button{width:100%}dialog{padding:14px}
+}
+@media(max-width:350px){
+main{padding:8px}header svg{display:none}nav b{display:none}nav button{font-size:13px}
+.wallet{padding:14px 8px}.tray button,.pockets button{font-size:13px}.tray button{padding:8px 2px}.tray small{font-size:10px}
+.scene{padding:8px;min-height:114px}.scene select{font-size:12px}.board{border-radius:16px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{main,dialog .row,dialog p{display:none}dialog{position:static;width:100%;max-height:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="8" width="36" height="29" rx="5" transform="rotate(-12 22 22)" fill="#ffda55"/><rect x="4" y="13" width="40" height="29" rx="6" fill="#154bd0"/><rect x="28" y="21" width="18" height="13" rx="5" fill="white"/><circle cx="34" cy="27.5" r="3" fill="#154bd0"/></svg>
+<h1>한국 여행 결제 연습 카드</h1><button id="reset">처음부터</button>
+</header>
+<nav aria-label="연습 장소"></nav>
+<section class="board">
+<div class="panel">
+<div class="scene">
+<select id="case" aria-label="연습 상황"></select>
+<p id="station" lang="en"></p>
+<svg viewBox="0 0 420 282" aria-hidden="true">
+<defs>
+<g id="building"><path d="M0 0V-78H45V0" fill="#a2d1fb"/><path d="M10-66h7m10 0h7M10-51h7m10 0h7M10-36h7m10 0h7" stroke="#d3edff" stroke-width="7"/></g>
+<g id="fruit"><circle r="17" fill="#ff9b45"/><path d="M0-13q0-16 14-12Q15-14 0-13" fill="#008863"/></g>
+</defs>
+<circle cx="317" cy="73" r="40" fill="#ffdc5c"/>
+<path d="M27 87a14 14 0 0122-14 22 22 0 0143 3 13 13 0 0117 11Z M287 95a18 18 0 0130-8 25 25 0 0147 4 13 13 0 0117 4Z" fill="white"/>
+<use href="#building" x="0" y="176"/><use href="#building" x="50" y="196"/><use href="#building" x="342" y="184"/><use href="#building" x="392" y="151"/>
+<path d="M0 174H420V282H0" fill="#8fc0ed"/>
+<path d="M0 204H420M0 246H420M100 174L28 282M320 174L392 282M210 174V282" stroke="#b3daf9" stroke-width="3"/>
+<g id="metro">
+<rect x="97" y="29" width="226" height="159" rx="36" fill="white" stroke="#142f57" stroke-width="5"/>
+<rect x="111" y="42" width="198" height="96" rx="22" fill="#173963"/>
+<rect x="123" y="69" width="83" height="56" rx="8" fill="#74baf3"/><rect x="214" y="69" width="83" height="56" rx="8" fill="#74baf3"/>
+<path d="M161 70l-34 46m49-46-39 55m123-55-39 55" stroke="#acdfff" stroke-width="6"/>
+<text x="210" y="61" font-family="system-ui" font-size="13" font-weight="800" letter-spacing="2" fill="#ffda55" text-anchor="middle">SEOUL</text>
+<path d="M98 153h224" stroke="#154bd0" stroke-width="9"/>
+<rect class="barrier" x="128" y="185" width="164" height="15" rx="7" fill="#ffda55" stroke="#152f52" stroke-width="5"/>
+<g stroke="#142f57" stroke-width="5">
+<path d="M49 249v-88l23-48h79l-23 48v88Z M292 249v-88l-23-48h79l23 48v88Z" fill="#edf8ff" stroke-linejoin="round"/>
+<path d="M49 161h79v88H49Z M292 161h79v88h-79Z" fill="#688cb4"/>
+<path d="M128 161l23-48v100l-23 36Z M292 161l-23-48v100l23 36Z" fill="#345984"/>
+</g>
+<path d="M69 150l11-24h49l-11 24Z M351 150l-11-24h-49l11 24Z" fill="#193556"/>
+<rect x="67" y="180" width="42" height="43" rx="9" fill="#173452"/>
+<path d="M88 213v-25m-11 11 11-11 11 11" fill="none" stroke="#53f3ae" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g id="shop" hidden>
+<rect x="50" y="59" width="320" height="186" rx="9" fill="#fff8e6" stroke="#16375a" stroke-width="5"/>
+<path d="M78 116h264v107H78Z" fill="#91c7ee" stroke="#16375a" stroke-width="5"/>
+<g id="mart">
+<path d="M67 38h286l30 64H37Z" fill="#154bd0" stroke="#16375a" stroke-width="5"/>
+<path d="M47 84h326" stroke="#ffda55" stroke-width="9"/>
+<text x="210" y="69" text-anchor="middle" font-size="21" font-family="system-ui" font-weight="800" fill="white" letter-spacing="4">OPEN 24</text>
+<path d="M91 168h105m-105 40h105M208 116v106" stroke="#16375a" stroke-width="6"/>
+<path d="M106 165v-30m22 30v-25m22 25v-30m22 30v-23" stroke="#fff" stroke-width="14"/>
+<path d="M106 205v-20m22 20v-20m22 20v-20m22 20v-20" stroke="#f79949" stroke-width="14"/>
+</g>
+<g id="market" hidden>
+<path d="M67 38h286l30 64H37Z" fill="#ff6653" stroke="#16375a" stroke-width="5"/>
+<path d="M101 41L80 100m81-59-9 59m100-59 9 59m60-59 22 59" stroke="#fff0d2" stroke-width="34"/>
+<use href="#fruit" x="110" y="178"/><use href="#fruit" x="146" y="178"/><use href="#fruit" x="182" y="178"/><use href="#fruit" x="219" y="178"/>
+<use href="#fruit" x="128" y="151"/><use href="#fruit" x="165" y="151"/><use href="#fruit" x="202" y="151"/>
+<path d="M79 187h175v36H79Z" fill="#f9ba59" stroke="#16375a" stroke-width="5"/>
+</g>
+</g>
+<g id="redLight">
+<circle cx="328" cy="202" r="36" fill="#d63b43" stroke="white" stroke-width="6"/>
+<path d="M315 189l26 26m0-26-26 26" stroke="white" stroke-width="9" stroke-linecap="round"/>
+</g>
+<g id="greenLight">
+<circle cx="328" cy="202" r="36" fill="#00845d" stroke="white" stroke-width="6"/>
+<path d="M309 203l13 13 25-29" fill="none" stroke="white" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</svg>
+</div>
+<div class="wallet">
+<h2 id="question"></h2><p class="muted" id="guide"></p>
+<div class="tray" aria-label="결제 수단">
+<button id="foreign" draggable="true">
+<svg viewBox="0 0 100 64" aria-hidden="true"><rect width="100" height="64" rx="8" fill="#254476"/><path d="M0 15h100" stroke="#9bbce2" stroke-width="11"/><rect x="11" y="30" width="18" height="13" rx="3" fill="#ffda55"/><path d="M11 52h40" stroke="white" stroke-dasharray="8 4" stroke-width="3"/><circle cx="78" cy="43" r="10" fill="#ee6e5f"/><circle cx="86" cy="43" r="10" fill="#ffcd45" opacity=".87"/></svg>
+해외 카드<small></small></button>
+<button id="transit" draggable="true">
+<svg viewBox="0 0 100 64" aria-hidden="true"><rect width="100" height="64" rx="8" fill="#ffda55"/><path d="M0 47h24q8 0 8-8V26q0-7 9-7h59" fill="none" stroke="#184fce" stroke-width="6"/><g fill="white" stroke="#173963" stroke-width="3"><circle cx="14" cy="47" r="5"/><circle cx="32" cy="30" r="5"/><circle cx="58" cy="19" r="5"/><circle cx="84" cy="19" r="5"/></g><text fill="#123779" x="53" y="50" font-size="12" font-weight="900">PASS</text></svg>
+교통카드<small></small></button>
+<button id="cash" draggable="true">
+<svg viewBox="0 0 100 64" aria-hidden="true"><rect x="5" y="11" width="95" height="49" rx="5" fill="#056e57"/><rect y="5" width="95" height="49" rx="4" fill="#49ba90"/><rect x="5" y="10" width="85" height="39" rx="4" fill="none" stroke="#b0f4c6" stroke-width="2"/><circle cx="47" cy="30" r="16" fill="#e0ffdf"/><text x="47" y="37" text-anchor="middle" fill="#096e58" font-size="19" font-weight="900">₩</text></svg>
+현금<small></small></button>
+</div>
+<div class="pockets" aria-label="꺼낼 순서">
+<button><span>먼저</span><b>＋</b></button>
+<button><span>다음</span><b>＋</b></button>
+<button><span>비상</span><b>＋</b></button>
+</div>
+</div>
+</div>
+<div class="response">
+<div id="result" role="status" aria-live="polite"><strong></strong><span></span></div>
+<button id="next" disabled></button>
+</div>
+<div class="phrase"><b>한마디</b><strong id="ko"></strong><small id="en" lang="en"></small></div>
+</section>
+<div class="foot">
+<p class="muted">연습용 예시예요. 실제 결제·충전 방법은 장소마다 다를 수 있어요. 공항 전용 충전기는 도심에 없을 수 있으니 잔액을 먼저 확인하고 필요한 만큼의 현금만 따로 보관하세요.</p>
+<button class="primary" id="preview">여행 카드 미리 보기 ↓</button>
+</div>
+</main>
+<dialog aria-labelledby="cardTitle">
+<div class="row"><h2 id="cardTitle">내 여행 카드</h2><button id="close">닫기</button></div>
+<pre id="card" tabindex="0"></pre>
+<div class="row"><button class="primary" id="download">카드 저장</button><button id="share">동행에게 보낼 글 복사</button><button id="print">인쇄</button></div>
+<p class="muted" role="status" id="notice"></p>
+</dialog>
+<script>
+const $ = id => document.getElementById(id)
+const methods = ['foreign','transit','cash']
+const names = ['해외 카드','교통카드','현금']
+const english = ['Bank card','Transit card','Cash']
+const places = [
+  {
+    name:'지하철', en:'Subway', ko:'여기서 충전할 수 있나요?', phrase:'Can I top up here?',
+    cases:[
+      {label:'해외 카드 거절', issue:'해외 카드가 안 찍혀요', hints:['승인 거절','잔액 충분','충전용'], order:[1,2,0], success:'교통카드로 통과했어요', tip:'이 개찰구에서는 잔액이 충분한 교통카드를 쓸 수 있어요.', advice:'교통카드 잔액을 확인하세요. / Check your transit balance.'},
+      {label:'잔액 부족', issue:'교통카드 잔액이 부족해요', hints:['충전 불가','잔액 부족','충전 가능'], order:[2,1,0], success:'현금으로 충전했어요', tip:'이 역의 충전기는 현금을 받아요. 충전 후 교통카드를 찍어요.', advice:'현금 충전 후 찍으세요. / Top up with cash, then tap.'}
+    ]
+  },
+  {
+    name:'편의점', en:'Convenience store', ko:'카드를 꽂아도 될까요?', phrase:'Can I insert my card?',
+    cases:[
+      {label:'휴대폰 결제 불가', issue:'편의점에서 휴대폰이 안 찍혀요', hints:['실물 카드 가능','잔액 부족','거스름돈 부족'], order:[0,2,1], success:'실물 카드로 결제했어요', tip:'이 매장은 휴대폰을 대는 대신 카드를 꽂아 결제할 수 있어요.', advice:'실물 카드를 꽂으세요. / Insert your bank card.'},
+      {label:'카드 분실', issue:'편의점에서 해외 카드를 잃어버렸어요', hints:['분실','잔액 충분','소지하지 않음'], order:[1,2,0], success:'교통카드로 결제했어요', tip:'분실 신고를 먼저 하고 이 매장에서 받는 교통카드를 사용해요.', advice:'분실 신고 후 결제하세요. / Report the lost card first.'}
+    ]
+  },
+  {
+    name:'전통시장', en:'Market', ko:'현금으로 내도 될까요?', phrase:'May I pay in cash?',
+    cases:[
+      {label:'카드 단말기 고장', issue:'시장에서 카드 단말기가 고장 났어요', hints:['단말기 고장','사용 불가','결제 가능'], order:[2,0,1], success:'현금으로 장을 봤어요', tip:'이 가게에서 받을 수 있는지 묻고 필요한 돈만 꺼내요.', advice:'현금이 되는지 물어보세요. / Ask if cash is accepted.'},
+      {label:'환전소 문 닫음', issue:'환전소가 닫혀서 현금이 없어요', hints:['사용 가능','사용 불가','소지하지 않음'], order:[0,2,1], success:'해외 카드로 결제했어요', tip:'이 가게에서는 해외 카드가 돼요. 결제 전에 먼저 물어보세요.', advice:'해외 카드가 되는지 물어보세요. / Ask if bank cards are accepted.',ko:'해외 카드도 받으세요?',phrase:'Do you accept foreign cards?'}
+    ]
+  }
+]
+const nav = document.querySelector('nav')
+const pockets = [...document.querySelectorAll('.pockets button')]
+let stop = 0, slot = 0, states
+const scenario = () => places[stop].cases[states[stop].index]
+const solved = i => states[i].order[0] === places[i].cases[states[i].index].order[0]
+const labels = ['먼저','다음','비상']
+places.forEach((place,i) => {
+  const button = document.createElement('button')
+  button.append(document.createElement('b'),place.name)
+  button.onclick = () => visit(i)
+  nav.append(button)
+})
+function visit(i){
+  stop = i
+  slot = 0
+  const place = places[i]
+  $('case').replaceChildren(...place.cases.map((x,j)=>new Option(x.label,j)))
+  $('case').value = states[i].index
+  $('station').textContent = '0'+(i+1)+' / '+place.en.toUpperCase()
+  $('metro').toggleAttribute('hidden',i !== 0)
+  $('shop').toggleAttribute('hidden',i === 0)
+  $('mart').toggleAttribute('hidden',i !== 1)
+  $('market').toggleAttribute('hidden',i !== 2)
+  draw()
+}
+function draw(){
+  const s = scenario(), order = states[stop].order, done = solved(stop)
+  const tried = order[0] !== null
+  document.querySelector('.scene').classList.toggle('solved',done)
+  $('question').textContent = s.issue
+  $('guide').textContent = done ? '다음과 비상 칸은 상황이 바뀌었을 때를 위해 바꿀 수 있어요.' : '대신 쓸 수단을 누르거나 아래 칸으로 옮겨 보세요.'
+  $('ko').textContent = s.ko || places[stop].ko
+  $('en').textContent = s.phrase || places[stop].phrase
+  methods.forEach((id,i)=>{
+    $(id).querySelector('small').textContent = s.hints[i]
+    $(id).setAttribute('aria-pressed',i === order[slot])
+  })
+  pockets.forEach((p,i)=>{
+    const filled = order[i] !== null
+    p.classList.toggle('filled',filled)
+    p.lastElementChild.textContent = filled ? names[order[i]] : '＋'
+    p.setAttribute('aria-pressed',slot===i)
+    p.setAttribute('aria-label',labels[i]+' 칸 '+(filled ? names[order[i]] : '비어 있음')+' 선택')
+    nav.children[i].toggleAttribute('aria-current',i===stop)
+    nav.children[i].firstElementChild.textContent = solved(i) ? '✓' : i+1
+  })
+  const heading = done ? s.success : tried ? names[order[0]]+' 대신 다시 골라 보세요' : places[stop].name+'에서 뭘 먼저 꺼낼까요?'
+  $('result').firstElementChild.textContent = slot ? labels[slot]+' 칸에 넣을 수단을 골라요' : heading
+  $('result').lastElementChild.textContent = slot ? '이미 넣은 수단을 고르면 두 칸이 서로 자리를 바꿔요.' :
+    done ? s.tip+' 뒤 두 칸은 다른 상황에 대비한 예시예요.' : tried ? s.tip : '세 곳을 연습하고 한국어와 영어로 된 카드를 저장하세요.'
+  $('next').disabled = !done
+  const next = nextStop()
+  $('next').textContent = next === -1 ? '카드 확인 →' : places[next].name+' 연습 →'
+}
+function nextStop(){
+  for(let i=1;i<places.length;i++){
+    const n=(stop+i)%places.length
+    if(!solved(n))return n
+  }
+  return solved(stop) ? -1 : (stop+1)%places.length
+}
+function put(method,index){
+  const order = states[stop].order
+  const prev = order.indexOf(method)
+  if(prev >= 0)order[prev] = order[index]
+  order[index] = method
+  if(solved(stop)){
+    const rest = scenario().order.filter(x=>!order.includes(x))
+    for(let i=1;i<order.length;i++)if(order[i] === null)order[i]=rest.shift()
+  }
+  slot = 0
+  draw()
+}
+methods.forEach((id,i)=>{
+  $(id).onclick=()=>put(i,slot)
+  $(id).ondragstart=e=>e.dataTransfer.setData('text/plain',id)
+})
+pockets.forEach((p,i)=>{
+  p.onclick=()=>{slot=slot===i ? 0 : i;draw()}
+  p.ondragover=e=>{e.preventDefault();p.classList.add('over')}
+  p.ondragleave=()=>p.classList.remove('over')
+  p.ondrop=e=>{
+    e.preventDefault()
+    p.classList.remove('over')
+    const method=methods.indexOf(e.dataTransfer.getData('text/plain'))
+    if(method>=0)put(method,i)
+  }
+})
+$('case').onchange=()=>{
+  states[stop]={index:Number($('case').value),order:[null,null,null]}
+  slot=0
+  draw()
+}
+$('next').onclick=()=>{
+  const next=nextStop()
+  if(next===-1)return preview()
+  visit(next)
+  $('case').focus({preventScroll:true})
+  document.querySelector('.board').scrollIntoView({block:'nearest'})
+}
+function reset(){
+  states=places.map(()=>({index:0,order:[null,null,null]}))
+  visit(0)
+}
+$('reset').onclick=reset
+function preview(){
+  const count = states.filter((_,i)=>solved(i)).length
+  const date = new Date().toLocaleDateString('sv-SE')
+  const entries=places.map((p,i)=>{
+    const s = p.cases[states[i].index]
+    const order=states[i].order
+    return [
+      (i+1)+'. '+p.name+' / '+p.en+' · '+s.label,
+      solved(i) ? order.map(n=>names[n]).join(' → ')+'\n'+order.map(n=>english[n]).join(' → ') : '연습 전 / Not completed',
+      s.advice,s.ko || p.ko,s.phrase || p.phrase
+    ].join('\n')
+  })
+  $('card').textContent = [
+    '한국 여행 / Korea · '+date+'\n연습 완료 / Completed '+count+' / 3',
+    '먼저 → 다음 → 비상\nFirst → Backup → Emergency',
+    ...entries,
+    '연습 예시입니다. 뒤 두 칸은 상황이 바뀔 때의 후보예요. 현장에서 사용 가능 여부를 확인하세요.\nPractice only. Check local acceptance before using a backup.',
+    '공항 전용 충전기는 시내에 없을 수 있어요. 잔액을 확인하고 소액만 따로 보관하세요.\nAirport-only kiosks may be unavailable in town. Check balance and keep small change separate.'
+  ].join('\n\n')
+  $('notice').textContent = count===3 ? '저장한 글은 인터넷 없이도 볼 수 있어요.' : '아직 '+(3-count)+'곳이 남았어요. 지금까지 한 연습을 저장할 수 있어요.'
+  document.querySelector('dialog').showModal()
+}
+$('preview').onclick=preview
+$('close').onclick=()=>document.querySelector('dialog').close()
+$('download').onclick=()=>{
+  const a = document.createElement('a')
+  a.href=URL.createObjectURL(new Blob(['\uFEFF',$('card').textContent],{type:'text/plain;charset=utf-8'}))
+  a.download='korea-payment-card.txt'
+  a.click()
+  setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+  $('notice').textContent='저장 창이 열리지 않으면 글을 복사하거나 인쇄하세요.'
+}
+$('share').onclick=async()=>{
+  try{
+    await navigator.clipboard.writeText($('card').textContent)
+    $('notice').textContent='복사했어요. 동행에게 보낼 메시지에 붙여 넣으세요.'
+  }catch{
+    const sel=window.getSelection()
+    sel.selectAllChildren($('card'))
+    $('notice').textContent='직접 복사할 수 있게 카드 글을 선택했어요.'
+  }
+}
+$('print').onclick=()=>window.print()
+reset()
+</script>
+</body>
+</html>

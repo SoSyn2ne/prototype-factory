@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>예약금에 따른 빈자리 손실 계산기</title>
+<style>
+:root{--paper:#faf4ee;--sheet:#fffcf8;--ink:#412637;--plum:#51283e;--sub:#725866;--rule:#e8d9d6;--rose:#a63852;--wash:#fae8e6;--apricot:#ffbc8f;--pink:#ef93a3}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.035em;word-break:keep-all;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+main{width:min(1080px,93%);margin:32px auto 48px}
+h1,h2,p{margin:0}
+header,.row,.field,.actions,.legend{display:flex;align-items:center;gap:12px;justify-content:space-between}
+header{margin-bottom:24px}
+h1{flex:1;font-size:clamp(21px,2.6vw,32px);line-height:1.3;letter-spacing:-.06em}
+h2{font-size:21px;letter-spacing:-.055em}
+.logo{width:44px;height:44px;flex:none}
+button,input,textarea,select{font:inherit;letter-spacing:inherit;color:inherit}
+button,input:not([type=range]),textarea,select{background:var(--sheet);border:1px solid var(--rule);border-radius:9px;padding:9px 14px}
+button,select,input[type=checkbox],input[type=range]{cursor:pointer;accent-color:var(--rose)}
+button{font-weight:700;font-size:14px;min-height:42px}
+button:hover{border-color:var(--rose)}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid var(--rose);outline-offset:3px}
+#reset{background:transparent;border:0;color:var(--sub);text-decoration:underline;text-underline-offset:4px;white-space:nowrap;padding:4px}
+.book,.policy{display:grid;grid-template-columns:47% 53%}
+.book{background:var(--sheet);box-shadow:0 5px 20px #5926360c;border-radius:20px}
+.inputs,.receipt{padding:clamp(22px,3vw,36px)}
+.receipt{position:relative;background:var(--plum);color:var(--sheet);border-radius:0 20px 20px 0;display:flex;flex-direction:column;justify-content:space-between;gap:20px}
+.receipt:before{content:"";position:absolute;inset:24px auto 24px -12px;width:24px;background:radial-gradient(ellipse 12px 4px at 50% 50%,#e6b999 78%,#a77560 80% 94%, transparent 96%) center/24px 32px repeat-y}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px 0 24px}
+label{display:block;font-size:15px;font-weight:700}
+.field{position:relative;margin-top:6px}
+.field span{position:absolute;right:12px;font-size:15px;color:var(--sub);pointer-events:none}
+.field input[type=number]{padding-right:34px;width:100%;font-size:20px;font-weight:bold;appearance:textfield}
+input::-webkit-inner-spin-button{appearance:none}
+.message{font-size:14px;color:var(--rose);font-weight:700}
+.message:not(:empty){margin:12px 0}
+.slider{padding:16px 0 20px;border-block:1px dashed var(--rule)}
+.slider label{font-size:17px}
+#amount{font-size:25px;color:var(--rose);font-weight:800}
+#deposit{appearance:none;background:transparent;width:100%;height:38px;margin:2px 0 0;display:block}
+#deposit::-webkit-slider-runnable-track{background:linear-gradient(to right,var(--rose) var(--fill),var(--rule) var(--fill));height:9px;border-radius:9px}
+#deposit::-webkit-slider-thumb{appearance:none;width:25px;height:25px;background:var(--rose);border-radius:50%;margin-top:-8px;box-shadow:0 1px 4px #4d253d33;border:3px solid var(--sheet)}
+#deposit::-moz-range-track{height:9px;background:var(--rule);border-radius:9px}
+#deposit::-moz-range-progress{height:9px;background:var(--rose)}
+#deposit::-moz-range-thumb{width:20px;height:20px;background:var(--rose);border:3px solid var(--sheet);border-radius:50%}
+#deposit:focus-visible{outline:none}
+#deposit:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 2px var(--rose)}
+#deposit:focus-visible::-moz-range-thumb{box-shadow:0 0 0 2px var(--rose)}
+small,.muted{font-size:14px;color:var(--sub)}
+.compare{margin:20px 0 10px;font-size:15px;font-weight:700}
+.presets{display:flex;gap:8px}
+.presets button{flex:1;padding:10px 2px;font-size:14px}
+.presets span{display:block;font-size:13px;font-weight:500;color:var(--sub);margin-top:2px}
+.presets [aria-pressed=true]{background:var(--wash);border-color:var(--rose);color:var(--rose)}
+.scene{display:flex;align-items:center;justify-content:space-between}
+.scene svg{width:43%;max-width:214px;flex:none}
+.scene>div{flex:1}
+.scene p{font-size:15px;color:var(--apricot);font-weight:700}
+#result{font-size:clamp(21px,2.2vw,28px);line-height:1.25;margin-top:10px;letter-spacing:-.04em}
+#loss{display:block;font-size:clamp(36px,4.1vw,52px);line-height:1.32;letter-spacing:-.06em}
+#formula{font-size:16px;color:#f7dfe6;margin-top:8px}
+.bar{display:flex;background:#785169;border-radius:5px;overflow:hidden;height:24px;margin:10px 0}
+.bar div{transition:width .24s}
+#covered{background:var(--apricot)}
+#missing{background:repeating-linear-gradient(120deg,var(--pink) 0 7px,#dc8194 7px 10px)}
+.legend{align-items:start;flex-wrap:wrap}
+.legend span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--apricot);margin-right:6px}
+.legend span+span:before{background:var(--pink)}
+.legend span{font-size:14px}
+.legend b{font-size:16px}
+.note{font-size:14px;color:#f3dce3;border-top:1px solid #ffffff38;padding-top:16px}
+.policy{margin:32px 0;gap:0}
+.options{padding:0 28px 0 4px}
+.options h2{margin-bottom:12px}
+.options label{display:flex;align-items:center;gap:10px;min-height:44px}
+.options .row{flex-wrap:wrap}
+select{max-width:100%;padding:7px 8px}
+.options input{height:18px;width:18px;flex:none;margin:0}
+#cadence{margin:6px 0 12px;color:var(--rose);font-size:14px;font-weight:700}
+#text{display:block;width:100%;resize:vertical;min-height:146px;font-size:15px;line-height:1.65;margin:8px 0 12px;padding:12px 16px}
+.actions{justify-content:flex-end;flex-wrap:wrap;gap:8px}
+.primary{background:var(--rose);border-color:var(--rose);color:white}
+#rewrite{border:none;background:none;color:var(--rose);padding:4px;min-height:32px}
+#rewrite:disabled{opacity:.65}
+@media(max-width:860px){
+  .book,.policy{grid-template-columns:1fr}
+  main{max-width:570px;margin-top:20px}
+  .receipt{border-radius:0 0 20px 20px}
+  .receipt:before{inset:-12px 20px auto;height:24px;width:auto;background:radial-gradient(ellipse 4px 12px at 50% 50%,#e6b999 78%,#a77560 80% 94%, transparent 96%) center/32px 24px repeat-x}
+  .options{padding:0;margin-bottom:18px}
+  .inputs{padding-bottom:28px}
+  .receipt{padding-top:28px}
+  .scene svg{max-width:164px}
+  .fields{margin:12px 0 16px;gap:10px}
+  .slider{padding:8px 0 12px}
+  .compare{margin:14px 0 6px}
+  .logo{width:32px;height:32px}
+  header{gap:8px;margin-bottom:16px}
+}
+@media(max-width:440px){
+  .inputs,.receipt{padding-inline:16px}
+  .receipt{gap:14px}
+  h1{font-size:20px}
+  .logo{display:none}
+  .scene svg{width:37%}
+  .legend{gap:4px}
+  .legend b{font-size:14px}
+  .field input[type=number]{font-size:17px;padding-left:8px;padding-right:27px}
+  .field span{right:8px}
+  label{font-size:14px}
+  #loss{font-size:32px}
+}
+@media(max-width:340px){
+  .fields{grid-template-columns:1fr}
+  .fields label{display:grid;grid-template-columns:1fr 1.2fr;align-items:center;gap:8px}
+  .fields .field{margin-top:0}
+  .presets{gap:4px}
+  .presets button,.presets span{font-size:12px}
+  .row{flex-wrap:wrap;gap:4px}
+  .scene svg{width:34%}
+  #loss{font-size:24px}
+  #formula{font-size:14px}
+  .slider label{font-size:15px}
+  #amount{font-size:20px}
+}
+@media(prefers-reduced-motion:reduce){.bar div{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <svg class="logo" viewBox="0 0 44 44" fill="none" aria-hidden="true">
+    <rect width="44" height="44" rx="13" fill="#a63852"/>
+    <g stroke="#fff7ee" stroke-width="2.4" stroke-linecap="round">
+      <circle cx="15" cy="30" r="4.5"/><circle cx="29" cy="30" r="4.5"/>
+      <path d="M18 27L32 10M26 27 12 10"/>
+    </g>
+  </svg>
+  <h1>예약금에 따른 빈자리 손실 계산기</h1>
+  <button id="reset" type="button">예시로 초기화</button>
+</header>
+<section class="book" aria-label="빈자리 손실 비교">
+  <div class="inputs">
+    <h2>한 달 예약 기록</h2>
+    <div class="fields">
+      <label>연락 없이 안 온 손님<span class="field"><input id="count" type="number" inputmode="numeric" min="0" max="999" value="4" required><span>명</span></span></label>
+      <label>한 명당 이용료<span class="field"><input id="price" type="number" inputmode="numeric" min="1000" max="1000000" step="1000" value="50000" required><span>원</span></span></label>
+    </div>
+    <p id="error" class="message" role="alert"></p>
+    <div class="slider">
+      <div class="row"><label for="deposit">한 명당 예약금</label><output id="amount" for="deposit"></output></div>
+      <input type="range" min="0" max="50000" value="0" step="1000" id="deposit">
+      <div class="row muted"><span>0원</span><span id="limit"></span></div>
+    </div>
+    <p class="compare">예약금별 손실 비교</p>
+    <div class="presets" aria-label="예약금 예시">
+      <button type="button"></button><button type="button"></button><button type="button"></button>
+    </div>
+  </div>
+  <div class="receipt">
+    <div class="scene">
+      <div>
+        <p>미용실 한 달 예시</p>
+        <h2 id="result" aria-live="polite">빈자리 손실 <span id="loss"></span></h2>
+        <div id="formula"></div>
+      </div>
+      <svg viewBox="0 0 220 214" fill="none" aria-hidden="true">
+        <ellipse cx="113" cy="196" rx="95" ry="12" fill="#3e1c30"/>
+        <path d="M63 144V62a57 57 0 0 1 114 0v82" fill="#f4ab84"/>
+        <path d="M70 144V62a50 50 0 0 1 100 0v82" fill="#fce1c6"/>
+        <path d="M77 66l42-45m-43 72 63-66m-4 58 29-30" stroke="#fff3de" stroke-width="6" stroke-linecap="round"/>
+        <path d="M37 114h159l-5 9H42z" fill="#c5876e"/>
+        <rect x="37" y="109" width="159" height="8" rx="4" fill="#ffc8aa"/>
+        <path d="M45 107V92h10v15M47 92v-6h9" stroke="#9cd1c0" stroke-width="4" fill="#9cd1c0"/>
+        <rect x="58" y="97" width="11" height="12" rx="3" fill="#cf6b7b"/>
+        <path d="M177 108V90h10v18M182 90V80" fill="#ad5569" stroke="#ad5569" stroke-width="4"/>
+        <path d="M115 153v35M92 193h46" stroke="#e6baa2" stroke-width="11" stroke-linecap="round"/>
+        <path d="M88 194h54" stroke="#ffdec6" stroke-width="6" stroke-linecap="round"/>
+        <rect x="68" y="129" width="95" height="34" rx="13" fill="#a8475c"/>
+        <rect x="72" y="122" width="87" height="26" rx="12" fill="#ffc3b3"/>
+        <rect x="75" y="68" width="80" height="64" rx="17" fill="#ac455c"/>
+        <rect x="79" y="65" width="72" height="61" rx="15" fill="#e38494"/>
+        <path d="M94 75v40m14-40v40m14-40v40m14-40v40" stroke="#f9a7a9" stroke-width="3" stroke-linecap="round"/>
+        <path d="M62 115v26q0 10 11 10m95-36v26q0 10-11 10" stroke="#ffd6b5" stroke-width="6"/>
+        <path d="M56 114h20m78 0h20" stroke="#a8475c" stroke-width="11" stroke-linecap="round"/>
+        <path d="M56 112h20m78 0h20" stroke="#f6959f" stroke-width="7" stroke-linecap="round"/>
+        <path d="M24 167c-28-24-13-50 1-11-3-46 27-43 5 3 27-30 32-7-1 10Z" fill="#89b5a4"/>
+        <path d="M13 164h30l-5 30H18z" fill="#ffc0a0"/>
+        <rect x="10" y="161" width="36" height="8" rx="4" fill="#ee906b"/>
+        <path d="M193 27v28m-14-14h28M40 46v16M32 54h16" stroke="#ffdeac" stroke-linecap="round" stroke-width="4"/>
+      </svg>
+    </div>
+    <div>
+      <div class="row"><b>예약금이 없을 때</b><b id="baseline"></b></div>
+      <div class="bar" aria-hidden="true"><div id="covered"></div><div id="missing"></div></div>
+      <div class="legend"><span>받은 예약금 <b id="kept"></b></span><span>남은 손실 <b id="left"></b></span></div>
+    </div>
+    <p class="note">빈자리를 다른 손님으로 채우지 못하고 예약금을 모두 보관한다고 가정했어요. 재료비 등은 빼지 않은 매출 기준이에요.</p>
+  </div>
+</section>
+<section class="policy" aria-labelledby="policyTitle">
+  <div class="options">
+    <h2 id="policyTitle">손님에게 보낼 안내</h2>
+    <div class="row">
+      <label for="reminder">예약 알림 시점</label>
+      <select id="reminder"><option>하루 전과 2시간 전</option><option>하루 전</option><option>2시간 전</option><option>알림 없음</option></select>
+    </div>
+    <p id="cadence"></p>
+    <label><input type="checkbox" id="repeat">두 번 이상 안 온 손님은 전화로 재확인</label>
+    <label><input type="checkbox" id="except" checked>갑작스러운 사정은 따로 상의</label>
+    <p class="muted">알림과 예외는 안내문에만 반영돼요. 실제 문자는 발송되지 않아요.</p>
+  </div>
+  <div>
+    <div class="row"><label for="text">예약 안내문 예시</label><button id="rewrite" type="button">조건 다시 반영</button></div>
+    <textarea id="text"></textarea>
+    <p id="status" role="status" class="message"></p>
+    <div class="actions">
+      <button type="button" id="save">파일로 저장</button>
+      <button type="button" class="primary" id="copy">안내문 복사</button>
+    </div>
+  </div>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const count = $('count'), price = $('price'), deposit = $('deposit'), reminder = $('reminder');
+const presets = [...document.querySelectorAll('.presets button')];
+const won = n => n.toLocaleString('ko-KR') + '원';
+const amount = n => n && n % 10000 === 0 ? (n / 10000).toLocaleString('ko-KR') + '만 원' : won(n);
+const timelines = ['하루 전 → 2시간 전', '하루 전', '2시간 전', ''];
+let editing = false;
+
+function actions() {
+  const empty = !$('text').value.trim();
+  $('copy').disabled = $('save').disabled = empty || deposit.disabled;
+  $('rewrite').disabled = deposit.disabled;
+}
+
+function render() {
+  const error = !count.validity.valid ? '인원은 0명부터 999명까지 정수로 적어 주세요.'
+    : !price.validity.valid ? '이용료는 1,000원부터 100만 원까지 천 원 단위로 적어 주세요.' : '';
+  $('error').textContent = error;
+  deposit.disabled = !!error;
+  if (error) {
+    for (const id of ['loss','formula','baseline','kept','left','limit','amount']) $(id).textContent = '—';
+    $('missing').style.width = $('covered').style.width = '0%';
+    for (const button of presets) {button.disabled = true; button.textContent = '—'}
+    actions();
+    return;
+  }
+  const n = Number(count.value), cost = Number(price.value);
+  deposit.max = cost;
+  const d = Number(deposit.value);
+  const ratio = 100 * d / cost + '%';
+  $('limit').textContent = won(cost);
+  $('amount').textContent = won(d);
+  deposit.setAttribute('aria-valuetext',won(d));
+  deposit.style.setProperty('--fill',ratio);
+  $('loss').textContent = $('left').textContent = amount(n * (cost - d));
+  $('formula').textContent = n ? amount(cost - d) + ' × ' + n + '명' : '이번 달 빈자리가 없어요';
+  $('baseline').textContent = amount(n * cost);
+  $('kept').textContent = amount(n * d);
+  $('covered').style.width = n ? ratio : '0%';
+  $('missing').style.width = n ? 100 * (cost - d) / cost + '%' : '0%';
+
+  const step = Math.max(1000, Math.floor(cost / 5000) * 1000);
+  presets.forEach((button,i) => {
+    const option = step * i;
+    button.disabled = option > cost;
+    button.setAttribute('aria-pressed', String(option === d));
+    button.textContent = option > cost ? '—' : (option ? amount(option) : '예약금 없음');
+    if (option <= cost) {
+      const loss = document.createElement('span');
+      loss.textContent = '손실 ' + amount(n * (cost - option));
+      button.append(loss);
+      button.onclick = () => {deposit.value = option; render()};
+    }
+  });
+  const when = timelines[reminder.selectedIndex];
+  $('cadence').textContent = '예약 확정 → ' + (when ? when + ' → ' : '') + '방문';
+  const message = [
+    '예약해 주셔서 감사합니다.',
+    d ? '예약금 ' + won(d) + '은 방문하시면 이용료에서 빼 드려요. 연락 없이 오지 않으시면 예약금을 돌려드리기 어려워요.' : '예약금 없이 예약하실 수 있어요.',
+    '시간을 바꾸시려면 미리 연락해 주세요.',
+    when ? '방문 ' + reminder.value + '에 알림을 드려요.' : '',
+    $('repeat').checked ? '연락 없이 두 번 이상 오지 않으신 경우 다음 예약은 전화로 한 번 더 확인해요.' : '',
+    $('except').checked ? '갑작스러운 사정이 있으시면 따로 상의해 주세요.' : ''
+  ];
+  if (!editing) $('text').value = message.filter(Boolean).join(' ');
+  $('status').textContent = editing ? '직접 쓴 문구를 유지했어요. 새 조건으로 바꾸려면 ‘조건 다시 반영’을 눌러 주세요.' : '';
+  actions();
+}
+for (const id of ['count','price','deposit','reminder','repeat','except']) $(id).addEventListener('input',render);
+$('text').oninput = () => {editing = true; $('status').textContent = ''; actions()};
+$('rewrite').onclick = () => {editing = false; render()};
+$('reset').onclick = () => {
+  count.value = 4; price.value = 50000; deposit.value = 0; reminder.selectedIndex = 0;
+  $('repeat').checked = false; $('except').checked = true;
+  editing = false; render();
+};
+$('copy').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText($('text').value);
+    $('status').textContent = '안내문을 복사했어요.';
+  } catch {
+    $('text').select();
+    $('status').textContent = '선택된 안내문을 직접 복사해 주세요.';
+  }
+};
+$('save').onclick = () => {
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([$('text').value],{type:'text/plain;charset=utf-8'}));
+  link.download = '예약-안내문.txt';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href),1000);
+  $('status').textContent = '안내문 파일을 만들었어요.';
+};
+render();
+</script>
+</body>
+</html>

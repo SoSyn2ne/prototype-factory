@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>출장 수리 부품 사용 기록장</title>
+<style>
+:root{--ink:#102d45;--muted:#486278;--steel:#e8eff3;--edge:#c8d6dd;--hot:#ff782b;--light:#fff4e9;--blue:#194362;--ice:#bdd5e5;--warn:#9f310c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--steel);color:var(--ink);font:16px/1.45 system-ui,"Malgun Gothic",sans-serif;letter-spacing:-.035em;word-break:keep-all;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+button,input,textarea,summary{font:inherit;color:inherit;letter-spacing:inherit}
+button,input,summary{min-height:52px;border-radius:10px;font-weight:750}
+button,input{border:1px solid var(--edge);background:white;min-width:0}
+button,summary,label:has([type=checkbox]){cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.55;cursor:default}
+button:active:not(:disabled){transform:translateY(1px)}
+button:focus-visible,input:focus-visible,summary:focus-visible,textarea:focus-visible{outline:3px solid #2686dc;outline-offset:3px}
+h1,h2,p{margin:0}
+main,header>div{width:min(1100px,94%);margin:auto}
+header{background:white;border-bottom:1px solid var(--edge)}
+header>div,.row,.job,.status,.label,.preview,.apply,.tags,.fee,.count,.buttons,summary{display:flex;align-items:center;gap:10px}
+.row,.job,header>div,.preview,.fee,.count{justify-content:space-between}
+header>div{min-height:68px;padding:10px 0}
+h1{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:850}
+svg{flex-shrink:0;display:block}
+.status,.label,.muted,footer{color:var(--muted);font-size:14px;font-weight:650}
+.status{gap:6px}
+.job{margin:23px 0 14px;flex-wrap:wrap;gap:5px}
+.job h2{font-size:26px}
+.tag{color:var(--muted);font-weight:700;font-size:14px;letter-spacing:0}
+#parts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.part{display:grid;grid-template-columns:68px 1fr;align-items:center;position:relative;gap:7px;text-align:left;min-height:104px;padding:12px;border:2px solid transparent;border-radius:14px;box-shadow:0 1px 3px #13334c0d}
+.part svg{width:100%;max-width:75px;margin:auto}
+.part strong{display:block;font-size:18px;font-weight:820}
+.part span{font-size:14px;color:var(--muted);font-weight:650}
+.part[aria-pressed=true]{border-color:var(--hot);background:var(--light)}
+.part[aria-pressed=true]::after{content:"✓";background:var(--hot);color:var(--ink);width:21px;border-radius:50%;text-align:center;font-size:14px;position:absolute;top:6px;right:6px;line-height:21px}
+.work{display:grid;grid-template-columns:1fr 1.08fr;gap:16px;margin:16px 0}
+.panel{min-width:0;background:white;padding:24px 28px;border-radius:18px;display:flex;flex-direction:column;gap:15px}
+h2{font-size:23px;font-weight:830}
+#price{font-size:16px;font-weight:750}
+.count{margin-top:3px}
+.count>label{font-weight:750}
+.stepper{display:grid;grid-template-columns:56px minmax(60px,100px) 56px;gap:8px}
+.stepper button{font-size:29px;background:var(--steel);border:0}
+input[type=number]{text-align:center;appearance:textfield;width:100%;font-size:26px;font-weight:800}
+input::-webkit-inner-spin-button{appearance:none}
+.check{display:flex;gap:10px;align-items:center;min-height:52px;font-size:16px;font-weight:680}
+input[type=checkbox]{width:24px;height:24px;min-height:0;margin:0;accent-color:var(--ink)}
+.preview{padding:15px;font-size:16px;background:var(--steel);border-radius:10px;flex-wrap:wrap;gap:3px 12px}
+.preview.error{background:var(--light);color:var(--warn)}
+.apply{justify-content:center;background:var(--hot);color:#142c3c;border:0;min-height:60px;font-size:21px;font-weight:850;margin-top:auto;box-shadow:inset 0 -3px 0 #59280024}
+#slip{background:var(--ink);color:white;gap:9px}
+#slip>.row{font-size:15px;color:var(--ice);font-weight:700}
+#result{font-size:clamp(24px,2.5vw,33px);font-weight:840;line-height:1.3;letter-spacing:-.05em}
+#slip.active #result{color:#ffba74}
+.vanrow{display:grid;grid-template-columns:minmax(130px,47%) 1fr;gap:15px;align-items:center;margin:0}
+.vanrow svg{width:100%;max-height:112px}
+#bins{display:flex;gap:4px;margin:8px 0}
+#bins i{flex:1;min-width:0;height:21px;border-radius:3px;background:var(--blue);box-shadow:inset 0 0 0 1px #51728a}
+#bins i.full{background:var(--hot);box-shadow:inset 0 -3px 0 #952d0055}
+#restockHint{font-size:14px;color:var(--ice)}
+#message{font-size:15px;margin:auto 0 3px;padding-top:11px;border-top:1px dashed #50718a;color:#e4eff5;white-space:pre-line}
+.buttons{align-items:stretch}
+.buttons button{background:var(--blue);border-color:#66849a;color:white;flex:1;padding:6px}
+.buttons button:last-child{background:white;border-color:white;color:var(--ink)}
+details{background:#f6f9fb;border-radius:13px}
+summary{min-height:58px;padding:8px 21px;justify-content:space-between;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:23px}
+details[open] summary::after{content:"−"}
+.extra{padding:0 20px 20px;display:grid;gap:16px;grid-template-columns:1fr 1fr}
+.extra>div{border-top:1px solid var(--edge);padding-top:14px;display:grid;gap:10px;align-content:start}
+.extra h2{font-size:18px}
+.extra input{padding:0 10px;width:100%;text-align:left;font-size:17px}
+.extra label{flex:1;min-width:0;font-size:14px}
+.extra button{padding:5px 13px}
+.extra .row{align-items:end}
+#sheet{width:100%;font-size:16px;padding:12px;border:1px solid var(--edge);border-radius:8px;margin-top:8px}
+footer{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0 15px}
+footer button{background:transparent;border:0;text-decoration:underline;flex-shrink:0}
+@media (max-width:1000px){
+ .part{grid-template-columns:1fr;text-align:center;gap:2px;padding:8px}
+ .part svg{width:54px}
+ .panel{padding:20px}
+ .vanrow{grid-template-columns:42% 1fr}
+}
+@media (max-width:800px){
+ main,header>div{width:min(580px,94%)}
+ .work,.extra{grid-template-columns:1fr;gap:12px}
+ .work{margin:12px 0}
+ .panel{gap:10px}
+ .job{margin:15px 0 10px}
+ .job h2{font-size:21px}
+ #parts{gap:5px}
+ .part{min-height:90px;border-radius:10px;padding:5px 1px}
+ .part strong{font-size:15px}
+ .part span{font-size:13px}
+ .part[aria-pressed=true]::after{top:2px;right:2px;font-size:12px;width:17px;line-height:17px}
+ .part svg{width:100%;max-width:52px}
+ #result{font-size:clamp(20px,6vw,29px)}
+ h1{font-size:18px;gap:6px}
+ header>div{min-height:56px}
+ .status,.tag,.muted,footer{font-size:13px}
+ .check{font-size:15px}
+ .vanrow{grid-template-columns:45% 1fr}
+ .count{margin:0}
+}
+@media (max-width:470px){
+ h1{font-size:16px}
+ h1 svg{width:28px}
+ .status{font-size:12px;gap:4px}
+ .status svg{width:16px}
+ .panel{padding:16px;gap:7px}
+ .part strong{font-size:14px}
+ .part span{font-size:12px}
+ .stepper{grid-template-columns:52px 70px 52px}
+ .tag{font-size:12px}
+ .job h2{font-size:18px}
+ h2{font-size:20px}
+ .preview{padding:10px;font-size:15px}
+ #slip>.row,#message,#restockHint{font-size:13px}
+ .vanrow{gap:8px}
+ #bins{gap:2px}
+ #bins i{height:16px}
+ .buttons button,summary{font-size:14px}
+}
+@media (max-width:360px){
+ header>div,.job,.count,.extra .row{flex-wrap:wrap;gap:3px 8px}
+ .status{margin-left:auto}
+ .part strong{font-size:12px}
+ .part span{font-size:11px}
+ .part{min-height:80px}
+ .panel{padding:12px}
+ .stepper{grid-template-columns:52px 1fr 52px;width:100%}
+ .vanrow{grid-template-columns:38% 1fr}
+ .extra label{flex-basis:100%}
+ .preview{font-size:14px}
+ .extra{padding:0 12px 12px}
+ #slip>.row{flex-wrap:wrap;gap:4px}
+}
+@media (max-width:305px){
+ #parts{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .apply{font-size:17px}
+}
+</style>
+</head>
+<body>
+<header><div>
+<h1>
+<svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#ff782b"/><path d="M27 12a8 8 0 0 1-9 10L11 29a3.5 3.5 0 0 1-5-5l8-7a8 8 0 0 1 10-9l-5 5 4 4z" fill="#102d45"/><circle cx="9" cy="26" r="1.4" fill="white"/></svg>
+출장 수리 부품 사용 기록장</h1>
+<span class="status"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 2l20 20M3 9Q6 6 9 6M12 5Q18 5 22 9M6 13Q10 10 13 11M10 17Q12 15 14 17"/><circle cx="12" cy="20" r=".6"/></svg>오프라인 사용 가능</span>
+</div></header>
+<main>
+<div class="job"><h2>세탁기 누수 수리</h2><span class="tag">예시 작업 #041 · 출장차 2호</span></div>
+<div id="parts" role="group" aria-label="사용한 부품 선택"></div>
+<div class="work">
+<section class="panel" aria-label="부품 사용 입력">
+ <div class="row"><h2 id="current"></h2><span id="price"></span></div>
+ <div class="count">
+  <label for="qty">사용 수량</label>
+  <div class="stepper">
+   <button id="minus" aria-label="한 개 줄이기">−</button>
+   <input id="qty" type="number" min="1" step="1" inputmode="numeric" value="3" aria-describedby="preview">
+   <button id="plus" aria-label="한 개 늘리기">+</button>
+  </div>
+ </div>
+ <label class="check"><input type="checkbox" id="warranty">무상 수리로 처리하기</label>
+ <div class="preview" id="preview" aria-live="polite"></div>
+ <button id="log" class="apply"></button>
+</section>
+<section class="panel" id="slip" aria-label="수리 기록">
+ <div class="row"><span id="stockTitle"></span><span id="records"></span></div>
+ <div id="result" role="status"></div>
+ <div class="vanrow">
+  <svg viewBox="0 0 242 114" aria-hidden="true">
+   <ellipse cx="121" cy="100" rx="110" ry="7" fill="#071e31"/>
+   <g stroke="#0b2337" stroke-width="3" stroke-linejoin="round">
+    <path d="M10 85V23q0-10 10-10h131q11 0 15 5l35 34 22 6q9 3 9 13v16q0 5-5 5H16q-6 0-6-7z" fill="#f6f7ec"/>
+    <path d="M10 70h221v20H10z" fill="#ff782b" stroke="none"/>
+    <path d="M153 25h9l25 28h-34z" fill="#457496"/>
+    <path d="M156 29h6l17 20h-9z" fill="#87b6cb" stroke="none"/>
+    <path d="M145 18v64m48-26v12m-39-7h10" stroke="#4e6271" stroke-width="2"/>
+    <path d="M6 80h21v10H6zM214 80h21v10h-21z" fill="#7590a2"/>
+    <rect x="217" y="66" width="14" height="8" rx="1" fill="#ffd16e" stroke-width="2"/>
+    <path d="M12 54h6v18h-6z" fill="#f5623a" stroke-width="2"/>
+    <path d="M38 13V7h80v6M30 7h107" stroke="#91aabd" fill="none"/>
+    <path d="M26 24h108v38H26z" fill="#d4e4ec" stroke="#bfd1db" stroke-width="2"/>
+    <g fill="#061c2f" stroke-width="3" stroke="#7393a5"><circle cx="51" cy="89" r="17"/><circle cx="188" cy="89" r="17"/></g>
+    <g fill="#bdd1d9"><circle cx="51" cy="89" r="8"/><circle cx="188" cy="89" r="8"/></g>
+   </g>
+   <g id="vanStock"></g>
+  </svg>
+  <div><b>차에 남은 수량</b><div id="bins" aria-hidden="true"></div><p id="restockHint"></p></div>
+ </div>
+ <p id="message" role="status"></p>
+ <div class="buttons">
+  <button id="undo" disabled>기록 취소</button>
+  <button id="copy" disabled>내역 복사</button>
+ </div>
+ <textarea hidden id="sheet" readonly rows="4" aria-label="복사용 수리 내역"></textarea>
+</section>
+</div>
+<details id="more">
+ <summary>부품 보충 · 다른 부품 등록</summary>
+ <div class="extra">
+  <div>
+   <h2 id="restockName"></h2>
+   <p class="muted" id="restockAdvice"></p>
+   <div class="row">
+    <label>보충한 수량<input id="add" type="number" min="1" max="999" value="1" inputmode="numeric"></label>
+    <button id="refill">차에 싣기</button>
+   </div>
+  </div>
+  <div>
+   <h2>목록에 없는 부품이나 대체품</h2>
+   <label>부품 이름<input id="newName" maxlength="15" placeholder="예) 배수관"></label>
+   <div class="row">
+    <label>처음 재고<input id="newStock" type="number" min="0" max="999" inputmode="numeric"></label>
+    <label>개당 가격(원)<input id="newPrice" type="number" min="0" max="9999999" inputmode="numeric"></label>
+   </div>
+   <button id="create">새 부품 등록</button>
+  </div>
+ </div>
+ <p id="notice" role="status" style="padding:0 20px 12px"></p>
+</details>
+<footer><span>이 화면을 닫거나 새로 열면 예시로 돌아가요.</span><button id="reset">처음으로</button></footer>
+</main>
+<script>
+const $ = id => document.getElementById(id)
+const money = n => n.toLocaleString('ko-KR') + '원'
+const initial = [
+  {name:'고무 패킹', price:1500, stock:8, art:'<ellipse cx="40" cy="38" rx="28" ry="18" fill="none" stroke="#0b2234" stroke-width="11"/><ellipse cx="40" cy="31" rx="28" ry="18" fill="none" stroke="#39596e" stroke-width="10"/><path d="M15 25Q36 3 65 25" stroke="#8ca1ac" stroke-width="3" fill="none"/>'},
+  {name:'콘덴서', price:7500, stock:4, art:'<path d="M34 4v13m11-11v11" stroke="#788c99" stroke-width="5"/><path d="M21 18v32a19 7 0 0 0 38 0V18" fill="#436b80"/><path d="M28 20v33m5-32v33" stroke="#6a93ab" stroke-width="3"/><ellipse cx="40" cy="18" rx="19" ry="7" fill="#aec3cf"/><path d="M22 29q18 8 36 0v11q-18 8-36 0z" fill="#f3eee3"/>'},
+  {name:'벨트', price:9000, stock:2, art:'<g transform="rotate(-29 40 31)"><rect x="8" y="20" width="64" height="31" rx="16" fill="none" stroke="#0d263d" stroke-width="8"/><rect x="11" y="13" width="64" height="31" rx="16" fill="none" stroke="#456175" stroke-width="7"/><path d="M20 43h40" stroke="#9aafba" stroke-width="2" stroke-dasharray="3 4"/></g>'},
+  {name:'퓨즈', price:800, stock:6, art:'<g transform="rotate(-35 40 32)"><rect x="19" y="21" width="46" height="22" rx="3" fill="#c3e8f4" stroke="#7e9bab" stroke-width="2"/><path d="M12 32h19l4-5 9 9 6-4h15" fill="none" stroke="#b46433" stroke-width="2"/><path d="M8 17h17v30H8zM56 17h17v30H56z" fill="#42657b"/><path d="M8 22h17m31 0h17" stroke="#acc3d2" stroke-width="6"/></g>'},
+  {name:'연결 단자', price:1200, stock:0, art:'<path d="M4 49l23-16m-11 22l20-15" stroke="#0f3049" stroke-width="5"/><path d="M26 20l29-14 20 13v22L47 56 26 43z" fill="#486b81"/><path d="M26 20l29-14 20 13-28 15z" fill="#b5c8d5"/><path d="M47 34l28-15v22L47 56z" fill="#7593a7"/><path d="M54 36v10m13-17v10" stroke="#122c41" stroke-width="6"/>'}
+]
+let parts, index, entries
+const current = () => parts[index]
+const total = () => entries.reduce((sum, entry) => sum + entry.cost, 0)
+const used = part => part.capacity - part.stock
+const missingCount = part => Math.max(0, part.initialStock - part.stock)
+function reset() {
+  parts = initial.map(item => ({...item,capacity:item.stock,initialStock:item.stock}))
+  index = 0
+  entries = []
+  $('qty').value = 3
+  $('add').value = 1
+  $('warranty').checked = false
+  $('more').open = false
+  $('notice').textContent = ''
+  for (const id of ['newName','newPrice','newStock']) $(id).value = ''
+  drawParts()
+  render()
+}
+function drawParts() {
+  $('parts').replaceChildren()
+  parts.forEach((part,i) => {
+    const btn = document.createElement('button')
+    btn.className = 'part'
+    const art = part.art || '<path d="M8 19L40 5l32 14v27L40 61 8 46z" fill="#6889a1"/><path d="M8 19L40 5l32 14-32 14z" fill="#bcd3df"/><path d="M40 33v28" stroke="#34536b" stroke-width="3"/>'
+    btn.innerHTML = '<svg viewBox="0 0 80 68" aria-hidden="true"><ellipse cx="40" cy="58" rx="29" ry="5" fill="#15384b16"/>'+art+'</svg><div><strong></strong><span></span></div>'
+    btn.querySelector('strong').textContent = part.name
+    btn.onclick = () => {
+      lastLog = -Infinity
+      index = i
+      $('qty').value = 1
+      $('warranty').checked = false
+      $('notice').textContent = ''
+      render()
+    }
+    $('parts').append(btn)
+  })
+}
+function preview() {
+  const {name,stock,price} = current()
+  const n = $('qty').valueAsNumber
+  const free = $('warranty').checked
+  const error = !stock ? '재고가 없어요. 아래에서 부품을 보충해 주세요.' :
+    !Number.isInteger(n) || n < 1 ? '1개 이상의 정수를 입력해 주세요.' :
+    n > stock ? '재고가 부족해요. 최대 '+stock+'개까지 기록할 수 있어요.' : ''
+  $('minus').disabled = n <= 1
+  $('plus').disabled = !stock || n >= stock
+  $('log').disabled = !!error
+  $('log').textContent = error ? '사용 기록하기' : name+' '+n+'개 기록하기'
+  $('preview').classList.toggle('error',!!error)
+  if (error) {
+    $('preview').textContent = error
+  } else {
+    $('preview').innerHTML = '<b>재고 '+stock+' → '+(stock-n)+'개</b><b>청구 +'+money(free ? 0 : n*price)+'</b>'
+  }
+  return !error
+}
+function render(message='') {
+  const part = current()
+  const {name,stock,price,capacity} = part
+  const cost = total()
+  Array.from($('parts').children).forEach((btn,i) => {
+    btn.setAttribute('aria-pressed', i===index)
+    btn.querySelector('span').textContent = parts[i].stock ? '재고 '+parts[i].stock+'개' : '재고 없음'
+  })
+  $('current').textContent = name
+  $('price').textContent = '개당 '+money(price)
+  $('stockTitle').textContent = name+' / 이번 작업 전체 청구액'
+  $('records').textContent = '기록 '+entries.length+'건'
+  $('result').textContent = '재고 '+stock+'개 · 청구 '+money(cost)
+  $('slip').classList.toggle('active',entries.length>0)
+  const units = Math.min(12,capacity)
+  const count = capacity ? Math.round(stock/capacity*units) : 0
+  $('bins').innerHTML = '<i class="full"></i>'.repeat(count)+'<i></i>'.repeat(units-count)
+  $('vanStock').innerHTML = Array.from({length:units},(_,i) =>
+    '<rect x="'+(30+Math.floor(i/2)*(100/Math.ceil(units/2)))+'" y="'+(28+16*(i%2))+'" width="'+(100/Math.ceil(units/2)-3)+'" height="13" rx="2" fill="'+(i<count?'#ff782b':'#89a8bb')+'"/>'
+  ).join('')
+  $('restockHint').textContent = '남은 부품 '+stock+'개 · '+(used(part) ? used(part)+'개 사용' : '사용 전')
+  $('restockName').textContent = name+' 보충'
+  $('restockAdvice').textContent = '현재 재고 '+stock+'개 · 처음 수량까지 '+missingCount(part)+'개 더 필요해요.'
+  $('notice').textContent = ''
+  $('message').textContent = message || (entries.length ? entries.at(-1).text : '사용한 부품을 기록하면 여기에 내역이 남아요.')
+  $('undo').disabled = !entries.length
+  $('copy').disabled = !entries.length
+  $('copy').textContent = '내역 복사'
+  $('sheet').hidden = true
+  $('sheet').value = ''
+  preview()
+}
+let lastLog = -Infinity
+$('qty').oninput = $('warranty').onchange = () => {
+  lastLog = -Infinity
+  preview()
+}
+for (const [id,delta] of [['minus',-1],['plus',1]]) {
+  $(id).onclick = () => {
+    lastLog = -Infinity
+    $('qty').value = Math.max(1, Math.floor(Number($('qty').value)||0) + delta)
+    preview()
+  }
+}
+$('log').onclick = () => {
+  if (!preview() || performance.now()-lastLog < 600) return
+  lastLog = performance.now()
+  const part = current(), qty = Number($('qty').value)
+  const free = $('warranty').checked, cost = free ? 0 : qty*part.price
+  const text = part.name+' '+qty+'개 사용 · '+(free ? '무상 수리' : money(part.price)+' × '+qty+' = '+money(cost))
+  entries.push({index,qty,cost,text})
+  part.stock -= qty
+  $('qty').value = 1
+  $('warranty').checked = false
+  render(text)
+}
+$('undo').onclick = () => {
+  const last = entries.pop()
+  if (!last) return
+  index = last.index
+  const part = current()
+  part.stock += last.qty
+  if (last.qty < 0) part.capacity += last.qty
+  $('qty').value = Math.max(1,last.qty)
+  lastLog = -Infinity
+  render(part.name+' '+Math.abs(last.qty)+'개 '+(last.qty<0?'보충':'사용')+' 기록을 취소했어요.')
+}
+$('copy').onclick = async () => {
+  const lines = ['세탁기 누수 수리 #041',...entries.map(e => e.text),'부품 청구 합계 '+money(total()),'출장차 2호에 다시 채울 부품']
+  const missing = parts.filter(p=>missingCount(p)>0).map(p=>p.name+' '+missingCount(p)+'개')
+  const text = lines.concat(missing.length ? missing : ['없음']).join('\n')
+  try {
+    await navigator.clipboard.writeText(text)
+    $('copy').textContent = '복사했어요'
+  } catch {
+    $('sheet').value = text
+    $('sheet').hidden = false
+    $('sheet').select()
+    $('message').textContent = '아래의 선택된 내역을 직접 복사해 주세요.'
+  }
+}
+$('refill').onclick = () => {
+  const part = current(), n = $('add').valueAsNumber
+  if (!Number.isInteger(n) || n<1 || n+part.capacity>999) {
+    $('notice').textContent = '1개 이상으로 입력해 주세요. 처음 재고와 보충량의 합은 최대 999개예요.'
+    return
+  }
+  const text = part.name+' '+n+'개 보충 · 청구 없음'
+  entries.push({index,qty:-n,cost:0,text})
+  part.stock += n
+  part.capacity += n
+  lastLog = -Infinity
+  $('qty').value = 1
+  render(text)
+  $('notice').textContent = text
+}
+$('create').onclick = () => {
+  const name = $('newName').value.trim()
+  const stock = $('newStock').valueAsNumber, price = $('newPrice').valueAsNumber
+  if (!name || !Number.isInteger(stock) || stock<0 || stock>999 || !Number.isInteger(price) || price<0 || price>9999999) {
+    $('notice').textContent = '이름, 재고(0~999개), 가격(0~9,999,999원)을 빠짐없이 입력해 주세요.'
+    return
+  }
+  if (parts.some(p => p.name === name)) {
+    $('notice').textContent = '같은 이름의 부품이 이미 있어요. 목록에서 선택해 주세요.'
+    return
+  }
+  index = parts.push({name,stock,price,capacity:stock,initialStock:stock}) - 1
+  lastLog = -Infinity
+  for (const id of ['newName','newPrice','newStock']) $(id).value = ''
+  $('qty').value = 1
+  $('warranty').checked = false
+  drawParts()
+  render(name+' 등록 완료')
+  $('notice').textContent = name+' 등록 완료'
+  $('parts').lastChild.focus()
+}
+$('reset').onclick = () => {
+  lastLog = -Infinity
+  reset()
+  $('parts').firstChild.focus()
+}
+reset()
+</script>
+</body>
+</html>

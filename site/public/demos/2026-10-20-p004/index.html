@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>부모님 TV 첫 화면 정리</title>
+<style>
+:root{--ink:#123a3c;--muted:#4a6869;--sea:#006c61;--mint:#d9f4ed;--line:#bfdad6;--paper:#fff;--tv:#17343c;--accent:#77f4cb;--err:#a33224}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#f5faf9;font:16px/1.5 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.035em;word-break:keep-all}
+main{width:min(1112px,94%);margin:0 auto;padding:28px 0 42px}
+h1,h2,p,figure,fieldset{margin:0}
+h1{font-size:clamp(22px,3vw,34px);letter-spacing:-.06em}
+h2{font-size:20px}
+p{color:var(--muted)}
+svg{display:block}
+button,input,select{color:inherit;font:inherit;letter-spacing:inherit;min-width:0;min-height:44px;max-width:100%}
+button,select,summary,input[type=checkbox]{cursor:pointer}
+button,select,input[type=text]{padding:8px 15px;background:var(--paper);border:1px solid var(--line);border-radius:12px;font-weight:700}
+button:hover:not(:disabled),select:hover,summary:hover{background:var(--mint)}
+button:disabled,select:disabled{cursor:default;color:var(--muted);opacity:.75}
+:focus-visible{outline:3px solid #a05706;outline-offset:3px}
+header,.model,.heading,.action,.pair,.tags label,form,.foot{display:flex;align-items:center;gap:12px}
+header,.heading,.action,.foot{justify-content:space-between}
+header{margin-bottom:20px}
+header p{font-size:15px;margin-top:3px}
+.model{font-size:15px;flex-wrap:wrap;justify-content:flex-end}
+.model label{font-weight:700}
+#compat{font-weight:700;color:var(--sea)}
+#compat.warn,#reply.error{color:var(--err)}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 88px minmax(0,1fr);align-items:center;padding:19px 28px 34px;border-radius:24px;background:linear-gradient(102deg,#e5efee,#d1f1eb)}
+figcaption{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:12px;font-size:19px;font-weight:800}
+figcaption b{font-size:24px;letter-spacing:-.04em}
+#right{color:var(--sea)}
+.tv{position:relative;isolation:isolate;background:var(--tv);border-radius:12px;padding:7px;box-shadow:0 7px 12px #0c44321c}
+.tv:before,.tv:after{content:"";position:absolute;bottom:-10px;width:11%;height:11px;background:var(--tv);clip-path:polygon(41% 0,62% 0,77% 74%,100% 74%,100% 100%,0 100%,0 74%,22% 74%)}
+.tv:before{left:8%}.tv:after{right:8%}
+.screen{aspect-ratio:1.93;display:grid;align-content:center;grid-template-columns:repeat(var(--cols),1fr);gap:2%;padding:4.5%;background:linear-gradient(145deg,#233548,#0d202f);border-radius:6px;container-type:inline-size}
+.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;aspect-ratio:1/.99;gap:3%;border-radius:2.2cqw;color:white;font-size:3.05cqw;font-weight:700;line-height:1.2;background:var(--color)}
+.tile svg{width:48%;height:48%;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.few .tile{font-size:3.6cqw;aspect-ratio:.81}
+.few .tile svg{width:54%}
+.mid .tile{aspect-ratio:1.2}
+.remote{align-self:center;justify-self:center;width:70%;margin-top:43px;transform:rotate(13deg);filter:drop-shadow(0 5px 3px #123a3c29)}
+.options{padding:20px 0 18px}
+.heading{margin-bottom:10px}
+#all{font-size:15px;color:var(--sea);padding:6px 10px;border:0;background:none;text-decoration:underline;text-underline-offset:4px}
+.tags{display:grid;grid-template-columns:repeat(6,1fr);gap:9px}
+.tags label{justify-content:center;min-height:48px;cursor:pointer;gap:9px;font-weight:700;border:1px solid var(--line);background:var(--paper);border-radius:12px}
+.tags label:has(:checked){background:var(--mint);border-color:#87c9bb;color:#005e53}
+.tags input{margin:0;accent-color:var(--sea);min-height:0;width:19px;height:19px}
+.tags label:has(:disabled){color:var(--muted);cursor:default;background:#eff4f3}
+.safety{display:flex;gap:7px;align-items:center;font-size:14px;margin-top:12px}
+.safety svg{min-width:18px}
+.action{border-top:1px solid var(--line);padding:20px 0 17px;flex-wrap:wrap}
+#result{display:block;font-weight:800;color:var(--sea);font-size:clamp(20px,2.3vw,28px);letter-spacing:-.055em}
+.primary{color:white;background:var(--sea);border:0;font-size:18px;padding:13px 26px}
+.primary:hover:not(:disabled){background:#005b53}
+.primary:disabled{background:var(--line);color:var(--ink)}
+[hidden]{display:none!important}
+#receipt,details{border-radius:17px;background:var(--paper);padding:18px 23px}
+#receipt{margin-bottom:14px;display:grid;grid-template-columns:1fr minmax(260px,36%);gap:14px;align-items:center}
+#receipt p{margin:6px 0 11px;font-size:15px}
+.codes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.codes div{padding:10px 4px;text-align:center;background:var(--mint);border-radius:14px;color:var(--sea);font-weight:bold}
+.codes div+div{background:#fff0da;color:#724418}
+.codes svg{width:min(100%,126px);margin:5px auto}
+code{display:block;font-size:14px}
+details{padding:0 20px}
+summary{padding:13px 0;color:var(--muted);font-weight:700}
+form{flex-wrap:wrap;margin-top:12px}
+input[type=text]{flex:1 1 130px}
+#reply{padding:5px 0 13px}
+.pair{flex-wrap:wrap;gap:8px}
+textarea{font:inherit;width:100%;height:130px}
+@media(max-width:970px){
+header{align-items:flex-start;flex-direction:column}.model{justify-content:flex-start}
+.stage{grid-template-columns:minmax(0,1fr) 58px minmax(0,1fr);padding:14px 17px 27px}
+.tags{grid-template-columns:repeat(3,1fr)}.tv{padding:5px}
+}
+@media(max-width:700px){
+main{width:min(92%,470px);padding-top:14px}
+header{margin-bottom:12px}.model{gap:6px 10px}.model label{font-size:14px}
+header p,.safety{font-size:14px}.stage{grid-template-columns:1fr;gap:22px;padding:12px 15px 26px}
+.remote{display:none}figcaption{font-size:16px;margin-bottom:6px}figcaption b{font-size:19px}
+h2{font-size:17px}.options{padding:12px 0}.heading{margin-bottom:6px}
+.tags{grid-template-columns:repeat(2,1fr);gap:7px}.tags label{font-size:15px;gap:7px}
+.action{padding:15px 0}.action button{width:100%}#receipt{grid-template-columns:1fr}
+#receipt,details{padding-inline:12px}.safety{align-items:flex-start}.safety svg{margin-top:2px}
+}
+@media print{body{background:white}main{padding:0;width:100%}.options,button,details,.model{display:none}*{print-color-adjust:exact}#receipt{break-inside:avoid}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div><h1>부모님 TV 첫 화면 정리</h1><p>광고와 추천을 잠깐 숨겨 보세요. 실제 TV에는 연결되지 않아요.</p></div>
+  <div class="model">
+    <label for="model">연습용 TV</label>
+    <select id="model">
+      <option>거실 TV A</option><option>안방 TV B</option><option>작은방 TV C</option>
+      <option>서재 TV D</option><option>모델을 모름</option>
+    </select>
+    <span id="compat"></span>
+  </div>
+</header>
+<section class="stage" aria-label="첫 화면 비교">
+  <figure>
+    <figcaption>원래 화면 <b>10칸</b></figcaption>
+    <div class="tv"><div class="screen" id="before"></div></div>
+  </figure>
+  <svg class="remote" aria-hidden="true" viewBox="0 0 60 171">
+    <rect x="5" y="3" width="50" height="165" rx="21" fill="#a6c7c3"/>
+    <rect x="5" width="50" height="164" rx="21" fill="#ffffff"/>
+    <circle cx="19" cy="20" r="7" fill="#d65748"/>
+    <path d="M19 16v4m-2-2a3 3 0 1 0 4 0" fill="none" stroke="white" stroke-linecap="round"/>
+    <path d="M37 17h7m-7 4h7" stroke="#527976" stroke-linecap="round" stroke-width="2"/>
+    <g fill="#deeeed"><rect x="12" y="84" width="15" height="35" rx="8"/><rect x="33" y="84" width="15" height="35" rx="8"/></g>
+    <g stroke="#285550" stroke-linecap="round" stroke-width="1.7" fill="none"><path d="M17 94h5m-3-3v6m-2 13h5m16-15 3-3 3 3m-6 14 3 3 3-3"/></g>
+    <circle cx="30" cy="55" r="20" fill="#123a3c"/><circle cx="30" cy="55" r="13" fill="#00796d"/>
+    <path d="M24 55h12m-5-5 5 5-5 5" stroke="white" fill="none" stroke-linecap="round" stroke-width="2.5"/>
+    <circle cx="19" cy="132" r="5" fill="#e88550"/><circle cx="30" cy="132" r="5" fill="#28a988"/><circle cx="41" cy="132" r="5" fill="#f9c650"/>
+    <path d="M23 148h14" stroke="#afd1cd" stroke-width="3" stroke-linecap="round"/>
+  </svg>
+  <figure>
+    <figcaption id="right"><span id="phase">정리 후 미리보기</span> <b id="count"></b></figcaption>
+    <div class="tv"><div class="screen" id="after"></div></div>
+  </figure>
+</section>
+<section class="options" aria-labelledby="choices">
+  <div class="heading"><h2 id="choices">숨길 항목 고르기</h2><button id="all"></button></div>
+  <div class="tags" id="tags"></div>
+  <p class="safety"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="7" width="12" height="9" rx="2"/><path d="M6 7V5a3 3 0 0 1 6 0v2M9 10v3"/></svg>방송, 넷플릭스, 유튜브, 설정은 남아요. 시스템과 외부 입력, 접근성 기능도 보호해요.</p>
+</section>
+<div class="action">
+  <div><output id="result" aria-live="polite"></output><p id="note"></p></div>
+  <button class="primary" id="apply"></button>
+  <button class="primary" id="restore" hidden>원래 화면으로 복구</button>
+</div>
+<section id="receipt" hidden>
+  <div>
+    <h2 id="receiptTitle"></h2>
+    <p id="changes"></p>
+    <p>휴대폰으로 QR을 읽고 아래에 코드를 입력하세요. 다른 기기에서도 이 예시를 열 수 있어요.</p>
+    <div class="pair"><button id="copy">가족 안내문 복사</button><button id="print">QR 인쇄·저장</button></div>
+    <textarea id="manual" aria-label="직접 복사할 안내문" readonly hidden></textarea>
+  </div>
+  <div class="codes">
+    <div>정리용<span id="onQR"></span><code id="onCode"></code></div>
+    <div>복구용<span id="offQR"></span><code id="offCode"></code></div>
+  </div>
+</section>
+<details id="import">
+  <summary>가족이 보낸 코드 입력</summary>
+  <p>정리용 코드는 같은 TV와 숨긴 항목을 불러와요. 복구용 코드는 원래 10칸을 보여 줘요.</p>
+  <form><input type="text" id="code" aria-label="가족 코드" maxlength="18" placeholder="TV1-로 시작하는 코드" required><button>불러오기</button></form>
+  <p role="status" id="reply"></p>
+</details>
+</main>
+<script>
+const $ = id => document.getElementById(id)
+const tiles = [
+  ['방송','#007577','<rect x="2" y="5" width="20" height="14" rx="3"/><path d="M8 22h8m-7-10 2 2 5-5"/>'],
+  ['넷플릭스','#a82a37','<path d="M7 19V5l10 14V5" stroke-width="3.5"/>'],
+  ['유튜브','#d83338','<rect x="2" y="5" width="20" height="14" rx="4" fill="white" stroke="none"/><path d="M10 9v6l5-3Z" fill="#d83338" stroke="none"/>'],
+  ['설정','#426693','<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3"/><path d="M12 3v2m0 14v2M3 12h2m14 0h2M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2" stroke-width="3"/>'],
+  ['광고','#b64915','<path d="M3 9h4l11-5v15L7 14H3Zm3 5 2 6h3l-2-5m12-5v3"/>'],
+  ['추천 영화','#724ba8','<rect x="3" y="8" width="18" height="13" rx="2"/><path d="m3 8-1-4 17-3 1 4Zm4-5 3 3m3-4 3 3"/>'],
+  ['게임','#2370ad','<path d="M3 10q1-5 7-3h4q6-2 7 3l1 7q-1 5-7-1H9q-6 6-7 1Zm3 2h4m-2-2v4m7-1h.5m2-2h.5"/>'],
+  ['쇼핑','#a03a72','<path d="M4 8h16l1 13H3Zm5 2V6a3 3 0 0 1 6 0v4"/>'],
+  ['음악','#246f5b','<path d="M10 16V5l10-2v11M10 9l10-2"/><ellipse cx="7" cy="17" rx="3" ry="2.5"/><ellipse cx="17" cy="15" rx="3" ry="2.5"/>'],
+  ['인기 영상','#805e0d','<path d="m12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z"/>']
+]
+const supported = [63,63,60,48,0]
+const option = i => 1 << i
+const names = mask => tiles.slice(4).filter((_,i)=>mask & option(i)).map(t=>t[0]).join(', ')
+const model = () => $('model').selectedIndex
+let mask, applied = false
+function screen(id,hidden){
+  const active = [4,5,0,6,1,7,2,8,9,3].filter(i=>i<4 || !(hidden & option(i-4)))
+  const n = active.length
+  const el = $(id)
+  el.style.setProperty('--cols',n===4?4:Math.max(4,Math.ceil(n/2)))
+  el.className = 'screen '+(n===4?'few':n<=8?'mid':'')
+  el.innerHTML = active.map(i=>{
+    const [name,color,path] = tiles[i]
+    return '<div class="tile" style="--color:'+color+'"><svg aria-hidden="true" viewBox="0 0 24 24">'+path+'</svg>'+name+'</div>'
+  }).join('')
+  return n
+}
+const checks = tiles.slice(4).map(([name],i)=>{
+  const label = document.createElement('label')
+  const check = document.createElement('input')
+  check.type = 'checkbox'
+  check.onchange = ()=>{mask ^= option(i); render()}
+  label.append(check,name)
+  $('tags').append(label)
+  return check
+})
+function render(restored=false){
+  const allowed = supported[model()]
+  const remaining = screen('after',mask)
+  const count = 10-remaining
+  $('count').textContent = remaining+'칸'
+  $('compat').textContent = !allowed?'호환 미확인':allowed===63?'모두 가능':'일부 가능'
+  $('compat').className = allowed===63?'':'warn'
+  $('model').disabled = applied
+  checks.forEach((c,i)=>{
+    c.checked = !!(mask & option(i))
+    c.disabled = applied || !(allowed & option(i))
+  })
+  $('phase').textContent = applied?'정리한 화면':restored?'복구한 화면':'정리 후 미리보기'
+  $('all').hidden = applied || !allowed
+  $('all').textContent = mask===allowed?'전체 해제':'가능한 항목 모두 선택'
+  $('apply').hidden = !allowed || applied
+  $('apply').disabled = !mask
+  $('apply').textContent = mask?count+'칸 숨기기':'숨길 항목을 고르세요'
+  $('restore').hidden = !applied
+  $('result').textContent = !allowed?'TV 모델을 먼저 확인해 주세요':
+    applied?'10칸에서 '+remaining+'칸으로 정리했어요':restored?'10칸을 모두 복구했어요':
+    mask?count+'칸을 숨기면 '+remaining+'칸만 남아요':'원래 화면과 같아요'
+  $('note').textContent = !allowed?'지원 여부를 알 수 없어 정리를 멈췄어요.':
+    applied?'앱은 그대로 있어요. 복구용 QR을 저장해 두세요.':
+    restored?'숨겨 뒀던 항목이 다시 보여요.':
+    allowed!==63?'이 모델에서 항상 보이는 항목은 선택할 수 없어요.':'앱을 지우지 않아 언제든 되돌릴 수 있어요.'
+  $('receipt').hidden = !applied
+  $('manual').hidden = true
+  $('copy').textContent = '가족 안내문 복사'
+  $('reply').textContent = ''
+  if(applied) receipt()
+}
+$('model').onchange = ()=>{mask = supported[model()]; render()}
+$('all').onclick = ()=>{mask = mask===supported[model()]?0:supported[model()]; render()}
+function apply(){
+  applied = true
+  render()
+}
+function restore(){
+  applied = false
+  mask = 0
+  render(true)
+}
+$('apply').onclick = apply
+$('restore').onclick = restore
+// Version 1-L with byte-mode ASCII, one block and mask 0, for short family codes only.
+function qr(value){
+  const data = [0x40 | value.length>>4]
+  let carry = value.length << 4 & 255
+  for(const c of value){
+    const n = c.charCodeAt(0)
+    data.push(carry | n>>4)
+    carry = n<<4 & 255
+  }
+  data.push(carry)
+  for(let i=0;data.length<19;i++) data.push(i%2?17:236)
+  const parity = Array(7).fill(0)
+  for(const byte of data){
+    let x = byte ^ parity.shift()
+    parity.push(0)
+    for(let bit=1;bit<256;bit*=2){
+      ;[127,122,154,164,11,68,117].forEach((factor,i)=>{if(factor&bit) parity[i] ^= x})
+      x = (x<<1) ^ (x&128?285:0)
+    }
+  }
+  const bits = data.concat(parity)
+  const a = Array.from({length:21},()=>Array(21).fill(null))
+  for(let i=8;i<=12;i++) a[i][6] = a[6][i] = !(i%2)
+  for(const [x,y] of [[3,3],[17,3],[3,17]]){
+    for(let j=-4;j<=4;j++) for(let i=-4;i<=4;i++){
+      if(a[y+j]?.[x+i]!==null) continue
+      const d = Math.max(Math.abs(i),Math.abs(j))
+      a[y+j][x+i] = d===3 || d<=1
+    }
+  }
+  for(let i=0;i<15;i++){
+    const bit = !!(0x77c4 & (1<<i))
+    a[i<6?i:i<8?i+1:i+6][8] = bit
+    a[8][i<8?20-i:i===8?7:14-i] = bit
+  }
+  a[13][8] = true
+  let k = 0, up = true
+  for(let col=20;col>0;col-=2){
+    if(col===6) col--
+    for(let i=0;i<21;i++){
+      const y = up?20-i:i
+      for(let x=col;x>=col-1;x--) if(a[y][x]===null){
+        a[y][x] = !!(bits[k>>3] & (128>>(k%8))) !== ((x+y)%2===0)
+        k++
+      }
+    }
+    up = !up
+  }
+  let path = ''
+  a.forEach((row,y)=>row.forEach((on,x)=>{if(on) path+='M'+x+' '+y+'h1v1h-1z'}))
+  return '<svg viewBox="-4 -4 29 29" aria-hidden="true" shape-rendering="crispEdges"><rect x="-4" y="-4" width="29" height="29" fill="white"/><path d="'+path+'"/></svg>'
+}
+function receipt(){
+  $('receiptTitle').textContent = $('model').selectedOptions[0].text+' 정리 기록'
+  $('changes').textContent = names(mask)+' 항목을 숨겼어요.'
+  for(const key of ['on','off']){
+    const value = 'TV1-'+(key==='on'?'A':'R')+'-'+model()+'-'+String(mask).padStart(2,'0')
+    $(key+'Code').textContent = value
+    $(key+'QR').innerHTML = qr(value)
+  }
+}
+$('copy').onclick = async ()=>{
+  const msg = [$('receiptTitle').textContent+' (연습용)',$('changes').textContent,
+    '부모님 TV 첫 화면 정리 데모에서 ‘가족이 보낸 코드 입력’을 열어 주세요.',
+    '정리용 '+$('onCode').textContent,'복구용 '+$('offCode').textContent].join('\n')
+  try{
+    await navigator.clipboard.writeText(msg)
+    $('copy').textContent = '복사했어요'
+  }catch{
+    $('manual').hidden = false
+    $('manual').value = msg
+    $('manual').select()
+    $('copy').textContent = '아래 내용을 복사하세요'
+  }
+}
+$('print').onclick = ()=>window.print()
+document.querySelector('form').onsubmit = e=>{
+  e.preventDefault()
+  const code = $('code').value.trim().toUpperCase()
+  const match = /^TV1-([AR])-([0-3])-(\d\d)$/.exec(code)
+  if(!match || !Number(match[3]) || (+match[3] & ~supported[match[2]])){
+    $('reply').className = 'error'
+    $('reply').textContent = '사용할 수 없는 코드예요. 새 코드와 TV 모델을 확인해 주세요.'
+    return
+  }
+  $('model').selectedIndex = +match[2]
+  mask = +match[3]
+  if(match[1]==='A') apply()
+  else restore()
+  $('reply').className = ''
+  $('reply').textContent = $('result').textContent
+  $('after').scrollIntoView({block:'center'})
+}
+screen('before',0)
+$('model').onchange()
+</script>
+</body>
+</html>

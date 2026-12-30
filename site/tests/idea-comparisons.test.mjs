@@ -7,6 +7,11 @@ const values = (slot, input) => example(slot, input).rows.map(([, value]) => val
 
 test('gallery and detail charts reproduce the films and respond to a second input', () => {
   for (const [id, before, oldRows, newRows] of [
+    ['2026-09-02-p003', 5, [5, 3], [3, 5]],
+    ['2026-10-21-p007', 20000, [18000, 19500, 20000], [18000, 19500, 21000]],
+    ['2026-10-20-p004', 3, [10, 7], [10, 4]],
+    ['2026-07-13-p004', 1, [20, 16], [20, 12]],
+    ['2026-10-23-p002', 2, [2, 1], [1, 2]],
     ['2026-03-09-p003', 2, [1, 1], [1, 0]],
     ['2026-04-01-p001', 30, [6000, 6000], [6000, 4000]],
     ['2026-04-13-p004', 3, [166, 255], [255, 87]],
@@ -110,6 +115,14 @@ test('gallery and detail charts reproduce the films and respond to a second inpu
   }
   assert.match(ideaComparison('2026-08-26-p002', 7).headline, /35개/);
   assert.match(ideaComparison('2026-08-13-p002', 6).headline, /같아요/);
+});
+
+test('archived examples keep inventory, price extremes and end states consistent', () => {
+  assert.equal(ideaComparison('2026-09-02-p003', 8).headline, '재고 0개 · 청구 12,000원');
+  assert.equal(ideaComparison('2026-10-21-p007', 18000).headline, '같은 장바구니에 1,500원 차이');
+  assert.equal(ideaComparison('2026-10-20-p004', 0).headline, '원래 10칸이 모두 보여요');
+  assert.equal(ideaComparison('2026-07-13-p004', 5).headline, '빈자리 손실 0원');
+  assert.equal(ideaComparison('2026-10-23-p002', 3).headline, '세 곳 모두 연습했어요');
 });
 
 test('the first unpaid sale depends on the bills left after each customer', () => {

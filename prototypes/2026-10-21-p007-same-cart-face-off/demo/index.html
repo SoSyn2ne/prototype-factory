@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>같은 장바구니 가격 대결</title>
+<style>
+:root{--ink:#2c2059;--mint:#78ecc3;--cream:#fffdf5;--yellow:#ffe364;--light:#dcfaef;--faded:#625a7a;--line:2px solid var(--ink);--soft:#f3f0ff}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-weight:600;color:var(--ink);background:radial-gradient(#bde6d7 1px,transparent 1px) 0 0/18px 18px,var(--light);word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.04em}
+main{max-width:990px;padding:0 22px;margin:clamp(22px,5vh,58px) auto}
+button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+input,select,textarea{border:var(--line);background:white;border-radius:9px;padding:8px;min-width:0;max-width:100%}
+button,summary,select{cursor:pointer}
+button{background:var(--cream);border:var(--line);border-radius:12px;font-weight:800;transition:transform .14s;padding:10px 15px}
+button:hover{transform:translateY(-2px)}
+button:active{transform:translateY(1px)}
+:focus-visible{outline:3px solid #ab4b0c;outline-offset:3px}
+button:disabled{opacity:.55;cursor:default;transform:none}
+h1,h2,p{margin:0}
+header,.profile,.row,.band,footer{display:flex;align-items:center;gap:12px}
+header{gap:20px;margin-bottom:19px}
+#cart{width:155px;flex:none;transform:rotate(-5deg)}
+h1{font-size:clamp(26px,4.2vw,47px);letter-spacing:-.08em;line-height:1.25;margin:5px 0}
+header small{font-size:14px;letter-spacing:.01em}
+header p{font-size:18px}
+.stamp{margin-left:auto;text-align:center;transform:rotate(4deg);border:var(--line);background:var(--yellow);border-radius:50%;padding:17px 20px;font-size:14px}
+.stamp b{display:block;font-size:21px;letter-spacing:.04em}
+.players{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+article{border:var(--line);background:var(--cream);border-radius:21px;box-shadow:0 4px var(--ink);min-width:0;--ticket:var(--mint)}
+article:nth-child(2){--ticket:#cebeff}
+article:nth-child(3){--ticket:var(--yellow)}
+.profile{background:var(--ticket);padding:18px;border-radius:19px 19px 0 0;border-bottom:2px dashed var(--ink)}
+.profile svg{width:66px;flex:none}
+.profile b{font-size:23px}
+.profile small{display:block;margin-top:2px;font-size:15px}
+.price{display:grid;place-items:center;gap:8px;min-height:130px;padding:14px;text-align:center}
+.seal{display:flex;align-items:center;justify-content:center;gap:9px;font-size:23px}
+.seal i{width:20px;height:16px;background:var(--ink);border-radius:4px;position:relative;margin-top:5px}
+.seal i:before{content:"";position:absolute;bottom:9px;left:3px;width:8px;height:11px;border:3px solid var(--ink);border-radius:10px}
+.edit{font-size:14px;border:0;background:none;padding:6px 12px;text-decoration:underline;text-underline-offset:4px;color:var(--faded)}
+.open{width:100%;animation:flip .4s ease-out}
+@keyframes flip{from{transform:rotateX(-85deg)}to{transform:rotateX(0)}}
+.open b{display:block;font-size:clamp(23px,3vw,37px);letter-spacing:-.06em;line-height:1.2}
+.open small{font-size:14px}
+.track{height:9px;margin:10px auto;width:87%;background:#e8e5f1;border-radius:12px;overflow:hidden}
+.track span{display:block;height:100%;background:var(--ink)}
+.band{margin-top:25px;padding:24px 26px;background:var(--ink);color:white;border-radius:20px;justify-content:space-between;flex-wrap:wrap}
+h2{font-size:clamp(22px,3vw,33px);letter-spacing:-.065em}
+#result p{color:var(--mint);margin-top:5px;font-size:15px}
+.row{flex-wrap:wrap}
+.row button{color:var(--ink);padding:14px 18px;font-size:18px}
+.primary{background:var(--yellow)}
+.guess{display:flex;align-items:center;gap:6px}
+.guess input{width:114px;font-size:20px;font-weight:800;color:var(--ink);text-align:right;padding:12px}
+.hint{font-size:15px;margin-top:16px;line-height:1.55;text-align:center}
+#why{margin:15px auto 0;text-align:center}
+#why label{display:inline-flex;align-items:center;gap:5px;margin:4px 2px;cursor:pointer;font-size:15px;line-height:30px;background:var(--cream);border:1px solid var(--ink);border-radius:30px;padding:0 12px}
+#why label:has(:checked){background:var(--yellow)}
+#why input{accent-color:var(--ink);margin:0;width:16px;height:16px}
+#why p{margin-top:7px;font-size:15px}
+footer{justify-content:space-between;border-top:1px solid #a7c6c2;padding-top:11px;margin-top:17px;align-items:flex-start;flex-wrap:wrap}
+details{font-size:14px;line-height:1.75;max-width:100%}
+details label{display:block;margin-top:7px}
+summary{font-weight:800;padding:4px 0}
+ol{margin:7px 0;padding-left:24px}
+#notice{text-align:center;font-size:16px;margin-top:10px}
+#backup{display:block;margin:10px auto;width:100%}
+dialog{border:var(--line);color:inherit;background:var(--cream);border-radius:20px;width:min(360px,92%);padding:24px}
+dialog::backdrop{background:rgba(36,26,78,.65)}
+dialog h2{font-size:23px}
+dialog label{display:grid;gap:6px;margin:16px 0}
+dialog button{flex:1}
+[hidden]{display:none!important}
+@media(max-width:900px){
+.profile{padding:13px;gap:8px}.profile svg{width:48px}.profile small{font-size:13px}
+.band{padding:17px}#cart{width:120px}.stamp{padding:13px}.players{gap:11px}
+.row button{padding:12px;font-size:16px}.guess input{font-size:16px;width:99px}
+}
+@media(max-width:710px){
+main{padding:0 14px;margin:20px auto}
+header{gap:10px;margin-bottom:14px}
+#cart{width:19%}.stamp{display:none}header small,header p{font-size:13px}
+h1{font-size:clamp(19px,6vw,28px);margin:3px 0}
+.players{grid-template-columns:1fr;gap:10px}
+article{display:grid;grid-template-columns:1fr 1fr;border-radius:15px;box-shadow:0 2px var(--ink)}
+.profile{border:0;border-right:2px dashed var(--ink);padding:12px 8px;border-radius:13px 0 0 13px}
+.profile b{font-size:17px}.profile small{font-size:12px}
+.price{min-height:85px;padding:7px;gap:0}
+.seal{font-size:17px}.seal i{transform:scale(.8)}
+.edit{font-size:13px;padding:5px 9px}
+.open b{font-size:clamp(18px,5.5vw,22px)}.open small{font-size:12px}.track{margin:5px auto;height:6px}
+.band{margin-top:16px;padding:16px;border-radius:15px;gap:12px}
+.row{width:100%;gap:7px}.row button{flex:1;padding:11px 5px}
+#result p,.hint,#why p{font-size:13px}
+#why label{font-size:13px;padding:0 9px}
+}
+@media(max-width:345px){
+.profile{display:grid;gap:0;text-align:center;justify-items:center;padding:6px}
+.profile svg{width:35px}.profile small{font-size:11px}
+.guess input{width:88px;padding:8px 4px}.row button{font-size:14px}
+.band{padding:12px}.guess{gap:3px}
+}
+@media(prefers-reduced-motion:reduce){*,*:before{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<svg id="cart" viewBox="0 0 162 140" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round">
+<ellipse cx="79" cy="127" rx="58" ry="7" fill="currentColor" stroke="none" opacity=".12"/>
+<path d="M18 64H142V74H18Z" fill="currentColor"/>
+<g transform="rotate(-23 47 61)">
+<rect x="29" y="9" width="31" height="86" rx="15.5" fill="#efa743"/>
+<path d="M30 26L42 22M30 40L43 36M30 55L43 51"/>
+</g>
+<path d="M88 32L97 19H123L133 32V87H88Z" fill="white"/>
+<path d="M97 19V12H123V19M88 32H133M116 32V63M123 19L116 32" fill="#c9bdff"/>
+<path d="M90 42Q103 50 115 42V64H90Z" fill="#91cbfe" stroke="none"/>
+<path d="M73 46Q55 35 46 49C36 62 46 90 73 89C95 91 109 56 92 46Q84 39 73 46Z" fill="#ff8068"/>
+<path d="M73 46Q71 33 61 29M72 37Q72 19 89 22Q90 34 72 37Z" fill="#59c58c"/>
+<path d="M19 69H141L127 114Q125 122 116 122H44Q35 122 33 114Z" fill="var(--yellow)"/>
+<path d="M44 87L49 106M62 87L65 106M80 87V106M98 87L95 106M116 87L111 106" stroke-width="6"/>
+<rect x="13" y="63" width="134" height="13" rx="6" fill="var(--mint)"/>
+<path d="M26 69L63 31Q70 22 77 30L112 69" stroke-width="8"/>
+<path d="M141 16V36M131 26H151M9 32V44M3 38H15" stroke-width="4"/>
+</svg>
+<div><small>모의 대결 · 연습방 0527</small>
+<h1>같은 장바구니 가격 대결</h1>
+<p>빵 1개 · 사과 1개 · 우유 1팩</p></div>
+<div class="stamp">참가자<b>3명</b></div>
+</header>
+<section class="players" aria-label="참가자 가격"></section>
+<div class="band">
+<section id="result" role="status"></section>
+<form class="row" id="start">
+<label class="guess"><input aria-label="예상하는 가격 차이" type="number" id="guess" min="0" max="999999" step="1" value="3000" required inputmode="numeric"> 원</label>
+<button class="primary" id="reveal">잠그고 함께 공개</button>
+</form>
+<div class="row" id="finish" hidden>
+<button id="copy">결과 복사</button><button id="rematch" class="primary">다시 대결</button>
+</div>
+</div>
+<p class="hint">한 기기에서 예시 가격으로 연습해요. 각 카드에서 금액과 조건을 바꿀 수 있어요.</p>
+<section id="why" hidden>
+<b>차이가 날 수 있는 이유</b>
+<label><input type="checkbox" value="세금">세금</label>
+<label><input type="checkbox" value="재고">재고</label>
+<label><input type="checkbox" value="할인 행사">할인 행사</label>
+<label><input type="checkbox" value="개인별 가격">개인별 가격</label>
+<label><input type="checkbox" value="모름">모름</label>
+<p>한 번의 비교만으로는 사람마다 가격을 다르게 매겼다고 볼 수 없어요.</p>
+</section>
+<p id="notice" role="status"></p><textarea id="backup" rows="6" readonly hidden aria-label="복사할 결과"></textarea>
+<footer>
+<details><summary>대결 기록 <span id="count">0</span>회</summary><ol id="history"></ol></details>
+<details><summary>연습방 설정</summary>
+<label>참가 상황 <select id="room"><option>모두 준비</option><option>한 명이 아직 안 왔어요</option><option>방장이 나갔어요</option></select></label>
+<label>비교 조건 <select id="basis"><option>모두 세금 포함 원화</option><option>통화가 달라요</option><option>세금 포함 여부가 달라요</option></select></label>
+</details>
+</footer>
+<dialog id="editor">
+<form id="change">
+<h2 id="editTitle"></h2>
+<label>장바구니 가격 (원)<input id="cost" type="number" min="0" max="999999" step="1" inputmode="numeric" required></label>
+<label>지역<select id="place"><option>서울</option><option>부산</option><option>제주</option><option>대전</option><option>광주</option></select></label>
+<label>회원 상태<select id="kind"><option>신규 회원</option><option>단골 회원</option><option>비회원</option></select></label>
+<div class="row"><button type="button" id="cancel">취소</button><button class="primary">저장</button></div>
+</form>
+</dialog>
+</main>
+<script>
+const $ = selector => document.querySelector(selector)
+const won = n => n.toLocaleString('ko-KR')+'원'
+const players = [
+  {name:'모모', place:'서울', kind:'신규 회원', cost:18000, face:'M11 38L9 9L30 21Q36 19 42 21L63 9L61 38Q69 66 36 66Q3 66 11 38Z'},
+  {name:'두부', place:'부산', kind:'단골 회원', cost:19500, face:'M13 33Q0 28 6 15Q13 3 26 17Q36 14 46 17Q59 3 66 15Q72 28 59 33Q72 65 36 65Q0 65 13 33Z'},
+  {name:'토리', place:'제주', kind:'비회원', cost:21000, face:'M15 32C0 2 27 -10 31 25H41C45 -10 72 2 57 32Q74 63 36 66Q-2 63 15 32Z'}
+]
+let round = 1
+let editing, entry
+function drawCards(prices) {
+  $('.players').innerHTML = players.map((person,i) => {
+    const delta = prices && person.cost-Math.min(...prices)
+    return `<article>
+    <div class="profile">
+    <svg viewBox="0 0 72 72" aria-hidden="true" fill="currentColor">
+    <path d="${person.face}" stroke="currentColor" stroke-width="3" fill="var(--cream)" stroke-linejoin="round"/>
+    <ellipse cx="26" cy="39" rx="2.8" ry="4"/><ellipse cx="46" cy="39" rx="2.8" ry="4"/>
+    <path d="M31 48Q36 54 41 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+    <g fill="#ff978e"><ellipse cx="18" cy="46" rx="5" ry="3"/><ellipse cx="54" cy="46" rx="5" ry="3"/></g>
+    </svg>
+    <div><b>${person.name}</b><small>${person.place} · ${person.kind}</small></div>
+    </div>
+    <div class="price">${prices ? `<div class="open"><b>${won(person.cost)}</b>
+      <div class="track"><span style="width:${100*person.cost/(Math.max(...prices)||1)}%"></span></div>
+      <small>${delta ? '최저가보다 +'+won(delta) : Math.max(...prices)===person.cost ? '모두 같은 가격' : '가장 낮은 가격'}</small></div>`
+    : `<div class="seal"><i></i>가격 비공개</div>
+       <button class="edit" data-index="${i}" aria-label="${person.name} 가격과 조건 수정">가격과 조건 수정</button>`}</div></article>`
+  }).join('')
+}
+function updateRoom() {
+  const issue = ['', '한 명을 기다리고 있어요.', '방장이 나가 대결이 끝났어요.'][$('#room').selectedIndex]
+    || ['', '모두 원화로 맞춰 주세요.', '모두 세금을 포함한 가격으로 맞춰 주세요.'][$('#basis').selectedIndex]
+  $('#notice').textContent = issue ? issue+' 연습방 설정을 확인해 주세요.' : ''
+  $('#reveal').disabled = Boolean(issue)
+}
+function reset() {
+  drawCards()
+  $('#result').innerHTML = `<h2>얼마나 차이 날까요?</h2><p>${round}라운드 · 가장 비싼 가격과 싼 가격을 비교해요.</p>`
+  $('#start').hidden = $('.hint').hidden = false
+  $('#finish').hidden = $('#why').hidden = $('#backup').hidden = true
+  $('#room').disabled = $('#basis').disabled = false
+  document.querySelectorAll('#why input').forEach(item=>item.checked=false)
+  updateRoom()
+}
+$('.players').onclick = event => {
+  const edit = event.target.closest('.edit')
+  if (!edit) return
+  editing = players[edit.dataset.index]
+  $('#editTitle').textContent = editing.name+'의 가격과 조건'
+  for (const id of ['cost','place','kind']) $('#'+id).value = editing[id]
+  $('#editor').showModal()
+  $('#cost').select()
+}
+$('#cancel').onclick = () => $('#editor').close()
+$('#change').onsubmit = event => {
+  event.preventDefault()
+  editing.cost = $('#cost').valueAsNumber
+  editing.place = $('#place').value
+  editing.kind = $('#kind').value
+  $('#editor').close()
+  drawCards()
+  document.querySelectorAll('.edit')[players.indexOf(editing)].focus()
+}
+$('#room').onchange = $('#basis').onchange = updateRoom
+$('#start').onsubmit = event => {
+  event.preventDefault()
+  if ($('#reveal').disabled || $('#start').hidden) return
+  const prices = players.map(p=>p.cost)
+  const gap = Math.max(...prices)-Math.min(...prices)
+  const guess = $('#guess').valueAsNumber
+  const stamp = new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',second:'2-digit'})
+  drawCards(prices)
+  const headline = gap ? '같은 장바구니에 '+won(gap)+' 차이' : '축하해요! 세 가격이 같아요'
+  const response = guess===gap ? '정답이에요!' : '예상과 '+won(Math.abs(guess-gap))+' 달라요.'
+  $('#result').innerHTML = `<h2>${headline}</h2><p>${response} 예상 ${won(guess)} · ${stamp} 공개</p>`
+  $('#start').hidden = $('.hint').hidden = $('#room').disabled = $('#basis').disabled = true
+  $('#finish').hidden = $('#why').hidden = false
+  const info = players.map(p=>p.name+' ('+p.place+' · '+p.kind+') '+won(p.cost)).join(' / ')
+  entry = '연습방 0527 · '+round+'라운드 · '+stamp+'\n'+$('header p').textContent+' · 세금 포함 · 모의 가격\n'+info+'\n'+headline
+  const history = document.createElement('li')
+  history.textContent = stamp+' · '+prices.map(won).join(' / ')+' · 차이 '+won(gap)
+  $('#history').append(history)
+  $('#count').textContent = round
+}
+$('#rematch').onclick = () => {round++; reset(); $('#guess').focus({preventScroll:true})}
+$('#why').onchange = () => {$('#notice').textContent=''; $('#backup').hidden=true}
+$('#copy').onclick = async () => {
+  const tags = [...document.querySelectorAll('#why input:checked')].map(item=>item.value)
+  if (!tags.length) {
+    $('#notice').textContent = '가능한 이유를 하나 이상 선택해 주세요. 확실하지 않으면 ‘모름’을 골라요.'
+    $('#why input').focus()
+    return
+  }
+  const text = entry+'\n가능한 이유 · '+tags.join(', ')+'\n'+$('#why p').textContent
+  try {
+    await navigator.clipboard.writeText(text)
+    $('#notice').textContent = '비교 결과를 복사했어요.'
+  } catch {
+    $('#notice').textContent = '아래 내용을 직접 복사해 주세요.'
+    $('#backup').hidden=false
+    $('#backup').value=text
+    $('#backup').select()
+  }
+}
+reset()
+</script>
+</body>
+</html>

@@ -9,6 +9,54 @@ type Comparison = {
 
 export function ideaComparison(id: string, input?: number): Comparison | undefined {
   switch (id) {
+    case '2026-09-02-p003': {
+      const control = { label: '쓴 고무 패킹', min: 0, max: 8, initial: 3, unit: '개' };
+      const used = input ?? control.initial;
+      const left = 8 - used;
+      return {
+        control, rows: [['쓴 패킹', used], ['남은 패킹', left]], unit: '개',
+        headline: '재고 ' + left + '개 · 청구 ' + (used * 1500).toLocaleString('ko-KR') + '원',
+        note: '차에 실어 둔 고무 패킹 8개에서 쓴 만큼 빼요. 손님에게는 쓴 패킹 한 개당 1,500원씩 청구해요.',
+      };
+    }
+    case '2026-10-21-p007': {
+      const control = { label: '셋째가 본 가격', min: 18000, max: 24000, initial: 21000, unit: '원' };
+      const third = input ?? control.initial;
+      const gap = Math.max(19500, third) - 18000;
+      return {
+        control, rows: [['첫째', 18000], ['둘째', 19500], ['셋째', third]], unit: '원',
+        headline: '같은 장바구니에 ' + gap.toLocaleString('ko-KR') + '원 차이',
+        note: '같은 시각에 본 세 가격 중 가장 비싼 값에서 가장 싼 값을 빼요. 한 번의 차이로 원인을 알 수는 없어요. 쿠폰과 재고도 확인해 보세요.',
+      };
+    }
+    case '2026-10-20-p004': {
+      const control = { label: '숨긴 광고와 추천', min: 0, max: 6, initial: 6, unit: '칸' };
+      const hidden = input ?? control.initial;
+      return {
+        control, rows: [['정리 전', 10], ['정리 후', 10 - hidden]], unit: '칸',
+        headline: hidden ? '10칸에서 ' + (10 - hidden) + '칸으로 정리했어요' : '원래 10칸이 모두 보여요',
+        note: '열 칸 중 필수 기능 네 칸은 언제나 보여요. 나머지 여섯 칸은 숨겼다가 복구할 수 있어요. 실제 TV 설정에는 영향을 주지 않는 연습 화면이에요.',
+      };
+    }
+    case '2026-07-13-p004': {
+      const control = { label: '한 건당 예약금', min: 0, max: 5, initial: 2, unit: '만 원' };
+      const deposit = input ?? control.initial;
+      const loss = 4 * (5 - deposit);
+      return {
+        control, rows: [['예약금 없음', 20], ['예약금 적용', loss]], unit: '만 원',
+        headline: loss ? '빈자리 손실 ' + loss + '만 원' : '빈자리 손실 0원',
+        note: '한 달에 5만 원짜리 예약 네 건이 비고 다른 손님이 그 자리를 채우지 않았어요. 받은 예약금을 모두 남긴다고 가정해 20만 원에서 네 건의 예약금을 빼요.',
+      };
+    }
+    case '2026-10-23-p002': {
+      const control = { label: '연습을 마친 곳', min: 0, max: 3, initial: 1, unit: '곳' };
+      const done = input ?? control.initial;
+      return {
+        control, rows: [['마친 곳', done], ['남은 곳', 3 - done]], unit: '곳',
+        headline: ['지하철부터 연습해요', '교통카드로 통과했어요', '시장 한 곳 남았어요', '세 곳 모두 연습했어요'][done],
+        note: '지하철, 편의점, 시장 순으로 결제 연습을 해요. 첫 장소에서는 해외 카드가 거절되면 잔액이 있는 교통카드를 꺼내요. 한 곳을 마칠 때마다 남은 곳이 하나씩 줄어요.',
+      };
+    }
     case '2026-12-30-p001': {
       const control = { label: '반팔과 긴팔을 둘 다 고른 사람', min: 0, max: 6, initial: 2, unit: '명' };
       const shirts = 6 + (input ?? control.initial);
