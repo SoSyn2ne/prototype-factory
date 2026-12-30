@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>춤출 때 길이 겹치는 순간 찾기</title>
+<style>
+:root {
+  color-scheme:dark;
+  --bg:#141023; --paper:#221c37; --bright:#f9f5ff; --muted:#c4badc; --line:#44365f;
+  --a:#ffbc65; --b:#69efdc; --ink:#211334; --primary:#ceb2ff; --track:#554768;
+  font:16px/1.5 "Pretendard","Malgun Gothic",system-ui,sans-serif;
+  background:var(--bg); color:var(--bright); word-break:keep-all; overflow-wrap:anywhere;
+  font-variant-numeric:tabular-nums;
+}
+*{box-sizing:border-box}
+body,h1,p,figure{margin:0}
+main{width:min(1152px,94%);margin:auto;padding:clamp(16px,4vh,44px) 0 22px}
+header,.row,.mark,.listen,.heading,.tools,button,.person,figcaption{display:flex;align-items:center}
+header,.row,.heading,figcaption{justify-content:space-between}
+header{gap:12px;margin-bottom:22px}
+h1{letter-spacing:-.045em;font-size:clamp(20px,3vw,33px);line-height:1.35}
+.heading{gap:14px}
+.mark{width:42px;height:42px;color:var(--primary);flex:none}
+button,select,textarea{font:inherit;color:inherit}
+button,select{cursor:pointer;min-height:42px;border:1px solid var(--line);border-radius:10px;background:var(--paper);font-size:14px;font-weight:700;padding:8px 14px}
+button{gap:7px;justify-content:center}
+button:hover,select:hover{border-color:var(--primary);filter:brightness(1.07)}
+button:active{transform:translateY(1px)}
+:focus-visible{outline:3px solid var(--a);outline-offset:4px}
+button svg{width:19px;height:19px;flex:none}
+#reset{white-space:nowrap;color:var(--muted)}
+.workspace{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(340px,1fr);gap:24px;align-items:start}
+figure,.settings{min-width:0}
+.stage{background:#1b1430;border-radius:20px;display:block;width:100%;border:1px solid var(--line)}
+.stage text{font-family:inherit;text-anchor:middle}
+#both,#a,#b{filter:drop-shadow(0 3px 6px #12082fc9)}
+figcaption{font-size:14px;gap:10px;margin:15px 0 10px}
+#position{font-size:19px;font-weight:800;color:var(--bright)}
+.small,figcaption{color:var(--muted)}
+.tools{gap:8px}
+#play{min-width:125px;background:var(--primary);color:var(--ink);border-color:transparent;font-size:15px}
+#tempo{padding:5px 8px;font-size:13px;}
+.settings{padding:clamp(18px,2.3vw,30px);background:var(--paper);border-radius:20px}
+label[for=delay]{font-size:18px;font-weight:750}
+.row{gap:6px}
+#wait{font-size:25px;letter-spacing:-.04em;color:var(--b);font-weight:800}
+input[type=range]{display:block;appearance:none;width:100%;cursor:pointer;height:44px;background:transparent;margin:0;min-width:0}
+input[type=range]:focus-visible{outline-offset:-1px;outline-width:2px;border-radius:8px}
+input[type=range]::-webkit-slider-runnable-track{height:7px;border-radius:10px;background:linear-gradient(to right,var(--primary) var(--fill),var(--track) var(--fill))}
+input[type=range]::-webkit-slider-thumb{appearance:none;height:23px;width:23px;background:var(--bright);border-radius:50%;border:4px solid var(--primary);margin-top:-8px;box-shadow:0 0 0 3px #241943}
+input[type=range]::-moz-range-track{height:7px;border-radius:10px;background:var(--track)}
+input[type=range]::-moz-range-progress{background:var(--primary)}
+input[type=range]::-moz-range-thumb{height:16px;width:16px;background:var(--bright);border-radius:50%;border:4px solid var(--primary)}
+.ticks{display:flex;justify-content:space-between;padding:0 10px;color:var(--muted);font-size:13px;margin:-3px 0 0}
+.ticks span{width:0;display:flex;justify-content:center}
+#result{margin:24px 0 18px;padding:19px 0;border-block:1px solid var(--line)}
+#status{font-size:clamp(22px,2.5vw,30px);font-weight:850;letter-spacing:-.04em;color:var(--a)}
+#status.separate{color:var(--b)}
+#result p{font-size:14px;color:var(--muted);margin:4px 0 17px}
+.person{gap:8px;margin:12px 0 5px;font-size:14px}
+.key{display:grid;place-items:center;border-radius:50%;width:23px;height:23px;font-weight:850;color:var(--ink);background:var(--a)}
+.second .key{background:var(--b)}
+.person b{margin-left:auto;font-size:18px}
+.rail{height:8px;background:var(--track);border-radius:8px;overflow:hidden}
+.rail i{height:100%;display:block;background:var(--a);border-radius:8px}
+.second .rail i{background:var(--b)}
+.small{font-size:14px}
+#copy{width:100%;min-height:46px;margin-top:15px;color:var(--ink);background:var(--primary);border-color:transparent;font-size:16px}
+textarea{width:100%;padding:9px;resize:vertical;min-height:160px;border:1px solid var(--line);border-radius:10px;background:var(--bg);margin-top:12px}
+#scrub{height:31px}
+footer{margin-top:24px;padding-top:17px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+@media(max-width:920px){
+  .workspace{grid-template-columns:minmax(0,1fr);gap:18px}
+  main{max-width:700px}
+  header{margin-bottom:16px}
+  .settings{padding:18px 22px}
+  #result{margin:17px 0 14px;padding:14px 0}
+}
+@media(max-width:520px){
+  main{width:calc(100% - 24px);padding-top:12px}
+  .mark{display:none}
+  .settings{padding:14px}
+  header{gap:8px}
+  .stage,.settings{border-radius:13px}
+  #reset{padding:8px;font-size:12px}
+  #reset svg{display:none}
+  figcaption{margin:8px 0 4px;gap:6px;flex-wrap:wrap}
+  .tools{gap:5px}
+  #play{min-width:0;padding:6px 11px;font-size:14px}
+  #tempo{padding:6px 4px}
+  #position{font-size:16px}
+  label[for=delay]{font-size:16px}
+  .small{font-size:13px}
+  #wait{font-size:22px}
+}
+@media(max-width:350px){.tools{width:100%}.tools>*{flex:1}#play{padding:6px 3px}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="heading">
+      <svg viewBox="0 0 44 44" class="mark" aria-hidden="true">
+        <rect x="1" y="1" width="42" height="42" rx="13" fill="#392657"/>
+        <path stroke="#ffbc65" stroke-width="3" d="M9 18h26M30 13l5 5-5 5" fill="none"/>
+        <path stroke="#69efdc" stroke-width="3" d="M18 9v26m-5-5 5 5 5-5" fill="none"/>
+        <circle cx="18" cy="18" r="4" fill="white"/>
+      </svg>
+      <h1>춤출 때 길이 겹치는 순간 찾기</h1>
+    </div>
+    <button id="reset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2 7M4 4v7h7"/></svg>처음으로</button>
+  </header>
+  <div class="workspace">
+    <figure>
+      <svg class="stage" viewBox="0 0 720 446" role="img" aria-label="위에서 본 무대. 가로와 세로로 한 사람씩 지나가요." xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="wood">
+            <stop stop-color="#664889"/><stop offset=".65" stop-color="#46326e"/><stop offset="1" stop-color="#302552"/>
+          </radialGradient>
+          <linearGradient id="curtain"><stop stop-color="#321653"/><stop offset=".38" stop-color="#7445a7"/><stop offset=".7" stop-color="#542982"/><stop offset="1" stop-color="#2f174b"/></linearGradient>
+          <linearGradient id="beam" x1="0" y1="0" x2="0.25" y2="1" gradientUnits="objectBoundingBox">
+            <stop stop-color="#e7ccff" stop-opacity=".26"/><stop offset="1" stop-color="#ead4ff" stop-opacity=".02"/>
+          </linearGradient>
+          <pattern id="grid" width="42" height="42" x="24" y="7" patternUnits="userSpaceOnUse">
+            <path d="M42 0H0V42" stroke="#c9b0ff" stroke-opacity=".23" fill="none"/>
+            <circle r="2" fill="#ebddff" opacity=".3"/>
+          </pattern>
+          <pattern id="folds" width="13" height="40" patternUnits="userSpaceOnUse"><rect width="13" height="40" fill="url(#curtain)"/></pattern>
+          <pattern id="chairs" width="31" height="24" patternUnits="userSpaceOnUse" x="4" y="417">
+            <path d="M4 17V10Q4 3 10 3H21Q27 3 27 10V17Z" fill="#41355f" stroke="#604c81"/>
+            <rect x="3" y="14" width="25" height="7" rx="3" fill="#514370"/>
+          </pattern>
+          <g id="wings">
+            <rect x="8" y="11" width="50" height="370" rx="8" fill="url(#folds)"/>
+            <path d="M10 8H77Q78 78 53 100Q25 126 10 124Z" fill="url(#curtain)"/>
+            <path d="M15 16H55Q54 66 12 95" stroke="#cba0fe" opacity=".25" fill="none" stroke-width="3"/>
+            <path d="M74 6L95 8 496 218 240 337Z" fill="url(#beam)"/>
+            <rect x="63" y="4" width="48" height="16" rx="8" fill="#c097ff"/>
+            <rect x="72" y="6" width="30" height="9" rx="5" fill="#f8e7ff"/>
+          </g>
+        </defs>
+        <rect x="34" y="15" width="652" height="368" rx="12" fill="url(#wood)" stroke="#826db2"/>
+        <rect x="58" y="27" width="604" height="344" rx="7" fill="url(#grid)"/>
+        <use href="#wings"/><use href="#wings" transform="translate(720 0) scale(-1 1)"/>
+        <path d="M73 46V31H90M630 31H647V46M73 352V367H90M630 367H647V352" stroke="#c8a9f4" fill="none" stroke-width="3"/>
+        <path d="M58 383H662" stroke="#b49adf" stroke-width="3"/>
+        <text x="360" y="42" fill="#f5edff" font-size="17" font-weight="700">무대 뒤</text>
+        <rect x="50" y="417" width="620" height="27" fill="url(#chairs)"/>
+        <text x="360" y="410" fill="#ddd0ff" font-size="17" font-weight="700">관객석</text>
+        <g stroke-linecap="round" stroke-linejoin="round" fill="none">
+          <path d="M118 199H602" stroke="#ffbc65" stroke-dasharray="7 10" stroke-width="4"/>
+          <path stroke="#ffbc65" d="M596 188L609 199 596 210" stroke-width="5"/>
+          <path d="M360 69V329" stroke="#69efdc" stroke-dasharray="7 10" stroke-width="4"/>
+          <path stroke="#69efdc" d="M349 322L360 335 371 322" stroke-width="5"/>
+          <path id="trailA" stroke="#ffbc65" stroke-width="5"/>
+          <path id="trailB" stroke="#69efdc" stroke-width="5"/>
+          <circle cx="360" cy="199" r="38" stroke="#fff" stroke-opacity=".45" stroke-dasharray="3 7" stroke-width="2"/>
+        </g>
+        <g font-size="21" font-weight="800">
+          <text x="111" y="163" fill="#ffd79e">가로 A</text>
+          <text x="430" y="76" fill="#92fff3">세로 B</text>
+          <g id="a">
+            <circle r="31" fill="#ffbc65" opacity=".25"/><circle r="23" fill="#ffbc65" stroke="#ffebd0" stroke-width="3"/>
+            <text y="8" fill="#211334">A</text>
+          </g>
+          <g id="b">
+            <circle r="31" fill="#69efdc" opacity=".25"/><circle r="23" fill="#69efdc" stroke="#dcfff6" stroke-width="3"/>
+            <text y="8" fill="#211334">B</text>
+          </g>
+          <g id="both" transform="translate(360 199)">
+            <circle r="40" fill="#ff8889" opacity=".3"/>
+            <circle r="31" fill="#ffbc65"/>
+            <path d="M0-31A31 31 0 0 1 0 31Z" fill="#69efdc"/>
+            <circle r="31" fill="none" stroke="#fff" stroke-width="3"/>
+            <text y="7" fill="#211334">A+B</text>
+          </g>
+        </g>
+      </svg>
+      <figcaption>
+        <div class="tools">
+          <button id="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path id="symbol" d="M5 3L21 12 5 21Z"/></svg><span id="playText">처음부터 재생</span></button>
+          <select id="tempo" aria-label="재생 속도, 분당 박자">
+            <option value="60">분당 60박</option><option value="90" selected>분당 90박</option>
+            <option value="120">분당 120박</option><option value="150">분당 150박</option>
+          </select>
+        </div>
+        <span><b id="position">2박</b> / <span id="length">4박</span></span>
+      </figcaption>
+      <input type="range" id="scrub" aria-label="시작 후 지난 박자" min="0" max="4" step=".1" value="2">
+      <div id="ticks" class="ticks" aria-hidden="true"></div>
+    </figure>
+    <section class="settings" aria-label="출발 시차 조절">
+      <div class="row"><label for="delay">B의 출발 늦추기</label><output id="wait" for="delay">0박</output></div>
+      <input type="range" id="delay" min="0" max="4" value="0" step="1" aria-describedby="help">
+      <div class="ticks" aria-hidden="true"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span></div>
+      <div id="result" aria-live="polite">
+        <div id="status"></div>
+        <p id="advice"></p>
+        <div>
+          <div class="person"><span class="key">A</span> 가로로 지나가요 <b>2박 뒤</b></div>
+          <div class="rail"><i id="lineA"></i></div>
+        </div>
+        <div class="second">
+          <div class="person"><span class="key">B</span> 세로로 지나가요 <b id="arrive">2박 뒤</b></div>
+          <div class="rail"><i id="lineB"></i></div>
+        </div>
+      </div>
+      <p class="small" id="help">두 사람 모두 4박 동안 움직여요. B의 출발을 바꾸면 A가 가운데에 온 순간을 보여줘요.</p>
+      <button id="copy"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="12" height="14" rx="2"/><path d="M16 5V3H3V17H5"/></svg><span id="copyText" aria-live="polite">연습 순서 복사</span></button>
+      <textarea id="sheet" aria-label="직접 복사할 연습 순서" readonly hidden></textarea>
+    </section>
+  </div>
+  <footer>점 두 개가 일정한 속도로 지나가는 예시예요. 몸의 크기와 동작 범위는 반영하지 않으니 실제 무대에서 서로의 간격을 확인하세요.</footer>
+</main>
+<script>
+const byId = id => document.getElementById(id)
+const delay = byId('delay'), scrub = byId('scrub'), tempo = byId('tempo')
+let gap = 0, beat = 2, frame = 0, startFresh = true, lastFrame = 0
+const clamp = t => Math.max(0, Math.min(4, t))
+function showPosition(t) {
+  beat = t
+  const x = 118 + 121 * clamp(t)
+  const y = 69 + 65 * clamp(t - gap)
+  const together = gap === 0 && Math.abs(t - 2) < .18
+  byId('both').style.display = together ? '' : 'none'
+  byId('a').style.display = byId('b').style.display = together ? 'none' : ''
+  byId('a').setAttribute('transform', 'translate(' + x + ' 199)')
+  byId('b').setAttribute('transform', 'translate(360 ' + y + ')')
+  byId('trailA').setAttribute('d', 'M118 199H' + x)
+  byId('trailB').setAttribute('d', 'M360 69V' + y)
+  const position = Number(t.toFixed(1)) + '박'
+  byId('position').textContent = position
+  scrub.value = t
+  scrub.setAttribute('aria-valuetext', position)
+  scrub.style.setProperty('--fill', 100 * t / (4 + gap) + '%')
+}
+function stop(fresh) {
+  cancelAnimationFrame(frame)
+  frame = 0
+  startFresh = fresh
+  byId('symbol').setAttribute('d', 'M5 3L21 12 5 21Z')
+  byId('playText').textContent = fresh ? '처음부터 재생' : '이어서 재생'
+}
+function updateGap() {
+  stop(true)
+  gap = Number(delay.value)
+  delay.style.setProperty('--fill', 25 * gap + '%')
+  byId('wait').textContent = gap + '박'
+  delay.setAttribute('aria-valuetext', gap + '박')
+  byId('status').textContent = gap ? '가운데서 ' + gap + '박 차이' : '가운데서 동시에 만나요'
+  byId('status').classList.toggle('separate', gap > 0)
+  byId('advice').textContent = gap ? 'A가 지나고 ' + gap + '박 뒤에 B가 지나가요.' : 'B의 출발을 한 박자 늦춰 보세요.'
+  byId('arrive').textContent = 2 + gap + '박 뒤'
+  byId('lineA').style.width = 200 / (4 + gap) + '%'
+  byId('lineB').style.width = 100 * (2 + gap) / (4 + gap) + '%'
+  scrub.max = 4 + gap
+  byId('length').textContent = scrub.max + '박'
+  byId('ticks').replaceChildren(...Array.from({length:5 + gap}, (_, i) => {
+    const tick = document.createElement('span')
+    tick.textContent = i
+    return tick
+  }))
+  showPosition(2)
+  resetCopy()
+}
+function tick(now) {
+  const t = Math.min(beat + (now - lastFrame) * Number(tempo.value) / 60000, 4 + gap)
+  showPosition(t)
+  lastFrame = now
+  if (t >= 4 + gap) stop(true)
+  else frame = requestAnimationFrame(tick)
+}
+byId('play').onclick = () => {
+  if (frame) return stop(false)
+  if (startFresh) showPosition(0)
+  byId('playText').textContent = '잠시 멈춤'
+  byId('symbol').setAttribute('d', 'M5 4H10V20H5ZM14 4H19V20H14Z')
+  lastFrame = performance.now()
+  frame = requestAnimationFrame(tick)
+}
+delay.oninput = updateGap
+scrub.oninput = () => {
+  const t = Number(scrub.value)
+  stop(t === 0 || t === 4 + gap)
+  showPosition(t)
+}
+function resetCopy() {
+  byId('copyText').textContent = '연습 순서 복사'
+  byId('sheet').hidden = true
+}
+tempo.onchange = resetCopy
+byId('reset').onclick = () => {
+  delay.value = 0
+  tempo.value = 90
+  updateGap()
+}
+byId('copy').onclick = async () => {
+  const text = [
+    '분당 ' + tempo.value + '박 · 무대 가운데 교차 연습',
+    'A는 왼쪽에서 오른쪽으로, B는 무대 뒤에서 관객석 쪽으로',
+    '0박  A 출발' + (gap ? '' : ' · B 출발'),
+    ...(gap ? [gap + '박  B 출발'] : []),
+    '2박  A 가운데 통과',
+    (gap + 2) + '박  B 가운데 통과',
+    '4박  A 도착',
+    (gap + 4) + '박  B 도착'
+  ]
+  const cues = text.slice(2).sort((a,b) => parseInt(a) - parseInt(b))
+  const note = [...text.slice(0,2), ...cues, byId('status').textContent].join('\n')
+  try {
+    await navigator.clipboard.writeText(note)
+    byId('copyText').textContent = '연습 순서를 복사했어요'
+  } catch {
+    byId('sheet').value = note
+    byId('sheet').hidden = false
+    byId('sheet').select()
+    byId('copyText').textContent = '아래 글을 직접 복사하세요'
+  }
+}
+updateGap()
+</script>
+</body>
+</html>

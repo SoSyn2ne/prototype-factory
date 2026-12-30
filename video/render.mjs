@@ -85,6 +85,10 @@ async function stage(browser,cfg,base,record=false,scene=1) {
   if (['seatpair','cartonfit'].includes(cfg.art)) scripts.push('seating-carton-covers.js')
   if (['gallerydusk','gigdrop'].includes(cfg.art)) scripts.push('gallery-show-covers.js')
   if (cfg.art==='burgerday') scripts.push('burger-truck-cover.js')
+  if (['shirtbatch','claptrack'].includes(cfg.art)) scripts.push('shirt-clap-covers.js')
+  if (['changebox','stagecross'].includes(cfg.art)) scripts.push('till-dance-covers.js')
+  if (['wordgrid','heartpixel'].includes(cfg.art)) scripts.push('bingo-heart-covers.js')
+  if (['scopefive','swapdeck'].includes(cfg.art)) scripts.push('stars-trade-covers.js')
   if (cfg.art==='peel') scripts.push('peel.js')
   for (const file of scripts) await page.addScriptTag({path:join(root,file)})
   const shots=record ? null : {}

@@ -84,6 +84,14 @@ test('gallery and detail charts reproduce the films and respond to a second inpu
     ['2026-12-29-p006', 7, [7, 2], [6, 3]],
     ['2026-12-29-p007', 12, [6, 9], [4, 6]],
     ['2026-12-29-p008', 5, [5, 4], [4, 3]],
+    ['2026-12-30-p001', 1, [6, 7], [6, 8]],
+    ['2026-12-30-p002', 300, [300, 0], [600, 0]],
+    ['2026-12-30-p003', 9, [9, 9], [6, 9]],
+    ['2026-12-30-p004', 0, [2, 2], [2, 3]],
+    ['2026-12-30-p005', 6, [4, 5], [6, 6]],
+    ['2026-12-30-p006', 0, [2, 2], [2, 1]],
+    ['2026-12-30-p007', 90, [1, 4], [5, 0]],
+    ['2026-12-30-p008', 2, [2, 1], [3, 0]],
     ['2026-07-08-p002', 0, [60, 68], [60, 73]],
     ['2026-07-10-p003', 0, [21000, 18000], [21000, 16000]],
     ['2026-07-15-p002', 20, [60, 60], [60, 45]],
@@ -102,6 +110,25 @@ test('gallery and detail charts reproduce the films and respond to a second inpu
   }
   assert.match(ideaComparison('2026-08-26-p002', 7).headline, /35개/);
   assert.match(ideaComparison('2026-08-13-p002', 6).headline, /같아요/);
+});
+
+test('the first unpaid sale depends on the bills left after each customer', () => {
+  const change = notes => ideaComparison('2026-12-30-p003', notes).headline;
+  assert.equal(change(2), '첫 번째 손님에게 1,000원 부족');
+  assert.equal(change(3), '두 번째 손님에게 3,000원 부족');
+  assert.equal(change(8), '세 번째 손님에게 1,000원 부족');
+  assert.equal(change(9), '손님 3명 모두 계산 완료');
+});
+
+test('timing, rotation and equal word frequencies handle exact matches', () => {
+  assert.equal(ideaComparison('2026-12-30-p002', 0).headline, '길이 그대로');
+  assert.equal(ideaComparison('2026-12-30-p002', 1).headline, '0.001초 줄이기');
+  assert.equal(ideaComparison('2026-12-30-p004', 0).headline, '가운데서 동시에 만나요');
+  assert.equal(ideaComparison('2026-12-30-p005', 6).headline, '낱말마다 4~5번 나와요');
+  assert.equal(ideaComparison('2026-12-30-p005', 8).headline, '낱말마다 6번씩 나와요');
+  for (const angle of [0, 179, 180, 181, 359]) {
+    assert.equal(ideaComparison('2026-12-30-p007', angle).rows[0][1], angle === 180 ? 5 : 1);
+  }
 });
 
 test('moving a guest or switching gallery lights changes the example immediately', () => {

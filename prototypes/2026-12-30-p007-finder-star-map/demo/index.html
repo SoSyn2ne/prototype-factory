@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>망원경에 보이는 대로 별지도 돌리기</title>
+<style>
+:root{color-scheme:dark;--sky:#071327;--ink:#f2f6ff;--muted:#aec3df;--line:#344b6d;--accent:#ffcc74;--match:#75efd5;--plate:#102340;--range:#405474}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#142b50,transparent 67%),var(--sky);color:var(--ink);font:16px/1.5 "Pretendard","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere;min-height:100vh}
+p,h1,figure{margin:0}
+main{max-width:1136px;padding:24px 32px 30px;margin:auto}
+header,footer,.row,.controls,.fields,.legend,button{display:flex;align-items:center}
+header,footer,.row{justify-content:space-between;gap:12px}
+header{border-bottom:1px solid var(--line);padding-bottom:17px}
+h1{font-size:clamp(21px,2.5vw,30px);line-height:1.32;letter-spacing:-.05em}
+.logo{width:46px;height:46px;flex-shrink:0;color:var(--accent)}
+.heading{display:flex;align-items:center;gap:14px}
+button{justify-content:center;color:inherit;font:inherit;font-weight:650;font-size:15px;gap:7px;background:#142a49;border:1px solid #425b7e;border-radius:10px;min-height:43px;padding:8px 15px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+button[aria-pressed=true],.choice{background:var(--accent);border-color:var(--accent);color:var(--sky)}
+button svg{width:19px;height:19px;flex-shrink:0}
+#reset{background:none;color:var(--muted);flex-shrink:0}
+#hint{color:var(--muted);font-size:16px}
+.fields{justify-content:center;gap:clamp(20px,6vw,76px);padding:15px 0 19px;position:relative}
+figure{flex:1;max-width:362px;min-width:0;text-align:center}
+figcaption{font-size:18px;font-weight:700;letter-spacing:-.04em;margin-bottom:5px}
+figcaption::before,.legend i{display:inline-block;vertical-align:middle;content:"";width:10px;height:10px;margin:-2px 8px 0 0;background:var(--ink);border-radius:50%}
+figure+figure figcaption::before{background:var(--accent)}
+canvas{display:block;width:100%;height:auto}
+#turn{position:absolute;left:50%;top:55%;transform:translate(-50%,-50%);color:var(--muted);width:38px}
+.legend{justify-content:center;color:var(--muted);font-size:14px;gap:16px;margin:-10px 0 16px}
+.legend i.hole{background:transparent;border:1.5px dashed var(--ink);width:12px;height:12px}
+.legend i.dot{background:var(--match);box-shadow:0 0 8px #75efd58c}
+.controls{background:linear-gradient(107deg,#162f55,var(--plate));border:1px solid var(--line);border-radius:17px;padding:20px 26px;gap:28px;box-shadow:0 14px 35px #02091731}
+.reading{flex:1.1;min-width:0;display:flex;flex-direction:column;gap:4px}
+#result{font-size:clamp(22px,2.4vw,31px);line-height:1.32;letter-spacing:-.055em;color:var(--accent);font-weight:800}
+#result.done{color:var(--match)}
+.adjust{flex:1.5;min-width:0}
+label{font-size:17px;font-weight:700}
+output{font-variant-numeric:tabular-nums;color:var(--accent);font-size:23px;line-height:1;font-weight:800}
+input[type=range]{margin:5px 0 0;display:block;width:100%;height:32px;appearance:none;background:linear-gradient(to right,var(--accent) var(--pct),var(--range) var(--pct)) center / 100% 6px no-repeat;cursor:pointer;accent-color:var(--accent)}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:22px;height:22px;border-radius:50%;background:var(--accent);border:3px solid var(--sky);box-shadow:0 0 0 1px var(--accent)}
+.presets{display:flex;gap:8px;margin-top:4px}
+.presets button{min-width:0;flex:1;border-radius:8px;min-height:35px;padding:4px}
+#mirror{flex:2;white-space:nowrap}
+footer{margin-top:15px;flex-wrap:wrap}
+footer p,#message{font-size:14px;color:var(--muted)}
+#message{color:var(--accent);margin-top:10px}
+#message:empty,[hidden]{display:none!important}
+footer button{font-size:14px}
+footer div{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:800px){
+ main{padding:18px}
+ .controls{gap:16px;padding:18px;flex-direction:column;align-items:stretch}
+ .fields{gap:20px}
+ #turn{width:24px}
+ #hint{font-size:14px}
+ .legend{margin:-6px 0 12px}
+ .presets button{min-height:42px}
+}
+@media(max-width:560px){
+ main{padding:15px 12px}
+ .logo{display:none}
+ h1{font-size:20px}
+ #reset{font-size:13px;padding:6px 9px}
+ #reset svg,.fields #turn{display:none}
+ header{padding-bottom:11px}
+ .fields{gap:4px;padding:16px 0 12px}
+ .legend,footer p{font-size:13px}
+ figcaption{font-size:14px}
+ .controls{padding:16px;gap:14px}
+ .presets{gap:5px}
+ #mirror svg{display:none}
+ #mirror{flex:1.8}
+ .presets button{font-size:14px}
+ #result{font-size:23px}
+ footer{justify-content:center;text-align:center}
+ footer div{justify-content:center}
+}
+@media(max-width:365px){
+ main{padding:12px 9px}
+ .controls{padding:12px}
+ h1{font-size:18px}
+ .legend{gap:9px;font-size:12px}
+ figcaption{font-size:13px}
+ #result{font-size:20px}
+ .presets{flex-wrap:wrap}
+ #mirror{flex:1 0 100%}
+}
+</style>
+</head>
+<body>
+<main>
+ <header>
+  <div class="heading">
+   <svg class="logo" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+    <path d="m8 20 23-11 5 12-24 8zM7 23l-5 2 2 5 6-3M30 8l5-2 6 15-5 1M18 28 10 43M23 27l10 16M21 30v9"/>
+    <circle cx="21" cy="27" r="3" fill="var(--sky)"/>
+    <path d="M14 3v10M9 8h10M40 28v7m-3-3h6" stroke-width="1.5"/>
+   </svg>
+   <h1>망원경에 보이는 대로 별지도 돌리기</h1>
+  </div>
+  <button id="reset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4v6h6M4 10a8 8 0 1 1 .8 7"/></svg>처음으로</button>
+ </header>
+ <section class="fields" aria-label="두 방향 비교">
+  <figure><figcaption id="leftTitle">망원경 속 별</figcaption><canvas id="fixed" width="900" height="900" aria-labelledby="leftTitle"></canvas></figure>
+  <figure><figcaption id="rightTitle">돌려 보는 별지도</figcaption><canvas id="moving" width="900" height="900" aria-labelledby="rightTitle"></canvas></figure>
+  <svg id="turn" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 13h27l-7-7M34 27H7l7 7"/></svg>
+ </section>
+ <div class="legend" id="legend"><span><i class="hole"></i>맞출 위치</span><span><i class="dot"></i>겹친 별</span><span>예시 별 5개</span></div>
+ <section class="controls" aria-label="별지도 방향 맞춤">
+  <div class="reading">
+   <p id="result" role="status"></p>
+   <p id="hint"></p>
+  </div>
+  <div class="adjust">
+   <div class="row"><label for="angle">시계 방향으로 회전</label><output id="degrees" for="angle">0°</output></div>
+   <input type="range" min="0" max="359" step="1" value="0" id="angle">
+   <div class="presets">
+    <button data-angle="0">0°</button><button data-angle="90">90°</button><button data-angle="180">180°</button><button data-angle="270">270°</button>
+    <button id="mirror" aria-pressed="false"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M12 1v22M9 4v16H2zM15 4v16h7z"/></svg>좌우 반전</button>
+   </div>
+  </div>
+ </section>
+ <footer>
+  <div>
+   <input id="upload" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+   <button id="load"><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linejoin="round"><path d="M3 15v6h18v-6M12 16V3M6 9l6-6 6 6"/></svg>내 별지도 열기</button>
+   <button id="save" class="choice" hidden>그림 저장</button>
+  </div>
+  <p id="help">사진은 이 기기에서만 열어요. 실제 별의 위치는 망원경과 보는 방향에 따라 달라요.</p>
+ </footer>
+ <p id="message" role="status"></p>
+</main>
+<script>
+'use strict'
+const el = id => document.getElementById(id)
+const angle = el('angle')
+const mirror = el('mirror')
+const preset = document.querySelectorAll('[data-angle]')
+const points = [[-205,-160],[-115,-218],[0,0],[164,-45],[218,136]]
+const target = points.map(([x,y]) => [-x,-y])
+let photo = null, sequence = 0
+
+function project([x,y],rad,flip){
+  const a = flip ? -x : x
+  return [a*Math.cos(rad)-y*Math.sin(rad),a*Math.sin(rad)+y*Math.cos(rad)]
+}
+
+function ring(c,x,y,r,fill,stroke,width=1){
+  c.beginPath()
+  c.arc(x,y,r,0,Math.PI*2)
+  if(fill){c.fillStyle=fill;c.fill()}
+  if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.stroke()}
+}
+
+function light(c,x,y,r,color){
+  c.save()
+  c.translate(x,y)
+  c.shadowColor=color
+  c.shadowBlur=25
+  c.fillStyle=color
+  c.beginPath()
+  c.moveTo(0,-r*1.7)
+  for(let i=0;i<4;i++){
+    c.quadraticCurveTo(r*.12,-r*.12,r*1.7,0)
+    c.rotate(Math.PI/2)
+  }
+  c.fill()
+  ring(c,0,0,r*.43,'#fff')
+  c.restore()
+}
+
+function dial(){
+  const plate=document.createElement('canvas')
+  plate.width=plate.height=900
+  const c=plate.getContext('2d')
+  c.translate(450,450)
+  const g=c.createRadialGradient(-100,-20,10,0,0,405)
+  g.addColorStop(0,'#18356b')
+  g.addColorStop(.65,'#102956')
+  g.addColorStop(1,'#071733')
+  ring(c,0,0,443,'#0b1c38','#3a5379',3)
+  ring(c,0,0,402,g,'#4c6b98',2)
+  ring(c,0,0,396,null,'#26416a',2)
+  c.save()
+  c.beginPath();c.arc(0,0,394,0,Math.PI*2);c.clip()
+  c.setLineDash([7,12])
+  for(let r=100;r<=300;r+=100)ring(c,0,0,r,null,'#91b4fe43',2)
+  c.beginPath();c.moveTo(0,-405);c.lineTo(0,405);c.moveTo(-405,0);c.lineTo(405,0)
+  c.strokeStyle='#85b7ff70';c.stroke()
+  c.setLineDash([])
+  c.restore()
+  for(let i=0;i<120;i++){
+    c.rotate(Math.PI/60)
+    c.strokeStyle=i%10?'#7088ab':'#b2cef0'
+    c.lineWidth=i%10?1.8:4
+    c.beginPath();c.moveTo(0,-435);c.lineTo(0,i%10===0?-410:i%5===0?-416:-425);c.stroke()
+  }
+  return plate
+}
+const plate=dial()
+
+function draw(c,stars,rotation=0,flipped=false,matches=null){
+  c.drawImage(plate,0,0)
+  c.save()
+  c.translate(450,450)
+  const color=matches?'#ffcc74':'#dbeeff'
+  c.save();c.rotate(rotation)
+  c.fillStyle=color
+  c.beginPath();c.moveTo(-12,-432);c.lineTo(12,-432);c.lineTo(0,-409);c.closePath();c.fill()
+  if(flipped)c.scale(-1,1)
+  if(photo){
+    const scale=754/Math.hypot(photo.width,photo.height)
+    const w=scale*photo.width,h=scale*photo.height
+    c.drawImage(photo,-w/2,-h/2,w,h)
+  }else{
+    let seed=38
+    const rand=()=>((seed=(seed*16807)%2147483647)/2147483647)
+    for(let i=0;i<260;i++){
+      const r=Math.sqrt(rand())*386,a=rand()*Math.PI*2
+      c.globalAlpha=rand()*.52+.14
+      ring(c,r*Math.cos(a),r*Math.sin(a),rand()*2.5+.4,'#d7e6ff')
+    }
+  }
+  c.restore()
+  if(!photo){
+    if(matches){
+      c.setLineDash([7,7])
+      for(const [x,y] of target)ring(c,x,y,34,'#0a163344','#e7efff',3)
+      c.setLineDash([])
+    }
+    c.beginPath()
+    stars.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y))
+    c.strokeStyle=color+'a1';c.lineWidth=4;c.stroke()
+    stars.forEach(([x,y],i)=>{
+      const hit=matches?.[i]
+      if(hit)ring(c,x,y,34,'#0e6054ae','#75efd5',3)
+      light(c,x,y,i===2?22:17,hit?'#75efd5':color)
+    })
+  }
+  c.restore()
+}
+
+function update(){
+  const degrees=Number(angle.value),rad=degrees*Math.PI/180
+  const flipped=mirror.getAttribute('aria-pressed')==='true'
+  const projected=points.map(p=>project(p,rad,flipped))
+  const matches=projected.map(([x,y])=>target.some(([a,b])=>Math.hypot(x-a,y-b)<.001))
+  const count=matches.filter(Boolean).length
+  el('degrees').textContent=degrees+'°'
+  angle.setAttribute('aria-valuetext',degrees+'도')
+  angle.style.setProperty('--pct',degrees/359*100+'%')
+  for(const b of preset)b.setAttribute('aria-pressed',Number(b.dataset.angle)===degrees)
+  draw(el('moving').getContext('2d'),projected,rad,flipped,matches)
+  el('result').classList.toggle('done',!photo&&count===5)
+  if(photo){
+    el('result').textContent=(flipped?'좌우 반전 후 ':'')+degrees+'° 회전'
+    el('hint').textContent='내 사진은 별을 자동으로 세지 않아요. 원본과 직접 비교해 보세요.'
+  }else{
+    el('result').textContent=count===5?'별 5개가 모두 겹쳐요':'별 '+count+'개만 겹쳐요'
+    el('hint').textContent=flipped?'좌우 반전을 끄고 180°로 맞춰 보세요.':count===5?'반 바퀴 돌리니 다섯 별이 모두 제자리에 왔어요.':'오른쪽 별을 점선 원에 맞춰 보세요. 예시에서는 정확히 겹친 별만 세요.'
+  }
+}
+
+function start(image){
+  photo=image
+  el('leftTitle').textContent=photo?'원본 별지도':'망원경 속 별'
+  el('rightTitle').textContent=photo?'바꾼 별지도':'돌려 보는 별지도'
+  el('save').hidden=!photo
+  el('legend').hidden=!!photo
+  el('message').textContent=''
+  mirror.setAttribute('aria-pressed','false')
+  angle.value=0
+  draw(el('fixed').getContext('2d'),target,photo?0:Math.PI)
+  update()
+}
+
+angle.addEventListener('input',update)
+for(const b of preset)b.onclick=()=>{angle.value=b.dataset.angle;update()}
+mirror.onclick=()=>{
+  mirror.setAttribute('aria-pressed',mirror.getAttribute('aria-pressed')!=='true')
+  update()
+}
+el('reset').onclick=()=>{sequence++;start(null)}
+el('load').onclick=()=>el('upload').click()
+el('upload').onchange=async event=>{
+  const file=event.target.files[0]
+  if(!file)return
+  event.target.value=''
+  const token=++sequence
+  if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>12582912){
+    el('message').textContent='12MB 이하의 PNG, JPG, WebP 파일을 골라 주세요.'
+    return
+  }
+  el('message').textContent='사진을 여는 중이에요.'
+  const url=URL.createObjectURL(file)
+  try{
+    const image=new Image()
+    image.src=url
+    await image.decode()
+    if(token!==sequence)return
+    if(image.width*image.height>24000000)throw Error()
+    start(image)
+  }catch{
+    if(token===sequence)el('message').textContent='파일을 열지 못했어요. 2,400만 화소 이하의 사진으로 다시 시도해 주세요.'
+  }finally{URL.revokeObjectURL(url)}
+}
+el('save').onclick=()=>{
+  if(!photo)return
+  const rad=Number(angle.value)*Math.PI/180
+  const canvas=document.createElement('canvas')
+  const a=Math.abs(Math.sin(rad)),b=Math.abs(Math.cos(rad))
+  const w=photo.width*b+photo.height*a,h=photo.width*a+photo.height*b
+  const scale=Math.min(1,4096/Math.max(w,h))
+  canvas.width=Math.max(1,Math.ceil(w*scale-1e-8))
+  canvas.height=Math.max(1,Math.ceil(h*scale-1e-8))
+  const c=canvas.getContext('2d')
+  c.translate(canvas.width/2,canvas.height/2)
+  c.rotate(rad);c.scale(mirror.getAttribute('aria-pressed')==='true'?-scale:scale,scale)
+  c.drawImage(photo,-photo.width/2,-photo.height/2)
+  canvas.toBlob(blob=>{
+    if(!blob){el('message').textContent='사진을 저장할 수 없어요. 작은 파일로 다시 시도해 주세요.';return}
+    const link=document.createElement('a')
+    link.href=URL.createObjectURL(blob)
+    link.download='별지도.png'
+    link.click()
+    setTimeout(()=>URL.revokeObjectURL(link.href),3000)
+    el('message').textContent='PNG 파일로 저장해요. '+canvas.width+' × '+canvas.height+' 픽셀'
+  })
+}
+start(null)
+</script>
+</body>
+</html>

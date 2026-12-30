@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>장터에서 거스름돈이 모자랄 때 찾기</title>
+<style>
+:root{--ink:#153f35;--muted:#51665b;--accent:#09674c;--mint:#d9efe1;--cream:#fff8e8;--paper:#fffef9;--line:#d1d9cf;--warm:#ffe1bf;--alert:#98391a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.5 "Pretendard","Malgun Gothic",sans-serif;letter-spacing:-.035em;word-break:keep-all;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+body:before{content:"";display:block;height:18px;background:repeating-linear-gradient(90deg,#187458 0 50px,#fff4d4 50px 100px);border-bottom:1px solid var(--line)}
+main{max-width:1136px;margin:auto;padding:28px}
+header,.row,.title,.type,.amounts,.step,.actions{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{margin-bottom:22px}
+h1,h2,p,ol{margin:0}
+h1{font-size:clamp(23px,3vw,34px);letter-spacing:-.06em;line-height:1.25}
+h2{font-size:20px}
+header p{color:var(--muted);margin-top:6px}
+button,input,select,textarea{font:inherit;letter-spacing:inherit;color:inherit;border:1px solid var(--line);border-radius:10px;background:var(--paper);min-width:0;min-height:42px}
+button{cursor:pointer;font-weight:700;padding:6px 13px}
+button:disabled{opacity:.45;cursor:default}
+button:not(:disabled):hover{border-color:var(--ink);box-shadow:0 2px 0 #235e4826}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #c04623;outline-offset:2px}
+#reset,.remove,#add{color:var(--accent);font-size:14px}
+#reset{flex-shrink:0;background:transparent;border-color:#adbeb4}
+.layout{display:grid;grid-template-columns:1fr 1.05fr;align-items:start;gap:24px}
+.panel{border-radius:22px;overflow:hidden;background:var(--paper);box-shadow:0 4px 0 #264e3410}
+.edit{padding:24px;border:1px solid var(--line)}
+.title{margin-bottom:12px}
+.title small{font-size:14px;color:var(--muted)}
+.amounts{gap:12px;align-items:stretch}
+.amounts label{flex:1;min-width:0}
+.bill{height:34px;border-radius:7px;display:flex;align-items:center;gap:6px;justify-content:center;font-weight:800;font-size:15px;background:#cee8eb;color:#24576c}
+.bill.gold{background:#ffe7b4;color:#794315}
+.bill.green{background:#d9efd3;color:#2e633e}
+.bill:before{content:"";width:14px;height:14px;border:2px dashed currentColor;border-radius:50%}
+input,select{padding:6px 10px;width:100%;font-weight:700}
+input{text-align:right}
+.unit{display:flex;align-items:center;gap:5px;color:var(--muted);margin-top:7px}
+.unit input{color:var(--ink)}
+.section{border-top:1px dashed #a3b5a6;padding-top:16px;margin-top:20px}
+#add{border:0;background:var(--mint);min-height:36px}
+.fields{display:grid;grid-template-columns:55px minmax(0,1fr) minmax(0,1fr) 38px;align-items:center;gap:8px}
+.labels{font-size:14px;color:var(--muted);font-weight:700;margin-bottom:6px}
+#orders{display:grid;gap:9px}
+.remove{padding:0;font-size:21px;border:0;background:transparent}
+.person{display:flex;align-items:center;gap:4px;font-weight:800}
+.person svg{width:30px;height:30px}
+#run{width:100%;display:flex;align-items:center;justify-content:center;gap:14px;margin-top:18px;background:var(--accent);color:white;min-height:54px;font-size:19px;border:none;border-radius:12px}
+#run svg{width:22px}
+.hint{font-size:14px;color:var(--muted);margin-top:12px}
+[aria-invalid=true]{border:2px solid var(--alert);background:#fff0e8}
+.simulation{background:var(--mint);overflow:hidden}
+.scene{padding:14px 20px 0}
+.scene svg{width:100%;display:block;max-height:220px}
+#result{padding:17px 22px;background:var(--ink);color:white}
+#result h2{font-size:clamp(22px,2.25vw,29px);letter-spacing:-.055em;line-height:1.35}
+#result p{margin-top:5px;font-size:15px}
+#result[data-kind=warn]{color:#76290d;background:var(--warm)}
+.details{padding:14px 22px 18px}
+ol{list-style:none;padding:0}
+.step{min-height:43px;padding:7px 0}
+.step+.step{border-top:1px dashed #a2c6af}
+.step span{font-size:14px}
+.step b{flex:0 0 auto}
+.step strong{text-align:right;font-size:15px}
+.short{color:var(--alert)}
+.actions{justify-content:flex-start;margin-top:12px;flex-wrap:wrap}
+.actions button{font-size:15px;flex-grow:1}
+#supply{background:var(--accent);color:white}
+#copied{font-size:14px}
+#memo{margin-top:8px;width:100%;height:110px}
+[hidden]{display:none!important}
+@media(max-width:930px){
+ main{padding:20px 14px}.layout{gap:12px}.edit,.details,#result{padding:16px}
+ .fields{grid-template-columns:42px minmax(0,1fr) minmax(0,1fr) 30px;gap:6px}
+ .amounts{gap:8px}.bill:before{display:none}.person svg{width:24px}
+}
+@media(max-width:760px){
+ .layout{grid-template-columns:1fr}main{max-width:554px}.scene{padding:8px 10px 0}
+ .scene svg{max-height:158px}
+ header{flex-wrap:wrap;margin-bottom:12px}header p{font-size:14px}
+ #result{scroll-margin-top:10px}.labels{font-size:13px}
+ .step{gap:6px}.step span{font-size:13px}
+}
+@media(max-width:390px){
+ main{padding:14px 8px}.edit,.details,#result{padding:14px 10px}.amounts{gap:6px}
+ .bill{font-size:13px}.unit{gap:3px}
+ .fields{grid-template-columns:24px minmax(0,.9fr) minmax(0,1.1fr) 24px;gap:4px}
+ .person svg{display:none}.remove{font-size:19px}
+ input,select{padding:4px;font-size:15px}
+ .labels,.title small{font-size:12px}
+ .title{gap:4px;flex-wrap:wrap}h2{font-size:17px}
+ .step{display:grid;grid-template-columns:1fr auto;gap:0}
+ .step span{grid-column:1/-1}.step strong{grid-row:1;grid-column:2}
+ #add{padding:4px 7px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div><h1>장터에서 거스름돈이 모자랄 때 찾기</h1><p>가게를 열기 전, 첫 손님부터 차례로 계산해 보세요.</p></div>
+  <button id="reset">예시로 초기화</button>
+</header>
+<div class="layout">
+  <section class="panel edit" aria-label="계산 준비">
+    <div class="title"><h2>준비한 거스름돈</h2><small id="total"></small></div>
+    <div class="amounts">
+      <label><span class="bill">1,000원</span><span class="unit"><input id="notes" type="number" min="0" max="999" value="6" inputmode="numeric">장</span></label>
+      <label><span class="bill gold">5,000원</span><span class="unit"><input id="fives" type="number" min="0" max="999" value="0" inputmode="numeric">장</span></label>
+      <label><span class="bill green">10,000원</span><span class="unit"><input id="tens" type="number" min="0" max="999" value="0" inputmode="numeric">장</span></label>
+    </div>
+    <div class="title section"><h2>손님이 오는 순서</h2><button id="add">＋ 손님 추가</button></div>
+    <div class="fields labels"><span>순서</span><span>물건값 (원)</span><span>받는 지폐</span></div>
+    <div id="orders"></div>
+    <button id="run">거스름돈 계산하기 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
+    <p class="hint">천 원 단위 물건값에 한 사람당 지폐 한 장을 받아요. 앞에서 받은 지폐는 다음 손님에게 쓸 수 있어요.</p>
+  </section>
+  <section class="panel simulation" aria-label="거스름돈 계산 결과">
+    <div class="scene">
+      <svg viewBox="0 0 490 210" role="img" aria-label="장터의 계산대와 과일 바구니">
+        <defs>
+          <g id="orange">
+            <circle r="14" fill="#ffa345" stroke="#b9511b" stroke-width="1.5"/>
+            <path d="M0 -12Q-3 -24 -16 -17Q-10 -8 0 -12" fill="#28734e"/>
+            <path d="M-9 -4Q-7 -8 -4 -8" fill="none" stroke="#ffe09e" stroke-width="3" stroke-linecap="round"/>
+          </g>
+          <g id="slip">
+            <rect x="-22" y="-12" width="44" height="24" rx="3" fill="#cae8ed" stroke="#286472" stroke-width="1.5"/>
+            <path d="M-18 -5v-3h7m29 13v3h-7" fill="none" stroke="#286472" stroke-width="2"/>
+            <circle r="6" fill="#599eaa"/>
+          </g>
+        </defs>
+        <ellipse cx="246" cy="190" rx="223" ry="13" fill="#99c7aa"/>
+        <g stroke="#194938" stroke-width="3" stroke-linejoin="round">
+          <path d="M112 129L130 33Q132 24 144 24H343Q356 24 358 35L376 129Z" fill="#6bc8a4"/>
+          <rect x="151" y="38" width="185" height="52" rx="7" fill="#143e34"/>
+          <path d="M163 35V9l8 4 9-4 8 4 8-4 8 4 8-4v26" fill="#fffef9"/>
+          <path d="M174 20h28m-28 7h20" stroke-width="2" stroke="#b3c7b7"/>
+          <rect x="108" y="123" width="272" height="43" rx="8" fill="#439a79"/>
+          <path d="M118 138H370L397 173H91Z" fill="#f6cf88"/>
+          <path d="M202 138L193 174M287 138L294 174" fill="none"/>
+          <path d="M91 173H397V185Q397 192 390 192H98Q91 192 91 185Z" fill="#8cdbba"/>
+          <path d="M218 180H270" stroke-width="5" stroke-linecap="round"/>
+          <rect x="143" y="99" width="28" height="15" rx="4" fill="#ffdf88"/>
+          <rect x="181" y="99" width="28" height="15" rx="4" fill="#fff4d1"/>
+          <rect x="219" y="99" width="28" height="15" rx="4" fill="#fff4d1"/>
+          <rect x="257" y="99" width="28" height="15" rx="4" fill="#fff4d1"/>
+          <rect x="295" y="99" width="46" height="15" rx="4" fill="#ff9e66"/>
+        </g>
+        <text id="display" x="244" y="73" fill="#d7ffd2" font-size="25" font-weight="bold" text-anchor="middle"></text>
+        <g id="cash"></g>
+        <g transform="translate(62 142)">
+          <path d="M-35 5C-35-92 35-92 35 5" fill="none" stroke="#93511c" stroke-width="6"/>
+          <use href="#orange" x="-11" y="-24"/><use href="#orange" x="12" y="-19"/>
+          <use href="#orange" x="-26" y="-4"/><use href="#orange" x="1" y="-3"/><use href="#orange" x="26" y="-5"/>
+          <path d="M-44 0H43L35 39Q34 43 30 43H-30Q-35 43-36 39Z" stroke="#93511c" stroke-width="3" fill="#dda066"/>
+          <path d="M-37 14H38M-36 27H36M-18 3L-14 41M0 3V41M18 3L14 41" stroke="#ad6129" stroke-width="4" fill="none"/>
+        </g>
+        <g transform="translate(427 137)">
+          <path d="M-19-9L-26-37L-14-31L-10-49L-4-34L5-40L0-12" fill="#24734c"/>
+          <path d="M-29-15Q-6-31 0-10L-8 35Z" fill="#fb8b43" stroke="#b45324" stroke-width="2"/>
+          <path d="M2 4Q-10-38 10-44Q17-43 19-34Q34-54 41-35Q46-27 35-20Q48-14 31 2Z" fill="#66af57" stroke="#276641" stroke-width="2"/>
+          <path d="M9 2L28-28M16-7L9-23" stroke="#266648" stroke-width="3"/>
+          <path d="M-31-3L-21 0L-12-3L-3 0L5-3L17 0L27-3L33 48H-27Z" fill="#e5b578" stroke="#95571e" stroke-width="2"/>
+          <circle cy="21" r="12" fill="#fff2be"/><path d="M-7 25Q-4 11 8 15Q6 29-7 25" fill="#30784c"/>
+        </g>
+      </svg>
+    </div>
+    <div id="result" role="status"><h2 id="headline"></h2><p id="message"></p></div>
+    <div class="details">
+      <ol id="receipt"></ol>
+      <div class="actions" hidden>
+        <button id="supply" hidden></button>
+        <button id="copy">준비 메모 복사</button>
+        <span id="copied" role="status"></span>
+      </div>
+      <textarea id="memo" hidden readonly aria-label="준비 메모"></textarea>
+    </div>
+  </section>
+</div>
+</main>
+<script>
+const byId = id => document.getElementById(id);
+const money = units => (units*1000).toLocaleString('ko-KR') + '원';
+const denominations = [1,5,10];
+const fields = ['notes','fives','tens'].map(byId);
+const ordinals = ['첫','두','세','네','다섯','여섯','일곱','여덟','아홉','열'];
+const list = byId('orders');
+const actions = document.querySelector('.actions');
+let ran = false;
+let shortage = 0;
+
+function addOrder() {
+  const row = document.createElement('div');
+  row.className = 'fields';
+  row.innerHTML = '<span class="person"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#ffe0af"/><path d="M4 16C2-2 29-4 28 16L19 9Q15 15 4 16" fill="#18493c"/><path d="M11 17v1m10-1v1m-8 5q3 2 6 0" fill="none" stroke="#18493c" stroke-width="2.2" stroke-linecap="round"/></svg><span></span></span>' +
+    '<input type="number" min="1000" max="50000" step="1000" value="7000" inputmode="numeric">' +
+    '<select><option value="1">1,000원</option><option value="5">5,000원</option><option value="10" selected>10,000원</option><option value="50">50,000원</option></select>' +
+    '<button class="remove">×</button>';
+  list.append(row);
+  row.querySelector('.remove').onclick = () => {row.remove();updateRows()};
+  updateRows();
+}
+function updateRows(){
+  [...list.children].forEach((row,i) => {
+    const name = ordinals[i] + ' 번째 손님 ';
+    row.querySelector('.person span').textContent = i+1;
+    row.querySelector('input').setAttribute('aria-label',name+'물건값');
+    row.querySelector('select').setAttribute('aria-label',name+'받는 지폐');
+    row.querySelector('button').setAttribute('aria-label',name+'삭제');
+    row.querySelector('button').disabled = list.children.length===1;
+  });
+  byId('add').disabled = list.children.length===10;
+  calculate();
+}
+function status(text,detail,warn=false){
+  byId('headline').textContent = text;
+  byId('message').textContent = detail;
+  byId('result').dataset.kind = warn?'warn':'ok';
+}
+function receipt(n,change,statusText,short=false){
+  const li = document.createElement('li');
+  li.className = 'step'+(short?' short':'');
+  for(const [tag,text] of [['b',n+'번째'],['span',change],['strong',statusText]]){
+    const item = document.createElement(tag);
+    item.textContent = text;
+    li.append(item);
+  }
+  byId('receipt').append(li);
+}
+function illustrate(ones){
+  byId('cash').replaceChildren();
+  for(let i=0;i<Math.min(ones,9);i++){
+    const bill = document.createElementNS('http://www.w3.org/2000/svg','use');
+    bill.setAttribute('href','#slip');
+    bill.setAttribute('x',147+Math.floor(i/3)*97);
+    bill.setAttribute('y',161-i%3*7);
+    byId('cash').append(bill);
+  }
+  byId('display').textContent = '천 원권 '+ones+'장';
+}
+function calculate(){
+  actions.hidden = true;
+  byId('memo').hidden = true;
+  byId('receipt').replaceChildren();
+  byId('copied').textContent = '';
+  fields.concat([...list.querySelectorAll('input')]).forEach(el=>el.removeAttribute('aria-invalid'));
+  function invalid(el,why){
+    el.setAttribute('aria-invalid','true');
+    byId('total').textContent = '';
+    byId('cash').replaceChildren();
+    byId('display').textContent = '입력 확인';
+    status('입력값을 확인해 주세요',why,true);
+  }
+  const invalidCash = fields.find(el=>el.value===''||!el.validity.valid);
+  if(invalidCash)return invalid(invalidCash,'지폐 수는 0부터 999까지 정수로 넣어 주세요.');
+  const initial = fields.map(el=>el.valueAsNumber);
+  const opening = initial.reduce((sum,n,i)=>sum+n*denominations[i],0);
+  byId('total').textContent = '합계 '+money(opening);
+  const orders = [];
+  for(const [i,row] of [...list.children].entries()){
+    const price = row.querySelector('input');
+    const paid = Number(row.querySelector('select').value);
+    if(price.value===''||!price.validity.valid)return invalid(price,(i+1)+'번째 물건값에 천 원부터 5만 원까지 천 원 단위로 넣어 주세요.');
+    if(price.valueAsNumber>paid*1000)return invalid(price,(i+1)+'번째 물건값이 받는 돈보다 커요. 물건값이나 지폐를 바꿔 주세요.');
+    orders.push({paid,price:price.valueAsNumber/1000});
+  }
+  const count = orders.length;
+  if(!ran){
+    illustrate(initial[0]);
+    status('천 원짜리 '+initial[0]+'장으로 충분할까요?', '계산을 시작하면 처음 잔돈이 모자라는 차례를 알려드려요.');
+    orders.forEach(({paid,price},i)=>receipt(i+1,'거스름돈 '+money(paid-price),'계산 전'));
+    return;
+  }
+  const cash = [...initial];
+  shortage = 0;
+  for(const [i,{paid,price}] of orders.entries()){
+    const due = paid-price;
+    let need = due;
+    const give = [];
+    // Each larger bill is an exact multiple of every smaller one.
+    for(let k=denominations.length-1;k>=0;k--){
+      const used = Math.min(cash[k],Math.floor(need/denominations[k]));
+      need -= used*denominations[k];
+      give[k] = used;
+    }
+    if(need){
+      shortage = need;
+      status(ordinals[i]+' 번째 손님에게 '+money(need)+' 부족',
+        '거스름돈 '+money(due)+'을 주려면 천 원짜리 '+need+'장이 더 필요해요.',true);
+      receipt(i+1,'거스름돈 '+money(due),money(need)+' 부족',true);
+      for(let j=i+1;j<count;j++)receipt(j+1,'거스름돈 '+money(orders[j].paid-orders[j].price),'대기');
+      break;
+    }
+    for(let k=0;k<cash.length;k++)cash[k]-=give[k];
+    // A 50,000 won bill can never be needed for change in a single-bill purchase.
+    const received = denominations.indexOf(paid);
+    if(received>=0)cash[received]++;
+    const payouts = give.map((n,k)=>n?money(denominations[k])+' '+n+'장':'').filter(Boolean);
+    receipt(i+1,payouts.join(' + ')||'거스름돈 없음','천 원권 '+cash[0]+'장 남음');
+  }
+  illustrate(cash[0]);
+  if(!shortage)status('손님 '+count+'명 모두 계산 완료','마지막 손님까지 계산하고 천 원짜리 '+cash[0]+'장이 남아요.');
+  byId('supply').hidden = !shortage;
+  byId('supply').textContent = '천 원짜리 '+shortage+'장 더 챙기기';
+  actions.hidden = false;
+  byId('memo').value = ['장터 거스름돈 준비 메모', '준비할 돈 '+money(opening),
+    ...initial.map((n,i)=>money(denominations[i])+' '+n+'장'),
+    ...orders.map(({paid,price},i)=>(i+1)+'번째 물건값 '+money(price)+' / 받은 돈 '+money(paid)),
+    byId('headline').textContent,byId('message').textContent].join('\n');
+}
+function reset(){
+  ran = false;
+  fields.forEach((el,i)=>el.value=i?0:6);
+  list.replaceChildren();
+  for(let i=0;i<3;i++)addOrder();
+}
+fields.forEach(el=>el.oninput=calculate);
+list.oninput = calculate;
+byId('add').onclick = addOrder;
+byId('reset').onclick = reset;
+byId('supply').onclick = () => {fields[0].value=fields[0].valueAsNumber+shortage;calculate()};
+byId('run').onclick = () => {
+  ran = true;
+  calculate();
+  if(matchMedia('(max-width:760px)').matches)byId('result').scrollIntoView({block:'center'});
+};
+byId('copy').onclick = async () => {
+  try{
+    await navigator.clipboard.writeText(byId('memo').value);
+    byId('copied').textContent = '복사했어요';
+  }catch{
+    byId('memo').hidden = false;
+    byId('memo').select();
+    byId('copied').textContent = '아래 메모를 직접 복사해 주세요.';
+  }
+};
+reset();
+</script>
+</body>
+</html>

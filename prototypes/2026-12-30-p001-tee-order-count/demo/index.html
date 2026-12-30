@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>단체 티셔츠 주문 수량 세기</title>
+<style>
+:root{--ink:#172844;--muted:#53647c;--edge:#d2deef;--blue:#184fae;--pale:#e6efff;--coral:#b33d26;--paper:#fff;--r:16px}
+*{box-sizing:border-box}
+body{margin:0;background:#eef3fa;color:var(--ink);font:16px/1.45 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.035em;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:1160px;margin:auto;padding:clamp(12px,3vw,36px) 28px}
+h1,h2,p{margin:0}
+header,.row,.actions,.label,button{display:flex;align-items:center;gap:10px}
+header{margin-bottom:22px;gap:14px}
+header svg{width:54px;flex:none}
+h1{font-size:clamp(22px,3vw,32px);letter-spacing:-.055em;line-height:1.25}
+header p{margin-top:5px;color:var(--muted);font-size:15px}
+h2{font-size:19px;letter-spacing:-.04em}
+.row{justify-content:space-between;flex-wrap:wrap}
+button,input,textarea{font:inherit;letter-spacing:inherit}
+button{border:1px solid var(--edge);padding:9px 15px;background:var(--paper);color:var(--ink);border-radius:9px;cursor:pointer;font-weight:700;font-size:14px;justify-content:center;min-height:42px}
+button:hover{background:var(--pale)}
+button:disabled{color:#8994a8;background:#f4f7fc;cursor:default}
+button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+#reset{margin-left:auto;flex:none}
+.workspace{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5.45fr);gap:20px;align-items:start}
+section{min-width:0;background:var(--paper);border:1px solid var(--edge);border-radius:var(--r);overflow:hidden;box-shadow:0 5px 18px #223e6410}
+.entry,.sheet{padding:22px 24px}
+.tag{font-size:13px;color:var(--blue);font-weight:700;background:var(--pale);padding:3px 10px;border-radius:6px}
+label{display:block;font-weight:700;font-size:15px}
+.hint,#message{font-size:14px;color:var(--muted)}
+.entry>p{margin:7px 0 14px}
+textarea{display:block;resize:vertical;width:100%;height:208px;min-height:90px;margin:7px 0 8px;tab-size:10;white-space:pre;overflow:auto;font:600 16px/31px "Consolas","Malgun Gothic",monospace;background:repeating-linear-gradient(transparent 0 30px,#dde6f5 30px 31px) 0 8px,#f8faff;color:var(--ink);border:1px solid #bdcee6;border-radius:9px;padding:8px 16px}
+textarea[aria-invalid="true"]{border-color:var(--coral)}
+#error:not(:empty){margin-top:8px;color:var(--coral);font-weight:700;font-size:14px}
+.sample{margin:17px 0 13px;padding-top:14px;border-top:1px solid var(--edge)}
+output{color:var(--blue);font-weight:800;font-size:17px}
+input{width:100%;margin:0;display:block;height:34px;cursor:pointer;accent-color:var(--blue)}
+.ticks{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin-top:-4px}
+#count{background:var(--blue);color:white;font-size:18px;border:none;width:100%;padding:13px 5px}
+#count:hover{background:#123e89}
+#count svg{width:21px;height:21px}
+#result{padding:16px 16px 14px;min-height:96px;text-align:center;background:var(--pale);display:grid;align-content:center;gap:3px}
+#result h2{font-size:clamp(22px,2.35vw,30px);line-height:1.3}
+#result p{font-size:15px}
+.ready #result{background:var(--ink);color:var(--paper)}
+.ready #result strong{color:#ffcc69}
+.ready #result p{color:#d9e8ff}
+.rails{display:grid;grid-template-columns:1fr 1fr;position:relative;background-color:#f4f7fe;background-image:radial-gradient(#ccd9ec 1px,transparent 1px);background-size:13px 13px;border-bottom:1px solid var(--edge)}
+.rails:before{content:"";position:absolute;left:0;right:0;height:4px;top:16px;background:#869dbc;border-block:1px solid #6d85a8}
+article{text-align:center;padding:6px 0 12px;position:relative;min-width:0}
+article svg{display:block;width:100%;height:clamp(104px,13vw,164px);margin:auto}
+article p{font-size:17px;color:var(--blue);font-weight:700}
+article:last-child p{color:var(--coral)}
+article b{font-size:23px;font-weight:800;padding-left:4px}
+.sheet{padding-block:15px 16px}
+table{margin-top:9px;border-collapse:collapse;table-layout:fixed;text-align:center;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{padding:5px 2px;border-bottom:1px solid var(--edge);font-weight:600}
+thead th{color:var(--muted);font-size:14px;background:#f4f7fc}
+tbody th{letter-spacing:0}
+tbody tr:last-child>*{border-bottom:none}
+tbody td:nth-child(2){color:var(--blue)}
+tbody td:nth-child(3){color:var(--coral)}
+tfoot{background:var(--pale)}
+tfoot th,tfoot td{border:0;font-weight:800}
+.actions{gap:6px;justify-content:end;flex-wrap:wrap;margin-top:14px}
+.actions button{padding:7px 12px;min-height:38px}
+#message:not(:empty){margin-top:8px;text-align:right}
+[hidden]{display:none!important}
+@media(max-width:860px){
+ main{padding:18px 14px}
+ .workspace{gap:12px}
+ .entry,.sheet{padding:16px}
+ textarea{padding-inline:9px;tab-size:7}
+ .actions button{padding-inline:8px}
+}
+@media(max-width:715px){
+ main{max-width:530px}
+ .workspace{grid-template-columns:minmax(0,1fr)}
+ header{gap:8px;margin-bottom:14px;flex-wrap:wrap}
+ header svg{width:38px}
+ header p{display:none}
+ h1{font-size:20px}
+ #reset{font-size:13px;padding:6px 9px;gap:6px}
+ #reset svg{width:16px}
+ .entry>p{margin:6px 0 10px}
+ .sample{margin:13px 0}
+ article svg{height:clamp(110px,34vw,156px)}
+ .actions{justify-content:start}
+}
+@media(max-width:395px){
+ header>svg{display:none}
+ #reset svg{display:none}
+ .entry,.sheet{padding:14px}
+ .actions button{flex:1 0 auto}
+ #result h2{font-size:20px}
+ textarea{tab-size:6;font-size:15px}
+}
+@media(max-width:330px){
+ main{padding:12px 8px}
+ .entry,.sheet{padding:12px}
+ header{align-items:start}
+ #reset{margin-left:0}
+ h2{font-size:17px}
+ textarea{tab-size:5}
+ #result h2{font-size:18px}
+ .actions button{font-size:13px}
+}
+@media print{
+ body{background:white}
+ main{padding:0}
+ header button,.entry,.actions,#message,.rails,header p,header>svg{display:none}
+ .workspace{display:block}
+ section{box-shadow:none;border:none}
+ #result,.ready #result,.ready #result p,.ready #result strong{background:white;color:black}
+ tr{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <svg viewBox="0 0 56 56" aria-hidden="true">
+    <rect width="56" height="56" rx="14" fill="#184fae"/>
+    <path d="M10 18 22 12Q28 21 34 12L46 18 42 29 37 27V44H19V27L14 29Z" fill="white"/>
+    <path d="M19 32H37" stroke="#ff7c5e" stroke-width="5"/>
+    <path d="M19 38H37" stroke="#184fae" stroke-width="3"/>
+  </svg>
+  <div>
+    <h1>단체 티셔츠 주문 수량 세기</h1>
+    <p>반팔과 긴팔을 둘 다 고른 사람은 두 장으로 세요.</p>
+  </div>
+  <button id="reset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 3 8M3 4v7h7"/></svg>처음으로</button>
+</header>
+<div class="workspace">
+ <section class="entry" aria-labelledby="entryTitle">
+   <div class="row"><h2 id="entryTitle">신청 명단</h2><span id="badge" class="tag">예시 6명</span></div>
+   <p class="hint" id="guide">한 줄에 한 명씩 적거나 표에서 세 열을 붙여 넣으세요.</p>
+   <label for="list">이름, 사이즈, 소매</label>
+   <textarea id="list" wrap="off" spellcheck="false" aria-describedby="guide format error"></textarea>
+   <div class="hint" id="format">사이즈는 XS~4XL 또는 숫자, 소매는 반팔·긴팔·둘 다 중 하나예요. 칸은 탭이나 쉼표로 나눠요.</div>
+   <div id="error" role="alert"></div>
+   <div class="sample">
+     <div id="adjust">
+       <div class="row"><label for="both">예시에서 둘 다 고른 사람</label><output for="both" id="n">2명</output></div>
+       <input id="both" type="range" min="0" max="6" value="2">
+       <div class="ticks"><span>0명</span><span>6명</span></div>
+     </div>
+     <p id="custom" class="hint" hidden>직접 쓴 명단은 이 화면에서만 계산해요. 주문표에 이름은 넣지 않아요.</p>
+   </div>
+   <button id="count">주문 수량 세기<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12H20M13 5l7 7-7 7"/></svg></button>
+ </section>
+ <section id="order" aria-labelledby="total">
+   <div id="result" role="status" aria-atomic="true">
+     <h2 id="total">티셔츠가 몇 장 필요할까요?</h2>
+     <p id="explain">명단을 확인하고 주문 수량을 세어 보세요.</p>
+   </div>
+   <div class="rails">
+     <article>
+       <svg viewBox="0 0 240 164" aria-hidden="true">
+         <g id="hanger" fill="none" stroke="#56677d" stroke-width="3.6" stroke-linecap="round">
+           <path d="M112 10a8 8 0 1 1 12 7q-4 2-4 9L72 47Q66 51 75 53h90q9-2 3-6L120 26"/>
+         </g>
+         <g stroke="#154186" stroke-width="2" stroke-linejoin="round">
+           <path d="M97 30Q120 36 143 30L174 44 201 79 172 99 158 81 160 151Q120 157 80 151L82 81 68 99 39 79 66 44Z" fill="#3275da"/>
+           <path d="M97 30Q120 36 143 30Q138 49 120 49T97 30Z" fill="#154186"/>
+           <path d="M97 30Q110 62 143 30" stroke="#8ec0ff" fill="none" stroke-width="4"/>
+           <path d="M44 73L73 93M196 73L167 93M80 145Q120 151 160 145" stroke="#b1d7ff" stroke-width="2" stroke-dasharray="3 2" fill="none"/>
+           <path d="M66 44Q83 47 82 81L80 151M174 44Q157 47 158 81L160 151" fill="#2461bf" stroke="#205aad"/>
+         </g>
+         <path d="M104 71h32v22q-1 9-16 16-15-7-16-16Z" fill="#fff2d6"/>
+         <path d="M120 75l4 8 9 1-7 7 2 9-8-4-8 4 2-9-7-7 9-1Z" fill="#2461bf"/>
+       </svg>
+       <p>반팔 <b id="short">—</b></p>
+     </article>
+     <article>
+       <svg viewBox="0 0 240 164" aria-hidden="true">
+         <use href="#hanger"/>
+         <g stroke="#9f3825" stroke-width="2" stroke-linejoin="round">
+           <path d="M97 30Q120 36 143 30L172 42Q179 44 181 53L209 139 182 147 157 85 160 151Q120 157 80 151L83 85 58 147 31 139 59 53Q61 44 68 42Z" fill="#fc805e"/>
+           <path d="M97 30Q120 36 143 30Q138 49 120 49T97 30Z" fill="#bd462f"/>
+           <path d="M97 30Q110 62 143 30" stroke="#ffbd96" fill="none" stroke-width="4"/>
+           <path d="M67 42Q84 46 83 85M173 42Q156 46 157 85M80 144Q120 151 160 144" fill="none" stroke="#c94e33"/>
+           <path d="M31 139l27 8-4 8-21-6ZM209 139l-27 8 4 8 21-6Z" fill="#d15339"/>
+           <path d="M81 102H159M81 114H159M40 112L66 121M200 112L174 121M44 100L70 109M196 100L170 109" fill="none" stroke="#fff1d8" stroke-width="7"/>
+         </g>
+         <path d="M129 62h20v18l-10 4-10-4Z" fill="#ffad85" stroke="#ae3f2b" stroke-width="1.5"/>
+       </svg>
+       <p>긴팔 <b id="long">—</b></p>
+     </article>
+   </div>
+   <div class="sheet">
+     <h2>사이즈별 주문표</h2>
+     <table aria-label="사이즈별 반팔과 긴팔 주문 장수">
+       <thead><tr><th>사이즈</th><th>반팔</th><th>긴팔</th><th>합계</th></tr></thead>
+       <tbody id="rows"></tbody>
+       <tfoot><tr><th>전체</th><td>—</td><td>—</td><td>—</td></tr></tfoot>
+     </table>
+     <div class="actions">
+       <button id="copy" disabled>표 복사</button>
+       <button id="csv" disabled>CSV 저장</button>
+       <button id="print" disabled>주문표 인쇄</button>
+     </div>
+     <p id="message" role="status"></p>
+   </div>
+ </section>
+</div>
+</main>
+<script>
+const get = id => document.getElementById(id)
+const list = get('list')
+const both = get('both')
+const sizes = ['XS','S','M','L','XL','2XL','3XL','4XL']
+const people = [
+  ['한별','S','반팔'], ['진우','M','반팔'], ['지안','M','반팔'],
+  ['하준','L','긴팔'], ['서희','L','긴팔'], ['이솔','XL','반팔']
+]
+const priority = [1,3,0,2,4,5]
+let custom = false
+
+function sample(){
+  const n = +both.value
+  get('n').value = n + '명'
+  both.setAttribute('aria-valuetext', n + '명')
+  list.value = people.map(([name,size,sleeve],i) =>
+    [name,size,priority.indexOf(i)<n ? '둘 다' : sleeve].join('\t')
+  ).join('\n')
+}
+
+function clearResult(){
+  get('order').classList.remove('ready')
+  get('total').textContent = '티셔츠가 몇 장 필요할까요?'
+  get('explain').textContent = '명단을 확인하고 주문 수량을 세어 보세요.'
+  get('short').textContent = get('long').textContent = '—'
+  get('rows').replaceChildren()
+  for(const size of ['S','M','L','XL']) addRow([size,'—','—','—'])
+  setTotals('—','—','—')
+  document.querySelectorAll('.actions button').forEach(b => b.disabled = true)
+  get('message').textContent = get('error').textContent = ''
+  list.removeAttribute('aria-invalid')
+}
+
+function addRow(cells){
+  const tr = document.createElement('tr')
+  cells.forEach((value,i) => {
+    const cell = document.createElement(i ? 'td' : 'th')
+    cell.textContent = value
+    tr.append(cell)
+  })
+  get('rows').append(tr)
+}
+
+function setTotals(...values){
+  document.querySelectorAll('tfoot td').forEach((cell,i) => cell.textContent = values[i])
+}
+
+function parse(){
+  const rows = []
+  const names = new Set()
+  for(const [i,raw] of list.value.split('\n').entries()){
+    if(!raw.trim()) continue
+    const fields = raw.split(/[,\t]/).map(field => field.trim())
+    if(!rows.length && fields.join() === '이름,사이즈,소매') continue
+    const [name,code,kind] = fields
+    if(fields.length !== 3 || !name || !code || !kind) throw Error((i+1)+'행의 이름, 사이즈, 소매 세 칸을 확인해 주세요.')
+    const size = code.toUpperCase().replace(/^XXL$/, '2XL').replace(/^XXXL$/, '3XL')
+    const sleeve = kind.replace(/\s/g,'')
+    if(!sizes.includes(size) && !/^[1-9]\d{1,2}$/.test(size)) throw Error((i+1)+'행의 사이즈는 S, XL, 100처럼 적어 주세요.')
+    if(!['반팔','긴팔','둘다'].includes(sleeve)) throw Error((i+1)+'행의 소매를 반팔, 긴팔, 둘 다 중 하나로 적어 주세요.')
+    if(names.has(name)) throw Error((i+1)+'행의 이름이 겹쳐요. 같은 사람은 한 줄에, 동명이인은 번호를 붙여 주세요.')
+    rows.push({size,sleeve})
+    names.add(name)
+  }
+  if(!rows.length) throw Error('명단을 한 줄 이상 적어 주세요.')
+  return rows
+}
+
+function count(){
+  clearResult()
+  let orders
+  try { orders = parse() } catch(e) {
+    list.setAttribute('aria-invalid','true')
+    get('error').textContent = e.message
+    list.focus()
+    return
+  }
+  const totals = new Map()
+  let shorts = 0, longs = 0
+  for(const {size,sleeve} of orders){
+    const count = totals.get(size) || [0,0]
+    if(sleeve !== '긴팔'){ count[0]++; shorts++ }
+    if(sleeve !== '반팔'){ count[1]++; longs++ }
+    totals.set(size,count)
+  }
+  const shirts = shorts+longs, doubles = shirts-orders.length
+  get('total').replaceChildren(orders.length+'명이 주문한 티셔츠 ')
+  const value = document.createElement('strong')
+  value.textContent = shirts+'장'
+  get('total').append(value)
+  get('explain').textContent = doubles ? '둘 다 고른 '+doubles+'명은 반팔과 긴팔을 한 장씩 주문했어요.' : '한 사람당 한 장씩 주문했어요.'
+  get('order').classList.add('ready')
+  get('short').textContent = shorts+'장'
+  get('long').textContent = longs+'장'
+  get('rows').replaceChildren()
+  const rank = size => sizes.includes(size) ? sizes.indexOf(size) : Number(size)
+  for(const [size,[s,l]] of [...totals].sort(([a],[b]) => rank(a)-rank(b))){
+    addRow([size,s,l,s+l])
+  }
+  setTotals(shorts,longs,shirts)
+  document.querySelectorAll('.actions button').forEach(b => b.disabled = false)
+}
+
+function exportTable(separator){
+  return Array.from(document.querySelectorAll('tr'),tr =>
+    Array.from(tr.cells,cell => cell.textContent).join(separator)
+  ).join('\r\n')
+}
+
+both.addEventListener('input',() => {
+  if(custom) return
+  sample()
+  count()
+})
+list.addEventListener('input',() => {
+  custom = true
+  both.disabled = get('adjust').hidden = true
+  get('custom').hidden = false
+  get('badge').textContent = '직접 입력'
+  clearResult()
+})
+get('count').onclick = () => {
+  count()
+  if(!get('error').textContent && matchMedia('(max-width:715px)').matches) get('order').scrollIntoView({block:'start'})
+}
+get('reset').onclick = () => {
+  if(custom && list.value.trim() && !confirm('입력한 명단을 지우고 처음 예시로 돌아갈까요?')) return
+  custom = false
+  both.disabled = get('adjust').hidden = false
+  get('custom').hidden = true
+  get('badge').textContent = '예시 6명'
+  both.value = 2
+  sample()
+  clearResult()
+}
+get('copy').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(exportTable('\t'))
+    get('message').textContent = '주문표를 복사했어요.'
+  } catch {
+    const range = document.createRange()
+    range.selectNodeContents(document.querySelector('table'))
+    const selection = window.getSelection()
+    selection.removeAllRanges()
+    selection.addRange(range)
+    get('message').textContent = '선택한 주문표를 길게 누르거나 복사 단축키를 눌러 주세요.'
+  }
+}
+get('csv').onclick = () => {
+  const link = document.createElement('a')
+  link.download = '티셔츠-주문표.csv'
+  link.href = URL.createObjectURL(new Blob(['\uFEFF',exportTable(',')],{type:'text/csv;charset=utf-8'}))
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(link.href),30000)
+}
+get('print').onclick = () => window.print()
+sample()
+clearResult()
+</script>
+</body>
+</html>

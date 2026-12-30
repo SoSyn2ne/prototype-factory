@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>낱말이 골고루 나오는 빙고판 만들기</title>
+<style>
+:root {
+  --ink:#173f36; --green:#087554; --teal:#00634a; --muted:#4d6b62;
+  --rule:#d6e3d9; --paper:#fffefa; --lime:#ddf4ad; --amber:#ffcb50;
+  --warn:#9d3e1f; --warn-bg:#fff1df;
+}
+* { box-sizing:border-box }
+body {
+  margin:0; color:var(--ink); background-color:#eff5e9;
+  background-image:linear-gradient(#436b4b0d 1px,transparent 1px),linear-gradient(90deg,#436b4b0d 1px,transparent 1px);
+  background-size:22px 22px;
+  font:16px/1.5 "Pretendard","Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+  letter-spacing:-.035em; word-break:keep-all; overflow-wrap:anywhere;
+}
+h1,h2,h3,p,ul { margin:0 }
+button,textarea,input { color:inherit; font:inherit; letter-spacing:inherit }
+button { border:1px solid var(--rule); border-radius:10px; background:var(--paper); padding:10px 15px; font-size:15px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px }
+button:hover:not(:disabled) { background:#e6f5e9 }
+button:active:not(:disabled) { transform:translateY(1px) }
+button:disabled { cursor:default; opacity:.52 }
+:focus-visible { outline:3px solid #1961b7; outline-offset:3px }
+svg { flex:none; display:block; width:20px; height:20px }
+main { max-width:1260px; margin:0 auto; padding:clamp(12px,3vw,40px) clamp(12px,3vw,40px) 22px }
+header,.row,.pager { display:flex; align-items:center; justify-content:space-between; gap:12px }
+header { margin-bottom:26px }
+.brand { display:flex; align-items:center; gap:16px }
+.brand svg { width:66px; height:66px }
+h1 { font-size:clamp(23px,2.55vw,34px); letter-spacing:-.065em; line-height:1.3 }
+header p { margin-top:5px; color:var(--muted); font-size:15px }
+#reset { flex:none; border-color:#c1d9cb }
+main>section {
+  display:grid; grid-template-columns:28% 39% 33%; background:var(--paper);
+  border:1px solid #c6dacc; box-shadow:0 8px 22px #3156390a;
+  overflow:hidden; border-radius:20px;
+}
+.controls,.frequency { min-width:0; padding:clamp(18px,2.3vw,30px); display:flex; flex-direction:column }
+h2,.label { font-weight:800; font-size:18px; letter-spacing:-.05em }
+.small { color:var(--muted); font-size:14px; line-height:1.5 }
+#vocab { color:var(--green); font-weight:700 }
+textarea {
+  display:block; width:100%; height:158px; min-height:84px; resize:vertical; margin:12px 0 8px;
+  background:#fafbf6; border:1px solid #b9d1c5; border-radius:10px; padding:12px 13px;
+  font-size:17px; line-height:1.85; word-break:keep-all;
+}
+[aria-invalid=true] { border-color:var(--warn) }
+#error { margin-top:6px; font-size:14px; font-weight:700; color:var(--warn) }
+.count { margin-top:24px; border-top:1px dashed #bdd2c8; padding-top:18px }
+#student-count { color:var(--green); font-size:24px; font-weight:800 }
+input[type=range] { width:100%; margin:8px 0 0; height:26px; display:block; accent-color:var(--green); cursor:pointer }
+.scale { color:var(--muted); font-size:13px; margin-bottom:20px }
+.actions { margin-top:auto }
+.actions button { width:100%; padding:13px 8px; font-size:16px }
+#mix { color:white; background:var(--green); border-color:var(--green); font-size:18px }
+#mix:hover:not(:disabled) { background:var(--teal) }
+#print { margin-top:10px }
+.preview {
+  display:flex; flex-direction:column; align-items:center; justify-content:center; min-width:0;
+  padding:26px 9%; background:#145843; color:#fff;
+  background-image:radial-gradient(#ffffff1a 1px,transparent 1px); background-size:15px 15px;
+}
+.paper {
+  position:relative; width:100%; max-width:392px; padding:6%; color:var(--ink);
+  background:var(--paper); box-shadow:0 3px 0 #bed3c1,0 7px 0 #f2f5e7,0 13px 26px #072e233d;
+  border-radius:6px;
+}
+.paper::before {
+  content:""; position:absolute; top:-10px; left:36%; width:28%; height:24px; background:#ffdc77e3;
+  transform:rotate(-4deg); clip-path:polygon(0 0,100% 0,98% 22%,100% 42%,98% 68%,100% 100%,0 100%,2% 72%,0 49%,2% 22%);
+}
+.paper .row { margin:1% 0 5%; gap:6px; flex-wrap:wrap }
+.paper h2 { font-size:clamp(20px,2vw,28px); display:flex; align-items:center; gap:7px; color:var(--teal); font-weight:900 }
+.paper h2 svg { width:32px; height:32px }
+.name { margin-left:auto; color:var(--muted); font-size:14px }
+.grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); border:2px solid var(--ink); background:var(--ink); gap:1px; border-radius:4px; overflow:hidden }
+.grid span {
+  display:grid; place-items:center; text-align:center; background:white; aspect-ratio:1.13;
+  font-size:clamp(19px,2vw,27px); line-height:1.24; padding:2px; font-weight:800; min-width:0;
+}
+.grid span.long { font-size:clamp(12px,1.25vw,16px); word-break:break-all; overflow-wrap:anywhere }
+.paper .small { text-align:center; margin-top:12px }
+.pager { margin-top:24px; width:100%; max-width:280px; font-size:16px; font-variant-numeric:tabular-nums }
+.pager button { color:white; background:#ffffff11; border-color:#ffffff55; padding:9px }
+.pager button:hover:not(:disabled) { background:#ffffff30 }
+.pager button:focus-visible { outline-color:var(--amber) }
+#prev svg { transform:scaleX(-1) }
+#page { font-weight:bold }
+#result { border-radius:12px; padding:15px 16px; background:var(--warn-bg); color:var(--warn) }
+#result.ready { background:#e3f6dd; color:var(--teal) }
+#result h2 { font-size:clamp(20px,1.95vw,26px); line-height:1.28; letter-spacing:-.06em }
+#result p { margin-top:4px; font-size:14px }
+.heading { margin:19px 0 9px; font-weight:700 }
+.heading .small { font-weight:500 }
+ul { padding:0; list-style:none }
+#bars { display:grid; gap:5px; flex:1 }
+#bars li { display:grid; align-items:center; grid-template-columns:4.5em 1fr 2.55em; gap:8px; font-size:15px; font-weight:700 }
+#bars i { height:11px; background:#e6eee9; border-radius:4px; overflow:hidden }
+#bars b { display:block; height:100%; background:var(--green); border-radius:4px }
+#bars strong { font-variant-numeric:tabular-nums; text-align:right }
+#bars .empty { color:var(--warn) }
+#bars .empty i { background:#ffead3 }
+footer { display:flex; flex-wrap:wrap; justify-content:space-between; gap:7px; margin-top:15px }
+#sheets { display:none }
+@media(max-width:960px) {
+  main>section { grid-template-columns:46% 54% }
+  .frequency { grid-column:1/-1 }
+  #bars { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 28px }
+  .preview { padding-inline:7% }
+  .grid span { font-size:clamp(17px,2.5vw,23px) }
+}
+@media(max-width:650px) {
+  header { align-items:flex-start; gap:8px; margin-bottom:16px }
+  .brand svg { display:none }
+  header p { font-size:14px }
+  h1 { font-size:22px }
+  #reset { padding:9px 10px; font-size:13px }
+  #reset svg { display:none }
+  main>section { display:flex; flex-direction:column; border-radius:14px }
+  .controls,.frequency { padding:16px }
+  .count { margin-top:12px; padding-top:9px }
+  .scale { margin-bottom:12px }
+  textarea { height:100px; padding:9px; font-size:16px; line-height:1.55; margin:6px 0 }
+  .preview { order:1; padding:28px 7% 16px }
+  .paper { padding:5% }
+  .frequency { padding-top:0 }
+  #bars { gap:7px 16px }
+  #bars li { grid-template-columns:3.4em 1fr 2em; font-size:14px; gap:4px }
+  #mix,#print { padding:10px; font-size:16px }
+  .paper h2 { font-size:18px }
+}
+@media(max-width:360px) {
+  #bars { grid-template-columns:1fr }
+  #bars li { grid-template-columns:4.5em 1fr 2.4em }
+  .paper h2 svg { display:none }
+  .grid span { font-size:16px }
+  .name { font-size:12px }
+}
+@page { size:A4; margin:12mm }
+@media print {
+  body { background:white; color:black }
+  main { display:none }
+  #sheets { display:block }
+  .sheet { break-before:page; display:grid; grid-template-columns:1fr 1fr; grid-template-rows:118mm 118mm; gap:4mm }
+  .sheet:first-child { break-before:auto }
+  article { padding:5mm; border:1px dashed #777; break-inside:avoid }
+  article h3 { margin-bottom:4mm; font-size:13pt }
+  article small { float:right; font-weight:normal }
+  .grid { background:white; border:1pt solid black; gap:0 }
+  .grid span,.grid span.long { height:26mm; aspect-ratio:auto; border:.5pt solid black; font-size:13pt; word-break:break-all }
+  .grid span.long { font-size:10pt }
+  .teacher { break-before:page }
+  .teacher ul { display:grid; grid-template-columns:1fr 1fr; gap:3mm; margin-top:6mm }
+  .teacher li { border:1px solid #777; font-size:14pt; padding:2mm 3mm }
+}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="pencil" viewBox="0 0 64 64">
+    <g transform="rotate(-8 32 32)" stroke="#164c39" stroke-width="2.6" stroke-linejoin="round">
+      <rect x="5" y="10" width="46" height="47" rx="6" fill="#fffef7"/>
+      <path d="M20 10v47M36 10v47M5 25h46M5 41h46" fill="none" stroke-width="1.45"/>
+      <path fill="#a4da71" d="M23 27h10v11H23zM8 43h10v11H8z" stroke="none"/>
+      <circle cx="13" cy="18" r="5" fill="#ffcc4c" stroke-width="1.5"/>
+      <path d="M25 49l4-12L52 6q3-3 6-1l3 2q3 3 0 6L39 44z" fill="#ffcf53"/>
+      <path d="M49 10l10 6 3-5q2-3-4-6t-9 5" fill="#ff9564"/>
+      <path d="M29 37l10 7-14 5z" fill="#ffe2b6"/><path d="M25 49l2-6 4 4z" fill="#164c39"/>
+    </g>
+  </symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+</svg>
+<main>
+  <header>
+    <div class="brand">
+      <svg aria-hidden="true"><use href="#pencil"/></svg>
+      <div>
+        <h1>낱말이 골고루 나오는 빙고판 만들기</h1>
+        <p>같은 낱말로 아이마다 다른 판을 만들고, 낱말이 몇 번씩 나오는지 확인해요.</p>
+      </div>
+    </div>
+    <button id="reset"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a8 8 0 1 1 2 8M4 4v6h6"/></svg>처음으로</button>
+  </header>
+  <section aria-label="빙고판 만들기">
+    <div class="controls">
+      <div class="row"><label class="label" for="words">연습할 낱말</label><span id="vocab"></span></div>
+      <textarea id="words" spellcheck="false" aria-describedby="hint error" placeholder="예) 사과, 구름, 나비, …"></textarea>
+      <p id="hint" class="small">쉼표나 줄바꿈으로 9~30개를 나눠 적어요. 한 낱말은 여섯 글자까지예요.</p>
+      <p id="error" role="alert"></p>
+      <div class="count">
+        <div class="row"><label class="label" for="students">학생 수</label><output id="student-count" for="students"></output></div>
+        <input type="range" id="students" min="1" max="24" value="8">
+        <div class="row scale"><span>1명</span><span>24명</span></div>
+      </div>
+      <div class="actions">
+        <button id="mix"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h2c6 0 6 12 13 12h3m-3-3 3 3-3 3M3 18h2c2 0 3-2 4-3m5-6c1-2 2-3 4-3h3m-3-3 3 3-3 3"/></svg><span>골고루 섞기</span></button>
+        <button id="print" disabled><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H3V9h18v9h-3M6 14h12v7H6zM16 11.5h2"/></svg>빙고판과 낱말표 인쇄</button>
+      </div>
+    </div>
+    <div class="preview">
+      <div class="paper">
+        <div class="row">
+          <h2><svg aria-hidden="true" viewBox="0 0 40 40"><path d="M20 2c0 10 8 18 18 18-10 0-18 8-18 18 0-10-8-18-18-18 10 0 18-8 18-18Z" fill="#ffcf53" stroke="#164c39" stroke-width="2"/><path d="M17 18v2m6-2v2m-5 3q2 2 4 0" fill="none" stroke="#164c39" stroke-width="2" stroke-linecap="round"/></svg>낱말 빙고</h2>
+          <span class="name">이름 ________</span>
+        </div>
+        <div id="board" class="grid"></div>
+        <p id="caption" class="small"></p>
+      </div>
+      <div class="pager">
+        <button id="prev" aria-label="앞 빙고판"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+        <span id="page" aria-live="polite"></span>
+        <button id="next" aria-label="다음 빙고판"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+      </div>
+    </div>
+    <div class="frequency">
+      <div id="result" role="status"><h2></h2><p></p></div>
+      <div class="row heading"><span>낱말별 등장 횟수</span><span id="total" class="small"></span></div>
+      <ul id="bars"></ul>
+    </div>
+  </section>
+  <footer class="small"><span>학생용 빙고판은 A4 한 장에 4개씩, 교사용 낱말표는 마지막 장에 담아요.</span><span>입력한 내용은 이 창에서만 사용해요.</span></footer>
+</main>
+<div id="sheets"></div>
+<script>
+const $ = id => document.getElementById(id)
+const sample = '사과, 구름, 나비, 우산, 고래, 바다, 토끼, 연필, 기차, 모자, 별, 꽃'
+let boards = [], words = [], position = 0, round = 0
+
+function node(tag, text) {
+  const element = document.createElement(tag)
+  if (text !== undefined) element.textContent = text
+  return element
+}
+
+// 한 번에 9개씩 순서대로 꺼내면 한 판 안에 같은 낱말이 들어가지 않는다.
+function deal(count) {
+  if (!round) return Array.from({length:count}, () => words.slice(0,9))
+  let seed = round
+  function shuffle(values) {
+    const copy = values.slice()
+    for (let i = copy.length-1; i>0; i--) {
+      seed = seed * 16807 % 2147483647
+      const j = Math.floor(seed / 2147483647 * (i+1))
+      ;[copy[i],copy[j]] = [copy[j],copy[i]]
+    }
+    return copy
+  }
+  const order = shuffle(words)
+  const seen = new Set()
+  return Array.from({length:count}, (_, card) => {
+    const nine = Array.from({length:9}, (_, i) => order[(card*9+i)%order.length])
+    let arranged
+    do { arranged = shuffle(nine) } while (seen.has(JSON.stringify(arranged)))
+    seen.add(JSON.stringify(arranged))
+    return arranged
+  })
+}
+
+function populate(grid, list) {
+  grid.replaceChildren(...list.map(word => {
+    const cell = node('span',word)
+    if ([...word].length > 3) cell.className = 'long'
+    return cell
+  }))
+}
+
+function showPage() {
+  populate($('board'),boards[position] ?? [])
+  $('page').textContent = boards.length ? (position+1)+'번 판 / 총 '+boards.length+'장' : '준비 중'
+  $('prev').disabled = position === 0
+  $('next').disabled = position >= boards.length-1
+  $('caption').textContent = !boards.length ? '왼쪽 낱말을 확인해 주세요.' :
+    round ? '불러 준 낱말에 동그라미를 그려요.' : '섞기 전에는 모든 판이 같아요.'
+}
+
+function render() {
+  const count = Number($('students').value)
+  words = $('words').value.normalize().split(/[,，\n]+/).map(w=>w.trim()).filter(Boolean)
+  const error = words.length < 9 ? '낱말을 '+(9-words.length)+'개 더 넣어 주세요.' :
+    words.length > 30 ? '낱말을 30개까지 줄여 주세요.' :
+    words.some(w=>[...w].length > 6) ? '여섯 글자를 넘는 낱말을 줄여 주세요.' :
+    new Set(words).size !== words.length ? '같은 낱말이 두 번 들어갔어요. 하나만 남겨 주세요.' : ''
+  $('words').setAttribute('aria-invalid',Boolean(error))
+  $('error').textContent = error
+  $('vocab').textContent = words.length+'개'
+  $('student-count').textContent = count+'명'
+  $('mix').disabled = Boolean(error)
+  $('mix').querySelector('span').textContent = round ? '다시 섞기' : '골고루 섞기'
+  $('print').disabled = Boolean(error) || !round
+  $('bars').replaceChildren()
+  $('sheets').replaceChildren()
+  position = 0
+  boards = error ? [] : deal(count)
+  showPage()
+  const message = $('result').querySelector('h2')
+  const detail = $('result').querySelector('p')
+  $('result').classList.toggle('ready',!error && round > 0)
+  if (error) {
+    message.textContent = '낱말을 확인해 주세요'
+    detail.textContent = error
+    $('total').textContent = ''
+    return
+  }
+  const hits = new Map(words.map(word => [word,0]))
+  for (const word of boards.flat()) hits.set(word, hits.get(word)+1)
+  const low = Math.min(...hits.values()), high = Math.max(...hits.values())
+  message.textContent = round ? (low===high ? '낱말마다 '+low+'번씩 나와요' : '낱말마다 '+low+'~'+high+'번 나와요') :
+    low === 0 ? '빠진 낱말이 '+(words.length-9)+'개예요' : '아직 섞기 전이에요'
+  detail.textContent = round ? (low===0 ? '학생 수를 늘리면 빠진 낱말도 넣을 수 있어요.' :
+    '모두 '+(count*9)+'칸에 낱말 '+words.length+'개를 나눴어요.') : '학생마다 다른 판을 만들려면 골고루 섞어 보세요.'
+  $('total').textContent = count+'장 × 9칸'
+  for (const [word,n] of hits) {
+    const row = node('li'), track = node('i'), bar = node('b')
+    bar.style.width = n/count*100+'%'
+    track.append(bar)
+    if (!n) row.className = 'empty'
+    row.append(node('span',word),track,node('strong',n+'번'))
+    $('bars').append(row)
+  }
+}
+
+function printLayout() {
+  const sheets = $('sheets')
+  sheets.replaceChildren()
+  if (!round || !boards.length) return
+  boards.forEach((board,i)=>{
+    if (i%4===0) {
+      const page = node('div')
+      page.className = 'sheet'
+      sheets.append(page)
+    }
+    const card = node('article'), title = node('h3','낱말 빙고 '+(i+1)), grid = node('div')
+    title.append(node('small','이름 __________'))
+    grid.className = 'grid'
+    populate(grid,board)
+    card.append(title,grid)
+    sheets.lastElementChild.append(card)
+  })
+  const teacher = node('div'), list = node('ul')
+  teacher.className = 'teacher'
+  teacher.append(node('h2','교사용 낱말표'),node('p','학생 '+boards.length+'명 · 부른 낱말에 표시하세요.'))
+  for (const word of words) if (boards.some(board => board.includes(word))) list.append(node('li','□  '+word))
+  teacher.append(list)
+  sheets.append(teacher)
+}
+
+$('mix').onclick = () => { round++; render() }
+$('students').oninput = $('words').oninput = render
+$('prev').onclick = () => { position--; showPage() }
+$('next').onclick = () => { position++; showPage() }
+$('print').onclick = () => window.print()
+window.addEventListener('beforeprint',printLayout)
+function reset() {
+  round = 0
+  $('students').value = '8'
+  $('words').value = sample
+  render()
+}
+$('reset').onclick = reset
+reset()
+</script>
+</body>
+</html>

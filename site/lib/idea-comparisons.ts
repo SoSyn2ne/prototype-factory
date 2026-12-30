@@ -9,6 +9,82 @@ type Comparison = {
 
 export function ideaComparison(id: string, input?: number): Comparison | undefined {
   switch (id) {
+    case '2026-12-30-p001': {
+      const control = { label: '반팔과 긴팔을 둘 다 고른 사람', min: 0, max: 6, initial: 2, unit: '명' };
+      const shirts = 6 + (input ?? control.initial);
+      return {
+        control, rows: [['한 명 한 장', 6], ['실제 주문', shirts]], unit: '장',
+        headline: '6명이 주문한 티셔츠 ' + shirts + '장',
+        note: '여섯 명이 한 장씩 고르고 두 종류를 다 입을 사람만 한 장씩 더 주문해요. 반팔만 세 명, 긴팔만 한 명, 둘 다 두 명이면 반팔 다섯 장과 긴팔 세 장이 필요해요.',
+      };
+    }
+    case '2026-12-30-p002': {
+      const control = { label: '끝 박수가 늦게 들리는 시간', min: 0, max: 1200, initial: 600, unit: '밀리초' };
+      const delay = input ?? control.initial;
+      return {
+        control, rows: [['맞추기 전', delay], ['맞춘 뒤', 0]], unit: '밀리초',
+        headline: delay ? delay / 1000 + '초 줄이기' : '길이 그대로',
+        note: '첫 박수부터 600초 뒤에 두 녹음의 끝 박수를 맞춰요. 1,000밀리초는 1초예요. 일정하게 밀린다고 가정한 계산이라 중간 소리도 확인해 봐야 해요.',
+      };
+    }
+    case '2026-12-30-p003': {
+      const control = { label: '준비한 천 원권', min: 0, max: 15, initial: 6, unit: '장' };
+      const notes = input ?? control.initial;
+      const served = Math.floor(notes / 3);
+      return {
+        control, rows: [['준비한 지폐', notes], ['필요한 지폐', 9]], unit: '장',
+        headline: served >= 3 ? '손님 3명 모두 계산 완료'
+          : ['첫', '두', '세'][served] + ' 번째 손님에게 ' + (3 - notes % 3) + ',000원 부족',
+        note: '손님 세 명이 차례로 7,000원짜리를 사고 만 원씩 내요. 한 명에게 천 원권 세 장씩 돌려주려면 처음에 아홉 장이 있어야 해요.',
+      };
+    }
+    case '2026-12-30-p004': {
+      const control = { label: '세로로 걷는 사람의 출발 늦추기', min: 0, max: 4, initial: 1, unit: '박' };
+      const delay = input ?? control.initial;
+      return {
+        control, rows: [['가로 이동', 2], ['세로 이동', 2 + delay]], unit: '박 뒤',
+        headline: delay ? '가운데서 ' + delay + '박 차이' : '가운데서 동시에 만나요',
+        note: '각자 네 박 동안 일정한 속도로 걸어요. 가로로 걷는 사람이 출발한 순간부터 두 사람이 각각 무대 한가운데를 지날 때까지 박자를 세요.',
+      };
+    }
+    case '2026-12-30-p005': {
+      const control = { label: '학생 수', min: 1, max: 24, initial: 8, unit: '명' };
+      const frequency = (input ?? control.initial) * 9 / 12;
+      const low = Math.floor(frequency);
+      const high = Math.ceil(frequency);
+      return {
+        control, rows: [['가장 적게', low], ['가장 많이', high]], unit: '번',
+        headline: low === high ? '낱말마다 ' + low + '번씩 나와요' : '낱말마다 ' + low + '~' + high + '번 나와요',
+        note: '학생 한 명에게 아홉 칸짜리 빙고판을 한 장씩 줘요. 낱말 12개를 모든 판에 골고루 나누고 같은 판에는 같은 낱말을 한 번만 넣어요.',
+      };
+    }
+    case '2026-12-30-p006': {
+      const control = { label: '첫 줄 두 번째 칸 칠하기', min: 0, max: 1, initial: 1, unit: '칸' };
+      const filled = input ?? control.initial;
+      return {
+        control, rows: [['처음 정답', 2], ['지금 정답', filled ? 1 : 2]], unit: '개',
+        headline: filled ? '정답이 하나예요' : '정답이 2개예요',
+        note: '가로세로로 붙어 있는 칸 수만 보고 그림을 맞혀요. 이 하트 그림은 첫 줄 두 번째 칸을 비우면 두 그림이 가능하고 칠하면 하나로 좁혀져요.',
+      };
+    }
+    case '2026-12-30-p007': {
+      const control = { label: '별지도를 돌린 각도', min: 0, max: 359, initial: 180, unit: '도' };
+      const aligned = (input ?? control.initial) === 180;
+      return {
+        control, rows: [['겹친 별', aligned ? 5 : 1], ['어긋난 별', aligned ? 0 : 4]], unit: '개',
+        headline: aligned ? '별 5개가 모두 겹쳐요' : '별 1개만 겹쳐요',
+        note: '이 예시에서는 가운데 별을 기준으로 지도를 반 바퀴 돌리면 나머지 네 별도 제자리에 와요. 실제로 보이는 방향은 망원경과 보는 자세에 따라 달라요.',
+      };
+    }
+    case '2026-12-30-p008': {
+      const control = { label: '내가 찾는 카드 중 상대가 가진 수', min: 0, max: 3, initial: 3, unit: '장' };
+      const pairs = input ?? control.initial;
+      return {
+        control, rows: [['바꿀 수 있어요', pairs], ['더 찾아야 해요', 3 - pairs]], unit: '장',
+        headline: pairs ? ['한', '두', '세'][pairs - 1] + ' 쌍을 바꿀 수 있어요' : '서로 바꿀 짝이 없어요',
+        note: '나는 3·6·9번을 구하고, 상대는 내가 가진 2·5·8·10번 중 2·5·8번을 원해요. 원하는 세 장을 모두 맞바꿔도 내 10번은 남아요.',
+      };
+    }
     case '2026-03-09-p003': {
       const control = { label: '수아의 테이블', min: 1, max: 2, initial: 1, unit: '번' };
       const conflicts = (input ?? control.initial) === 1 ? 0 : 1;

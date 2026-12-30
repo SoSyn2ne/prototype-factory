@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>내 그림으로 숫자 퍼즐 만들기</title>
+  <style>
+    :root {
+      --ink:#452338; --muted:#745265; --jam:#ad214a; --red:#ef4867;
+      --pink:#ffdee2; --paper:#fffcf5; --line:#e6ccd1; --green:#155c4f;
+      --cell:clamp(43px,5.15vw,69px);
+    }
+    * { box-sizing:border-box }
+    body {
+      margin:0; padding:clamp(14px,3.6vh,36px) 3vw 28px;
+      font:16px/1.5 "Pretendard","Malgun Gothic",system-ui,sans-serif;
+      color:var(--ink); word-break:keep-all; letter-spacing:-.035em;
+      background-color:#ffece8;
+      background-image:linear-gradient(90deg,#9d38550e 1px,transparent 1px),linear-gradient(#9d38550e 1px,transparent 1px);
+      background-size:24px 24px;
+    }
+    main { max-width:1056px; margin:auto }
+    button { font:inherit; letter-spacing:inherit; cursor:pointer; color:inherit; background:transparent; border:0; padding:0; touch-action:manipulation }
+    button:focus-visible { outline:3px solid #104eae; outline-offset:2px; z-index:3 }
+    button:disabled { color:#947b88; cursor:default }
+    header,.tools,.row,.actions,.print {
+      display:flex; align-items:center; gap:12px; justify-content:space-between;
+    }
+    header { margin-bottom:22px }
+    h1,h2,p,figure { margin:0 }
+    h1 { font-size:clamp(22px,3vw,36px); letter-spacing:-.055em; line-height:1.24; font-weight:900 }
+    .brand { display:flex; align-items:center; gap:14px }
+    .logo { width:52px; flex:none; transform:rotate(-7deg) }
+    .tools { flex:none; gap:7px }
+    .tools button,.actions button { background:var(--paper); padding:9px 14px; border:1px solid #cfadb4; border-radius:9px; font-size:14px; font-weight:700 }
+    .tools button:hover,.actions button:not(:disabled):hover { border-color:var(--jam); color:var(--jam) }
+    .notebook {
+      display:grid; grid-template-columns:1.06fr 1fr; background:var(--paper); border:1px solid #dbb4b4;
+      border-radius:18px; box-shadow:0 3px 0 #fffcf5,0 4px 0 #d8adb3,0 14px 36px #6e27430b;
+    }
+    .sheet,.review { padding:clamp(22px,2.5vw,34px); min-width:0 }
+    .sheet { position:relative; border-right:2px dashed var(--line) }
+    .sheet:after {
+      content:""; position:absolute; top:20px; bottom:20px; width:22px; right:-12px;
+      background:radial-gradient(ellipse at center,#966e76 24%,#d4b2aa 26%,#efd5c6 34%,transparent 36%) center top/20px 34px;
+    }
+    h2 { font-size:21px; line-height:1.4; font-weight:850 }
+    .count { font-size:15px; color:var(--muted); font-weight:700 }
+    .actions { justify-content:start; gap:8px; margin:12px 0 2px; min-height:46px }
+    .actions p { color:var(--muted); font-size:15px }
+    .actions button { flex:none; margin-left:auto }
+    .board {
+      display:grid;
+      grid-template-columns:var(--cell) auto;
+      grid-template-rows:var(--cell) auto;
+      width:fit-content; margin:6px auto 22px; color:var(--ink);
+      font:800 clamp(15px,1.6vw,21px)/1.02 "Segoe UI",sans-serif;
+      font-variant-numeric:tabular-nums;
+    }
+    .corner { display:grid; place-items:center; color:var(--jam); font-size:16px; white-space:nowrap; letter-spacing:0 }
+    .colkeys,.rowkeys { display:grid }
+    .colkeys { grid-template-columns:repeat(5,var(--cell)); align-items:end; padding:0 2px 8px }
+    .colkeys span { text-align:center; white-space:pre }
+    .rowkeys { grid-template-rows:repeat(5,var(--cell)); padding:2px 9px 2px 0 }
+    .rowkeys span { display:flex; align-items:center; justify-content:end; white-space:pre; word-spacing:.18em }
+    .colkeys .triple,.rowkeys .triple { font-size:calc(var(--cell) * .25); word-spacing:.08em }
+    .cells {
+      display:grid; grid-template-columns:repeat(5,var(--cell)); grid-auto-rows:var(--cell);
+      border:2px solid var(--ink); background:white;
+    }
+    .cells button {
+      position:relative; background:white;
+      border-right:1px solid #c4a0ad; border-bottom:1px solid #c4a0ad;
+    }
+    .cells button:nth-child(5n) { border-right:none }
+    .cells button:nth-child(n+21) { border-bottom:none }
+    .cells [aria-pressed=true],.on { background:var(--red) }
+    .cells [aria-pressed=true] { border-color:#bb314b; box-shadow:inset 0 -4px #b02a4629,inset 0 4px #fffbf43b }
+    .cells button:hover { box-shadow:inset 0 0 0 3px var(--jam) }
+    .cells .hint:after {
+      content:"+"; position:absolute; inset:9%; display:grid; place-items:center; color:var(--jam);
+      font-size:clamp(18px,2.3vw,30px); border:2px dashed var(--jam); background:#fff0ef;
+    }
+    .clue-guide { display:flex; gap:14px; align-items:center; font-size:14px; color:var(--muted); line-height:1.55; justify-content:center }
+    .clue-guide svg { flex:none; width:94px }
+    .review { display:flex; flex-direction:column; padding-left:clamp(28px,3.1vw,42px) }
+    .tag { align-self:start; display:inline-block; padding:4px 12px; color:#812740; background:var(--pink); font-size:14px; font-weight:800; transform:rotate(-2deg) }
+    #result { color:var(--jam); font-size:clamp(26px,3vw,37px); letter-spacing:-.06em; font-weight:900; margin:11px 0 6px; line-height:1.32 }
+    .unique #result { color:var(--green) }
+    .unique .tag { background:#c8f1dc; color:var(--green) }
+    #explain { color:var(--muted); min-height:3.1em }
+    .samples { display:flex; gap:16px; justify-content:center; align-items:center; margin:14px 0 }
+    figure { width:46%; max-width:169px; padding:11px 11px 8px; border:1px solid #e5cdd0; background:white; border-radius:3px; box-shadow:0 4px 0 #7238500c }
+    .unique figure { max-width:184px; width:61% }
+    .small { display:grid; grid-template-columns:repeat(5,1fr); aspect-ratio:1; background:#fff3f0; border:1px solid var(--line) }
+    .small i { border:.5px solid #fffcf58c }
+    .small .diff { outline:2px solid var(--ink); outline-offset:-2px }
+    figcaption { text-align:center; margin-top:6px; font-size:14px; font-weight:750 }
+    #legend { text-align:center; font-size:14px; color:var(--muted); margin-bottom:18px }
+    .print { background:var(--jam); border-radius:10px; color:white; font-weight:800; width:100%; justify-content:center; padding:13px 10px; margin-top:auto; font-size:17px }
+    .print:hover { background:#8c173b }
+    .print:disabled { background:#eadcd9; color:#725f62 }
+    .print-note { text-align:center; color:var(--muted); font-size:14px; margin-top:8px }
+    .paper-only { display:none }
+    @media(max-width:860px) {
+      body { padding:18px 4vw 30px }
+      main { max-width:520px }
+      header { align-items:start; flex-direction:column; margin-bottom:12px }
+      .brand { gap:10px }
+      .tools { width:100% }
+      .logo { width:36px }
+      .notebook { grid-template-columns:1fr }
+      .sheet { border-right:0; border-bottom:2px dashed var(--line) }
+      .sheet:after { display:none }
+      .sheet,.review { padding:clamp(12px,4.2vw,24px) }
+      .actions p { font-size:14px }
+      .board { --cell:min(12.8vw,67px); font-size:clamp(11px,3.4vw,20px); margin:10px auto 18px }
+      .corner { font-size:13px }
+      #explain { min-height:0; font-size:15px }
+    }
+    @media(max-width:375px) {
+      .rowkeys { padding-right:4px }
+      .colkeys { padding-bottom:5px }
+      .tools button,.actions button { font-size:13px; padding:9px }
+      .row { gap:5px }
+      h2 { font-size:18px }
+      .count,.corner { font-size:12px }
+      .clue-guide { flex-direction:column; gap:6px; font-size:13px }
+      .samples { gap:10px }
+      figure { padding:6px }
+      figcaption { font-size:13px }
+    }
+    @media print {
+      @page { size:A4; margin:18mm }
+      body { background:white; color:black; padding:0 }
+      .logo,.tools,.review,.sheet:after,.row,.actions,.cells button:after { display:none }
+      .notebook,.sheet { display:block; border:0; padding:0; box-shadow:none; background:white }
+      .board { --cell:23mm; font-size:18pt; margin:16mm auto; color:black }
+      .cells button,.cells button:hover,.cells [aria-pressed=true] { background:white; border-color:black; box-shadow:none }
+      .board button:focus-visible { outline:none }
+      .paper-only { display:block; margin:10mm 0; font-size:13pt }
+      .clue-guide { font-size:13pt; color:black }
+      .clue-guide svg { width:36mm }
+      h1 { font-size:22pt }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="brand">
+        <svg class="logo" aria-hidden="true" viewBox="0 0 54 54">
+          <path fill="#ad214a" d="M3 16h8V8h12v8h8V8h12v8h8v17h-8v7h-8v7H19v-7h-8v-7H3z"/>
+          <path fill="#ef4867" d="M6 19h8v-8h6v8h14v-8h6v8h8v11h-8v7h-8v7H22v-7h-8v-7H6z"/>
+          <path fill="#ffe8db" d="M12 21h7v6h-7z"/>
+        </svg>
+        <h1>내 그림으로 숫자 퍼즐 만들기</h1>
+      </div>
+      <div class="tools">
+        <button id="clear">모두 지우기</button>
+        <button id="reset">처음 그림으로</button>
+      </div>
+    </header>
+    <div class="notebook">
+      <section class="sheet" aria-label="그림 편집">
+        <div class="row"><h2>칸을 눌러 그려요</h2><span class="count" id="count"></span></div>
+        <div class="actions"><p id="guide"></p><button id="undo" disabled>되돌리기</button></div>
+        <p class="paper-only">이름 ____________________　　가로와 세로의 숫자에 맞게 빈칸을 칠해 보세요.</p>
+        <div class="board">
+          <span class="corner">5 × 5</span>
+          <div class="colkeys" id="colkeys" aria-label="세로 숫자"></div>
+          <div class="rowkeys" id="rowkeys" aria-label="가로 숫자"></div>
+          <div class="cells" id="cells" role="group" aria-label="그림판"></div>
+        </div>
+        <div class="clue-guide">
+          <svg viewBox="0 0 112 29" aria-hidden="true">
+            <text x="0" y="20" fill="#452338" font-size="16" font-weight="700" word-spacing="3">2 1</text>
+            <path fill="#452338" d="M31 6h32v16H31zm48 0h16v16H79z"/>
+            <path fill="none" stroke="#926c7a" d="M31 6h80v16H31zm16 0v16M63 6v16M79 6v16M95 6v16"/>
+          </svg>
+          <p>숫자는 이어서 칠할 칸 수예요.<br>두 묶음 사이는 한 칸 이상 비워요.</p>
+        </div>
+        <p class="paper-only">0은 한 줄을 모두 비우라는 뜻이에요. 빈칸을 따로 표시하고 싶으면 ×를 쓰세요.</p>
+      </section>
+      <section class="review" aria-label="정답 확인">
+        <span class="tag">같은 숫자로 나오는 그림</span>
+        <div aria-live="polite" aria-atomic="true"><h2 id="result"></h2><p id="explain"></p></div>
+        <div class="samples" id="samples"></div>
+        <p id="legend"></p>
+        <button class="print" id="print">
+          <svg aria-hidden="true" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+            <path d="M6 9V3h12v6M6 18H2V9h20v9h-4M6 14h12v8H6zm11-2h2M8 17h8"/>
+          </svg>
+          문제지 인쇄하기
+        </button>
+        <p class="print-note">숫자와 빈칸만 인쇄돼요. 정답은 보이지 않아요.</p>
+      </section>
+    </div>
+  </main>
+  <script>
+    const byId = id => document.getElementById(id)
+    const example = '0001011111111110111000100'
+    const blank = '0'.repeat(25)
+    let board = example
+    const history = []
+
+    function clue(line) {
+      return (line.match(/1+/g) || ['']).map(group => group.length).join(' ')
+    }
+    function lines(pixels) {
+      const rows = pixels.match(/.{5}/g)
+      const columns = [...rows[0]].map((_, x) => rows.map(row => row[x]).join(''))
+      return { rows: rows.map(clue), columns: columns.map(clue) }
+    }
+
+    const patterns = new Map()
+    for (let bits = 0; bits < 32; bits++) {
+      const row = bits.toString(2).padStart(5, '0')
+      const key = clue(row)
+      if (!patterns.has(key)) patterns.set(key, [])
+      patterns.get(key).push(row)
+    }
+
+    // A partial board only works if each column can still end in a valid pattern.
+    function solve({rows, columns}) {
+      let count = 0
+      let alternative
+      const possible = columns.map(key => patterns.get(key))
+      function extend(y, pixels, options) {
+        if (y === 5) {
+          count++
+          if (!alternative && pixels !== board) alternative = pixels
+          return
+        }
+        for (const row of patterns.get(rows[y])) {
+          const remaining = options.map((column,x) => column.filter(bits => bits[y] === row[x]))
+          if (remaining.every(column => column.length)) extend(y + 1, pixels + row, remaining)
+        }
+      }
+      extend(0, '', possible)
+      return {count, alternative}
+    }
+
+    function showNumbers(element, keys, vertical) {
+      element.replaceChildren(...keys.map(key => {
+        const n = document.createElement('span')
+        if (key === '1 1 1') n.className = 'triple'
+        n.textContent = vertical ? key.replaceAll(' ', '\n') : key
+        return n
+      }))
+    }
+
+    function sample(pixels, caption, other) {
+      const figure = document.createElement('figure')
+      const grid = document.createElement('div')
+      grid.className = 'small'
+      grid.setAttribute('role','img')
+      grid.setAttribute('aria-label', pixels.match(/.{5}/g).map(row => row.replaceAll('1','■').replaceAll('0','□')).join(' / '))
+      for (let i=0;i<25;i++) {
+        const cell = document.createElement('i')
+        if (pixels[i] === '1') cell.classList.add('on')
+        if (other && pixels[i] !== other[i]) cell.classList.add('diff')
+        grid.append(cell)
+      }
+      const label = document.createElement('figcaption')
+      label.textContent = caption
+      figure.append(grid, label)
+      return figure
+    }
+
+    const squares = Array.from({length:25}, (_, i) => {
+      const btn = document.createElement('button')
+      if (i === 1) btn.id = 'heart'
+      btn.setAttribute('aria-label', (Math.floor(i / 5) + 1) + '행 ' + (i % 5 + 1) + '열')
+      btn.addEventListener('click', () => {
+        change(board.slice(0, i) + (board[i] === '0' ? '1' : '0') + board.slice(i+1))
+      })
+      byId('cells').append(btn)
+      return btn
+    })
+
+    function update() {
+      const keys = lines(board)
+      const {count, alternative} = solve(keys)
+      const empty = board === blank
+      squares.forEach((btn, i) => {
+        btn.setAttribute('aria-pressed', board[i] === '1')
+        btn.classList.toggle('hint', board === example && i === 1)
+      })
+      byId('count').textContent = board.split('1').length - 1 + '칸 색칠'
+      byId('guide').textContent = board === example ? '점선 칸을 눌러 하트를 완성해 보세요.' : '칠한 칸을 다시 누르면 지워져요.'
+      showNumbers(byId('rowkeys'), keys.rows, false)
+      showNumbers(byId('colkeys'), keys.columns, true)
+      document.querySelector('.review').classList.toggle('unique', count === 1 && !empty)
+      byId('result').textContent = empty ? '첫 칸을 칠해 보세요' : count === 1 ? '정답이 하나예요' : '정답이 ' + count + '개예요'
+      byId('explain').textContent = empty ? '칸을 칠하면 가로와 세로 숫자가 생겨요. 0은 칠한 칸이 없다는 뜻이에요.'
+        : count === 1 ? '가로와 세로 숫자에 맞는 그림은 이것뿐이에요. 이제 친구에게 문제지를 건네 보세요.'
+        : '같은 숫자를 보고도 다른 그림이 나와요. 테두리로 표시한 칸을 비교해 보세요.'
+      const samples = byId('samples')
+      samples.replaceChildren(sample(board,empty ? '빈 그림판' : '내 그림', alternative))
+      if (alternative) samples.append(sample(alternative,'또 다른 정답',board))
+      byId('legend').textContent = empty ? '빈 그림판은 인쇄할 수 없어요.'
+        : count === 1 ? '정답이 하나여도 쉬운 문제라는 뜻은 아니에요.'
+        : count > 2 ? '정답 ' + count + '개 중 두 가지를 보여 드려요.' : '테두리가 있는 칸의 위치가 서로 달라요.'
+      byId('undo').disabled = !history.length
+      byId('print').disabled = empty
+    }
+    function change(next) {
+      if (next === board) return
+      history.push(board)
+      board = next
+      update()
+    }
+    byId('undo').onclick = () => { if (history.length) { board = history.pop(); update() } }
+    byId('clear').onclick = () => change(blank)
+    byId('reset').onclick = () => { board = example; history.length = 0; update() }
+    byId('print').onclick = () => window.print()
+    update()
+  </script>
+</body>
+</html>
