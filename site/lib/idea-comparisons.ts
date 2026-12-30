@@ -9,6 +9,61 @@ type Comparison = {
 
 export function ideaComparison(id: string, input?: number): Comparison | undefined {
   switch (id) {
+    case '2026-03-09-p003': {
+      const control = { label: '수아의 테이블', min: 1, max: 2, initial: 1, unit: '번' };
+      const conflicts = (input ?? control.initial) === 1 ? 0 : 1;
+      return {
+        control, rows: [['처음 충돌', 1], ['남은 충돌', conflicts]], unit: '건',
+        headline: '자리 충돌 ' + conflicts + '건',
+        note: '같이 앉기로 한 민지와 수아가 처음에는 1번과 2번 테이블로 나뉘어 있어요. 수아를 민지가 있는 1번으로 옮기면 두 사람이 함께 앉아요.',
+      };
+    }
+    case '2026-04-01-p001': {
+      const control = { label: '상자 높이', min: 10, max: 40, initial: 20, unit: 'cm' };
+      const volumeWeight = 40 * 30 * (input ?? control.initial) / 6000;
+      const fee = Math.ceil(Math.max(4, volumeWeight)) * 1000;
+      return {
+        control, rows: [['처음 30cm', 6000], ['바꾼 상자', fee]], unit: '원',
+        headline: '예시 요금 ' + fee.toLocaleString('ko-KR') + '원',
+        note: '가로 40cm, 세로 30cm인 상자의 부피를 6,000으로 나눠요. 그 값과 실제 무게 4kg 중 큰 쪽을 1kg 단위로 올려 1kg당 1,000원으로 계산한 예시예요.',
+      };
+    }
+    case '2026-04-13-p004': {
+      const control = { label: '전시실 조명', min: 1, max: 3, initial: 2, unit: '번' };
+      const lights = [
+        { name: '한낮', red: 255, blue: 152 },
+        { name: '노을', red: 255, blue: 87 },
+        { name: '밤', red: 166, blue: 255 },
+      ];
+      const light = lights[(input ?? control.initial) - 1];
+      return {
+        control, rows: [['빨강', light.red], ['파랑', light.blue]], unit: '',
+        headline: light.name + ' 조명으로 바꿨어요',
+        note: '1번은 한낮, 2번은 노을, 3번은 밤이에요. 전시실 조명에 쓴 색에서 빨강과 파랑이 각각 얼마나 섞였는지 0부터 255까지의 숫자로 보여 줘요.',
+      };
+    }
+    case '2026-03-27-p001': {
+      const control = { label: '햄버거 판매량', min: 0, max: 100, initial: 60, unit: '개' };
+      const sold = input ?? control.initial;
+      const sales = sold * 8000;
+      const expenses = sold * 3000 + 2 * 4 * 15000 + 30000;
+      const profit = sales - expenses;
+      return {
+        control, rows: [['매출', sales], ['들어간 돈', expenses]], unit: '원',
+        headline: (profit < 0 ? '모자란 돈 ' : '남는 돈 ') + Math.abs(profit).toLocaleString('ko-KR') + '원',
+        note: '한 개에 8,000원인 햄버거를 준비한 만큼 다 팔아요. 한 개당 재료비 3,000원, 두 명이 시급 15,000원으로 4시간 일한 인건비와 자리값 30,000원만 빼요.',
+      };
+    }
+    case '2026-05-08-p004': {
+      const control = { label: '표값 할인율', min: 0, max: 50, initial: 20, unit: '%' };
+      const now = 100000 + 5000;
+      const savings = 100000 * (input ?? control.initial) / 100;
+      return {
+        control, rows: [['지금 예매', now], ['할인 후', now - savings]], unit: '원',
+        headline: savings ? '기다리면 ' + savings.toLocaleString('ko-KR') + '원 절약' : '지금 사면 105,000원',
+        note: '좌석이 남아 있다고 가정해요. 표 한 장 값 100,000원만 할인하고 수수료 5,000원은 그대로 더해요. 기다리다 매진되면 이 자리는 살 수 없어요.',
+      };
+    }
     case '2026-07-14-p002': {
       const control = { label: '쓸 기간', min: 1, max: 24, initial: 12, unit: '개월' };
       const months = input ?? control.initial;

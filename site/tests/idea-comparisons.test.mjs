@@ -7,6 +7,11 @@ const values = (slot, input) => example(slot, input).rows.map(([, value]) => val
 
 test('gallery and detail charts reproduce the films and respond to a second input', () => {
   for (const [id, before, oldRows, newRows] of [
+    ['2026-03-09-p003', 2, [1, 1], [1, 0]],
+    ['2026-04-01-p001', 30, [6000, 6000], [6000, 4000]],
+    ['2026-04-13-p004', 3, [166, 255], [255, 87]],
+    ['2026-03-27-p001', 40, [320000, 270000], [480000, 330000]],
+    ['2026-05-08-p004', 10, [105000, 95000], [105000, 85000]],
     ['2026-07-14-p002', 4, [84, 106], [252, 186]],
     ['2026-08-13-p004', 10, [55, 40], [51, 38]],
     ['2026-09-02-p006', 5, [100000, 105000], [100000, 110000]],
@@ -97,6 +102,26 @@ test('gallery and detail charts reproduce the films and respond to a second inpu
   }
   assert.match(ideaComparison('2026-08-26-p002', 7).headline, /35개/);
   assert.match(ideaComparison('2026-08-13-p002', 6).headline, /같아요/);
+});
+
+test('moving a guest or switching gallery lights changes the example immediately', () => {
+  assert.equal(ideaComparison('2026-03-09-p003', 2).headline, '자리 충돌 1건');
+  assert.equal(ideaComparison('2026-03-09-p003', 1).headline, '자리 충돌 0건');
+  const day = ideaComparison('2026-04-13-p004', 1);
+  assert.deepEqual(day.rows.map(([, n]) => n), [255, 152]);
+  assert.equal(ideaComparison('2026-04-13-p004', 2).headline, '노을 조명으로 바꿨어요');
+});
+
+test('parcel billing rounds up, burger sales can fall short, and ticket fees stay fixed', () => {
+  const parcel = height => ideaComparison('2026-04-01-p001', height);
+  assert.equal(parcel(10).headline, '예시 요금 4,000원');
+  assert.equal(parcel(21).headline, '예시 요금 5,000원');
+  const sales = count => ideaComparison('2026-03-27-p001', count);
+  assert.equal(sales(0).headline, '모자란 돈 150,000원');
+  assert.equal(sales(30).headline, '남는 돈 0원');
+  assert.equal(sales(31).headline, '남는 돈 5,000원');
+  assert.deepEqual(ideaComparison('2026-05-08-p004', 0).rows.map(([, n]) => n), [105000, 105000]);
+  assert.equal(ideaComparison('2026-05-08-p004', 50).rows[1][1], 55000);
 });
 
 test('linen costs break even after six months and event prices stop at the requested increase', () => {

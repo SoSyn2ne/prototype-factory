@@ -1,256 +1,302 @@
-<!DOCTYPE html>
-
-<html class="dark" lang="en"><head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>Regret Machine - Intake</title>
-<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=JetBrains+Mono:wght@700&amp;family=Space+Grotesk:wght@400;700&amp;display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
-<script id="tailwind-config">
-        tailwind.config = {
-            darkMode: "class",
-            theme: {
-                extend: {
-                    "colors": {
-                        "tertiary-fixed": "#f5e700",
-                        "on-secondary-fixed": "#002020",
-                        "on-tertiary-container": "#454000",
-                        "error": "#ffb4ab",
-                        "on-secondary-container": "#007070",
-                        "on-tertiary": "#353100",
-                        "primary-fixed-dim": "#ffb1c4",
-                        "on-primary-fixed": "#3f001a",
-                        "tertiary-container": "#b9ae00",
-                        "outline-variant": "#5c3f46",
-                        "primary-container": "#ff4a8d",
-                        "on-error": "#690005",
-                        "surface-container-low": "#191c1f",
-                        "inverse-primary": "#ba005b",
-                        "inverse-on-surface": "#2e3134",
-                        "surface-container-lowest": "#0c0e12",
-                        "error-container": "#93000a",
-                        "on-surface-variant": "#e5bcc5",
-                        "inverse-surface": "#e1e2e7",
-                        "tertiary": "#d7ca00",
-                        "surface-container-highest": "#323539",
-                        "surface-container-high": "#282a2e",
-                        "surface-variant": "#323539",
-                        "secondary-container": "#00fbfb",
-                        "surface-dim": "#111417",
-                        "surface": "#111417",
-                        "on-error-container": "#ffdad6",
-                        "on-primary": "#65002e",
-                        "on-surface": "#e1e2e7",
-                        "on-secondary-fixed-variant": "#004f4f",
-                        "surface-bright": "#37393d",
-                        "on-tertiary-fixed": "#1f1c00",
-                        "background": "#111417",
-                        "primary-fixed": "#ffd9e1",
-                        "secondary-fixed": "#00fbfb",
-                        "on-tertiary-fixed-variant": "#4d4800",
-                        "on-primary-container": "#590028",
-                        "surface-tint": "#ffb1c4",
-                        "secondary-fixed-dim": "#00dddd",
-                        "secondary": "#ffffff",
-                        "on-secondary": "#003737",
-                        "outline": "#ac878f",
-                        "on-primary-fixed-variant": "#8f0044",
-                        "on-background": "#e1e2e7",
-                        "tertiary-fixed-dim": "#d7ca00",
-                        "primary": "#ffb1c4",
-                        "surface-container": "#1d2023"
-                    },
-                    "borderRadius": {
-                        "DEFAULT": "0.25rem",
-                        "lg": "0.5rem",
-                        "xl": "0.75rem",
-                        "full": "9999px"
-                    },
-                    "spacing": {
-                        "gutter": "16px",
-                        "unit": "4px",
-                        "margin": "24px",
-                        "container-max": "1200px"
-                    },
-                    "fontFamily": {
-                        "headline-md": ["Anton"],
-                        "display-xl": ["Anton"],
-                        "label-caps": ["JetBrains Mono"],
-                        "body-lg": ["Space Grotesk"],
-                        "body-md": ["Space Grotesk"],
-                        "headline-lg": ["Anton"]
-                    },
-                    "fontSize": {
-                        "headline-md": ["32px", { "lineHeight": "32px", "letterSpacing": "0.02em", "fontWeight": "400" }],
-                        "display-xl": ["96px", { "lineHeight": "90px", "letterSpacing": "-0.02em", "fontWeight": "400" }],
-                        "label-caps": ["12px", { "lineHeight": "16px", "fontWeight": "700" }],
-                        "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
-                        "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
-                        "headline-lg": ["48px", { "lineHeight": "44px", "letterSpacing": "0.01em", "fontWeight": "400" }]
-                    }
-                }
-            }
-        }
-    </script>
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>공연 표 지금 살까 기다릴까</title>
 <style>
-        .ticket-stub {
-            background-image: radial-gradient(circle at top left, transparent 10px, var(--tw-colors-surface-container-high) 11px),
-                              radial-gradient(circle at top right, transparent 10px, var(--tw-colors-surface-container-high) 11px),
-                              radial-gradient(circle at bottom left, transparent 10px, var(--tw-colors-surface-container-high) 11px),
-                              radial-gradient(circle at bottom right, transparent 10px, var(--tw-colors-surface-container-high) 11px);
-            background-position: top left, top right, bottom left, bottom right;
-            background-size: 51% 51%;
-            background-repeat: no-repeat;
-            position: relative;
-        }
-        .ticket-stub::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 0; right: 0; bottom: 0;
-            border: 2px dashed var(--tw-colors-outline-variant);
-            margin: -2px;
-            pointer-events: none;
-            z-index: 10;
-        }
-        .thermal-input {
-            background-color: var(--tw-colors-surface-container-highest);
-            border: none;
-            border-bottom: 2px dashed var(--tw-colors-outline);
-            color: var(--tw-colors-on-surface);
-            font-family: "JetBrains Mono", monospace;
-        }
-        .thermal-input:focus {
-            outline: none;
-            border-bottom-color: var(--tw-colors-primary);
-            box-shadow: none;
-        }
-        .bg-grid {
-            background-size: 40px 40px;
-            background-image: linear-gradient(to right, var(--tw-colors-surface-container-high) 1px, transparent 1px),
-                              linear-gradient(to bottom, var(--tw-colors-surface-container-high) 1px, transparent 1px);
-        }
-    </style>
-<style>
-    body {
-      min-height: max(884px, 100dvh);
-    }
-  </style>
-  </head>
-<body class="bg-background text-on-background bg-grid font-body-md pt-20 pb-28 min-h-screen">
-<!-- TopAppBar -->
-<header class="fixed top-0 w-full z-50 flex justify-between items-center px-gutter h-16 bg-surface dark:bg-surface border-b-4 border-primary shadow-[4px_4px_0px_0px_#ff4a8d]">
-<div class="flex items-center gap-2">
-<span class="material-symbols-outlined text-primary dark:text-primary">confirmation_number</span>
-<span class="font-display-xl text-headline-md text-primary tracking-tighter uppercase">REGRET MACHINE</span>
-</div>
-<span class="material-symbols-outlined text-primary dark:text-primary">history_toggle_off</span>
-</header>
-<main class="max-w-container-max mx-auto px-gutter mt-margin">
-<!-- Hero Section -->
-<section class="mb-12 text-center relative">
-<div class="absolute -top-10 -left-10 transform -rotate-12 bg-tertiary text-on-tertiary px-4 py-1 border-2 border-on-tertiary font-label-caps text-label-caps shadow-[4px_4px_0px_0px_#1f1c00] z-10">
-                INITIATING SEQ...
-            </div>
-<h1 class="font-display-xl text-display-xl text-primary drop-shadow-[0_0_15px_rgba(255,74,141,0.6)] mb-4 uppercase">
-                Time Machine
-            </h1>
-<p class="font-body-lg text-body-lg text-on-surface-variant max-w-2xl mx-auto">
-                Calibrate your trauma. Enter the details of the event you missed, or the scalper price you almost paid. We will simulate your alternate reality.
-            </p>
-<div class="absolute -bottom-6 -right-6 transform rotate-6 bg-secondary-container text-on-secondary-container px-4 py-1 border-2 border-on-secondary-container font-label-caps text-label-caps shadow-[4px_4px_0px_0px_#004f4f] z-10">
-                NO REFUNDS
-            </div>
-</section>
-<!-- Intake Form Container (Bento Grid) -->
-<div class="grid grid-cols-1 md:grid-cols-12 gap-gutter">
-<!-- Main Event Details -->
-<div class="col-span-1 md:col-span-8 ticket-stub p-8 bg-surface-container-high border-4 border-surface-container-highest shadow-[4px_4px_0px_0px_#5c3f46]">
-<h2 class="font-headline-md text-headline-md text-secondary-fixed mb-6 uppercase border-b-2 border-dashed border-outline-variant pb-2">
-                    Event Coordinates
-                </h2>
-<div class="space-y-6">
-<div>
-<label class="block font-label-caps text-label-caps text-on-surface-variant mb-2">TARGET EVENT</label>
-<input class="w-full thermal-input p-3 text-lg" placeholder="e.g. T-Swizzle Eras Tour" type="text"/>
-</div>
-<div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
-<div>
-<label class="block font-label-caps text-label-caps text-on-surface-variant mb-2">SEAT SECTION</label>
-<input class="w-full thermal-input p-3 text-lg" placeholder="e.g. Nosebleeds / Floor" type="text"/>
-</div>
-<div>
-<label class="block font-label-caps text-label-caps text-on-surface-variant mb-2">GROUP SIZE</label>
-<input class="w-full thermal-input p-3 text-lg" placeholder="How many friends?" type="number"/>
-</div>
-</div>
-</div>
-</div>
-<!-- Financials Stub -->
-<div class="col-span-1 md:col-span-4 ticket-stub p-8 bg-surface-container-low border-4 border-surface-container-highest shadow-[4px_4px_0px_0px_#ff4a8d]">
-<h2 class="font-headline-md text-headline-md text-primary mb-6 uppercase border-b-2 border-dashed border-outline-variant pb-2">
-                    Damage Report
-                </h2>
-<div class="space-y-6">
-<div>
-<label class="block font-label-caps text-label-caps text-on-surface-variant mb-2">CURRENT SCALPER PRICE ($)</label>
-<input class="w-full thermal-input p-3 text-lg text-primary" placeholder="999.99" type="number"/>
-</div>
-<div>
-<label class="block font-label-caps text-label-caps text-on-surface-variant mb-2">HIDDEN FEES ($)</label>
-<input class="w-full thermal-input p-3 text-lg text-error" placeholder="Because of course" type="number"/>
-</div>
-<div>
-<label class="block font-label-caps text-label-caps text-on-surface-variant mb-2">YOUR BUDGET ($)</label>
-<input class="w-full thermal-input p-3 text-lg text-tertiary-fixed" placeholder="What you *wanted* to spend" type="number"/>
-</div>
-</div>
-</div>
-<!-- Urgency & Action -->
-<div class="col-span-1 md:col-span-12 ticket-stub p-8 bg-surface-container border-4 border-secondary-container shadow-[4px_4px_0px_0px_#00fbfb] relative overflow-hidden mt-6">
-<!-- Decorative Blur -->
-<div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[200%] h-[200%] bg-secondary-fixed/5 blur-[100px] pointer-events-none"></div>
-<div class="relative z-10 flex flex-col md:flex-row items-center justify-between gap-8">
-<div class="w-full md:w-1/2">
-<label class="block font-headline-md text-headline-md text-secondary-fixed mb-4 uppercase">Desperation Level</label>
-<input class="w-full h-4 bg-surface-container-highest rounded-none appearance-none cursor-pointer border-2 border-outline-variant" max="100" min="1" style="background: linear-gradient(to right, var(--tw-colors-secondary-fixed), var(--tw-colors-tertiary-fixed), var(--tw-colors-primary-container));" type="range" value="85"/>
-<div class="flex justify-between mt-2 font-label-caps text-label-caps text-on-surface-variant">
-<span>"I'll catch the stream"</span>
-<span class="text-primary animate-pulse">"I'D SELL MY SOUL"</span>
-</div>
-</div>
-<div class="w-full md:w-1/2 flex justify-end">
-<button class="w-full md:w-auto bg-primary-container text-on-primary-container font-headline-lg text-headline-lg uppercase px-12 py-6 border-4 border-on-primary-container shadow-[8px_8px_0px_0px_#590028] hover:translate-y-1 hover:shadow-[4px_4px_0px_0px_#590028] active:translate-y-2 active:shadow-none transition-all flex items-center justify-center gap-4 group">
-<span>ENTER THE SIMULATOR</span>
-<span class="material-symbols-outlined text-[48px] group-hover:rotate-180 transition-transform duration-500">cyclone</span>
-</button>
-</div>
-</div>
-</div>
-</div>
+:root{color-scheme:dark;--bg:#130f20;--panel:#211a34;--edge:#473960;--muted:#c0b6d3;--lime:#dcff59;--violet:#b297ff;--paper:#f6f2ff;--ink:#251844}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:white;font:16px/1.5 "Pretendard","Malgun Gothic",sans-serif;letter-spacing:-.035em;word-break:keep-all;overflow-wrap:anywhere}
+main{width:min(1080px,93%);margin:clamp(20px,5vh,50px) auto}
+h1,h2,p{margin:0}h1{font-size:clamp(23px,3.1vw,40px);letter-spacing:-.06em;line-height:1.25}
+h2{font-size:19px}button,input,select{min-width:0;font:inherit;letter-spacing:inherit;color:inherit}
+button,summary,select,[type=range]{cursor:pointer}
+button{border:1px solid var(--edge);background:transparent;border-radius:10px;padding:11px 15px;font-weight:750}
+button:hover{border-color:var(--violet)}
+:focus-visible{outline:3px solid #4db4ff;outline-offset:3px}
+.head,.row,.total,.label,.bar-label,.foot{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.head{margin-bottom:26px;flex-wrap:wrap}
+.head p{color:var(--muted);margin-top:8px}
+#reset{display:flex;align-items:center;gap:6px;padding:10px 14px;font-size:14px}
+.grid{display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);gap:24px;align-items:stretch}
+.settings{padding:clamp(18px,2.6vw,32px);border-radius:20px;background:var(--panel)}
+.settings h2{display:flex;align-items:center;gap:10px}
+.index{display:grid;place-items:center;flex:0 0 26px;aspect-ratio:1;background:var(--violet);color:var(--bg);font-size:15px;border-radius:50%}
+.prices{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
+label,.label,.foot{font-size:14px;color:var(--muted);font-weight:600}
+label{display:block;min-width:0}
+input:not([type=range]),select{display:block;width:100%;padding:11px 12px;color:white;background:var(--bg);border:1px solid var(--edge);border-radius:9px;margin-top:6px;font-weight:650;font-size:18px}
+input[aria-invalid=true]{border-color:#ffacb8}
+#warning{font-size:14px;color:#ffbdc5;margin-bottom:8px}
+.total{padding-bottom:20px;margin-bottom:24px;border-bottom:1px solid var(--edge);font-weight:700;flex-wrap:wrap}
+#sum{font-size:24px;color:var(--lime)}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0 15px}
+.choices button{background:#332944;font-size:18px;padding:13px 8px}
+.choices button[aria-pressed=true]{color:var(--bg);background:var(--lime);border-color:var(--lime)}
+.label{flex-wrap:wrap;gap:6px}
+#rate{color:var(--lime);font-size:19px}
+input[type=range]{width:100%;height:26px;margin:2px 0 0;accent-color:var(--lime)}
+.ticks{display:flex;justify-content:space-between;color:var(--muted);font-size:13px}
+.pass{position:relative;background:var(--paper);color:var(--ink);border-radius:20px;overflow:hidden;display:flex;flex-direction:column}
+.show{position:relative;background:#321983;color:white;isolation:isolate}
+.show svg{display:block;width:100%;height:clamp(138px,15vw,194px)}
+.name{position:absolute;inset:0;display:grid;align-content:center;text-align:center;padding:0 8%;text-shadow:0 2px 6px #231345}
+.name b{font-size:clamp(22px,3.6vw,45px);letter-spacing:-.07em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.name span{letter-spacing:.08em;font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:54%;justify-self:center}
+#stamp{position:absolute;right:5%;bottom:10%;transform:rotate(-9deg);font-weight:900;font-size:clamp(19px,2.4vw,32px);border-radius:8px;background:var(--lime);color:var(--ink);padding:3px 12px;box-shadow:3px 3px var(--ink);letter-spacing:-.055em}
+.outcome{padding:20px clamp(16px,2.4vw,30px);flex:1}
+#headline{font-size:clamp(24px,2.7vw,34px);font-weight:900;letter-spacing:-.065em;line-height:1.3;margin-bottom:16px}
+.bar-label{font-weight:bold;flex-wrap:wrap;gap:3px}
+.bar-label strong{font-size:19px}
+.track{height:14px;background:#e4dcf5;border-radius:5px;margin:5px 0 12px;overflow:hidden}
+.track:last-child{margin-bottom:0}
+.fill{height:100%;border-radius:inherit;background:#8672ae}
+#laterBar{background:#6d37d4}
+#later{color:#6332bd}
+.stub{position:relative;border-top:2px dashed #cdbfe5;padding:16px clamp(16px,2.4vw,30px) 19px;display:flex;align-items:center;gap:12px;justify-content:space-between}
+.stub:before,.stub:after{content:"";position:absolute;top:-13px;width:24px;height:24px;border-radius:50%;background:var(--bg)}
+.stub:before{left:-12px}.stub:after{right:-12px}
+#verdict{font-size:15px;font-weight:700}
+#copy{font-size:14px;flex:none;border-color:#bbabd7}
+#copy:hover{background:#e0d4f4}
+details{margin-top:18px;padding:14px 0;border-block:1px solid var(--edge)}
+summary{font-weight:700;color:#eee6ff}
+.more{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;padding:16px 0 5px}
+.more :is(select,input:not([type=range])){font-size:16px}
+#group{margin-top:12px;color:#e7dbff}
+#fallback{display:block;width:100%;height:100px;margin-top:8px}
+#fallback[hidden]{display:none}
+.foot{margin-top:14px;font-weight:400}
+@media(max-width:860px){
+ .grid{gap:14px;grid-template-columns:1fr 1.15fr}
+ .settings{padding:18px}.prices{gap:8px}input:not([type=range]){font-size:16px;padding:10px 7px}
+ .stub{flex-wrap:wrap}.more{grid-template-columns:1fr 1fr}
+}
+@media(max-width:710px){
+ main{width:min(94%,520px);margin-top:18px}
+ .grid{grid-template-columns:minmax(0,1fr)}
+ .head{margin-bottom:14px;gap:8px}.head p{font-size:14px;padding-right:4px}
+ .head div{flex:1}.head h1{font-size:clamp(21px,5.6vw,28px)}
+ #reset{padding:10px;align-self:flex-start;font-size:13px}#reset svg{display:none}
+ .settings{padding:15px}.settings h2{font-size:16px}
+ .prices,.choices{margin:10px 0}.choices button{font-size:16px;padding:9px 6px}
+ .total{margin-bottom:14px;padding-bottom:10px}
+ #sum{font-size:20px}.ticks{display:none}
+ .show svg{height:115px}.name{padding-bottom:20px}.name b{font-size:27px}
+ .name span{max-width:100%;font-size:13px}
+ #stamp{font-size:16px;bottom:5%;padding:2px 9px}
+ .outcome{padding:15px 18px}#headline{margin-bottom:10px}
+ .track{height:10px;margin:3px 0 7px}.bar-label strong{font-size:17px}
+ .stub{padding:14px 18px}.settings,.pass{border-radius:14px}
+}
+@media(max-width:360px){
+ .head{display:block}.head h1{font-size:22px}#reset{margin-top:8px;padding:6px 12px}
+ .total{gap:4px}.more{grid-template-columns:1fr}
+ .prices input:not([type=range]){font-size:16px;padding-inline:4px}
+ .name b{font-size:23px}#headline{font-size:22px}
+}
+</style>
+</head>
+<body>
+<main>
+  <header class="head">
+    <div>
+      <h1>공연 표 지금 살까 기다릴까</h1>
+      <p>같은 자리 한 장을 두고 할인과 매진, 두 가지 경우를 비교해요.</p>
+    </div>
+    <button id="reset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18" aria-hidden="true"><path d="M4 3v6h6M4 9a9 9 0 1 1 0 6"/></svg>초기화</button>
+  </header>
+  <div class="grid">
+    <section class="settings" aria-label="예시 조건">
+      <h2><span class="index">1</span> 지금 살 때</h2>
+      <div class="prices">
+        <label>표값 (원)<input id="price" value="100,000" inputmode="numeric" maxlength="10"></label>
+        <label>예매 수수료 (원)<input id="fee" value="5,000" inputmode="numeric" maxlength="10"></label>
+      </div>
+      <p id="warning" role="alert" hidden></p>
+      <div class="total">한 장 합계 <strong id="sum"></strong></div>
+      <h2><span class="index">2</span> 기다리면 어떻게 될까?</h2>
+      <div class="choices">
+        <button id="drop" aria-pressed="false">20% 할인</button>
+        <button id="sold" aria-pressed="false">매진</button>
+      </div>
+      <label for="discount" class="label">표값 할인율 바꿔 보기 <span id="rate"></span></label>
+      <input id="discount" type="range" min="0" max="50" step="1" value="0">
+      <div class="ticks" aria-hidden="true"><span>0%</span><span>50%</span></div>
+    </section>
+    <section class="pass" id="result" aria-label="예시 비교 결과">
+      <div class="show">
+        <svg viewBox="0 0 620 205" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs>
+            <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+              <stop stop-color="#241253"/><stop offset=".52" stop-color="#6639ce"/><stop offset="1" stop-color="#c493ff"/>
+            </linearGradient>
+            <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1">
+              <stop stop-color="#fff"/><stop offset="1" stop-color="#e4c2ff" stop-opacity="0"/>
+            </linearGradient>
+            <path id="flare" d="M0 -9 2 -2 9 0 2 2 0 9 -2 2 -9 0 -2 -2Z"/>
+            <g id="bank">
+              <path fill="url(#beam)" d="M44 15 239 190 100 180Z M150 15 115 198 -11 177Z M230 15 155 161 65 153Z" opacity=".68"/>
+              <g fill="#eeffae"><circle cx="44" cy="15" r="5"/><circle cx="150" cy="15" r="5"/><circle cx="230" cy="15" r="5"/></g>
+              <g fill="#fff"><use href="#flare" x="52" y="88"/><use href="#flare" x="175" y="47"/><circle cx="102" cy="56" r="2"/><circle cx="205" cy="124" r="2"/></g>
+            </g>
+            <g id="fan">
+              <circle cy="-10" r="10"/>
+              <path d="M-15 21V6Q-13-4 0-4T15 6V21Z"/>
+            </g>
+            <g id="crowd">
+              <use href="#fan" y="4"/><use href="#fan" x="24" y="-3"/><use href="#fan" x="49" y="2"/><use href="#fan" x="72" y="-7"/><use href="#fan" x="89" y="3"/>
+              <path d="M70 11 53-12 44-42M9 13 22-6 36-27" stroke="currentColor" stroke-width="7" stroke-linecap="round" fill="none"/>
+              <path d="m43-44-4-14" stroke="#deff68" stroke-width="6" stroke-linecap="round"/>
+            </g>
+          </defs>
+          <path fill="url(#wall)" d="M0 0h620v205H0z"/>
+          <path d="M0 10h620" stroke="#130c36" stroke-width="8"/>
+          <use href="#bank"/><use href="#bank" transform="translate(620) scale(-1 1)"/>
+          <g fill="#dcff59"><use href="#flare" x="113" y="115"/><use href="#flare" x="507" y="76"/><use href="#flare" x="265" y="26"/><path d="m103 33 15 5-3 6-14-5zm320 80 18-10 3 6-19 9z"/></g>
+          <g fill="#352368" color="#352368" transform="translate(0 185)">
+            <use href="#crowd"/><use href="#crowd" x="99" y="6"/><use href="#crowd" x="195" y="7"/><use href="#crowd" x="290" y="8"/><use href="#crowd" x="390" y="3"/><use href="#crowd" x="490"/><use href="#crowd" x="586" y="-6"/>
+          </g>
+          <g fill="#170e31" color="#170e31" transform="translate(0 199)">
+            <use href="#crowd" transform="translate(118 -6) scale(-1.3 1.3)"/><use href="#crowd" x="130" y="-1"/><use href="#crowd" x="225"/><use href="#crowd" transform="translate(405) scale(-1 1)"/><use href="#crowd" x="426" y="-4"/><use href="#crowd" transform="translate(635 -8) scale(-1.25 1.25)"/>
+          </g>
+        </svg>
+        <div class="name"><b id="concert"></b><span id="section"></span></div>
+        <strong id="stamp" hidden></strong>
+      </div>
+      <div class="outcome" aria-live="polite" aria-atomic="true">
+        <h2 id="headline"></h2>
+        <div class="bar-label">지금 예매 <strong id="today"></strong></div>
+        <div class="track"><div class="fill" id="nowBar"></div></div>
+        <div class="bar-label">기다린 뒤 <strong id="later"></strong></div>
+        <div class="track"><div class="fill" id="laterBar"></div></div>
+      </div>
+      <div class="stub">
+        <p id="verdict"></p>
+        <button id="copy">친구에게 보낼 글 복사</button>
+      </div>
+    </section>
+  </div>
+  <textarea id="fallback" aria-label="복사할 글" readonly hidden></textarea>
+  <details>
+    <summary>공연 이름, 좌석과 예산 바꾸기</summary>
+    <div class="more">
+      <label>공연 이름<input id="event" maxlength="32" value="한여름 밤의 무대"></label>
+      <label>좌석<input id="seat" maxlength="24" value="1층 A구역"></label>
+      <label>한 장 예산 (원)<input id="budget" value="110,000" inputmode="numeric" maxlength="10"></label>
+      <label>관람 인원<select id="people"><option value="1">혼자</option><option value="2">2명</option><option value="3">3명</option><option value="4">4명</option><option value="5">5명</option><option value="6">6명</option></select></label>
+      <label>자리와 가격 중<select id="priority"><option value="price">싸게 살래요</option><option value="seat">이 자리여야 해요</option></select></label>
+    </div>
+    <p id="group"></p>
+  </details>
+  <p class="foot">예시로 계산해요. 수수료는 할인 전후에 같아요. 실제 예매처의 가격이나 남은 좌석은 알 수 없어요.</p>
 </main>
-<!-- BottomNavBar -->
-<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-2 pb-4 h-20 rounded-t-xl border-t-4 border-secondary-container bg-surface-container-highest dark:bg-surface-container-highest shadow-[0_-4px_10px_rgba(0,251,251,0.3)] md:hidden">
-<!-- INTAKE (Active) -->
-<a class="flex flex-col items-center justify-center bg-primary-container text-on-primary-container rounded-lg p-2 scale-110 rotate-2 hover:bg-surface-variant hover:rotate-0 active:scale-95 transition-all duration-100" href="#">
-<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">local_activity</span>
-<span class="font-label-caps text-label-caps mt-1">INTAKE</span>
-</a>
-<!-- REVEAL (Inactive) -->
-<a class="flex flex-col items-center justify-center text-on-surface-variant p-2 opacity-70 hover:bg-surface-variant hover:rotate-0 active:scale-95 transition-all duration-100" href="#">
-<span class="material-symbols-outlined">visibility</span>
-<span class="font-label-caps text-label-caps mt-1">REVEAL</span>
-</a>
-<!-- SIMULATE (Inactive) -->
-<a class="flex flex-col items-center justify-center text-on-surface-variant p-2 opacity-70 hover:bg-surface-variant hover:rotate-0 active:scale-95 transition-all duration-100" href="#">
-<span class="material-symbols-outlined">speed</span>
-<span class="font-label-caps text-label-caps mt-1">SIMULATE</span>
-</a>
-<!-- STUBS (Inactive) -->
-<a class="flex flex-col items-center justify-center text-on-surface-variant p-2 opacity-70 hover:bg-surface-variant hover:rotate-0 active:scale-95 transition-all duration-100" href="#">
-<span class="material-symbols-outlined">style</span>
-<span class="font-label-caps text-label-caps mt-1">STUBS</span>
-</a>
-</nav>
-</body></html>
+<script>
+const byId = id => document.getElementById(id);
+const money = n => n.toLocaleString('ko-KR') + '원';
+const discount = byId('discount');
+let soldOut = false;
+let message = '';
+
+function amount(id) {
+  const input = byId(id);
+  const amountText = input.value.trim();
+  const digits = amountText.replaceAll(',', '');
+  const formatted = /^(?:\d+|\d{1,3}(?:,\d{3})+)$/.test(amountText);
+  const valid = formatted && digits.length <= 8 && (id !== 'price' || +digits > 0);
+  input.setAttribute('aria-invalid', String(!valid));
+  return valid ? Number(digits) : null;
+}
+
+function render() {
+  const price = amount('price'), fee = amount('fee'), budget = amount('budget');
+  const rate = +discount.value, people = +byId('people').value;
+  const eventName = byId('event').value.trim() || '이름 없는 공연';
+  const seat = byId('seat').value.trim() || '좌석 미정';
+  byId('concert').textContent = eventName;
+  byId('section').textContent = seat + ' · 1장 기준';
+  byId('drop').setAttribute('aria-pressed', String(!soldOut && rate === 20));
+  byId('sold').setAttribute('aria-pressed', String(soldOut));
+  byId('rate').textContent = rate + '%';
+  discount.setAttribute('aria-valuetext', rate + '%');
+  byId('stamp').hidden = !soldOut && !rate;
+  byId('stamp').textContent = soldOut ? '매진' : rate + '% 할인';
+  byId('copy').textContent = '친구에게 보낼 글 복사';
+  byId('fallback').hidden = true;
+  const invalid = price === null || fee === null || budget === null;
+  byId('warning').hidden = !invalid;
+  byId('copy').disabled = invalid;
+  if (invalid) {
+    byId('warning').textContent = (price === null ? '표값을 1원부터' : fee === null ? '수수료를 0원부터' : '아래 예산을 0원부터') + ' 99,999,999원까지 숫자로 적어 주세요.';
+    byId('sum').textContent = byId('today').textContent = byId('later').textContent = '—';
+    byId('nowBar').style.width = byId('laterBar').style.width = '0%';
+    byId('headline').textContent = '금액을 확인해 주세요';
+    byId('group').textContent = byId('verdict').textContent = '';
+    return;
+  }
+  const now = price + fee;
+  const after = Math.round(price * (100 - rate) / 100) + fee;
+  const savings = now - after;
+  byId('sum').textContent = byId('today').textContent = money(now);
+  byId('later').textContent = soldOut ? '예매 불가' : money(after);
+  byId('nowBar').style.width = '100%';
+  byId('laterBar').style.width = (soldOut ? 0 : 100 * after / now) + '%';
+  byId('headline').textContent = soldOut ? '남은 좌석 0석' :
+    savings ? '기다리면 ' + money(savings) + ' 절약' : '지금 사면 ' + money(now);
+
+  let verdict;
+  if (soldOut) verdict = '기다리면 이 자리는 놓쳐요.';
+  else if (after > budget) verdict = '예산을 넘어요. 다른 자리도 볼까요?';
+  else if (now > budget) verdict = '할인해야 예산 안에 들어와요.';
+  else if (byId('priority').value === 'seat') verdict = '자리가 먼저라면 지금도 예산 안이에요.';
+  else verdict = savings ? '기다리다 매진될 수도 있어요.' : '할인이나 매진을 골라 보세요.';
+  byId('verdict').textContent = verdict;
+  const group = people + '명 합계는 지금 ' + money(people * now) +
+    (soldOut ? ', 기다리면 함께 앉을 수 없어요.' : ', 기다리면 ' + money(people * after) + '이에요.');
+  byId('group').textContent = group;
+  message = ['[예시] ' + eventName + ' · ' + seat,
+    '한 장에 수수료 ' + money(fee) + ' 포함, 지금 ' + money(now),
+    soldOut ? '기다리다 매진되면 남은 좌석 0석' : rate + '% 할인되면 ' + money(after) + '으로 ' + money(savings) + ' 절약',
+    group, verdict].join('\n');
+}
+
+for (const id of ['price', 'fee', 'budget']) {
+  const input = byId(id);
+  input.addEventListener('focus', () => {
+    if (amount(id) !== null) input.value = input.value.replaceAll(',', '');
+    input.select();
+  });
+  input.addEventListener('blur', () => {
+    const n = amount(id);
+    if (n !== null) input.value = n.toLocaleString('ko-KR');
+  });
+}
+document.addEventListener('input', e => {
+  if (e.target === discount) soldOut = false;
+  render();
+});
+byId('drop').onclick = () => { discount.value = 20; soldOut = false; render(); };
+byId('sold').onclick = () => { discount.value = 0; soldOut = true; render(); };
+byId('reset').onclick = () => {
+  for (const input of document.querySelectorAll('input')) input.value = input.defaultValue;
+  for (const select of document.querySelectorAll('select')) select.selectedIndex = 0;
+  soldOut = false;
+  render();
+};
+byId('copy').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(message);
+    byId('copy').textContent = '복사했어요';
+  } catch {
+    const field = byId('fallback');
+    field.hidden = false;
+    field.value = message;
+    field.select();
+    byId('copy').textContent = '아래 글을 복사해 주세요';
+  }
+};
+render();
+</script>
+</body>
+</html>

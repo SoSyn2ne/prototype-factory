@@ -1,1 +1,434 @@
-<!doctype html><html lang="en"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>Wedding Seating Solver Lite - PF Safe Demo</title><link rel="stylesheet" href="./assets/style.css" /></head><body><main class="shell"><header class="topbar"><div><p class="eyebrow">PF SAFE DEMO · 2026-03-09-p003</p><h1>Wedding Seating Solver Lite</h1><p class="lede">Arrange guests into tables with fewer conflicts and less manual reshuffling before the final seating plan.</p></div><a class="ghost" href="./original/code.html">original stitch html</a></header><section class="hero-card"><div><p class="label">ingest status</p><strong>Imported from Stitch export</strong><p>Original Stitch output is preserved locally while the public PF demo uses a dependency-light safe viewer with the approved screen.</p></div><ul><li>Source preserved as local artifact</li><li>Public demo path avoids remote CDN dependency</li><li>Preview uses the shipped Stitch screen</li></ul></section><section class="screen-card"><img src="./assets/stitch-screen.png" alt="Wedding Seating Solver Lite Stitch screen" /></section></main></body></html>
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>끌어서 옮기는 결혼식 자리표</title>
+<style>
+:root{
+  --ink:#203f35; --muted:#566a60; --green:#195d48; --mint:#dcf0e6; --paper:#fffdf8;
+  --line:#d8ddd2; --peach:#fce4d8; --rust:#993d22; --gold:#c9ad78;
+  font:16px/1.5 "Pretendard","Malgun Gothic",sans-serif; color:var(--ink);
+  background:#f9f7ef; letter-spacing:-.035em;
+}
+*{box-sizing:border-box}
+body,h1,h2,p{margin:0}
+body{word-break:keep-all;overflow-wrap:anywhere}
+main{width:min(1056px,94%);margin:clamp(12px,3vh,32px) auto}
+button,input,select{font:inherit;color:inherit;letter-spacing:inherit;border:1px solid var(--line);background:var(--paper);border-radius:10px;min-height:42px;max-width:100%;padding:8px 14px}
+button,summary,select{cursor:pointer;font-weight:700}
+button:disabled{opacity:.48;cursor:default}
+button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--green);outline-offset:3px}
+button:hover:enabled,select:hover{border-color:var(--green)}
+.row,header,.notice,.line{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header,.notice,.line{justify-content:space-between}
+header{margin-bottom:18px}
+h1{font:700 clamp(21px,3vw,31px)/1.3 "Batang",serif;letter-spacing:-.065em}
+.emblem{width:58px;height:60px}
+.small,small{font-size:14px;color:var(--muted);font-weight:500}
+.title small{display:block;letter-spacing:.025em;margin-bottom:4px}
+#reset{background:transparent;border-color:transparent}
+.notice{border-radius:17px;padding:16px 22px;margin-bottom:14px;background:var(--peach);color:var(--rust);gap:12px}
+.notice.ok{background:var(--mint);color:var(--green);min-height:80px}
+#result{flex:1 1 300px;display:flex;align-items:center;gap:15px;flex-wrap:wrap}
+#result strong{font-size:clamp(20px,2.1vw,26px);letter-spacing:-.055em}
+#issues{font-size:16px;font-weight:600;flex:1 1 220px}
+.primary{background:var(--green);color:white;border:0;padding:10px 18px}
+.primary:hover:enabled{background:var(--ink)}
+#join{font-size:18px;min-height:48px}
+.map{position:relative;border:1px solid var(--line);border-radius:22px;background-color:#faf9f3;background-image:radial-gradient(#68806529 1px,transparent 1.2px);background-size:16px 16px;overflow:hidden}
+.stage{width:min(210px,52%);padding:4px 10px 8px;text-align:center;letter-spacing:.23em;background:#efe9d9;color:#6d6043;margin:auto;border:1px solid #dbccad;border-top:0;border-radius:0 0 52px 52px;font-size:14px;font-weight:700}
+.sprig{position:absolute;top:-7px;left:-4px;width:clamp(58px,11vw,130px);pointer-events:none}
+.right{left:auto;right:-4px;transform:scaleX(-1)}
+.tables{display:flex;justify-content:space-evenly;align-items:center;flex-wrap:wrap;gap:8px;padding:0 10px 12px}
+.table{position:relative;flex:1 1 280px;max-width:415px;aspect-ratio:1.16;container-type:inline-size}
+.linen{position:absolute;inset:6.5% 12.5%;background:#fffdf8;border-radius:50%;border:1px solid #c9bd9f;box-shadow:inset 0 0 0 5px #f6f1e5,0 5px 12px #64482c12;display:grid;place-items:center}
+.linen::before{content:"";position:absolute;inset:7px;border:1px solid #e8ddc9;border-radius:100%}
+.place{width:100%;position:absolute;inset:0;pointer-events:none}
+.center{display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:50%;padding:0;width:41%;aspect-ratio:1;background:#f0f4e8;border:1px solid #d2dbc6;position:relative;min-height:0}
+.center:disabled{opacity:1}
+.center:enabled{outline:2px dashed var(--green);outline-offset:1px}
+.center b{font:italic 500 12cqw/1 Georgia,serif;color:var(--green)}
+.center span{font-size:clamp(11px,4cqw,15px)}
+.center.full{background:var(--peach);color:var(--rust)}
+.center.full b{color:inherit}
+.slot{position:absolute;transform:translate(-50%,-50%);border-radius:14px;display:grid;place-items:center;width:24%;padding:4px 2px;min-height:clamp(39px,12cqw,50px);font-size:clamp(14px,4.8cqw,20px);line-height:1.2;box-shadow:0 3px 0 #dedfd5;user-select:none;overflow-wrap:anywhere;word-break:break-all}
+.slot[data-person]{cursor:grab}
+.slot.empty{background:#fafaf3;color:var(--muted);border:1.5px dashed #a8b4a7;box-shadow:none;font-size:clamp(11px,3.5cqw,14px);font-weight:500}
+.slot.pair{background:var(--mint);border-color:#83ac95;color:var(--green);box-shadow:0 3px 0 #9fbea9}
+.slot.warn{background:var(--peach);border-color:#d69379;color:var(--rust);box-shadow:0 3px 0 #eeb599}
+.slot.pair::before,.slot.warn::before{position:absolute;content:"✓";display:grid;place-items:center;right:-4px;top:-6px;background:var(--green);color:white;border-radius:50%;width:1.35em;height:1.35em;font-size:13px}
+.slot.warn::before{content:"!";background:var(--rust)}
+[data-person][aria-pressed=true]{color:white;background:var(--green)}
+.drop,.drop .linen{outline:3px dashed var(--green);outline-offset:2px}
+.helper{padding:11px 10px 12px;text-align:center;background:var(--paper);border-top:1px solid var(--line);font-size:15px}
+#locations{justify-content:center;margin-top:7px}
+#locations button{font-size:14px;padding:6px 12px}
+[hidden]{display:none!important}
+details{background:var(--paper);border-block:1px solid var(--line);margin-top:12px}
+summary{padding:14px;list-style:none}
+summary::before{content:"+";margin-right:10px;color:var(--green)}
+details[open] summary::before{content:"−"}
+summary::-webkit-details-marker{display:none}
+.options{padding:0 15px 15px;display:grid;gap:16px;grid-template-columns:1fr 1fr}
+h2{font-size:16px;margin-bottom:8px}
+form,.rule{margin:8px 0}
+form input{min-width:0;flex:1 1 104px}
+.rule button{font-size:14px;padding:4px 10px}
+#pool{min-height:54px;border:1px dashed var(--line);border-radius:10px;padding:8px;margin-bottom:14px}
+footer{padding:12px 0}
+footer button{font-size:14px;min-height:38px;padding:6px 12px}
+@media(max-width:790px){
+  .notice{padding:13px 14px}
+  #result{gap:4px 12px}
+  #issues{flex-basis:100%;font-size:15px}
+  #join{font-size:16px}
+  .options{grid-template-columns:1fr}
+  .emblem{width:40px;height:44px}
+  header{margin-bottom:10px}
+  .title small{font-size:12px}
+}
+@media(max-width:640px){
+  .tables{padding-inline:4px;gap:8px}
+  .table{flex-basis:100%;max-width:330px}
+  .stage{font-size:12px}
+  header .row:last-child{margin-left:auto}
+  header button{font-size:14px;padding:4px 9px;min-height:36px}
+  #join{width:100%;min-height:42px}
+  .helper{font-size:14px}
+  .notice{gap:8px}
+  .row{gap:6px}
+  .table + .table{margin-top:5px}
+  footer small{width:100%;margin-bottom:4px}
+}
+@media(max-width:360px){.emblem{display:none}h1{font-size:20px}.slot{border-radius:10px}.options{padding:0 6px 10px}select{padding-inline:5px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="bloom">
+      <g fill="#eb9679">
+        <ellipse cy="-8" rx="7" ry="9"/><ellipse cy="-8" rx="7" ry="9" transform="rotate(72)"/><ellipse cy="-8" rx="7" ry="9" transform="rotate(144)"/><ellipse cy="-8" rx="7" ry="9" transform="rotate(216)"/><ellipse cy="-8" rx="7" ry="9" transform="rotate(288)"/>
+      </g>
+      <circle r="6" fill="#ffdbc2"/><circle r="3" fill="#ae5a32"/>
+    </g>
+    <g id="bouquet">
+      <path d="M-38 38Q-14 6 34 -35M-19 21L-19 -29M0 1L38 13" stroke="#42634e" fill="none" stroke-width="2"/>
+      <path d="M-31 29Q-59 17 -51 -11Q-28 2 -31 29M-24 24Q-5 8 12 31Q-12 41 -24 24M0 0Q-6 -28 12 -45Q24 -18 0 0M14 -13Q35 -32 50 -23Q39 -7 14 -13" fill="#345c48"/>
+      <path d="M23 8Q46 0 52 14Q37 27 23 8M-19 -13Q-34 -17 -34 -37Q-13 -30 -19 -13" fill="#91a579"/>
+      <use href="#bloom" x="-12" y="5"/><use href="#bloom" transform="translate(21 -12) scale(.7)"/><use href="#bloom" transform="translate(18 20) scale(.48)"/>
+    </g>
+    <g id="plate">
+      <circle cx="150" cy="52" r="25" fill="#f6f3e9" stroke="#cfc2a9"/>
+      <circle cx="150" cy="52" r="20" fill="#fffef9" stroke="#ddcfb3"/>
+      <path d="M150 41 L154 60 L144 60Z" fill="#aebd9a"/>
+      <path d="M119 36V46Q122 52 125 46V36M122 36V68M181 36V68M181 36Q174 43 181 53" fill="none" stroke="#b9a278" stroke-width="1.8" stroke-linecap="round"/>
+    </g>
+  </defs>
+</svg>
+<main>
+  <header>
+    <div class="row">
+      <svg class="emblem" viewBox="-57 -53 114 106" aria-hidden="true"><use href="#bouquet"/></svg>
+      <div class="title"><small id="counts"></small><h1>끌어서 옮기는 결혼식 자리표</h1></div>
+    </div>
+    <div class="row">
+      <button id="undo">↶ 한 번 되돌리기</button><button id="reset">처음으로</button>
+    </div>
+  </header>
+  <section class="notice" aria-label="자리 확인">
+    <div id="result" role="status"><strong></strong><div id="issues"></div></div>
+    <button id="join" class="primary"></button>
+  </section>
+  <section class="map" aria-label="하객 자리 배치">
+    <svg class="sprig" viewBox="0 0 120 100" aria-hidden="true"><use href="#bouquet" transform="translate(38 30) rotate(190)"/></svg>
+    <svg class="sprig right" viewBox="0 0 120 100" aria-hidden="true"><use href="#bouquet" transform="translate(38 30) rotate(190)"/></svg>
+    <div class="stage">신랑 · 신부</div>
+    <div class="tables"></div>
+    <div class="helper">
+      <span id="help" aria-live="polite"></span>
+      <div class="row" id="locations" hidden>
+        <button data-to="0">1번으로</button><button data-to="1">2번으로</button><button data-to="2">대기로</button><button id="cancel">선택 취소</button>
+      </div>
+    </div>
+  </section>
+  <details>
+    <summary>하객과 자리 조건 바꾸기</summary>
+    <div class="options">
+      <section>
+        <h2>대기 중인 하객</h2>
+        <div class="row" id="pool" data-table="2"></div>
+        <form id="add" class="row"><input aria-label="새 하객 이름" placeholder="이름 4자까지" maxlength="4" required><button>대기 명단에 추가</button></form>
+        <div class="row" id="capacity">
+          <label>1번 정원 <select aria-label="1번 정원"></select></label>
+          <label>2번 정원 <select aria-label="2번 정원"></select></label>
+        </div>
+      </section>
+      <section>
+        <h2>같은 식탁에 앉을까요?</h2>
+        <div id="rules"></div>
+        <form id="pair" class="row">
+          <select aria-label="첫 하객" name="first"></select><select aria-label="둘째 하객" name="second"></select>
+          <select aria-label="자리 조건" name="kind"><option value="apart">따로 앉기</option><option value="together">함께 앉기</option></select>
+          <button>조건 추가</button>
+        </form>
+      </section>
+      <p id="error" role="alert"></p>
+    </div>
+  </details>
+  <footer class="line">
+    <small>예시 명단이에요. 창을 닫기 전에 자리표를 저장하세요.</small>
+    <div class="row"><button id="summary">인쇄용 명단 저장</button><button id="json">JSON 저장</button></div>
+  </footer>
+</main>
+<script>
+const $ = selector => document.querySelector(selector);
+const initial = {
+  names:['민지','수아','지훈','다연','유진','현우','서진','은호'],
+  tables:[[0,null,2,3,null,4],[5,1,null,6,7,null],[]],
+  capacities:[6,6],
+  rules:[{a:0,b:1,together:true}]
+};
+const historyStack = [];
+let plan = structuredClone(initial);
+let selected = null;
+const label = id => plan.names[id];
+const tableOf = id => plan.tables.findIndex(group => group.includes(id));
+const count = group => group.filter(id => id !== null).length;
+const positions = [[31,13],[69,13],[87,50],[69,87],[31,87],[13,50]];
+const condition = rule => rule.together ? '함께 앉기' : '따로 앉기';
+const ruleTitle = rule => label(rule.a) + ' · ' + label(rule.b) + ' ' + condition(rule);
+
+for (const i of [0,1]) {
+  const table = document.createElement('section');
+  table.className = 'table';
+  table.dataset.table = i;
+  table.setAttribute('aria-label', (i+1)+'번 식탁');
+  table.innerHTML = '<div class="linen"><svg class="place" aria-hidden="true" viewBox="0 0 300 300">' +
+    positions.map((_,s) => '<use href="#plate" transform="rotate('+(s*60-30)+' 150 150)"/>').join('') +
+    '</svg><button class="center" data-to="'+i+'"><b>0'+(i+1)+'</b><span></span></button></div>';
+  for (const [x,y] of positions) {
+    const seat = document.createElement('button');
+    seat.style.left = x+'%';
+    seat.style.top = y+'%';
+    seat.dataset.slot = table.querySelectorAll('[data-slot]').length;
+    table.append(seat);
+  }
+  $('.tables').append(table);
+}
+const capacityFields = document.querySelectorAll('#capacity select');
+capacityFields.forEach((field,i) => {
+  for (let n=1;n<=6;n++) field.add(new Option(n+'명',n));
+  field.onchange = () => edit(() => plan.capacities[i] = Number(field.value));
+});
+
+function edit(change) {
+  historyStack.push(structuredClone(plan));
+  change();
+  selected = null;
+  render();
+}
+function move(id,to,index) {
+  const from = tableOf(id);
+  if (from < 0) return;
+  if (index == null) {
+    if (from === to) return choose(null);
+    index = to===2 ? plan.tables[2].length : plan.tables[to].indexOf(null);
+  }
+  if (index < 0) {
+    $('#help').textContent = '여섯 자리가 찼어요. 이름 두 개를 차례로 눌러 자리를 맞바꾸세요.';
+    return;
+  }
+  const source = plan.tables[from].indexOf(id);
+  if (from===to && source===index) return choose(null);
+  edit(() => {
+    const other = plan.tables[to][index] ?? null;
+    if (from===2 && other===null) plan.tables[2].splice(source,1);
+    else plan.tables[from][source] = other;
+    plan.tables[to][index] = id;
+  });
+}
+function choose(id) {
+  selected = id;
+  document.querySelectorAll('[data-person]').forEach(b => b.setAttribute('aria-pressed', Number(b.dataset.person)===id));
+  $('#locations').hidden = id===null;
+  $('#help').textContent = id===null
+    ? '이름을 끌어 옮기거나, 이름을 누른 뒤 빈자리나 맞바꿀 사람을 누르세요.'
+    : label(id)+' 선택 · 옮길 자리나 식탁을 고르세요.';
+  document.querySelectorAll('[data-to]').forEach(b => b.disabled = id===null || tableOf(id)===Number(b.dataset.to));
+}
+function guest(button,id) {
+  button.textContent = label(id);
+  button.dataset.person = id;
+  button.draggable = true;
+  button.setAttribute('aria-label', label(id) + (tableOf(id)===2 ? ' 대기 중' : ' '+(tableOf(id)+1)+'번 식탁'));
+}
+function render() {
+  $('#error').textContent = '';
+  $('#undo').disabled = !historyStack.length;
+  $('#reset').disabled = !historyStack.length;
+  const issues = [], warning = new Set(), paired = new Set();
+  let fix;
+  for (const rule of plan.rules) {
+    const {a,b,together} = rule;
+    const left = tableOf(a), right = tableOf(b);
+    if (left===2 || right===2) continue;
+    if ((left===right)!==together) {
+      issues.push(label(a)+' · '+label(b)+(together?' 두 분이 다른 식탁에 앉아 있어요.':' 두 분은 따로 앉아야 해요.'));
+      warning.add(a);
+      warning.add(b);
+      const to = together ? left : 1-left;
+      if (!fix && count(plan.tables[to])<plan.capacities[to]) fix = {b,to};
+    } else if (together) {
+      paired.add(a);
+      paired.add(b);
+    }
+  }
+  const waiting = plan.tables[2];
+  $('#counts').textContent = '식탁 2개  ·  하객 '+plan.names.length+'명  ·  대기 '+waiting.length+'명';
+  document.querySelectorAll('.table').forEach((el,i) => {
+    const ids = plan.tables[i], n = count(ids), limit = plan.capacities[i];
+    const over = n>limit;
+    if (over) issues.push((i+1)+'번 식탁 정원을 '+(n-limit)+'명 넘었어요.');
+    capacityFields[i].value = limit;
+    const center = el.querySelector('.center');
+    center.classList.toggle('full',over);
+    center.querySelector('span').textContent = n+' / '+limit+'명';
+    center.setAttribute('aria-label', (i+1)+'번 식탁, '+limit+'자리 중 '+n+'명');
+    el.querySelectorAll('[data-slot]').forEach((button,slot) => {
+      const id = ids[slot];
+      button.className = 'slot';
+      if (id===null) {
+        button.classList.add('empty');
+        button.textContent = '빈자리';
+        delete button.dataset.person;
+        button.removeAttribute('aria-pressed');
+        button.draggable = false;
+        button.setAttribute('aria-label',(i+1)+'번 식탁 빈자리 '+(slot+1));
+      } else {
+        guest(button,id);
+        if (warning.has(id)) button.classList.add('warn');
+        else if (paired.has(id)) button.classList.add('pair');
+      }
+    });
+  });
+  $('.notice').classList.toggle('ok',!issues.length);
+  $('#result strong').textContent = '자리 충돌 '+issues.length+'건';
+  $('#issues').textContent = issues.join(' ') || (waiting.length ? '아직 자리가 없는 분이 '+waiting.length+'명 있어요.' :
+    plan.rules.length===1 && plan.rules[0].together ? label(plan.rules[0].a)+' · '+label(plan.rules[0].b)+' 두 분 모두 '+(tableOf(plan.rules[0].a)+1)+'번 식탁이에요.' : '모든 하객이 자리 조건에 맞게 앉았어요.');
+  $('#join').hidden = !fix;
+  if (fix) {
+    $('#join').textContent = label(fix.b)+' → '+(fix.to+1)+'번 식탁으로 옮기기';
+    $('#join').onclick = () => move(fix.b,fix.to);
+  }
+  const pool = $('#pool');
+  pool.textContent = waiting.length ? '' : '모두 자리가 있어요.';
+  for (const id of waiting) {
+    const button = document.createElement('button');
+    guest(button,id);
+    pool.append(button);
+  }
+  $('#rules').replaceChildren();
+  plan.rules.forEach((rule,i) => {
+    const row = document.createElement('div');
+    row.className = 'row rule';
+    row.textContent = ruleTitle(rule);
+    if ([rule.a,rule.b].some(id => waiting.includes(id))) row.append(' · 배치 후 확인');
+    const remove = document.createElement('button');
+    remove.textContent = '삭제';
+    remove.setAttribute('aria-label',ruleTitle(rule)+' 삭제');
+    remove.onclick = () => edit(() => plan.rules.splice(i,1));
+    row.append(remove);
+    $('#rules').append(row);
+  });
+  for (const field of [$('#pair').elements.first,$('#pair').elements.second]) {
+    const prev = field.value;
+    field.replaceChildren(...plan.names.map((name,i) => new Option(name,i)));
+    field.value = prev || (field.name==='first' ? '0' : '1');
+  }
+  choose(null);
+}
+
+$('main').addEventListener('click',event => {
+  const b = event.target.closest('button');
+  if (!b) return;
+  if (b.hasAttribute('data-to') && selected!==null) return move(selected, Number(b.dataset.to));
+  if (b.hasAttribute('data-slot') && selected!==null) {
+    move(selected,Number(b.closest('.table').dataset.table),Number(b.dataset.slot));
+  } else if (b.hasAttribute('data-person')) {
+    choose(selected===Number(b.dataset.person) ? null : Number(b.dataset.person));
+  } else if (b.hasAttribute('data-slot')) $('#help').textContent = '먼저 옮길 하객의 이름을 눌러 주세요.';
+});
+document.addEventListener('keydown',e => { if (e.key==='Escape') choose(null); });
+$('#cancel').onclick = () => choose(null);
+$('main').addEventListener('dragstart',event => {
+  const src = event.target.closest('[data-person]');
+  if (!src) return;
+  event.dataTransfer.setData('text/plain',src.dataset.person);
+  event.dataTransfer.effectAllowed = 'move';
+  choose(Number(src.dataset.person));
+});
+for (const area of document.querySelectorAll('[data-table]')) {
+  area.ondragover = event => {
+    if (selected===null) return;
+    event.preventDefault();
+    area.classList.add('drop');
+  };
+  area.ondragleave = event => {
+    if (!area.contains(event.relatedTarget)) area.classList.remove('drop');
+  };
+  area.ondrop = event => {
+    event.preventDefault();
+    area.classList.remove('drop');
+    if (selected===null) return;
+    const slot = event.target.closest('[data-slot]');
+    move(selected,Number(area.dataset.table),slot ? Number(slot.dataset.slot) : null);
+  };
+}
+$('main').addEventListener('dragend',() => document.querySelectorAll('.drop').forEach(el => el.classList.remove('drop')));
+$('#pair').onsubmit = event => {
+  event.preventDefault();
+  const fields = event.currentTarget.elements;
+  const a = Number(fields.first.value), b = Number(fields.second.value);
+  if (a===b) return $('#error').textContent = '서로 다른 두 사람을 골라 주세요.';
+  if (plan.rules.some(rule => [rule.a,rule.b].includes(a) && [rule.a,rule.b].includes(b)))
+    return $('#error').textContent = '이미 두 사람의 조건이 있어요. 먼저 기존 조건을 삭제하세요.';
+  edit(() => plan.rules.push({a,b,together:fields.kind.value==='together'}));
+};
+$('#add').onsubmit = event => {
+  event.preventDefault();
+  const input = $('#add input'), name = input.value.trim();
+  if (!name) return $('#error').textContent = '이름을 입력해 주세요.';
+  let unique = name;
+  for (let i=2;plan.names.includes(unique);i++) unique = name+' '+i;
+  edit(() => {
+    plan.tables[2].push(plan.names.length);
+    plan.names.push(unique);
+  });
+  input.value = '';
+};
+$('#undo').onclick = () => {
+  plan = historyStack.pop();
+  render();
+};
+$('#reset').onclick = () => {
+  edit(() => plan = structuredClone(initial));
+  $('#add').reset();
+  $('#pair').reset();
+  $('#pair').elements.second.value = '1';
+};
+function save(name,text) {
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));
+  link.download = name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href),1000);
+}
+$('#json').onclick = () => save('결혼식-자리표.json',JSON.stringify(plan,null,2));
+$('#summary').onclick = () => save('결혼식-명단.txt','\uFEFF'+['결혼식 자리표','',...plan.tables.map((group,i) =>
+  (i===2 ? '대기' : (i+1)+'번 식탁')+' · '+(group.filter(id => id!==null).map(label).join(', ') || '없음'))].join('\r\n'));
+render();
+</script>
+</body>
+</html>

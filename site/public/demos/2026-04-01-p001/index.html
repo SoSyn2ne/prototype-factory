@@ -1,36 +1,247 @@
 <!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Parcel Dimension Fee Radar - PF Safe Demo</title>
-    <link rel="stylesheet" href="./assets/style.css" />
-  </head>
-  <body>
-    <main class="shell">
-      <header class="topbar">
-        <div>
-          <p class="eyebrow">PF SAFE DEMO · 2026-04-01-p001</p>
-          <h1>Parcel Dimension Fee Radar</h1>
-          <p class="lede">A shipping-ops desk that flags cartons most likely to trigger dimensional-weight or parcel compliance fees before labels are purchased.</p>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>택배 상자 크기별 요금 비교</title>
+  <style>
+    :root {
+      --ink:#112849; --muted:#526680; --line:#d6e1ee; --blue:#1455da;
+      --white:#fff; --paper:#f1f6fc; --positive:#00634e;
+      font:16px/1.5 system-ui,"Malgun Gothic",sans-serif;
+      color:var(--ink); background:var(--paper);
+      font-variant-numeric:tabular-nums; word-break:keep-all;
+    }
+    * {box-sizing:border-box}
+    body,h1,p,dl,dd {margin:0}
+    main {width:min(1080px,94%); margin:clamp(20px,6vh,56px) auto}
+    header,.row,dl div {display:flex;align-items:center;justify-content:space-between;gap:12px}
+    header {margin-bottom:22px}
+    h1 {display:flex;align-items:center;gap:14px;font-size:clamp(20px,3vw,32px);line-height:1.25;letter-spacing:-.055em}
+    h1 svg {width:42px;flex:none;color:var(--blue)}
+    button,input {font:inherit;color:inherit}
+    button {display:flex;align-items:center;gap:7px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--white);font-weight:650;font-size:14px;cursor:pointer;flex:none}
+    button:hover {color:var(--blue);border-color:currentColor}
+    :focus-visible {outline:3px solid var(--blue);outline-offset:3px}
+    .workspace {display:grid;grid-template-columns:54% 46%;border:1px solid var(--line);border-radius:18px;background:var(--white);box-shadow:0 7px 24px #23406909}
+    .box {min-width:0;display:flex;flex-direction:column;border-right:1px solid var(--line)}
+    .blueprint {display:grid;place-items:center;flex:1; background-color:#e9f2ff;background-image:linear-gradient(#6393c819 1px,transparent 1px),linear-gradient(90deg,#6393c819 1px,transparent 1px); background-size:24px 24px;border-radius:18px 0 0}
+    .blueprint svg {display:block;width:100%;max-height:430px}
+    .measure {stroke:var(--blue);fill:none;stroke-width:1.7}
+    .label {text-anchor:middle;fill:var(--blue);font-size:20px;font-weight:750;stroke:#e9f2ff;stroke-width:8px;paint-order:stroke}
+    .slider {padding:16px 32px 20px;border-top:1px solid var(--line)}
+    .slider label {font-size:18px;font-weight:750}
+    #heightValue {font-size:26px;font-weight:800;color:var(--blue)}
+    input[type=range] {appearance:none;display:block;background:none;margin:0;width:100%;height:40px;cursor:pointer;accent-color:var(--blue)}
+    input::-webkit-slider-runnable-track {height:8px;border-radius:8px;background:linear-gradient(to right,var(--blue) var(--fill),var(--line) var(--fill))}
+    input::-webkit-slider-thumb {appearance:none;width:26px;height:26px;border:4px solid var(--white);border-radius:50%;background:var(--blue);box-shadow:0 0 0 2px var(--blue),0 3px 8px #132d5840;margin-top:-9px}
+    input[type=range]:focus-visible {outline-offset:-2px;border-radius:6px}
+    @supports selector(::-webkit-slider-thumb) {
+      input[type=range]:focus-visible {outline:none}
+      input[type=range]:focus-visible::-webkit-slider-thumb {outline:4px solid #1455da44;outline-offset:3px}
+    }
+    input::-moz-range-track {height:8px;border-radius:8px;background:var(--line)}
+    .limits,footer,.fields label {font-size:14px;color:var(--muted)}
+    .invoice {padding:clamp(20px,2.5vw,32px);min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:20px}
+    #result {padding:22px 24px;color:var(--white);background:var(--ink);border-radius:12px}
+    #result h2 {display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:5px;margin:0 0 8px;font-size:18px;font-weight:650}
+    #fee {font-size:clamp(32px,3.6vw,46px);line-height:1.2;font-weight:800;letter-spacing:-.035em}
+    #delta {color:#c4d9fa;font-size:15px}
+    dl {display:grid;gap:10px}
+    dt {color:var(--muted)}
+    dd {font-size:18px;font-weight:750}
+    .charge {padding-top:12px;border-top:1px dashed #afc2db}
+    .charge dt,.charge dd {color:var(--ink);font-weight:750}
+    #surcharge {padding:12px 16px;background:#fff3e6;border-radius:8px;color:#883a05;font-weight:750}
+    #surcharge[data-free] {background:#e3f7ef;color:var(--positive)}
+    #tip {display:block;font-weight:500;font-size:14px;margin-top:3px}
+    .fields {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+    .fields label {font-weight:600}
+    input[type=number] {display:block;width:100%;height:44px;margin-top:6px;padding:0 10px;font-size:18px;font-weight:700;border:1px solid #adbfd7;border-radius:7px;color:var(--ink)}
+    input:invalid {border-color:#ab3818}
+    footer {margin-top:18px;line-height:1.7}
+    footer b {color:var(--ink)}
+    @media(max-width:790px) {
+      main {max-width:550px;margin:16px auto}
+      .workspace {grid-template-columns:100%}
+      .box {border-right:none}
+      .blueprint {border-radius:18px 18px 0 0}
+      .blueprint svg {max-height:300px}
+      header {margin-bottom:14px;gap:6px}
+      h1 {gap:7px}
+      h1 svg {width:30px}
+      .invoice {gap:16px;padding:0 18px 20px}
+      #result {padding:14px 18px}
+      .slider {padding:12px 18px}
+      .slider label {font-size:16px}
+      #heightValue {font-size:22px}
+      .fields {gap:7px}
+      button {padding:0 10px}
+    }
+    @media(max-width:420px) {
+      button svg,h1 svg {display:none}
+      button {padding:0 8px;font-size:13px}
+      h1 {font-size:clamp(16px,5.3vw,20px)}
+      .label {font-size:25px}
+      input[type=number] {padding:0 5px;font-size:16px}
+    }
+    @media(max-width:340px) {
+      .invoice {padding:0 12px 12px}
+      .fields label {font-size:12px}
+      .limits,footer {font-size:13px}
+      #result h2 {font-size:15px}
+      #fee {font-size:26px}
+      #result {padding:12px}
+      #delta {font-size:13px}
+      #surcharge {padding:10px}
+    }
+  </style>
+</head>
+<body>
+<main>
+  <form id="calculator" novalidate>
+    <header>
+      <h1><svg viewBox="0 0 40 42" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" aria-hidden="true"><path d="M20 2 38 11 38 31 20 40 2 31 2 11ZM2 11 20 20 38 11M20 20V40M11 6.5 29 15.5V24"/></svg>택배 상자 크기별 요금 비교</h1>
+      <button type="button" id="reset"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" aria-hidden="true"><path d="M3 3v5h5M3 8a7 7 0 1 1 1 6"/></svg>처음으로</button>
+    </header>
+    <div class="workspace">
+      <div class="box">
+        <div class="blueprint">
+          <svg viewBox="0 0 570 440" role="img" aria-label="치수에 맞춰 크기가 바뀌는 택배 상자">
+            <defs>
+              <linearGradient id="kraft" x2="0.2" y2="1"><stop stop-color="#ebba79"/><stop offset="1" stop-color="#dc9e5b"/></linearGradient>
+              <linearGradient id="side" x2="1" y2=".1"><stop stop-color="#ac672e"/><stop offset="1" stop-color="#c98845"/></linearGradient>
+            </defs>
+            <path id="shadow" fill="#183565" opacity=".13"/>
+            <g id="front">
+              <rect width="100" height="100" fill="url(#kraft)"/>
+              <path fill="#f9d49f" d="M43 0H57V24L54 23 51 25 48 23 45 25 43 24Z"/>
+              <rect x="8" y="27" width="31" height="40" rx="1" fill="#fffaf1"/>
+              <g fill="#243653">
+                <path d="M11 31H27V34H11ZM11 37H22V38H11ZM11 41H30V42H11ZM11 44H23V45H11ZM29 31H36V38H29Z"/>
+                <path d="M11 51V62M12 51V62M14 51V62M16 51V62M19 51V62M20 51V62M21 51V62M24 51V62M26 51V62M27 51V62M29 51V62M32 51V62M35 51V62" stroke="#243653" stroke-width=".8"/>
+                <path d="M76 72 71 79H74.5V89H77.5V79H81ZM87 72 82 79H85.5V89H88.5V79H92ZM71 91H92V93H71Z"/>
+              </g>
+            </g>
+            <g id="right">
+              <rect width="100" height="100" fill="url(#side)"/>
+              <path d="M8 0V100M92 0V100" stroke="#8b4b18" opacity=".2" stroke-dasharray="2 2"/>
+              <rect x="30" y="21" width="40" height="7" rx="4" fill="#794626"/>
+              <path d="M32 22H68" stroke="#522f1c" stroke-width="2"/>
+            </g>
+            <g id="top">
+              <rect width="100" height="100" fill="#f7d092"/>
+              <path fill="#ffe7bd" d="M43 0H57V100H43Z"/>
+              <path d="M50 0V100" stroke="#b47939" stroke-width=".9"/>
+              <path d="M0 2H100M0 98H100" stroke="#b57e44" stroke-width=".5" opacity=".6"/>
+            </g>
+            <path id="lines" class="measure"/>
+            <g class="label"><text id="measureW"/><text id="measureD"/><text id="measureH"/></g>
+          </svg>
         </div>
-        <a class="ghost" href="./original/code.html">original stitch html</a>
-      </header>
-      <section class="hero-card">
-        <div>
-          <p class="label">ingest status</p>
-          <strong>Imported from Stitch export</strong>
-          <p>The approved Stitch screen is now stored locally and published through a PF-safe wrapper for stable preview and hosting.</p>
+        <div class="slider">
+          <div class="row"><label for="height">상자 높이</label><output for="height" id="heightValue"></output></div>
+          <input id="height" type="range" min="10" max="40" step="1" value="30">
+          <div class="row limits"><span>10 cm</span><span>40 cm</span></div>
         </div>
-        <ul>
-          <li>Source preserved as local artifact</li>
-          <li>Public demo path avoids remote CDN dependency</li>
-          <li>Preview uses the shipped Stitch screen</li>
-        </ul>
-      </section>
-      <section class="screen-card">
-        <img src="./assets/stitch-screen.png" alt="Parcel Dimension Fee Radar Stitch screen" />
-      </section>
-    </main>
-  </body>
+      </div>
+      <div class="invoice">
+        <section id="result" aria-live="polite" aria-atomic="true">
+          <h2>예시 요금 <span id="fee"></span></h2>
+          <p id="delta"></p>
+        </section>
+        <dl>
+          <div><dt>실제 무게</dt><dd id="real"></dd></div>
+          <div><dt>부피로 따진 무게</dt><dd id="volume"></dd></div>
+          <div class="charge"><dt>요금에 쓴 무게</dt><dd id="charge"></dd></div>
+        </dl>
+        <p id="surcharge"><span id="extra"></span><span id="tip"></span></p>
+        <div class="fields">
+          <label>가로 (cm)<input type="number" id="width" min="10" max="80" value="40" required></label>
+          <label>세로 (cm)<input type="number" id="depth" min="10" max="80" value="30" required></label>
+          <label>실제 무게 (kg)<input type="number" id="weight" min="0.1" max="50" step="0.1" value="4" required></label>
+        </div>
+      </div>
+    </div>
+    <footer>
+      <p><b>예시 계산법</b>　상자 부피(cm³)를 6,000으로 나눠 부피 무게(kg)를 구해요. 표시는 1g 단위로 올려요. 실제 무게와 비교해 더 무거운 쪽을 1kg 단위로 올림해요.</p>
+      <p>1kg당 1,000원으로 가정했어요. 실제 요금과 계산법은 택배사마다 달라요.</p>
+    </footer>
+  </form>
+</main>
+<script>
+  const byId = id => document.getElementById(id)
+  const set = (id, value) => { byId(id).textContent = value }
+  const won = amount => amount.toLocaleString('ko-KR') + '원'
+  const form = byId('calculator')
+  const height = byId('height')
+
+  // Anchor the box at the bottom so a smaller height lowers the lid.
+  function draw(w, d, h) {
+    const scale = Math.min(5.3, 375 / (w + d), 340 / (40 + (w + d) * .42))
+    const a = w * scale, b = d * scale, c = h * scale
+    const x = (570 - a - b) / 2, y = 373 - a * .42
+    const edge = x + a, right = edge + b, far = 373 - b * .42
+    function face(id, xx, xy, yx, yy, left, top) {
+      byId(id).setAttribute('transform', 'matrix(' + [xx/100,xy/100,yx/100,yy/100,left,top].join(' ') + ')')
+    }
+    face('front', a, .42*a, 0, c, x, y-c)
+    face('right', b, -.42*b, 0, c, edge, 373-c)
+    face('top', a, .42*a, b, -.42*b, x, y-c)
+    byId('shadow').setAttribute('d', `M${x} ${y}L${edge} 373l18 3 ${b} ${-.42*b} -18 -12Z`)
+    byId('lines').setAttribute('d', `
+      M${x-17} ${y+16}l${a} ${a*.42}m-3 7l6 -14M${x-20} ${y+23}l6 -14
+      M${right+17} ${far+16}l${-b} ${b*.42}m-3 -7l6 14M${right+20} ${far+23}l-6 -14
+      M${right+15} ${far}v${-c}m-7 0h14M${right+8} ${far}h14`)
+    function label(id, value, x, y, angle) {
+      byId(id).setAttribute('transform', `translate(${x} ${y}) rotate(${angle})`)
+      set(id, value + ' cm')
+    }
+    label('measureW', w, x+a/2-25, y+a*.21+45, 22.78)
+    label('measureD', d, edge+b/2+25, far+b*.21+45, -22.78)
+    label('measureH', h, right+51, far-c/2+6, 0)
+  }
+
+  function update() {
+    const h = height.valueAsNumber
+    height.style.setProperty('--fill', (h-10)/30*100 + '%')
+    set('heightValue', h + ' cm')
+    height.setAttribute('aria-valuetext', h + 'cm')
+    if (!form.checkValidity()) {
+      const bad = form.querySelector(':invalid')
+      set('fee', '—')
+      set('delta', bad.id === 'weight' ? '0.1~50kg 사이에서 0.1kg 단위로 입력해 주세요.' : '가로와 세로는 10~80cm 사이의 정수로 입력해 주세요.')
+      for (const id of ['real','volume','charge']) set(id, '—')
+      set('extra', '입력한 값을 확인해 주세요.')
+      set('tip', '그림은 마지막으로 계산한 상자예요.')
+      byId('surcharge').removeAttribute('data-free')
+      return
+    }
+    const w = byId('width').valueAsNumber, d = byId('depth').valueAsNumber
+    const weight = byId('weight').valueAsNumber
+    const volume = w * d * h / 6000
+    const kg = Math.ceil(Math.max(volume, weight))
+    const cost = kg * 1000
+    const surcharge = (kg - Math.ceil(weight)) * 1000
+    const difference = cost - 6000
+    draw(w, d, h)
+    set('fee', won(cost))
+    set('real', weight + ' kg')
+    set('volume', Math.ceil(w * d * h / 6) / 1000 + ' kg')
+    set('charge', kg + ' kg')
+    set('delta', difference ? '처음 예시보다 ' + won(Math.abs(difference)) + (difference > 0 ? ' 더 들어요' : ' 아껴요') : '처음 예시와 같은 요금이에요')
+    const limit = Math.floor(Math.ceil(weight) * 6000 / (w * d))
+    byId('surcharge').toggleAttribute('data-free', !surcharge)
+    set('extra', surcharge ? '부피 때문에 ' + won(surcharge) + ' 추가' : '부피로 인한 추가 요금 0원')
+    set('tip', surcharge ? (limit >= 10 ? '높이를 ' + limit + 'cm 이하로 줄이면 추가 요금이 없어요.' : '높이 10cm에서도 추가 요금이 나와요. 가로와 세로도 줄여 보세요.') : '실제 무게만으로 계산한 요금과 같아요.')
+  }
+  form.addEventListener('input', update)
+  form.addEventListener('submit', event => event.preventDefault())
+  byId('reset').addEventListener('click', () => {
+    HTMLFormElement.prototype.reset.call(form)
+    update()
+  })
+  update()
+</script>
+</body>
 </html>
