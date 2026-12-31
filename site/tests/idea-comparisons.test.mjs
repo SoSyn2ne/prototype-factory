@@ -7,6 +7,11 @@ const values = (slot, input) => example(slot, input).rows.map(([, value]) => val
 
 test('gallery and detail charts reproduce the films and respond to a second input', () => {
   for (const [id, before, oldRows, newRows] of [
+    ['2026-06-09-p003', 2, [34, 6], [36, 4]],
+    ['2026-06-30-p003', 5, [10000, 9000], [10000, 10500]],
+    ['2026-04-08-p004', 3, [3, 4], [4, 3]],
+    ['2026-03-16-p002', 45, [10, 45, 15], [10, 35, 15]],
+    ['2026-03-25-p002', 80, [30, 80, 10], [30, 60, 30]],
     ['2026-09-02-p003', 5, [5, 3], [3, 5]],
     ['2026-10-21-p007', 20000, [18000, 19500, 20000], [18000, 19500, 21000]],
     ['2026-10-20-p004', 3, [10, 7], [10, 4]],
@@ -115,6 +120,16 @@ test('gallery and detail charts reproduce the films and respond to a second inpu
   }
   assert.match(ideaComparison('2026-08-26-p002', 7).headline, /35개/);
   assert.match(ideaComparison('2026-08-13-p002', 6).headline, /같아요/);
+});
+
+test('coverage, delivery costs, diary days and appointment limits include the boundary cases', () => {
+  assert.equal(ideaComparison('2026-06-09-p003', 0).headline, '화요일과 목요일에 총 8시간이 비어요');
+  assert.equal(ideaComparison('2026-06-30-p003', 5).headline, '비빔밥 한 그릇에 1,000원 남아요');
+  assert.equal(ideaComparison('2026-06-30-p003', 15).headline, '비빔밥 한 그릇에 남는 돈 0원');
+  assert.equal(ideaComparison('2026-06-30-p003', 20).headline, '비빔밥 한 그릇에 500원 손해');
+  assert.equal(ideaComparison('2026-04-08-p004', 7).rows[1][1], 0);
+  assert.equal(ideaComparison('2026-03-16-p002', 45).headline, '총 70초로 1분보다 10초 길어요');
+  assert.equal(ideaComparison('2026-03-25-p002', 90).rows[2][1], 0);
 });
 
 test('archived examples keep inventory, price extremes and end states consistent', () => {

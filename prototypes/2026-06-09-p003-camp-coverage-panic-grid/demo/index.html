@@ -1,419 +1,226 @@
-<!DOCTYPE html>
-
-<html lang="en"><head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>Panic Grid Dashboard</title>
-<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
-<script id="tailwind-config">
-        tailwind.config = {
-            darkMode: "class",
-            theme: {
-                extend: {
-                    "colors": {
-                        "surface-container-lowest": "#ffffff",
-                        "primary": "#4d614e",
-                        "surface-bright": "#fbf9f4",
-                        "on-secondary-fixed-variant": "#6b3928",
-                        "on-primary-fixed": "#0d1f11",
-                        "outline": "#737872",
-                        "on-background": "#1b1c19",
-                        "primary-fixed-dim": "#b6ccb5",
-                        "surface-dim": "#dbdad5",
-                        "tertiary-fixed-dim": "#ebc080",
-                        "on-tertiary-fixed-variant": "#5e410c",
-                        "on-primary-container": "#f7fff3",
-                        "on-surface": "#1b1c19",
-                        "outline-variant": "#c3c8c0",
-                        "background": "#fbf9f4",
-                        "tertiary-fixed": "#ffddaf",
-                        "inverse-on-surface": "#f2f1ec",
-                        "secondary-fixed": "#ffdbd0",
-                        "primary-fixed": "#d2e9d0",
-                        "surface-container-low": "#f5f3ee",
-                        "on-secondary": "#ffffff",
-                        "surface-container": "#f0eee9",
-                        "secondary": "#87503e",
-                        "inverse-surface": "#30312e",
-                        "on-primary": "#ffffff",
-                        "tertiary": "#765621",
-                        "on-tertiary-container": "#fffbff",
-                        "primary-container": "#657a66",
-                        "surface-container-highest": "#e4e2dd",
-                        "surface-container-high": "#eae8e3",
-                        "secondary-fixed-dim": "#feb59e",
-                        "on-tertiary": "#ffffff",
-                        "on-primary-fixed-variant": "#384b3a",
-                        "on-secondary-container": "#794433",
-                        "on-secondary-fixed": "#360f04",
-                        "on-surface-variant": "#434842",
-                        "surface-variant": "#e4e2dd",
-                        "on-error": "#ffffff",
-                        "surface-tint": "#4f6350",
-                        "error": "#ba1a1a",
-                        "error-container": "#ffdad6",
-                        "secondary-container": "#feb59e",
-                        "on-tertiary-fixed": "#281800",
-                        "on-error-container": "#93000a",
-                        "inverse-primary": "#b6ccb5",
-                        "tertiary-container": "#916f37",
-                        "surface": "#fbf9f4"
-                    },
-                    "borderRadius": {
-                        "DEFAULT": "0.25rem",
-                        "lg": "0.5rem",
-                        "xl": "0.75rem",
-                        "full": "9999px"
-                    },
-                    "spacing": {
-                        "stack-sm": "8px",
-                        "base": "8px",
-                        "stack-lg": "32px",
-                        "gutter": "16px",
-                        "container-padding-desktop": "40px",
-                        "container-padding-mobile": "16px",
-                        "stack-md": "16px"
-                    },
-                    "fontFamily": {
-                        "headline-md": ["Plus Jakarta Sans"],
-                        "body-md": ["Plus Jakarta Sans"],
-                        "label-md": ["Plus Jakarta Sans"],
-                        "body-lg": ["Plus Jakarta Sans"],
-                        "headline-lg": ["Plus Jakarta Sans"],
-                        "headline-xl": ["Plus Jakarta Sans"],
-                        "headline-xl-mobile": ["Plus Jakarta Sans"],
-                        "label-sm": ["Plus Jakarta Sans"]
-                    },
-                    "fontSize": {
-                        "headline-md": ["22px", { "lineHeight": "28px", "fontWeight": "600" }],
-                        "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
-                        "label-md": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" }],
-                        "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
-                        "headline-lg": ["28px", { "lineHeight": "36px", "fontWeight": "600" }],
-                        "headline-xl": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
-                        "headline-xl-mobile": ["32px", { "lineHeight": "38px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
-                        "label-sm": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }]
-                    }
-                }
-            }
-        }
-    </script>
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>방학 돌봄 빈 시간 찾기</title>
 <style>
-        body { background-color: theme('colors.surface'); }
-        
-        /* Soft, ambient shadows for widgets */
-        .ambient-shadow {
-            box-shadow: 0 4px 20px 0 rgba(107, 57, 40, 0.04);
-        }
-        
-        /* Minimal custom scrollbar */
-        ::-webkit-scrollbar { width: 6px; }
-        ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: theme('colors.surface-variant'); border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: theme('colors.outline-variant'); }
-
-        .widget-card {
-            background-color: theme('colors.surface-container-lowest');
-            border-radius: theme('borderRadius.xl');
-            padding: theme('spacing.stack-md');
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
-        }
-        .widget-card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 24px rgba(107, 57, 40, 0.06);
-        }
-    </style>
+:root{--paper:#fffdf7;--bg:#f7f4e9;--ink:#173454;--muted:#50627b;--line:#dbe2df;--blue:#245cab;--sky:#dceefa;--mint:#d5efdd;--leaf:#10553e;--gap:#ffe5d9;--hot:#ab3c2a;--gold:#ffdd7c}
+*{box-sizing:border-box}
+body{background:var(--bg);margin:0;color:var(--ink);font:16px/1.45 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.035em;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:1100px;margin:auto;padding:24px 26px 46px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(18px,2vw,25px);line-height:1.25;letter-spacing:-.055em}
+header,.inline,.foot,.action,.head,.filters{display:flex;align-items:center;gap:12px}
+header,.foot,.action,.head{justify-content:space-between}
+header{margin:0 0 18px}
+svg{display:block;flex-shrink:0}
+button,select,textarea{font:inherit;letter-spacing:inherit;color:inherit;background:var(--paper);border:1px solid #becacb;min-width:0;border-radius:10px}
+button,select{cursor:pointer;font-weight:700;font-size:15px;min-height:43px;padding:8px 13px}
+button:hover:not(:disabled),select:hover{filter:brightness(.96)}
+button:focus-visible,select:focus-visible,summary:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button:disabled{cursor:default;opacity:.45}
+#reset{color:var(--muted);font-size:14px;border:0;background:none;text-decoration:underline;text-underline-offset:3px;padding-inline:0}
+.planner{background:var(--paper);border-radius:22px;box-shadow:0 4px 0 #e6dfce,0 6px 17px #5741190a;overflow:hidden}
+.head{background:var(--sky);position:relative;isolation:isolate;min-height:153px;padding:23px 32px}
+.scene{position:absolute;right:0;bottom:0;height:100%;width:46%;z-index:-1}
+#result{font-size:clamp(24px,3vw,36px);letter-spacing:-.065em;line-height:1.32}
+#meter{display:flex;gap:5px;margin:13px 0 7px;max-width:370px}
+#meter span{background:var(--blue);height:10px;flex:1;border-radius:5px}
+#meter .empty{background:#ef765b}
+small,.hint{font-size:14px;color:var(--muted)}
+#progress{font-weight:700;font-size:15px;color:#305577}
+.sheet{padding:19px 30px 22px}
+.filters{justify-content:space-between;flex-wrap:wrap}
+.filters select{background-color:#f3f6f8;border:0}
+.legend{display:flex;gap:15px;font-size:14px;align-items:center}
+.legend span:before{content:"";display:inline-block;background:var(--sky);width:12px;height:12px;border-radius:4px;margin-right:5px;vertical-align:-1px}
+.legend span:nth-child(2):before{background:#8ad1ab}
+.legend span:last-child:before{background:#f68f75}
+#grid{display:grid;grid-template-columns:68px repeat(5,minmax(0,1fr));gap:10px;margin:16px 0 20px;align-items:center;text-align:center}
+.day{font-weight:800;font-size:16px}
+.day span{font-weight:500;color:var(--muted);padding-left:5px;font-size:15px}
+.time{font-weight:700;font-size:15px}
+.time small{display:block;font-size:13px;font-weight:500}
+.slot{border:1px solid transparent;min-height:80px;display:flex;justify-content:center;align-items:center;gap:8px;padding:6px;position:relative;background:#e3f0f9;border-radius:13px}
+.slot svg{width:32px;height:32px}
+.family{background:var(--mint);color:var(--leaf)}
+.missing{color:var(--hot);background:var(--gap);border:1.5px dashed #e58d74}
+.wait{color:#784908;background:#fff1cc;border-color:#c49947}
+.slot[aria-pressed="true"]{box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--blue)}
+.action{border-top:1px dashed #c5cfcc;padding-top:18px;flex-wrap:wrap}
+#chosen{display:block;font-size:18px;letter-spacing:-.045em}
+#backup{color:#fff;background:var(--blue);border-color:var(--blue);padding-inline:21px}
+.action select,.action button{min-height:48px}
+.foot{margin-top:16px;flex-wrap:wrap;color:var(--muted);font-size:14px;gap:6px}
+.foot button{border:0;color:var(--blue);padding:4px;background:none;font-size:14px}
+.foot strong{color:var(--ink);font-size:16px}
+details{margin-top:17px;padding:14px 5px;border-bottom:1px solid #dcd9ce}
+summary{font-size:16px;font-weight:bold;cursor:pointer}
+dl{font-size:15px;line-height:1.6;margin:12px 0}
+dt{font-weight:700}
+dd{color:var(--muted);margin:2px 0 12px}
+#notice{margin-top:8px;color:var(--leaf);font-weight:bold;font-size:14px}
+#manual{width:100%;min-height:180px;padding:10px}
+@media(max-width:820px){
+main{padding:18px 14px}.sheet{padding:16px 19px}.head{padding:20px;min-height:136px}.scene{width:42%}.slot{flex-direction:column;gap:4px;padding:5px 2px;font-size:14px}.slot svg{width:28px;height:28px}#grid{grid-template-columns:50px repeat(5,minmax(0,1fr))}#meter{width:230px}.legend{gap:8px}.action .inline{gap:8px}#backup{padding-inline:12px}.time small{font-size:12px}
+}
+@media(max-width:640px){
+main{padding:12px 10px 28px}.head{padding:17px 14px;min-height:115px}.scene{width:33%;height:auto}.sheet{padding:12px 13px}.planner{border-radius:16px}.legend{display:none}.filters .inline{width:100%;justify-content:space-between;gap:6px}button,select{padding:6px;font-size:14px}
+#meter{width:59%;gap:3px;margin:11px 0 5px}#meter span{height:8px}#progress{font-size:12px;display:block;max-width:70%}#result{font-size:clamp(19px,5.4vw,26px)}#grid{grid-template-columns:34px repeat(5,minmax(0,1fr));gap:7px;margin:14px 0}.slot{min-height:76px;font-size:12px;padding:3px 1px;border-radius:9px;line-height:1.25;word-break:normal}.slot svg{width:24px;height:24px}.day,.time{font-size:13px}.day span{display:block;padding:0;font-size:12px}.time small{font-size:10px;letter-spacing:-.07em}.action{gap:8px;padding-top:12px}.action .inline{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;width:100%}.action .inline select{grid-column:1/-1;padding-inline:10px}.action .inline>*{min-height:41px}#backup{padding-inline:8px}#undo{padding-inline:12px}#chosen{font-size:16px}.hint{font-size:13px}.foot{margin-top:12px}.foot .inline{gap:9px}header{margin-bottom:9px;gap:4px}header .inline{gap:6px}header svg{width:27px;height:27px}#reset{font-size:12px;flex-shrink:0}.slot[aria-pressed="true"]{box-shadow:0 0 0 1px var(--paper),0 0 0 3px var(--blue)}
+}
+@media(max-width:350px){
+main{padding-inline:6px}.sheet,.head{padding-inline:9px}#grid{gap:6px;grid-template-columns:28px repeat(5,minmax(0,1fr))}.slot{font-size:11px;word-break:keep-all;min-height:73px}.slot svg{width:20px;height:20px}.time small{font-size:9px;white-space:nowrap}.filters select{font-size:12px;padding:5px 1px}h1{font-size:16px}header svg{display:none}.scene{width:29%}#progress{max-width:75%}#result{font-size:17px}.foot .inline{gap:6px}
+}
+</style>
 </head>
-<body class="text-on-surface flex min-h-screen">
-<!-- SideNavBar -->
-<nav class="h-screen w-64 fixed left-0 top-0 bg-surface-container-low dark:bg-surface-container-lowest shadow-sm flex flex-col h-full py-stack-lg px-gutter z-50">
-<div class="mb-stack-lg px-2">
-<h1 class="font-headline-lg text-headline-lg font-bold text-primary dark:text-primary-fixed-dim">Panic Grid</h1>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+<symbol id="sun" viewBox="0 0 48 48"><g stroke="#ef9451" stroke-width="3.5" stroke-linecap="round"><path d="M24 3v5M24 40v5M3 24h5M40 24h5M9 9l4 4M35 35l4 4M9 39l4-4M35 13l4-4"/></g><circle cx="24" cy="24" r="13" fill="#ffcb55"/><path d="M19 21v2M29 21v2M21 27q3 4 6 0" stroke="#733b26" stroke-width="2.4" stroke-linecap="round" fill="none"/></symbol>
+<symbol id="tent" viewBox="0 0 48 48"><path d="M3 40 17 10h14l14 30z" fill="#ffc962" stroke="#254667" stroke-width="2.5" stroke-linejoin="round"/><path fill="#fff4cf" stroke="#254667" stroke-width="2.5" d="M3 40 17 10l14 30z"/><path d="m10 40 7-17 7 17Z" fill="#205585"/><path d="M17 10V2l11 4-11 4" fill="#ef7353" stroke="#254667" stroke-linejoin="round" stroke-width="2"/></symbol>
+<symbol id="house" viewBox="0 0 48 48"><g stroke="#145848" stroke-width="2.5" stroke-linejoin="round"><path d="M8 21v20h32V21L24 8Z" fill="#fffdf2"/><path d="M3 21 24 4l21 17-4 4-17-14L7 25Z" fill="#61ac83"/><path d="M20 41V28h8v13Z" fill="#ffcf65"/></g></symbol>
+<symbol id="art" viewBox="0 0 48 48"><path d="M6 42 8 30 35 3l10 10-27 27Z" stroke="#2b4460" stroke-width="2.6" fill="#ffde84"/><path fill="#f58779" d="m29 11 6-6 8 8-6 6Z"/><path d="m8 30 10 10M27 11l10 10M14 35l18-18" fill="none" stroke="#2b4460" stroke-width="2"/></symbol>
+<symbol id="plus" viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" fill="#fff7ea"/><path d="M24 15v18M15 24h18" fill="none" stroke="#c75239" stroke-width="4" stroke-linecap="round"/></symbol>
+<symbol id="clock" viewBox="0 0 48 48"><circle cx="24" cy="24" r="18" fill="#fff" stroke="#a67135" stroke-width="3"/><path d="M24 13v11l7 4" fill="none" stroke="#a67135" stroke-width="3" stroke-linecap="round"/></symbol>
+</svg>
+<main>
+<header><div class="inline"><svg width="39" height="39" aria-hidden="true"><use href="#sun"/></svg><h1>방학 돌봄 빈 시간 찾기</h1></div><button id="reset">예시로 초기화</button></header>
+<section class="planner" aria-label="주간 돌봄 일정표">
+<div class="head">
+<div aria-live="polite"><h2 id="result"></h2><div id="meter" aria-hidden="true"></div><p id="progress"></p></div>
+<svg class="scene" viewBox="0 0 430 153" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
+<path fill="#fffefa" d="M3 85q2-19 19-17c1-28 38-36 46-10q23-3 25 27zm231-43q0-11 13-11c0-21 29-21 32 0q14-3 15 11z"/>
+<use href="#sun" x="117" y="6" width="74" height="74"/>
+<path d="M-10 153Q98 55 269 111Q348 85 430 93V153Z" fill="#82bea3"/><path d="M57 153Q212 80 430 137V153Z" fill="#4b9874"/>
+<path d="M208 91V22l-26 69h13l-21 31h64l-20-31h14l-24-69M365 76V36l-20 40h9l-15 29h54l-16-29h9l-21-40" fill="#2c7862"/>
+<path d="M208 72v60M366 66v49" stroke="#284c49" stroke-width="5"/>
+<use href="#tent" x="72" y="41" width="122" height="122"/>
+<g stroke="#27618b" stroke-width="2" stroke-linejoin="round"><path d="M301 62q-31 6-32 34t-39 34" fill="none"/><path d="m280 33 27-14 19 22-25 21Z" fill="#f58054"/><path d="m307 19-6 43 25-21Z" fill="#ffe58a"/><path d="m280 33 46 8M307 19l-6 43" fill="none"/></g>
+<path d="m279 64 11 6-2 10-7-6-10-2zm-16 28 7 9 5-8-4-4z" fill="#ff844f"/>
+<path d="M94 153q82-30 147-12t189-4v16" fill="#a8d998"/>
+</svg>
 </div>
-<div class="flex items-center space-x-3 mb-stack-lg px-2 pb-6 border-b border-surface-variant">
-<div class="w-10 h-10 rounded-full bg-primary-container/20 flex items-center justify-center overflow-hidden">
-<img alt="Family Profile Avatar" class="w-full h-full object-cover" data-alt="A warm, candid portrait of a young family smiling outdoors. The image conveys calm reliability and happiness, matching the soft, beige and sage green branding of the application. The lighting is soft and natural, creating a gentle, welcoming mood without high-contrast stress." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAlj9tN3QJcal_jSD7kpzJke9dFrapYFHLirL_r7DCstJEuvF1jlA1TpmgjL5CNtxODNstR7Ov2MO_adYqts2eKM3jJCP-lMCAzGAIAhCmYG1ejpN08B95KUp6suPY6QGc4Q0uIP8JYy7FYinIUk__yDd4kPXN3_8jmZySvH0FM3HDSm395vcJGoeddA8aWsbjhZ2G5p8fVPrGv5S9Hr3ANjnRBPqv-fdF9AqvUoh7OPHFhM1KRdxqBiOX_u_wrMJNr5G_l3sQhK1Bq"/>
+<div class="sheet">
+<div class="filters">
+<div class="inline"><select id="child" aria-label="아이"><option>하린 · 9세</option><option>지우 · 7세</option></select>
+<select id="week" aria-label="방학 주간"><option>7월 20일 ~ 24일</option><option>7월 27일 ~ 31일</option></select></div>
+<div class="legend"><span>캠프</span><span>가족·돌봄</span><span>빈 시간</span></div>
 </div>
-<div>
-<p class="font-label-md text-label-md text-on-surface">The Miller Family</p>
-<p class="font-label-sm text-label-sm text-on-surface-variant">Managing 2 children</p>
-</div>
-</div>
-<ul class="flex-grow space-y-2">
-<li>
-<a class="flex items-center px-4 py-3 rounded-lg text-primary font-bold border-r-4 border-primary bg-primary-container/10 scale-95 active:scale-90 transition-transform" href="#">
-<span class="material-symbols-outlined mr-3" data-weight="fill">calendar_view_month</span>
-<span class="font-label-md text-label-md">Summer Grid</span>
-</a>
-</li>
-<li>
-<a class="flex items-center px-4 py-3 rounded-lg text-on-surface-variant dark:text-on-surface-variant hover:text-primary hover:bg-surface-container-highest dark:hover:bg-surface-container-high transition-colors duration-200 scale-95 active:scale-90 transition-transform" href="#">
-<span class="material-symbols-outlined mr-3">explore</span>
-<span class="font-label-md text-label-md">Camp Directory</span>
-</a>
-</li>
-<li>
-<a class="flex items-center px-4 py-3 rounded-lg text-on-surface-variant dark:text-on-surface-variant hover:text-primary hover:bg-surface-container-highest dark:hover:bg-surface-container-high transition-colors duration-200 scale-95 active:scale-90 transition-transform" href="#">
-<span class="material-symbols-outlined mr-3">payments</span>
-<span class="font-label-md text-label-md">Budget</span>
-</a>
-</li>
-</ul>
-<div class="mt-auto pt-6">
-<button class="w-full bg-primary text-on-primary py-3 rounded-lg font-label-md text-label-md mb-6 hover:bg-surface-tint transition-colors shadow-sm scale-95 active:scale-90 transition-transform">
-                Add New Camp
-            </button>
-<ul class="space-y-1">
-<li>
-<a class="flex items-center px-4 py-2 rounded-lg text-on-surface-variant dark:text-on-surface-variant hover:text-primary hover:bg-surface-container-highest dark:hover:bg-surface-container-high transition-colors duration-200" href="#">
-<span class="material-symbols-outlined mr-3 text-sm">settings</span>
-<span class="font-label-sm text-label-sm">Settings</span>
-</a>
-</li>
-<li>
-<a class="flex items-center px-4 py-2 rounded-lg text-on-surface-variant dark:text-on-surface-variant hover:text-primary hover:bg-surface-container-highest dark:hover:bg-surface-container-high transition-colors duration-200" href="#">
-<span class="material-symbols-outlined mr-3 text-sm">help</span>
-<span class="font-label-sm text-label-sm">Support</span>
-</a>
-</li>
-</ul>
-</div>
-</nav>
-<!-- Main Content Area -->
-<main class="ml-64 flex-grow bg-surface min-h-screen">
-<!-- TopNavBar (Structural adherence to TopAppBar without border logic) -->
-<header class="docked full-width top-0 sticky z-40 bg-surface dark:bg-surface-dim shadow-sm flex justify-between items-center w-full px-container-padding-desktop py-stack-sm ml-0">
-<div class="flex items-center gap-4">
-<span class="font-label-md text-label-md text-on-surface-variant">Registration Radar Active</span>
-</div>
-<div class="flex items-center space-x-4">
-<button class="text-primary font-label-md text-label-md px-4 py-2 border border-outline-variant rounded-full hover:bg-surface-container-low transition-colors duration-200">
-                    Waitlist Info
-                </button>
-<button class="bg-error-container text-on-error-container font-label-md text-label-md px-4 py-2 rounded-full hover:bg-error/20 transition-colors duration-200">
-                    Emergency Options
-                </button>
-<div class="flex space-x-2 pl-4 border-l border-surface-variant">
-<button class="w-10 h-10 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container-low transition-colors duration-200">
-<span class="material-symbols-outlined">notifications</span>
-</button>
-<button class="w-10 h-10 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container-low transition-colors duration-200">
-<img alt="Switch Child Profile" class="w-8 h-8 rounded-full object-cover" data-alt="A small, circular avatar image showing two smiling children looking warmly at the camera. The setting is bright and cheerful, utilizing soft, warm light consistent with a calm, family-oriented application aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDvZf81sOKceFkNJKTC9RvS9c-0FbikP8FBRIZltz9ADyyB-b0EjljV8empH7W03vLGx2zweHgfFGKg1ZBhh7Q-k1utOwi1CypMVU6rE2G2B2UjMCJ_6vSgHFLzVTMItF7eLsJiXgdQgkYa02CaMJ9cXStVyGZg2HjIYxJbqNi9NYIOsuNHFEwOoYx_9uySsq3WzuZdBFfwMvdlVCHVLYGK3c56fNz8Qlx_nWR-d2iGsXWsM3PtiyHTeMBI0w-DOAy0KY2AiPE4UgFk"/>
-</button>
+<div id="grid"></div>
+<div class="action">
+<div><strong id="chosen"></strong><p class="hint">바꿀 칸을 누른 뒤 돌봄 방법을 골라요.</p></div>
+<div class="inline">
+<select id="method" aria-label="돌봄 방법"></select><button id="backup"></button><button id="undo">되돌리기</button>
 </div>
 </div>
-</header>
-<div class="p-container-padding-desktop max-w-7xl mx-auto space-y-stack-lg">
-<!-- Page Header -->
-<div class="flex justify-between items-end mb-stack-md">
-<div>
-<h2 class="font-headline-xl text-headline-xl text-on-surface mb-2">Summer Grid Overview</h2>
-<p class="font-body-md text-body-md text-on-surface-variant">Visualizing coverage for Leo (6) &amp; Maya (9).</p>
+<div class="foot"><span>이번 주 예상 비용　<strong id="cost"></strong></span><div class="inline"><button id="copy">가족에게 보낼 일정 복사</button><button id="save">파일 저장 ↓</button></div></div>
+<p id="notice" role="status"></p><textarea id="manual" hidden readonly aria-label="복사할 일정"></textarea>
 </div>
-<div class="flex items-center gap-2 text-primary">
-<span class="material-symbols-outlined">verified</span>
-<span class="font-label-md text-label-md">Currently 65% Covered</span>
-</div>
-</div>
-<!-- Bento Grid Layout -->
-<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter">
-<!-- Main Grid - Summer Table (Spans 8 columns) -->
-<div class="lg:col-span-8 widget-card ambient-shadow flex flex-col h-full">
-<div class="flex justify-between items-center mb-stack-md border-b border-surface-variant pb-2">
-<h3 class="font-headline-md text-headline-md text-on-surface">Weekly Planner</h3>
-<div class="flex gap-2 text-sm">
-<span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-primary"></span> Covered</span>
-<span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-secondary-container"></span> Gap/Issue</span>
-</div>
-</div>
-<div class="overflow-x-auto">
-<table class="w-full text-left border-collapse">
-<thead>
-<tr class="font-label-md text-label-md text-on-surface-variant border-b border-surface-variant">
-<th class="pb-3 pr-4 font-semibold w-1/4">Week</th>
-<th class="pb-3 px-4 font-semibold w-1/3">Leo (6)</th>
-<th class="pb-3 px-4 font-semibold w-1/3">Maya (9)</th>
-</tr>
-</thead>
-<tbody class="font-body-md text-body-md">
-<!-- Week 1: Covered -->
-<tr class="border-b border-surface-variant/50 hover:bg-surface-container-lowest transition-colors">
-<td class="py-4 pr-4">
-<div class="font-label-md text-label-md">Week 1</div>
-<div class="text-xs text-on-surface-variant">Jun 12 - 16</div>
-</td>
-<td class="py-4 px-2">
-<div class="bg-primary-container/20 border-l-4 border-primary rounded-r-md p-3">
-<div class="font-label-md text-primary">Parks &amp; Rec</div>
-<div class="text-xs text-on-surface-variant">9:00 - 4:00</div>
-</div>
-</td>
-<td class="py-4 px-2">
-<div class="bg-primary-container/20 border-l-4 border-primary rounded-r-md p-3">
-<div class="font-label-md text-primary">Creative Arts</div>
-<div class="text-xs text-on-surface-variant">9:00 - 4:00</div>
-</div>
-</td>
-</tr>
-<!-- Week 2: Mismatch -->
-<tr class="border-b border-surface-variant/50 hover:bg-surface-container-lowest transition-colors">
-<td class="py-4 pr-4">
-<div class="font-label-md text-label-md">Week 2</div>
-<div class="text-xs text-on-surface-variant">Jun 19 - 23</div>
-</td>
-<td class="py-4 px-2">
-<div class="bg-secondary-container/20 border-l-4 border-secondary rounded-r-md p-3">
-<div class="font-label-md text-on-secondary-container">Soccer Camp</div>
-<div class="text-xs font-semibold text-secondary">Ends at 3:00 (Gap)</div>
-</div>
-</td>
-<td class="py-4 px-2">
-<div class="bg-primary-container/20 border-l-4 border-primary rounded-r-md p-3">
-<div class="font-label-md text-primary">Swim Camp</div>
-<div class="text-xs text-on-surface-variant">8:00 - 4:00</div>
-</div>
-</td>
-</tr>
-<!-- Week 3: PTO -->
-<tr class="border-b border-surface-variant/50 hover:bg-surface-container-lowest transition-colors">
-<td class="py-4 pr-4">
-<div class="font-label-md text-label-md">Week 3</div>
-<div class="text-xs text-on-surface-variant">Jun 26 - 30</div>
-</td>
-<td class="py-4 px-2 text-center" colspan="2">
-<div class="bg-surface-variant rounded-md p-3 flex items-center justify-center gap-2 border border-outline-variant border-dashed">
-<span class="material-symbols-outlined text-outline">flight_takeoff</span>
-<span class="font-label-md text-on-surface-variant">Family Vacation (PTO) - No Camp Needed</span>
-</div>
-</td>
-</tr>
-<!-- Week 4: Waitlist -->
-<tr class="border-b border-surface-variant/50 hover:bg-surface-container-lowest transition-colors">
-<td class="py-4 pr-4">
-<div class="font-label-md text-label-md">Week 4</div>
-<div class="text-xs text-on-surface-variant">Jul 3 - 7</div>
-</td>
-<td class="py-4 px-2">
-<div class="bg-tertiary-container/10 border border-tertiary border-dashed rounded-md p-3">
-<div class="font-label-md text-tertiary">STEM Camp</div>
-<div class="text-xs font-semibold text-on-tertiary-container">Waitlist: #4</div>
-</div>
-</td>
-<td class="py-4 px-2">
-<div class="bg-primary-container/20 border-l-4 border-primary rounded-r-md p-3">
-<div class="font-label-md text-primary">Robot Builders</div>
-<div class="text-xs text-on-surface-variant">9:00 - 3:30</div>
-</div>
-</td>
-</tr>
-<!-- Week 5: Gap -->
-<tr class="hover:bg-surface-container-lowest transition-colors">
-<td class="py-4 pr-4">
-<div class="font-label-md text-label-md">Week 5</div>
-<div class="text-xs text-on-surface-variant">Jul 10 - 14</div>
-</td>
-<td class="py-4 px-2" colspan="2">
-<div class="bg-error-container/20 border border-error border-dashed rounded-md p-3 flex flex-col items-center justify-center text-center cursor-pointer hover:bg-error-container/30 transition-colors">
-<span class="material-symbols-outlined text-error mb-1">warning</span>
-<span class="font-label-md text-error">Uncovered Gap</span>
-<span class="text-xs text-on-surface-variant">Click to find camps</span>
-</div>
-</td>
-</tr>
-</tbody>
-</table>
-</div>
-</div>
-<!-- Right Side Widgets (Spans 4 columns) -->
-<div class="lg:col-span-4 flex flex-col gap-gutter">
-<!-- Registration Launch Radar -->
-<div class="widget-card ambient-shadow bg-surface-bright border-l-4 border-tertiary">
-<div class="flex items-center gap-3 mb-2">
-<span class="material-symbols-outlined text-tertiary">radar</span>
-<h4 class="font-label-md text-label-md text-on-surface">Registration Radar</h4>
-</div>
-<p class="font-body-md text-body-md text-on-surface mb-1">Science Center Registration</p>
-<p class="font-label-md text-label-md text-tertiary mb-3">Next Tuesday, 9:00 AM</p>
-<button class="w-full border border-tertiary text-tertiary rounded-lg py-2 font-label-md hover:bg-tertiary/5 transition-colors">Set Alarm</button>
-</div>
-<!-- Budget Burn Meter -->
-<div class="widget-card ambient-shadow">
-<div class="flex justify-between items-center mb-2">
-<h4 class="font-label-md text-label-md text-on-surface">Budget Burn Meter</h4>
-<span class="material-symbols-outlined text-outline text-sm">account_balance_wallet</span>
-</div>
-<div class="flex justify-between items-end mb-2">
-<span class="font-headline-md text-headline-md text-on-surface">$2,400</span>
-<span class="font-label-sm text-on-surface-variant">of $4,000</span>
-</div>
-<div class="w-full bg-surface-variant rounded-full h-2.5 mb-3 overflow-hidden">
-<div class="bg-primary h-2.5 rounded-full" style="width: 60%"></div>
-</div>
-<p class="font-label-sm text-xs text-on-surface-variant flex items-start gap-1">
-<span class="material-symbols-outlined text-[14px]">info</span>
-                            Includes $300 deposit for backup camp.
-                        </p>
-</div>
-<!-- Refund Cliff Timeline -->
-<div class="widget-card ambient-shadow bg-secondary-container/10">
-<h4 class="font-label-md text-label-md text-secondary mb-3 flex items-center gap-2">
-<span class="material-symbols-outlined">history_toggle_off</span>
-                            Refund Cliff Alert
-                        </h4>
-<div class="p-3 bg-surface-container-lowest rounded-lg border border-secondary/20">
-<p class="font-body-md text-sm text-on-surface mb-2">50% Refund Window closing for July camps.</p>
-<div class="flex items-center gap-2 text-secondary">
-<span class="material-symbols-outlined text-sm">schedule</span>
-<span class="font-label-sm font-bold">Ends in 3 days</span>
-</div>
-</div>
-</div>
-</div>
-<!-- Bottom Row Widgets (Spans full width or split) -->
-<!-- Backup Stack -->
-<div class="lg:col-span-6 widget-card ambient-shadow">
-<h3 class="font-headline-md text-headline-md text-on-surface mb-stack-md flex items-center gap-2">
-<span class="material-symbols-outlined">layers</span>
-                        Backup Stack
-                    </h3>
-<div class="grid grid-cols-2 gap-4">
-<div class="p-4 border border-outline-variant rounded-xl hover:border-primary transition-colors cursor-pointer flex flex-col items-center text-center">
-<div class="w-12 h-12 rounded-full bg-surface-variant flex items-center justify-center mb-3">
-<span class="material-symbols-outlined text-on-surface-variant">contact_emergency</span>
-</div>
-<h4 class="font-label-md text-on-surface mb-1">Emergency Sitters</h4>
-<p class="text-xs text-on-surface-variant">3 Contacts Available</p>
-</div>
-<div class="p-4 border border-outline-variant rounded-xl hover:border-tertiary transition-colors cursor-pointer flex flex-col items-center text-center">
-<div class="w-12 h-12 rounded-full bg-surface-variant flex items-center justify-center mb-3">
-<span class="material-symbols-outlined text-on-surface-variant">hourglass_empty</span>
-</div>
-<h4 class="font-label-md text-on-surface mb-1">Waitlist Status</h4>
-<p class="text-xs text-on-surface-variant">1 Active Waitlist</p>
-</div>
-</div>
-</div>
-<!-- Parent Message Pack -->
-<div class="lg:col-span-6 widget-card ambient-shadow bg-surface-container-low">
-<h3 class="font-headline-md text-headline-md text-on-surface mb-stack-md flex items-center gap-2">
-<span class="material-symbols-outlined">note_stack</span>
-                        Parent Message Pack
-                    </h3>
-<div class="space-y-3">
-<div class="p-3 bg-surface-container-lowest rounded-lg border-l-4 border-tertiary flex gap-3 items-start">
-<span class="material-symbols-outlined text-tertiary text-sm mt-0.5">campaign</span>
-<p class="font-body-md text-sm text-on-surface">Don't forget to pack a brown-bag lunch for Maya on Wednesday (Swim Camp field trip).</p>
-</div>
-<div class="p-3 bg-surface-container-lowest rounded-lg border-l-4 border-outline-variant flex gap-3 items-start opacity-70">
-<span class="material-symbols-outlined text-outline text-sm mt-0.5">check_circle</span>
-<p class="font-body-md text-sm text-on-surface line-through">Pay balance for Leo's Soccer Camp.</p>
-</div>
-</div>
-</div>
-</div>
-</div>
+</section>
+<details><summary>캠프 신청일 · 대기 순번 · 환불 기한</summary>
+<dl>
+<dt>숲 캠프　7세 이상 · 학교 앞 도보 5분</dt><dd>7월 7일 화요일 오전 9시 신청 시작. 반나절 2만 원, 점심 별도. 7월 10일까지 전액 환불, 13일까지 절반 환불, 14일부터 환불 불가.</dd>
+<dt>미술 캠프　8세 이상 · 버스로 15분</dt><dd>7월 8일 수요일 오전 10시 신청 시작. 반나절 3만 원, 재료 포함. 10일까지 결제, 15일까지 전액 환불. 연장 돌봄 없음.</dd>
+<dt>대기 중이라면</dt><dd>예시 순번은 3번이에요. 대기 중인 시간은 빈 시간으로 세요. 등록이 확정되면 해당 칸을 눌러 캠프로 바꿔 주세요.</dd>
+</dl>
+</details>
+<p class="hint" style="margin:14px 4px">2026년 7월 예시로 연습해요. 평일 9시부터 17시까지 하루 8시간씩 계산하며 이동 시간은 제외해요. 가족과 먼저 의논한 뒤 일정을 넣어 주세요. 새로고침하면 예시로 돌아가요.</p>
 </main>
-</body></html>
+<script>
+const $=id=>document.getElementById(id)
+const names=['월','화','수','목','금'], spans=['09~13','13~17']
+const options=[
+ ['빈 시간','plus','missing',0],['숲 캠프','tent','',20000],['미술 캠프','art','',30000],
+ ['조부모','house','family',0],['부모 휴가','house','family',0],['돌봄 선생님','house','family',60000],['대기 3번','clock','missing wait',0]
+]
+const defaults=[
+ [1,1,2,1,2,2,0,3,0,1],[1,1,2,1,2,3,3,6,0,1],
+ [1,1,1,1,1,0,3,0,3,0],[1,6,1,1,1,3,0,4,0,3]
+]
+const schedules=defaults.map(values=>({values:[...values],history:[]}))
+const uncovered=v=>v===0||v===6
+let active,chosen
+function slotName(i){return names[i%5]+'요일 '+spans[Math.floor(i/5)]+'시'}
+function message(s=''){$('notice').textContent=s;$('manual').hidden=true}
+function choose(i){
+ chosen=i
+ document.querySelectorAll('.slot').forEach((el,n)=>el.setAttribute('aria-pressed',n===i))
+ $('chosen').textContent=slotName(i)
+ $('method').selectedIndex=uncovered(active.values[i])?3:0
+ updateButton()
+ message()
+}
+function updateButton(){
+ const v=$('method').selectedIndex
+ $('backup').textContent=v===0?'일정 비우기':v===6?'대기로 표시':options[v][0]+(v===5?'으로':'로')+' 채우기'
+ $('backup').disabled=v===active.values[chosen]
+}
+function draw(i){
+ const values=active.values
+ const open=values.map((v,n)=>uncovered(v)?n:-1).filter(n=>n>=0)
+ const hours=open.length*4
+ $('result').textContent=!hours?'40시간 모두 채웠어요':open.length===1?names[open[0]%5]+'요일 4시간만 남았어요':'돌봄이 필요한 시간 '+hours+'시간'
+ $('meter').innerHTML=Array.from({length:10},(_,n)=>'<span class="'+(n<10-open.length?'':'empty')+'"></span>').join('')
+ $('progress').textContent='총 40시간 중 '+(40-hours)+'시간 확보'+(values.includes(6)?' · 대기 포함 '+hours+'시간 비었어요':'')
+ $('cost').textContent=values.reduce((sum,v)=>sum+options[v][3],0).toLocaleString('ko-KR')+'원'
+ $('undo').disabled=!active.history.length
+ $('grid').innerHTML='<span></span>'+names.map((name,d)=>'<div class="day">'+name+'<span>'+(20+7*$('week').selectedIndex+d)+'</span></div>').join('')
+ values.forEach((v,n)=>{
+  if(n%5===0)$('grid').insertAdjacentHTML('beforeend','<div class="time">'+(n?'오후':'오전')+'<small>'+spans[n/5]+'</small></div>')
+  const [name,icon,type]=options[v],button=document.createElement('button')
+  button.className='slot '+type
+  button.setAttribute('aria-label',slotName(n)+' '+name)
+  button.innerHTML='<svg aria-hidden="true"><use href="#'+icon+'"/></svg><span>'+name+'</span>'
+  button.onclick=()=>choose(n)
+  $('grid').append(button)
+ })
+ choose(i??open[0]??0)
+}
+function load(){
+ active=schedules[$('child').selectedIndex*2+$('week').selectedIndex]
+ $('method').options[2].disabled=$('child').selectedIndex===1
+ draw()
+}
+options.forEach(([name,,,price])=>$('method').add(new Option(name+(price?' · '+price/10000+'만 원':''))))
+$('child').onchange=$('week').onchange=load
+$('method').onchange=updateButton
+$('backup').onclick=()=>{
+ const next=$('method').selectedIndex,prev=active.values[chosen],n=chosen
+ if(prev===next||$('method').options[next].disabled)return
+ active.history.push([n,prev])
+ active.values[n]=next
+ draw(uncovered(next)?n:undefined)
+ message(slotName(n)+' · '+options[next][0]+(next===6?'은 아직 확정 전이에요.':' 선택 완료'))
+}
+$('undo').onclick=()=>{
+ const saved=active.history.pop()
+ if(!saved)return
+ active.values[saved[0]]=saved[1]
+ draw(saved[0])
+ message('직전 변경을 되돌렸어요.')
+}
+$('reset').onclick=()=>{
+ schedules.forEach((s,i)=>{s.values=[...defaults[i]];s.history=[]})
+ $('child').selectedIndex=$('week').selectedIndex=0
+ load()
+}
+function scheduleText(){
+ return [$('child').selectedOptions[0].text+' · '+$('week').selectedOptions[0].text,$('result').textContent,
+ ...names.map((d,i)=>d+'요일 오전 '+options[active.values[i]][0]+' / 오후 '+options[active.values[i+5]][0]),
+ '오전 9~13시, 오후 13~17시. 대기는 미확정이에요.','예상 비용 '+$('cost').textContent].join('\n')
+}
+$('copy').onclick=async()=>{
+ const text=scheduleText()
+ try{await navigator.clipboard.writeText(text);message('이번 주 일정을 복사했어요.')}
+ catch{message('아래 일정을 선택해 복사해 주세요.');$('manual').value=text;$('manual').hidden=false;$('manual').select()}
+}
+$('save').onclick=()=>{
+ const url=URL.createObjectURL(new Blob([scheduleText()],{type:'text/plain;charset=utf-8'}))
+ const a=document.createElement('a');a.href=url;a.download='방학-돌봄-일정.txt';a.click()
+ setTimeout(()=>URL.revokeObjectURL(url),2000)
+ message('일정을 텍스트 파일로 만들었어요.')
+}
+load()
+</script>
+</body>
+</html>

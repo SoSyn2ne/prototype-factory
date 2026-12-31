@@ -92,6 +92,9 @@ async function stage(browser,cfg,base,record=false,scene=1) {
   if (['vanparts','cartparty'].includes(cfg.art)) scripts.push('van-cart-covers.js')
   if (['tvtiles','salonseat'].includes(cfg.art)) scripts.push('remote-chair-covers.js')
   if (cfg.art==='metropass') scripts.push('metro-card-cover.js')
+  if (['holidaycare','ricebowl'].includes(cfg.art)) scripts.push('camp-bowl-covers.js')
+  if (['pupweek','toastminute'].includes(cfg.art)) scripts.push('puppy-toast-covers.js')
+  if (cfg.art==='cleanride') scripts.push('clean-route-cover.js')
   if (cfg.art==='peel') scripts.push('peel.js')
   for (const file of scripts) await page.addScriptTag({path:join(root,file)})
   const shots=record ? null : {}

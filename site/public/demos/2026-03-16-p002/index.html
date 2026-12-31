@@ -1,1 +1,340 @@
-<!doctype html><html lang="en"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>Wedding Toast Prompt Mixer - PF Safe Demo</title><link rel="stylesheet" href="./assets/style.css" /></head><body><main class="shell"><header class="topbar"><div><p class="eyebrow">PF SAFE DEMO · 2026-03-16-p002</p><h1>Wedding Toast Prompt Mixer</h1><p class="lede">Help a speaker assemble a 60 to 90 second wedding toast from modular prompt blocks without freezing up.</p></div><a class="ghost" href="./original/code.html">original stitch html</a></header><section class="hero-card"><div><p class="label">ingest status</p><strong>Imported from Stitch export</strong><p>The approved Stitch screen is now hosted through a local PF-safe wrapper for reliable preview and build output.</p></div><ul><li>Source preserved as local artifact</li><li>Public demo path avoids remote CDN dependency</li><li>Preview uses the shipped Stitch screen</li></ul></section><section class="screen-card"><img src="./assets/stitch-screen.png" alt="Wedding Toast Prompt Mixer Stitch screen" /></section></main></body></html>
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1분 결혼식 축사 연습장</title>
+<style>
+:root {
+  --paper:#fffcf6; --ink:#422938; --plum:#54283f; --rose:#963c5e; --soft:#f7e6e8;
+  --muted:#755e68; --rule:#e7d8d4; --serif:"Batang","Noto Serif KR",serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#f6efe9;color:var(--ink);font:16px/1.5 "Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.035em;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,p,fieldset{margin:0}
+button,input,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+button{border:0;background:transparent;cursor:pointer;min-height:44px;font-weight:bold;padding:8px 13px;border-radius:9px}
+button:hover{filter:brightness(.94)}
+button:disabled{cursor:default;opacity:.53}
+:focus-visible{outline:3px solid #d2724c;outline-offset:3px}
+[hidden]{display:none!important}
+header,main{max-width:1156px;margin:auto;padding-inline:28px}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{min-height:86px}
+h1{font-size:23px;letter-spacing:-.06em;display:flex;align-items:center;gap:10px}
+h1 svg{width:35px;flex:none}
+#reset{font-size:14px;color:var(--muted);text-decoration:underline;text-underline-offset:4px;padding-inline:0;flex:none}
+main{display:grid;grid-template-columns:1.6fr 1fr;gap:32px;align-items:start;padding-bottom:22px}
+main>*{min-width:0}
+#paper{background:var(--paper);border:1px solid var(--rule);box-shadow:0 7px 20px #5637430e;border-radius:18px;overflow:hidden}
+.invite{position:relative;background:#f7e0e0;padding:23px 16%;min-height:117px;isolation:isolate;display:grid;place-content:center;text-align:center}
+.flowers{position:absolute;width:160px;height:auto;bottom:-10px;left:-13px;z-index:-1}
+.flowers.right{left:auto;right:-13px;transform:scaleX(-1)}
+.couple{display:flex;align-items:center;justify-content:center;gap:15px;font:700 clamp(25px,3vw,36px)/1.3 var(--serif);letter-spacing:.08em}
+.couple i{font:italic 28px Georgia,serif;color:var(--rose)}
+.invite p{margin-top:5px;font-size:14px;letter-spacing:.16em;color:var(--rose)}
+.sheet{padding:23px 34px 25px}
+#result{font-size:22px;letter-spacing:-.05em}
+#clock{font-size:28px;line-height:1.2;font-weight:700;letter-spacing:.01em;font-variant-numeric:tabular-nums;color:var(--rose)}
+.track{height:6px;display:flex;gap:4px;margin:14px 0 18px}
+.track span{position:relative;overflow:hidden;background:#ecdcde;border-radius:4px}
+.track span:before{content:"";display:block;height:100%;width:var(--progress,0%);background:var(--rose)}
+#words{font-size:18px;line-height:1.75;white-space:pre-line;min-height:294px}
+#words p+p{margin-top:12px}
+#prompt{scroll-margin-top:6px}
+small,.note,#estimate{font-size:14px;color:var(--muted)}
+.controls{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.controls button{flex:1 1 90px;background:var(--soft);color:var(--plum);min-height:51px}
+.controls .primary{background:var(--rose);color:white;flex:2 1 150px}
+#start svg{vertical-align:-2px;margin-right:5px}
+#hint{min-height:1.5em;margin-top:10px;text-align:center;font-size:14px;color:var(--muted)}
+#paper.play .sheet{background:var(--plum);color:var(--paper)}
+.play #clock,.play #hint,.play #estimate{color:#ffcdd7}
+.play .track span{background:#835367}
+.play .track span:before{background:#ffbbc7}
+.play #words{font:700 clamp(25px,2.15vw,33px)/1.65 var(--serif);overflow-y:auto;height:294px;scrollbar-color:#df9da9 transparent;padding-right:6px}
+.play #pause{background:#ffdce2}
+.play #next{background:var(--paper)}
+.play #edit{color:var(--paper);background:transparent;border:1px solid #bf94a4}
+.play #restart{color:var(--paper);background:transparent}
+#editor{border:0;padding:4px 0;min-width:0}
+#editor:disabled{opacity:.65}
+legend{padding:0;font-size:21px;font-weight:700;margin-bottom:13px}
+label,.label{display:block;font-size:15px;font-weight:700;margin-bottom:7px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+input,textarea{width:100%;padding:10px 12px;background:var(--paper);border:1px solid #d9c6c6;border-radius:9px;min-width:0;font-weight:400}
+label input{margin-top:6px}
+textarea{resize:vertical;height:136px;line-height:1.6;display:block}
+.block{margin-top:13px}
+.tones,.times{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.tones label{margin:0;position:relative;color:var(--muted);cursor:pointer}
+.tones span{display:flex;align-items:center;justify-content:center;border-radius:9px;background:var(--paper);min-height:43px;padding:6px 2px;border:1px solid var(--rule);font-size:15px}
+.tones input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.tones input:checked+span{color:var(--rose);background:var(--soft);border-color:var(--rose)}
+.tones input:focus-visible+span{outline:3px solid #d2724c}
+.timing{border-top:1px solid var(--rule);padding-top:14px;margin-top:19px}
+.times label{font-size:14px;color:var(--muted);font-weight:400}
+.times input{color:var(--ink);font-weight:700}
+#total{font-size:16px;font-weight:bold;color:var(--rose)}
+#error{font-weight:700;color:#a62736;margin-top:8px}
+#manual{margin-top:8px}
+@media(max-width:960px){
+  main{gap:22px;grid-template-columns:1.4fr 1fr}
+  .sheet{padding:20px}
+  .flowers{width:125px}
+  #words{font-size:17px}
+}
+@media(max-width:790px){
+  header,main{max-width:620px;padding-inline:15px}
+  header{min-height:68px}
+  h1{font-size:19px;gap:6px}h1 svg{width:29px}
+  main{grid-template-columns:1fr}
+  .invite{min-height:96px;padding-block:15px}
+  .flowers{width:29%}
+  .couple{gap:8px}
+  .controls{gap:7px}
+  .controls button{font-size:15px;padding-inline:6px}
+  #words{min-height:0;font-size:16px;line-height:1.65}
+  .play #words{height:235px;font-size:23px}
+  #result{font-size:19px}
+  #clock{font-size:23px}
+  #estimate{font-size:13px}
+  .play .controls button{flex-basis:40%}
+}
+@media(max-width:360px){
+  main,header{padding-inline:9px}
+  h1{font-size:17px}
+  h1 svg{display:none}
+  #reset{font-size:12px}
+  .sheet{padding:14px}
+  .couple{font-size:20px}
+  .row{gap:5px}
+  .tones span,.times label{font-size:13px}
+  .times input{padding-inline:4px}
+  #result{font-size:17px}
+  #clock{font-size:19px}
+  .controls .primary{flex-basis:115px}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <defs>
+    <g id="rose">
+      <path fill="#c85b77" d="M-11-24Q-3-32 10-23Q27-23 24-9Q34 3 22 14Q17 29 3 24Q-12 32-19 18Q-34 12-25-4Q-28-20-11-24"/>
+      <path fill="#f8aeb5" d="M-18-7Q-24-22-3-23Q24-23 18-4Q1-21-18-7M-23 0Q-12-13-5-5Q-15 11 7 18Q-17 26-23 0M12-8Q32 4 10 18Q-4 14-5 5Q10 13 12-8"/>
+      <path fill="#9b3c5b" d="M-8 2Q-11-10 2-10Q15-6 6 4Q1 7-2 1Q6 1 3-4Q-4-8-8 2"/>
+    </g>
+    <g id="sprig">
+      <g fill="none" stroke="#68765d" stroke-width="2"><path d="M7 136Q51 52 142 56M39 98Q59 55 24 8M47 110Q97 93 130 128M17 120Q61 79 105 16"/></g>
+      <g fill="#79866b">
+        <path d="M48 72Q16 57 13 30Q44 33 48 72M70 68Q66 29 92 13Q96 50 70 68M101 59Q108 21 135 27Q127 48 101 59M120 56Q144 33 160 47Q149 67 120 56"/>
+        <path d="M79 102Q105 81 126 96Q114 112 79 102M100 110Q141 102 150 127Q120 129 100 110M34 96Q1 94 2 65Q30 66 34 96"/>
+      </g>
+      <use href="#rose" transform="translate(59 85) rotate(-30) scale(1.18)"/>
+      <use href="#rose" transform="translate(102 78) rotate(20) scale(.72)"/>
+      <use href="#rose" transform="translate(44 32) scale(.48)"/>
+      <g fill="#fffaf0"><circle cx="76" cy="39" r="7"/><circle cx="82" cy="48" r="5"/><circle cx="91" cy="40" r="6"/><circle cx="84" cy="33" r="5"/></g>
+      <circle cx="83" cy="40" r="4" fill="#d59e54"/>
+    </g>
+  </defs>
+</svg>
+<header>
+  <h1><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="8" width="36" height="25" rx="4" fill="#ad516d"/><path d="M3 10L20 23 37 10M3 31l13-11m8 0 13 11" stroke="#f6d4da" stroke-width="2" fill="none"/><path d="M20 28l-6-6Q11 15 20 18Q29 15 26 22Z" fill="#fff7e8"/></svg>1분 결혼식 축사 연습장</h1>
+  <button id="reset">예시로 초기화</button>
+</header>
+<main>
+  <section id="paper" aria-label="축사 원고와 연습">
+    <div class="invite">
+      <div class="couple"><span id="left"></span><i>&amp;</i><span id="right"></span></div>
+      <p>두 사람에게</p>
+      <svg class="flowers" aria-hidden="true" viewBox="0 0 180 140"><use href="#sprig"/></svg>
+      <svg class="flowers right" aria-hidden="true" viewBox="0 0 180 140"><use href="#sprig"/></svg>
+    </div>
+    <div class="sheet" id="prompt">
+      <div class="row"><h2 id="result" aria-live="polite">축사 미리보기</h2><span id="clock" hidden></span><span id="estimate"></span></div>
+      <div class="track" aria-hidden="true"><span></span><span></span><span></span></div>
+      <div id="words" tabindex="0"></div>
+      <div class="controls">
+        <button id="start" class="primary"><svg aria-hidden="true" viewBox="0 0 14 16" width="13"><path d="M1 1v14l12-7z" fill="currentColor"/></svg>연습 시작</button>
+        <button id="copy">원고 복사</button>
+        <button id="pause" hidden>잠시 멈춤</button>
+        <button id="next" hidden>다음 문단 →</button>
+        <button id="restart" hidden>처음부터</button>
+        <button id="edit" hidden>원고 편집</button>
+      </div>
+      <p id="hint" role="status"></p>
+      <textarea id="manual" aria-label="직접 복사할 축사" readonly hidden></textarea>
+    </div>
+  </section>
+  <form id="form" novalidate>
+    <fieldset id="editor">
+      <legend>내 이야기 담기</legend>
+      <div class="grid">
+        <label>첫 번째 이름<input id="a" value="수현" maxlength="12" required></label>
+        <label>두 번째 이름<input id="b" value="지우" maxlength="12" required></label>
+      </div>
+      <p class="label block" id="toneLabel">축사 분위기</p>
+      <div class="tones" role="radiogroup" aria-labelledby="toneLabel">
+        <label><input type="radio" name="tone" value="0" checked><span>다정하게</span></label>
+        <label><input type="radio" name="tone" value="1"><span>유쾌하게</span></label>
+        <label><input type="radio" name="tone" value="2"><span>담백하게</span></label>
+      </div>
+      <label class="block" for="memory">함께한 추억 한 가지</label>
+      <textarea id="memory" maxlength="450" required>작년 봄에 셋이서 벚꽃을 보러 간 날이 떠오릅니다. 갑자기 비가 내렸는데, 두 사람이 동시에 가방에서 우산을 꺼내 제게 내밀었어요. 정작 둘은 작은 우산 하나를 나눠 쓰고, 서로의 어깨가 젖을까 봐 번갈아 우산을 기울이더라고요.</textarea>
+      <div class="timing">
+        <div class="row"><h2 class="label">문단별 연습 시간</h2><span id="total"></span></div>
+        <div class="times">
+          <label>첫 인사 (초)<input id="greet" type="number" min="1" max="120" step="1" value="10" required></label>
+          <label>함께한 추억 (초)<input id="story" type="number" min="1" max="120" step="1" value="35" required></label>
+          <label>축하 인사 (초)<input id="wish" type="number" min="1" max="120" step="1" value="15" required></label>
+        </div>
+        <p class="note">예상 길이는 공백을 빼고 1초에 4글자를 읽는다고 가정해요. 실제 말하는 속도에 맞춰 시간을 조절하세요.</p>
+      </div>
+      <p id="error" role="alert"></p>
+    </fieldset>
+  </form>
+</main>
+<script>
+const $ = id => document.getElementById(id)
+const timeInputs = ['greet','story','wish'].map($)
+const bars = [...document.querySelectorAll('.track span')]
+const sections = ['첫 인사','함께한 추억','축하 인사']
+let speech = [], durations = [], index = -1, elapsed = 0, origin = 0, timer = null
+function preview(){
+  const a = $('a').value.trim(), b = $('b').value.trim(), memory = $('memory').value.trim()
+  const tone = Number($('form').elements.tone.value)
+  durations = timeInputs.map(el => el.valueAsNumber)
+  const validTime = timeInputs.every(el => el.validity.valid)
+  const total = durations.reduce((sum, x) => sum + x, 0)
+  const names = (a || '첫 번째 이름') + ' 님과 ' + (b || '두 번째 이름') + ' 님'
+  $('left').textContent = a || '···'
+  $('right').textContent = b || '···'
+  const intro = [
+    '안녕하세요. 오늘은 ' + names + '을 떠올리면 가장 먼저 생각나는 장면을 들려드릴게요.',
+    '안녕하세요. 오늘의 주인공 ' + names + '의 찰떡궁합을 증명하러 나왔습니다.',
+    '안녕하세요. ' + names + '의 결혼을 축하하며 짧은 이야기 하나를 나누고 싶습니다.'
+  ]
+  const ending = [
+    '두 분 덕분에 따뜻한 기억이 하나 더 생겼어요. 앞으로도 서로를 살뜰히 챙겨 주며 오래오래 행복하세요. 결혼을 진심으로 축하합니다!',
+    '두 분 덕분에 우리 모두 웃을 일이 참 많았어요. 앞으로도 서로를 웃게 해 주는 평생의 단짝이 되어 주세요. 결혼 축하합니다!',
+    '소중한 자리에 초대해 주셔서 감사합니다. 두 분이 오늘처럼 서로를 아끼며 함께 걸어가시길 바랍니다. 결혼을 축하합니다.'
+  ]
+  speech = [intro[tone],memory,ending[tone]]
+  $('words').replaceChildren(...speech.map(line => {
+    const p = document.createElement('p')
+    p.textContent = line
+    return p
+  }))
+  const seconds = Math.ceil(speech.join('').replace(/\s/g,'').length / 4)
+  $('estimate').textContent = '예상 ' + seconds + '초'
+  $('total').textContent = validTime ? '목표 ' + total + '초' : '시간 확인'
+  const warning = !a || !b ? '두 사람의 이름을 모두 적어 주세요.' : !memory ? '함께한 추억을 한 문장 이상 적어 주세요.' : !validTime ? '문단별 시간은 1~120초 사이의 정수로 적어 주세요.' : ''
+  $('error').textContent = warning
+  $('hint').textContent = warning || '설정한 시간이 지나면 다음 문단으로 넘어가요.'
+  $('start').disabled = $('copy').disabled = !!warning
+  $('manual').hidden = true
+  bars.forEach((bar,i) => {
+    bar.style.flex = validTime ? durations[i] : 1
+    bar.style.setProperty('--progress','0%')
+  })
+}
+function setMode(playing){
+  $('paper').classList.toggle('play',playing)
+  $('editor').disabled = playing
+  for(const key of ['start','copy','estimate']) $(key).hidden = playing
+  for(const key of ['pause','next','edit','restart','clock']) $(key).hidden = !playing
+}
+function showSection(){
+  $('result').textContent = sections[index] + ' · ' + durations[index] + '초'
+  $('words').textContent = speech[index]
+  $('words').scrollTop = 0
+  $('next').textContent = index === 2 ? '연습 마치기' : '다음 문단 →'
+  $('hint').textContent = index === 2 ? '마지막 문단이에요. 두 사람을 보며 마무리하세요.' : '다음 문단은 ‘' + sections[index+1] + '’입니다. 먼저 넘겨도 돼요.'
+}
+function stop(){
+  clearInterval(timer)
+  timer = null
+}
+function finish(done){
+  stop()
+  index = -1
+  setMode(false)
+  preview()
+  $('result').textContent = done ? '세 문단 연습 완료' : '축사 미리보기'
+  $('start').focus({preventScroll:true})
+}
+function draw(){
+  const d = durations[index], remaining = Math.ceil(d - elapsed)
+  $('clock').textContent = '남은 ' + remaining + '초'
+  bars.forEach((bar,i) => bar.style.setProperty('--progress',(i < index ? 100 : i > index ? 0 : elapsed / d * 100) + '%'))
+  const words = $('words')
+  if(timer !== null) words.scrollTop = Math.max(0,words.scrollHeight-words.clientHeight) * Math.max(0,Math.min(1,(elapsed/d-.08)/.78))
+}
+function tick(){
+  elapsed = (performance.now() - origin) / 1000
+  while(elapsed >= durations[index]){
+    elapsed -= durations[index]
+    origin += durations[index] * 1000
+    if(++index === 3) return finish(true)
+    showSection()
+  }
+  draw()
+}
+function resume(){
+  origin = performance.now() - elapsed * 1000
+  timer = setInterval(tick,100)
+  $('pause').textContent = '잠시 멈춤'
+  draw()
+}
+function start(){
+  stop()
+  index = 0
+  elapsed = 0
+  setMode(true)
+  showSection()
+  resume()
+  $('pause').focus({preventScroll:true})
+  if(innerWidth <= 790) $('prompt').scrollIntoView({block:'nearest'})
+}
+$('start').onclick = $('restart').onclick = start
+$('pause').onclick = () => {
+  if(timer === null) return resume()
+  tick()
+  if(index < 0) return
+  stop()
+  $('pause').textContent = '이어 읽기'
+}
+$('next').onclick = () => {
+  if(++index === 3) return finish(true)
+  elapsed = 0
+  origin = performance.now()
+  showSection()
+  draw()
+}
+$('edit').onclick = () => finish(false)
+$('reset').onclick = () => {
+  $('form').reset()
+  finish(false)
+}
+$('form').oninput = () => {
+  $('result').textContent = '축사 미리보기'
+  preview()
+}
+$('form').onsubmit = event => event.preventDefault()
+$('copy').onclick = async () => {
+  const text = speech.join('\n\n')
+  try{
+    await navigator.clipboard.writeText(text)
+    $('hint').textContent = '세 문단을 복사했어요.'
+  }catch{
+    $('manual').value = text
+    $('manual').hidden = false
+    $('manual').select()
+    $('hint').textContent = '선택된 축사를 직접 복사해 주세요.'
+  }
+}
+preview()
+</script>
+</body>
+</html>

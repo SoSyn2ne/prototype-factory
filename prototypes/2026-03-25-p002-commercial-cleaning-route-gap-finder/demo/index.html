@@ -1,36 +1,270 @@
 <!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Commercial Cleaning Route Gap Finder - PF Safe Demo</title>
-    <link rel="stylesheet" href="./assets/style.css" />
-  </head>
-  <body>
-    <main class="shell">
-      <header class="topbar">
-        <div>
-          <p class="eyebrow">PF SAFE DEMO · 2026-03-25-p002</p>
-          <h1>Commercial Cleaning Route Gap Finder</h1>
-          <p class="lede">An operations board that exposes underfilled cleaning routes and turns spare capacity into bookable revenue blocks.</p>
-        </div>
-        <a class="ghost" href="./original/code.html">original stitch html</a>
-      </header>
-      <section class="hero-card">
-        <div>
-          <p class="label">ingest status</p>
-          <strong>Imported from Stitch export</strong>
-          <p>The approved Stitch screen is now stored locally and published through a PF-safe wrapper for stable preview and hosting.</p>
-        </div>
-        <ul>
-          <li>Source preserved as local artifact</li>
-          <li>Public demo path avoids remote CDN dependency</li>
-          <li>Preview uses the shipped Stitch screen</li>
-        </ul>
-      </section>
-      <section class="screen-card">
-        <img src="./assets/stitch-screen.png" alt="Commercial Cleaning Route Gap Finder Stitch screen" />
-      </section>
-    </main>
-  </body>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>청소팀 빈 시간에 새 예약 넣기</title>
+<style>
+:root{--ink:#153638;--sub:#486766;--teal:#006c65;--mint:#d6f4e9;--line:#d5e5e3;--paper:#fff;--light:#f0f7f6;--sand:#ffcd6c;--rust:#96470c;--sky:#a9ddea}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.43 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.025em;background:var(--light);color:var(--ink);word-break:keep-all}
+h1,h2,p{margin:0}
+button,input{font:inherit;color:inherit;font-variant-numeric:tabular-nums}
+button{background:none;border:0;cursor:pointer;font-weight:750;letter-spacing:inherit}
+button:disabled{cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid #1c77ce;outline-offset:2px}
+button:enabled:hover{filter:brightness(.93)}
+[hidden]{display:none!important}
+header{background:var(--paper);border-bottom:1px solid var(--line)}
+.wrap{width:min(1120px,94%);margin:auto}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header .wrap{min-height:74px;padding:10px 0}
+h1,h2{letter-spacing:-.045em}
+h1{font-size:clamp(18px,2.1vw,24px);display:flex;gap:12px;align-items:center}
+h1 svg{flex:none;width:40px}
+#reset{font-size:14px;min-height:40px;padding:4px 6px;text-decoration:underline;text-underline-offset:4px;color:var(--sub);flex:none}
+main.wrap{display:grid;grid-template-columns:minmax(0,1.63fr) minmax(345px,1fr);gap:22px;margin-top:26px}
+section{background:var(--paper);border-radius:18px;min-width:0;overflow:hidden;box-shadow:0 3px 14px #14393308}
+.plan{display:flex;flex-direction:column}
+.map{background:#d9f0e7;position:relative}
+.map>svg{width:100%;display:block}
+.route{fill:none;stroke:var(--teal);stroke-width:8;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:5 13}
+#van{transform:translate(132px,126px);transition:transform .55s cubic-bezier(.2,.8,.25,1)}
+.booked #van{transform:translate(338px,205px)}
+.booked .route{stroke-dasharray:none}
+.booked #destination{fill:var(--teal)}
+.booked #site{fill:white}
+.info,.jobs{padding:24px}
+.info{display:flex;flex-direction:column;justify-content:center;gap:15px;flex:1}
+.crew{font-size:15px;color:var(--sub);font-weight:bold}
+#result{font-size:clamp(25px,2.28vw,33px);line-height:1.25;letter-spacing:-.05em;color:var(--teal);font-weight:850}
+#result.bad{color:var(--rust)}
+#summary{font-size:15px;margin-top:6px;color:var(--sub)}
+#bar{height:46px;border-radius:9px;display:flex;align-items:stretch;justify-content:center;overflow:hidden;background:repeating-linear-gradient(130deg,#edf5f5 0 7px,#dfeeed 7px 9px)}
+#bar span{overflow:hidden;align-content:center;text-align:center;font-weight:800;white-space:nowrap;min-width:0;font-size:15px}
+.ride{background:var(--sky)}.work{background:var(--sand)}
+.bar-labels{font-size:13px;font-weight:bold;color:var(--sub);margin-bottom:6px}
+#details{font-size:14px;font-weight:650;margin-top:8px}
+h2{font-size:21px}
+#jobs{display:grid;gap:9px;margin-top:15px}
+.choice{display:grid;grid-template-columns:auto 1fr auto;gap:12px;text-align:left;align-items:center;border:1px solid var(--line);border-radius:11px;padding:14px;background:var(--paper)}
+.choice[aria-pressed=true]{border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal);background:#eefbf6}
+.choice small{display:block;color:var(--sub);font-size:13px;font-weight:500;margin-top:3px}
+.check{width:20px;height:20px;border-radius:50%;border:1px solid #a2bfbb;text-align:center;font-size:14px}
+[aria-pressed=true] .check{background:var(--teal);border-color:var(--teal);color:white}
+[aria-pressed=true] .check:before{content:'✓'}
+.fee{font-size:17px;font-weight:800;white-space:nowrap}
+#jobs:has(:disabled) [aria-pressed=false]{opacity:.6}
+.fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;border:0;padding:0;margin:20px 0 12px}
+label{font-size:14px;font-weight:700;position:relative;display:block}
+input{width:100%;border:1px solid #b1c9c6;border-radius:8px;background:var(--paper);font-weight:750;padding:10px 25px 10px 8px;appearance:textfield;font-size:17px;margin-top:6px}
+input::-webkit-inner-spin-button{appearance:none}
+input:disabled{background:var(--light);color:var(--sub)}
+label span{position:absolute;bottom:12px;right:10px;color:var(--sub);font-weight:500}
+#estimate{font-size:15px;min-height:23px;color:var(--teal);font-weight:700}
+#estimate.bad{color:var(--rust)}
+.actions{display:flex;gap:10px;margin-top:16px}
+.actions button{padding:14px 5px;flex:1;border-radius:11px;background:var(--teal);color:white;font-size:17px}
+#insert:disabled{background:#dfe9e7;color:var(--sub)}
+#undo{background:var(--paper);border:1px solid var(--teal);color:var(--teal)}
+#notice{font-size:14px;margin-top:8px;color:var(--sub)}
+#share{width:100%;font:inherit;margin-top:10px}
+footer.wrap{padding:15px 0 24px;font-size:13px;color:var(--sub)}
+@media(max-width:900px){
+ .info,.jobs{padding:18px}main.wrap{gap:14px;grid-template-columns:minmax(0,1.4fr) minmax(312px,1fr)}
+ .choice{padding:11px}.choice small{font-size:12px}.fee{font-size:15px}
+}
+@media(max-width:720px){
+ .wrap{width:min(520px,94%)}main.wrap{grid-template-columns:minmax(0,1fr);margin-top:12px}
+ header .wrap{min-height:60px}h1{gap:7px}h1 svg{width:29px}#reset{font-size:12px}
+ .info{gap:10px}.info,.jobs{padding:16px}.crew,.bar-labels,#details{font-size:13px}
+ #summary,#estimate{font-size:14px}.fields{margin-top:16px}#jobs{margin-top:11px}
+ .choice{padding:10px}.actions{margin-top:12px}#bar{height:38px}
+}
+@media(max-width:355px){
+ h1{font-size:16px;line-height:1.3}h1 svg{display:none}.info,.jobs{padding:12px}
+ .choice{padding:8px;gap:6px;font-size:14px}.fee{font-size:13px}.check{width:17px;height:17px;line-height:16px}
+ .bar-labels,.crew{font-size:12px}.fields{gap:6px}label{font-size:12px}
+ input{font-size:16px;padding-left:5px;padding-right:18px}label span{right:5px}
+ #result{font-size:21px}.actions button,#bar span{font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){#van{transition:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap row">
+<h1><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#006c65"/><path d="M8 29h13a5 5 0 0 0 0-10h-6a5 5 0 0 1 0-10h6" stroke="white" stroke-width="3" stroke-linecap="round" fill="none"/><path d="m29 5 2 6 6 2-6 2-2 6-2-6-6-2 6-2Z" fill="#ffcd6c"/></svg>청소팀 빈 시간에 새 예약 넣기</h1>
+<button id="reset">예시로 초기화</button></div></header>
+<main class="wrap">
+<section class="plan" aria-label="청소팀 일정">
+<div class="map">
+<svg viewBox="0 0 660 288" role="img" aria-label="한빛빌딩에서 새 예약지를 거쳐 다온센터로 가는 예시 경로">
+<defs>
+ <g id="tree"><ellipse cx="5" cy="6" rx="12" ry="6" fill="#74977a" opacity=".3"/><path d="M0 5v-16" stroke="#506c4c" stroke-width="4"/><ellipse cy="-16" rx="11" ry="15" fill="#43947c"/><ellipse cx="-3" cy="-19" rx="8" ry="11" fill="#83c99b"/></g>
+ <pattern id="windows" width="18" height="19" patternUnits="userSpaceOnUse"><rect width="12" height="11" rx="1" fill="#65add0"/></pattern>
+ <g id="office">
+  <path d="M0 0h84l26 13v10H20Z" fill="#95bba7"/>
+  <path d="M0 0v-82h84V0Z" fill="#fff8e5" stroke="#52808c" stroke-width="2"/>
+  <path d="M84 0V-82l15-10v82Z" fill="#82b3be" stroke="#52808c" stroke-width="2"/>
+  <path d="M0-82h84l15-10H15Z" fill="#fff" stroke="#52808c" stroke-width="2"/>
+  <path d="M9-76h66v50H9Z" fill="url(#windows)"/>
+  <path d="M33 0v-21h18V0M9-19h15v13H9M60-19h15v13H60" fill="#3a7885"/>
+ </g>
+ <g id="wheel"><circle r="10" fill="#143f4b"/><circle r="5" fill="#edf6f7"/></g>
+</defs>
+<rect width="660" height="288" fill="#dcefe2"/>
+<path d="M-25 264C148 191 196 357 375 272S559 297 683 187" fill="none" stroke="#9fdbea" stroke-width="50"/>
+<path d="M0 49H660M39 0V288M236 0V288M467 0V288M632 0V288M0 189H227M467 179H660M305 43V0M0 121H236V202H467V119H660" fill="none" stroke="#fff" stroke-width="24" stroke-linejoin="round"/>
+<path d="M0 121H236V202H467V119H660" fill="none" stroke="#c2d5d4" stroke-width="17" stroke-linejoin="round"/>
+<g opacity=".7" fill="#b7d1bc"><rect x="60" y="144" width="81" height="26" rx="4"/><rect x="155" y="144" width="60" height="26" rx="4"/><rect x="270" y="68" width="36" height="42" rx="6"/><rect x="482" y="207" width="100" height="34" rx="5"/><rect x="499" y="140" width="102" height="20" rx="4"/></g>
+<use href="#office" x="65" y="104"/><use href="#office" x="504" y="104"/>
+<use href="#tree" x="22" y="96"/><use href="#tree" x="189" y="92"/><use href="#tree" x="205" y="99"/><use href="#tree" x="414" y="52"/><use href="#tree" x="440" y="56"/><use href="#tree" x="614" y="98"/><use href="#tree" x="198" y="236"/><use href="#tree" x="87" y="211"/><use href="#tree" x="104" y="216"/><use href="#tree" x="540" y="229"/><use href="#tree" x="561" y="225"/><use href="#tree" x="598" y="274"/><use href="#tree" x="617" y="271"/>
+<path d="M289 182v-63h110v63z" fill="#ffefc9" stroke="#95632e" stroke-width="2"/>
+<path d="M399 182v-63l13-9v64Z" fill="#dba353" stroke="#95632e" stroke-width="2"/>
+<path d="M289 119h110l13-9H302Z" fill="#fff9e5" stroke="#95632e" stroke-width="2"/>
+<path d="M302 174v-31h48v31zM360 182v-39h25v39" fill="#5ba2af" stroke="#467581" stroke-width="2"/>
+<path d="M282 136h120l-5-15H289Z" fill="#e89232"/><path d="M296 129h101" stroke="#fff6e3" stroke-width="15" stroke-dasharray="11 11"/>
+<g font-size="19" font-weight="800" text-anchor="middle" fill="#143b42">
+ <rect x="40" y="26" width="139" height="37" rx="12" fill="#fff"/><text x="109" y="51">한빛빌딩</text>
+ <rect x="475" y="26" width="139" height="37" rx="12" fill="#fff"/><text x="544" y="51">다온센터</text>
+ <path id="destination" d="M281 54h128q10 0 10 10v22q0 10-10 10h-55l-9 10-10-10h-54q-10 0-10-10V64q0-10 10-10Z" fill="#ffcd6c"/>
+ <text id="site" x="345" y="82" font-size="21">봄빛카페</text>
+</g>
+<path class="route" d="M110 121H236V202H467V119H545"/>
+<g fill="#fff" stroke="#006c65" stroke-width="6"><circle cx="110" cy="121" r="9"/><circle cx="345" cy="202" r="9"/><circle cx="545" cy="119" r="9"/></g>
+<g id="van">
+ <ellipse cx="0" cy="13" rx="54" ry="8" fill="#133f3e" opacity=".18"/>
+ <path d="M-50 7v-41q0-6 6-6h51v8h17l14 18 8 4v17Z" fill="#fffdf2" stroke="#133f48" stroke-width="3" stroke-linejoin="round"/>
+ <path d="M-49-35H5V-4h-54Z" fill="#007c76"/>
+ <path d="M-22-32l3 9 9 3-9 3-3 9-3-9-9-3 9-3Z" fill="#ffe199"/>
+ <path d="M13-27h9l10 13H13Z" fill="#79c7e2" stroke="#133f48" stroke-width="2"/>
+ <path d="M-48 1h92" stroke="#007c76" stroke-width="6"/>
+ <use href="#wheel" x="-30" y="7"/><use href="#wheel" x="27" y="7"/>
+</g>
+</svg>
+</div>
+<div class="info">
+<div class="crew row"><span>청소 1팀 · 오후 일정</span><span>13:00 ~ 15:00</span></div>
+<div aria-live="polite"><p id="result">빈 시간 120분</p><p id="summary"></p></div>
+<div><div class="row bar-labels"><span>13:00 한빛빌딩 출발</span><span>15:00 다온센터 시작</span></div>
+<div id="bar"></div><p id="details"></p></div>
+</div></section>
+<section class="jobs" aria-label="새 예약 고르기">
+<h2>근처 청소 요청</h2>
+<div id="jobs"></div>
+<fieldset class="fields" aria-label="시간 조정">
+<label>가는 길<input id="go" type="number" inputmode="numeric" min="0" max="240" required><span>분</span></label>
+<label>청소 시간<input id="work" type="number" inputmode="numeric" min="1" max="240" required><span>분</span></label>
+<label>다음 이동<input id="leave" type="number" inputmode="numeric" min="0" max="240" required><span>분</span></label>
+</fieldset>
+<p id="estimate" role="status"></p>
+<div class="actions">
+<button id="insert">예약 넣기</button><button id="undo" hidden>예약 취소</button><button id="copy" hidden>일정 복사</button>
+</div>
+<p id="notice" role="status"></p>
+<textarea id="share" aria-label="복사할 일정" rows="5" hidden readonly></textarea>
+</section>
+</main>
+<footer class="wrap">예시 일정입니다. 두 예약 사이의 이동 시간을 포함해 계산하며, 실제 예약은 전송되지 않아요.</footer>
+<script>
+const find=id=>document.getElementById(id)
+const requests=[
+ {site:'봄빛카페',priority:'오늘 요청',fee:'7만 원',time:[15,60,15]},
+ {site:'다정약국',priority:'정기 방문',fee:'5만 원',time:[10,45,10]},
+ {site:'누리학원',priority:'시간 협의',fee:'11만 원',time:[20,90,20]}
+]
+const fields=['go','work','leave'].map(find)
+const gap=120
+const clock=mins=>(13+Math.floor(mins/60))+':'+String(mins%60).padStart(2,'0')
+let selected=0,booked=false
+const buttons=requests.map((item,i)=>{
+ const button=document.createElement('button')
+ button.className='choice'
+ button.innerHTML='<span class="check"></span><span>'+item.site+'<small>'+item.priority+' · <span></span></small></span><span class="fee">'+item.fee+'</span>'
+ button.onclick=()=>choose(i)
+ find('jobs').append(button)
+ return button
+})
+const times=requests.map(item=>item.time.slice())
+function choose(i){
+ selected=i
+ fields.forEach((field,n)=>field.value=times[i][n])
+ render()
+}
+function segment(cls,minutes,label){
+ if(!minutes)return
+ const node=document.createElement('span')
+ node.className=cls
+ node.style.width=minutes/gap*100+'%'
+ node.textContent=minutes<28?'':cls==='work'&&minutes<42?'청소':label
+ node.title=label+' '+minutes+'분'
+ find('bar').append(node)
+}
+function render(){
+ const [go,work,leave]=fields.map(input=>input.valueAsNumber)
+ const valid=fields.every(input=>input.validity.valid)
+ if(valid)times[selected]=[go,work,leave]
+ const used=go+work+leave
+ const spare=gap-used
+ const {site,fee}=requests[selected]
+ buttons.forEach((button,i)=>{
+   const [a,b,c]=times[i]
+   button.disabled=booked
+   button.setAttribute('aria-pressed',String(i===selected))
+   button.querySelector('small span').textContent='이동 포함 '+(a+b+c)+'분'
+ })
+ fields.forEach(input=>input.disabled=booked)
+ document.body.classList.toggle('booked',booked)
+ find('site').textContent=site
+ find('insert').hidden=booked
+ find('insert').disabled=!valid||spare<0
+ find('insert').textContent=site+' 예약 넣기'
+ find('undo').hidden=find('copy').hidden=!booked
+ find('notice').textContent=''
+ find('share').hidden=true
+ find('bar').replaceChildren()
+ find('estimate').classList.toggle('bad',!valid||spare<0)
+ find('result').textContent=booked?'예약을 넣고 '+spare+'분 남아요':'빈 시간 '+gap+'분'
+ if(booked){
+   segment('ride',go,'이동')
+   segment('work',work,site)
+   segment('ride',leave,'이동')
+   segment('',spare,'여유')
+   find('summary').textContent=site+' 청소 '+clock(go)+' ~ '+clock(go+work)+' · 예약 금액 '+fee
+   find('details').textContent='이동 '+go+'분 + 청소 '+work+'분 + 이동 '+leave+'분 = '+used+'분'
+   find('estimate').textContent='다온센터 도착 예정 '+clock(used)
+   find('share').value=['청소 1팀 · 오후 일정','13:00 한빛빌딩 출발',clock(go)+' ~ '+clock(go+work)+' '+site+' 청소 ('+fee+')',clock(used)+' 다온센터 도착 · '+spare+'분 여유','15:00 다온센터 청소 시작'].join('\n')
+ }else{
+   segment('',gap,'예약 가능')
+   find('summary').textContent='이동까지 두 시간 안에 끝나는 요청을 골라 보세요.'
+   find('details').textContent=valid?site+'까지 '+go+'분 · 청소 '+work+'분 · 다온센터까지 '+leave+'분':'각 이동 시간과 청소 시간을 확인해 주세요.'
+   find('estimate').textContent=!valid?'0~240분 사이의 정수를 입력하세요. 청소는 1분 이상이에요.':spare<0?'총 '+used+'분 · '+(-spare)+'분이 부족해요':'총 '+used+'분 · '+spare+'분 여유'
+ }
+}
+function changeBooking(on){
+ booked=on
+ render()
+ if(matchMedia('(max-width:720px)').matches)find('result').scrollIntoView({block:'center'})
+}
+fields.forEach(input=>input.oninput=render)
+find('insert').onclick=()=>changeBooking(true)
+find('undo').onclick=()=>changeBooking(false)
+find('reset').onclick=()=>{
+ booked=false
+ requests.forEach((item,i)=>times[i]=item.time.slice())
+ choose(0)
+}
+find('copy').onclick=async()=>{
+ try{
+   await navigator.clipboard.writeText(find('share').value)
+   find('notice').textContent='팀에 보낼 일정을 복사했어요.'
+ }catch{
+   find('share').hidden=false
+   find('share').select()
+   find('notice').textContent='아래 일정을 선택해 직접 복사하세요.'
+ }
+}
+choose(0)
+</script>
+</body>
 </html>

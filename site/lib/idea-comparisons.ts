@@ -9,6 +9,55 @@ type Comparison = {
 
 export function ideaComparison(id: string, input?: number): Comparison | undefined {
   switch (id) {
+    case '2026-06-09-p003': {
+      const control = { label: '화요일에 가족이 도울 시간', min: 0, max: 4, initial: 4, unit: '시간' };
+      const help = input ?? control.initial;
+      return {
+        control, rows: [['채운 시간', 32 + help], ['빈 시간', 8 - help]], unit: '시간',
+        headline: help === 4 ? '목요일 4시간만 남았어요' : '화요일과 목요일에 총 ' + (8 - help) + '시간이 비어요',
+        note: '평일 오전 9시부터 오후 5시까지 총 40시간 중 32시간은 돌볼 사람이 있어요. 화요일과 목요일에 4시간씩 비어 있어요. 화요일에 가족이 맡을 시간을 정해 보세요.',
+      };
+    }
+    case '2026-06-30-p003': {
+      const control = { label: '배달 앱 수수료', min: 0, max: 30, initial: 20, unit: '%' };
+      const price = 10000;
+      const cost = 5500 + 1000 + 2000 + price * (input ?? control.initial) / 100;
+      const difference = Math.abs(price - cost).toLocaleString('ko-KR');
+      return {
+        control, rows: [['판매가', price], ['비용 합계', cost]], unit: '원',
+        headline: '비빔밥 한 그릇에 ' + (cost === price ? '남는 돈 0원' : difference + (cost > price ? '원 손해' : '원 남아요')),
+        note: '재료비 5,500원, 포장비 1,000원, 가게가 부담하는 쿠폰 2,000원에 판매가 기준 수수료를 더해요. 임대료와 인건비는 계산에 넣지 않았어요.',
+      };
+    }
+    case '2026-04-08-p004': {
+      const control = { label: '일주일 중 신난 날', min: 0, max: 7, initial: 4, unit: '일' };
+      const happy = input ?? control.initial;
+      return {
+        control, rows: [['신난 날', happy], ['그 밖의 날', 7 - happy]], unit: '일',
+        headline: '보리가 신난 날 ' + happy + '일',
+        note: '보호자가 보리의 표정과 행동을 보고 고른 기분이에요. 오늘 기분을 다시 고르면 같은 날의 기록만 바뀌어요.',
+      };
+    }
+    case '2026-03-16-p002': {
+      const control = { label: '추억을 이야기할 시간', min: 10, max: 60, initial: 35, unit: '초' };
+      const memory = input ?? control.initial;
+      const total = 10 + memory + 15;
+      return {
+        control, rows: [['첫 인사', 10], ['함께한 추억', memory], ['축하', 15]], unit: '초',
+        headline: total === 60 ? '첫 인사 · 10초, 축사 전체 · 60초' : '총 ' + total + '초로 1분보다 ' + Math.abs(total - 60) + (total > 60 ? '초 길어요' : '초 짧아요'),
+        note: '첫 인사와 축하에 쓸 시간을 정해 두고 추억을 이야기할 시간을 바꿔 보세요. 연습 목표라서 실제로 읽는 시간은 다를 수 있어요.',
+      };
+    }
+    case '2026-03-25-p002': {
+      const control = { label: '새 현장 청소 시간', min: 30, max: 90, initial: 60, unit: '분' };
+      const cleaning = input ?? control.initial;
+      const free = 120 - 30 - cleaning;
+      return {
+        control, rows: [['이동', 30], ['청소', cleaning], ['남은 시간', free]], unit: '분',
+        headline: free ? '예약을 넣고 ' + free + '분 남아요' : '다음 현장에 딱 맞춰 도착해요',
+        note: '오후 1시부터 3시까지 120분이 비어요. 새 현장까지 15분, 다음 현장까지 15분을 빼면 청소에 쓸 수 있는 시간은 최대 90분이에요.',
+      };
+    }
     case '2026-09-02-p003': {
       const control = { label: '쓴 고무 패킹', min: 0, max: 8, initial: 3, unit: '개' };
       const used = input ?? control.initial;
