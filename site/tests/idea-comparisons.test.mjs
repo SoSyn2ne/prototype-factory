@@ -23,8 +23,28 @@ test('Dec 31 examples keep both endpoints and split uneven turns and batches fai
   assert.equal(chart(8, 3).headline, '도착 3칸 · 남은 화차 0칸');
 });
 
+test('missing items and shift hours count down to zero, while fees add to the order', () => {
+  for (const [id, total] of [
+    ['2026-09-02-p001', 3], ['2026-08-14-p001', 4],
+    ['2026-08-12-p007', 3], ['2026-08-11-p006', 3],
+  ]) {
+    const { min, max } = ideaComparison(id).control;
+    assert.deepEqual([min, max], [0, total]);
+    for (let n = min; n <= max; n++) {
+      assert.deepEqual(ideaComparison(id, n).rows.map(([, value]) => value), [n, total - n]);
+    }
+  }
+  assert.equal(ideaComparison('2026-07-16-p003', 0).headline, '추가 0원 · 결제 20,000원');
+  assert.equal(ideaComparison('2026-07-16-p003').headline, '추가 1,000원 · 결제 21,000원');
+});
+
 test('gallery and detail charts reproduce the films and respond to a second input', () => {
   for (const [id, before, oldRows, newRows] of [
+    ['2026-09-02-p001', 2, [2, 1], [3, 0]],
+    ['2026-08-14-p001', 2, [2, 2], [4, 0]],
+    ['2026-08-12-p007', 2, [2, 1], [1, 2]],
+    ['2026-08-11-p006', 2, [2, 1], [1, 2]],
+    ['2026-07-16-p003', 10, [2000, 22000], [1000, 21000]],
     ['2026-12-31-p001', 10, [18, 18], [15, 15]],
     ['2026-12-31-p002', 90, [23, 24], [25, 26]],
     ['2026-12-31-p003', 360, [2, 1], [3, 2]],

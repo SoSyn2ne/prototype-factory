@@ -9,6 +9,57 @@ type Comparison = {
 
 export function ideaComparison(id: string, input?: number): Comparison | undefined {
   switch (id) {
+    case '2026-09-02-p001': {
+      const control = { label: '준비한 자료', min: 0, max: 3, initial: 3, unit: '개' };
+      const ready = input ?? control.initial;
+      const missing = control.max - ready;
+      return {
+        control, rows: [['준비한 자료', ready], ['빠진 자료', missing]], unit: '개',
+        headline: '준비한 자료 ' + ready + '개 · 빠진 자료 ' + missing + '개',
+        note: '수리점에서 커피 머신 영수증, 제품 라벨, 보증서 사진을 요청한 예시예요. 세 가지 중 아직 준비하지 않은 자료를 세요.',
+      };
+    }
+    case '2026-08-14-p001': {
+      const control = { label: '배정한 시간', min: 0, max: 4, initial: 4, unit: '시간' };
+      const covered = input ?? control.initial;
+      const open = control.max - covered;
+      return {
+        control, rows: [['배정', covered], ['빈 시간', open]], unit: '시간',
+        headline: '배정 ' + covered + '시간 · 빈 시간 ' + open + '시간',
+        note: '오후 1시부터 5시까지 한 시간씩 네 칸으로 나눠요. 담당자를 정한 칸을 빼면 아직 사람이 필요한 시간이 남아요.',
+      };
+    }
+    case '2026-08-12-p007': {
+      const control = { label: '찾은 물건', min: 0, max: 3, initial: 1, unit: '개' };
+      const found = input ?? control.initial;
+      const left = control.max - found;
+      return {
+        control, rows: [['찾은 물건', found], ['남은 물건', left]], unit: '개',
+        headline: '찾은 물건 ' + found + '개 · 남은 물건 ' + left + '개',
+        note: '방 안에 오리와 열쇠, 별이 숨어 있어요. 같은 물건을 여러 번 눌러도 한 번만 세요.',
+      };
+    }
+    case '2026-08-11-p006': {
+      const control = { label: '변환 후 남은 항목', min: 0, max: 3, initial: 1, unit: '개' };
+      const kept = input ?? control.initial;
+      const lost = control.max - kept;
+      return {
+        control, rows: [['남은 항목', kept], ['빠진 항목', lost]], unit: '개',
+        headline: '남은 항목 ' + kept + '개 · 빠진 항목 ' + lost + '개',
+        note: '원본의 글과 표, 그림을 한 항목씩 세요. 글만 남으면 두 항목이 빠져요. 뜻이 달라졌는지는 직접 읽고 확인해요.',
+      };
+    }
+    case '2026-07-16-p003': {
+      const control = { label: '추가 요금 비율', min: 0, max: 10, initial: 5, unit: '%' };
+      const rate = input ?? control.initial;
+      const fee = 20000 * rate / 100;
+      const total = 20000 + fee;
+      return {
+        control, rows: [['추가 요금', fee], ['결제 금액', total]], unit: '원',
+        headline: '추가 ' + fee.toLocaleString('ko-KR') + '원 · 결제 ' + total.toLocaleString('ko-KR') + '원',
+        note: '한 접시에 10,000원인 메뉴 두 개를 주문한 예시예요. 음식값 20,000원에 선택한 비율만큼 더한 금액을 손님이 내요.',
+      };
+    }
     case '2026-12-31-p001': {
       const control = { label: '경기에 온 선수', min: 10, max: 15, initial: 12, unit: '명' };
       const players = input ?? control.initial;

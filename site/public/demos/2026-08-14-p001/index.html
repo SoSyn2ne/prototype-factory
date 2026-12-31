@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>긴급 육아 휴가 대체 근무표</title>
+<style>
+:root {
+  --ink:#142850; --blue:#315bd8; --deep:#1e419e; --muted:#55688b; --line:#d6dfef;
+  --paper:#fff; --base:#edf3fb; --lemon:#fff0a8; --mint:#a8f0de;
+  font:16px/1.5 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  color:var(--ink); background:var(--base); letter-spacing:-.025em; word-break:keep-all; overflow-wrap:anywhere;
+}
+* {box-sizing:border-box}
+body,h1,h2,p {margin:0}
+body {padding:clamp(16px,4vw,40px) 16px}
+main {max-width:960px;margin:auto}
+button,input,select {font:inherit;color:inherit;letter-spacing:inherit}
+button {display:inline-flex;align-items:center;justify-content:center;gap:.45rem;border:1px solid var(--line);border-radius:11px;padding:10px 16px;background:var(--paper);cursor:pointer;font-weight:700;font-size:15px;min-height:44px}
+button:hover:not(:disabled) {filter:brightness(.96)}
+button:active:not(:disabled) {transform:translateY(1px)}
+button:disabled {cursor:default;opacity:.55}
+:focus-visible {outline:3px solid #da7212;outline-offset:3px}
+svg {display:block;width:1.2em;height:1.2em;flex-shrink:0;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round}
+[hidden] {display:none!important}
+header,.row,.head,.tools,.person,.actions,.voice {display:flex;align-items:center;gap:12px}
+header,.row,.head {justify-content:space-between}
+header {margin-bottom:22px}
+h1 {font-size:clamp(21px,3vw,28px);line-height:1.3;letter-spacing:-.045em}
+h2 {font-size:19px;line-height:1.45;letter-spacing:-.04em}
+.logo {width:48px;height:48px}
+.quiet {border:0;background:transparent;padding:8px;font-size:14px;color:var(--muted);flex-shrink:0}
+.board {background:var(--ink);color:var(--paper);border-radius:22px 22px 0 0;padding:26px 32px 30px}
+.eyebrow {display:flex;align-items:center;gap:9px;font-size:15px;color:#d7e5ff;font-weight:600}
+#sample {color:#d7e5ff;border:1px solid #60749b;font-size:12px;padding:1px 7px;border-radius:6px}
+#result {margin-top:5px;font-size:clamp(21px,3.6vw,34px);letter-spacing:-.05em;font-weight:800;line-height:1.4;font-variant-numeric:tabular-nums}
+#edit {font-size:14px;background:#263e69;border-color:#53688d}
+#hours,#slots {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+#hours {margin:22px 0 8px;color:#c5d7ff;font-weight:600;font-variant-numeric:tabular-nums;font-size:14px;position:relative}
+#hours span {line-height:1;border-left:2px solid #7892c3;padding-left:7px}
+#hours span:after {content:":00"}
+#hours span:last-child {position:absolute;right:0;border:0;border-right:2px solid #7892c3;padding:0 7px 0 0}
+.slot {display:flex;align-items:flex-start;flex-direction:column;justify-content:space-between;gap:14px;min-height:120px;padding:16px 17px;border:0;background:#cddcff;text-align:left;color:var(--ink);font-size:19px;line-height:1.3}
+.slot.b {background:var(--mint)}
+.slot.open {background:repeating-linear-gradient(125deg,transparent 0 7px,#b4941120 7px 9px),var(--lemon)}
+.person {gap:8px;max-width:100%;font-size:16px;font-weight:700}
+.person svg,.stamp {width:34px;height:34px;stroke:none}
+.stamp {display:grid;place-items:center;font-size:21px;color:#795711;background:#fff7d1;border-radius:50%;border:1.5px dashed currentColor}
+.slot.open .person {color:#735308}
+.assign,.handoff {box-shadow:0 4px 14px #19386808;background:var(--paper);padding:22px 32px}
+.assign {border-radius:0 0 22px 22px}
+.assign .row>div:first-child {display:flex;align-items:center;gap:14px;min-width:0}
+.assign .row>div:first-child svg {width:48px;height:48px;stroke:none}
+.small {font-size:14px;color:var(--muted);margin-top:3px}
+.primary {background:var(--blue);border-color:var(--blue);color:white}
+#cover {padding:12px 20px;font-size:17px}
+.actions {flex-shrink:0;gap:8px}
+.handoff {margin:18px 0 0;border-radius:20px}
+.tools {gap:8px}
+#sheet {margin:15px 0 12px;display:grid;gap:0;grid-template-columns:1fr 1fr;border-block:1px solid var(--line)}
+.entry {display:grid;grid-template-columns:7em minmax(0,1fr) minmax(0,5em);align-items:center;gap:10px;padding:12px 14px 12px 0;font-size:15px}
+.entry time {font-size:14px;font-variant-numeric:tabular-nums;color:var(--muted)}
+.entry:nth-child(even) {padding-left:24px;border-left:1px solid var(--line)}
+.entry:nth-child(-n+2) {border-bottom:1px solid var(--line)}
+.entry strong {text-align:right}
+.vacant {color:#8a5b00}
+.voice {gap:6px;font-size:13px;color:var(--muted)}
+#status {font-size:14px;font-weight:700;color:var(--deep)}
+dialog {background:white;max-width:min(610px,calc(100% - 20px));width:100%;padding:24px;border:0;border-radius:22px;color:inherit;max-height:93dvh}
+dialog::backdrop {background:#0c214c88}
+label,.fields,.edit-row {display:grid;gap:6px;font-size:14px;font-weight:700;min-width:0}
+input,select {width:100%;min-width:0;border:1px solid #bfcee7;background:white;border-radius:9px;padding:9px;font-size:16px;font-weight:500;min-height:44px}
+.fields {margin:15px 0;gap:12px;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+.edit-row {grid-template-columns:55px minmax(0,1.5fr) minmax(0,1fr);align-items:center;margin-bottom:8px}
+form .actions {margin-top:18px;justify-content:flex-end}
+#warning {font-size:14px;color:#a12b0e;margin-top:6px;font-weight:700}
+@media(max-width:760px) {
+  .board,.assign,.handoff {padding:20px}
+  .slot {padding:13px 9px;font-size:16px;gap:10px;min-height:99px}
+  .person {font-size:14px;gap:5px}
+  .person svg,.stamp {width:28px;height:28px}
+  .assign .row {flex-wrap:wrap}
+  .actions {width:100%}
+  #cover,.assign #undo {flex:1}
+  #sheet {display:block}
+  .entry,.entry:nth-child(even) {padding:9px 0;border-left:0}
+  .entry:not(:last-child) {border-bottom:1px solid var(--line)}
+}
+@media(max-width:570px) {
+  body {padding:14px 10px}
+  header {margin:0 1px 12px;gap:6px}
+  .logo {width:32px;height:32px}
+  .head {gap:7px}
+  h1 {font-size:clamp(16px,5.1vw,22px)}
+  h2 {font-size:17px}
+  .quiet {padding:3px;font-size:13px}
+  .board,.assign,.handoff {padding:16px 14px}
+  .board {border-radius:16px 16px 0 0}
+  .board .row {display:block;position:relative}
+  .eyebrow {gap:6px;font-size:13px;min-height:35px}
+  #edit {position:absolute;right:0;top:0;min-height:35px;padding:6px 9px;font-size:13px}
+  #result {font-size:clamp(21px,6.7vw,30px);margin-top:7px}
+  #hours,#slots {gap:4px}
+  #hours {font-size:12px;margin:17px 0 6px}
+  #hours span,#hours span:last-child {border:none;padding:0}
+  #hours span:after {content:"시"}
+  .slot {align-items:center;text-align:center;padding:10px 3px;font-size:14px;min-height:104px;gap:7px;border-radius:8px}
+  .person {flex-direction:column;font-size:13px}
+  .assign .row>div:first-child {gap:9px}
+  .assign .row>div:first-child svg {width:39px;height:39px}
+  .small {font-size:13px}
+  #cover {padding:11px;font-size:16px}
+  .tools {gap:6px}
+  .tools button {padding:7px 9px;font-size:13px;min-height:39px}
+  .entry {grid-template-columns:6.5em minmax(0,1fr) minmax(0,4em);font-size:14px;gap:4px}
+  .entry time {font-size:13px}
+  .handoff {margin-top:12px}
+  #sheet {margin:12px 0}
+  dialog {padding:16px}
+  .edit-row {grid-template-columns:36px minmax(0,1.3fr) minmax(0,1fr)}
+  .fields {gap:6px}
+  input,select {padding:7px 3px}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true">
+  <defs>
+    <symbol id="faceA" viewBox="0 0 48 48">
+      <circle cx="24" cy="24" r="24" fill="#8aaaff"/>
+      <path d="M5 23Q3 5 24 5T43 23L41 37Q24 46 7 37Z" fill="#332837"/>
+      <path d="M11 44Q24 27 37 44A24 24 0 0 1 11 44" fill="#3655c7"/>
+      <path d="M10 23Q21 21 24 13Q26 19 38 21V26A14 13 0 0 1 10 26Z" fill="#ffdfb4"/>
+      <g fill="#252a4b"><circle cx="18" cy="26" r="1.6"/><circle cx="30" cy="26" r="1.6"/></g>
+      <path d="M21 31Q24 34 27 31" stroke="#783536" stroke-width="1.6"/>
+    </symbol>
+    <symbol id="faceB" viewBox="0 0 48 48">
+      <circle cx="24" cy="24" r="24" fill="#5bcbb3"/>
+      <path d="M9 43Q24 27 39 43A24 24 0 0 1 9 43" fill="#007a6a"/>
+      <rect x="9" y="10" width="30" height="29" rx="14" fill="#ffce95"/>
+      <path d="M8 24Q1 12 14 9Q21 0 30 7Q45 7 40 24L35 17L32 20L28 16Q24 19 12 18Z" fill="#482e38"/>
+      <g stroke="#2a304b" stroke-width="1.3" fill="#ffefd290"><circle cx="17" cy="25" r="5"/><circle cx="31" cy="25" r="5"/><path d="M22 25H26"/></g>
+      <g fill="#252a4b"><circle cx="17" cy="25" r="1.4"/><circle cx="31" cy="25" r="1.4"/></g>
+      <path d="M21 32Q24 35 27 32" stroke="#783536" stroke-width="1.6"/>
+    </symbol>
+    <symbol id="copyIcon" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></symbol>
+  </defs>
+</svg>
+<main>
+  <header>
+    <div class="head">
+      <svg class="logo" viewBox="0 0 48 48" aria-hidden="true">
+        <rect x="1" y="1" width="46" height="46" rx="13" fill="#315bd8" stroke="none"/>
+        <path d="M10 18H38M17 10V15M31 10V15" stroke="white" stroke-width="3"/>
+        <rect x="11" y="24" width="10" height="11" rx="2" fill="#fff0a8" stroke="none"/>
+        <path d="M26 29L30 33L38 24" stroke="white" stroke-width="3"/>
+      </svg>
+      <h1>긴급 육아 휴가 대체 근무표</h1>
+    </div>
+    <button class="quiet" id="reset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4V10H10M4 10a8.5 8.5 0 1 1 .3 5"/></svg>처음으로</button>
+  </header>
+  <section aria-label="시간별 근무 배정">
+    <div class="board">
+      <div class="row">
+        <div>
+          <div class="eyebrow"><span id="sample">예시</span><span id="dateTime"></span></div>
+          <p id="result" aria-live="polite"></p>
+        </div>
+        <button id="edit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16L16 4Q18 2 20 4T20 8L8 20L3 21Z M14 6L18 10"/></svg>근무표 수정</button>
+      </div>
+      <div id="hours" aria-hidden="true"></div>
+      <div id="slots"></div>
+    </div>
+    <div class="assign">
+      <div class="row">
+        <div>
+          <svg viewBox="0 0 48 48" id="badge" aria-hidden="true"><use href="#faceB"/></svg>
+          <div><h2 id="who"></h2><p class="small" id="guide"></p></div>
+        </div>
+        <div class="actions">
+          <button class="primary" id="cover"></button>
+          <button id="undo" hidden>배정 취소</button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="handoff" aria-label="공유할 근무 내용">
+    <div class="row">
+      <h2>인수인계표</h2>
+      <div class="tools">
+        <button id="copy"><svg aria-hidden="true"><use href="#copyIcon"/></svg>복사</button>
+        <button id="save"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3V16M7 11L12 16L17 11M4 16V21H20V16"/></svg>파일 저장</button>
+      </div>
+    </div>
+    <div id="sheet"></div>
+    <p class="voice"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0V10M12 14V17"/></svg>근무 날짜와 시간, 업무, 담당자만 공유해요.</p>
+    <p id="status" role="status"></p>
+  </section>
+</main>
+<dialog id="editor" aria-labelledby="editTitle">
+  <form id="schedule">
+    <h2 id="editTitle">근무표 수정</h2>
+    <p class="small">개인 사정은 빼고 동료의 이름과 맡을 일만 적어 주세요.</p>
+    <div class="fields">
+      <label>근무 날짜<input type="date" id="date" min="2000-01-01" max="2099-12-31" required></label>
+      <label>시작 시간<select id="start"></select></label>
+      <label>담당자 1<input id="nameA" required maxlength="8" autocomplete="off"></label>
+      <label>빈 시간 담당자<input id="nameB" required maxlength="8" autocomplete="off"></label>
+    </div>
+    <div id="editRows"></div>
+    <p id="warning" role="alert"></p>
+    <div class="actions">
+      <button type="button" id="cancel">닫기</button>
+      <button type="submit" class="primary">수정한 근무표 적용</button>
+    </div>
+  </form>
+</dialog>
+<script>
+const $ = id => document.getElementById(id);
+const initial = () => ({
+  date:'2026-08-20',start:13,names:['서연','지우'],duties:['주문 접수','포장','물품 입고','재고 확인'],
+  owners:[0,0,-1,-1],sample:true
+});
+let shift=initial(),previous=null;
+const clock=h=>String(h).padStart(2,'0')+':00';
+function node(tag,txt,cls){
+  const item=document.createElement(tag);
+  if(txt!==undefined)item.textContent=txt;
+  if(cls)item.className=cls;
+  return item;
+}
+function render(){
+  const {date,start,names,duties,owners,sample}=shift;
+  const empty=owners.filter(n=>n===-1).length;
+  $('dateTime').textContent=Number(date.slice(5,7))+'월 '+Number(date.slice(8))+'일 · '+start+'시~'+(start+4)+'시';
+  $('sample').hidden=!sample;
+  $('result').textContent='배정 '+(4-empty)+'시간 · 빈 시간 '+empty+'시간';
+  $('hours').replaceChildren(...Array.from({length:5},(_,i)=>node('span',start+i)));
+  $('slots').replaceChildren();
+  $('sheet').replaceChildren();
+  owners.forEach((n,i)=>{
+    const slot=node('button',undefined,'slot '+['open','a','b'][n+1]);
+    const name=n===-1?'미배정':names[n];
+    slot.setAttribute('aria-label',(start+i)+'시 '+duties[i]+' '+name+' 수정');
+    const person=node('span',undefined,'person');
+    if(n===-1) person.append(node('span','+','stamp'));
+    else {
+      const face=$('badge').cloneNode(true);
+      face.removeAttribute('id');
+      face.querySelector('use').setAttribute('href',n?'#faceB':'#faceA');
+      person.append(face);
+    }
+    person.append(node('span',name));
+    slot.append(node('span',duties[i]),person);
+    slot.onclick=()=>openEditor(i);
+    $('slots').append(slot);
+    const row=node('div',undefined,'entry');
+    row.append(node('time',clock(start+i)+'–'+clock(start+i+1)),node('span',duties[i]),node('strong',name,n===-1?'vacant':''));
+    $('sheet').append(row);
+  });
+  $('who').textContent=empty?names[1]+' 님에게 맡길 수 있어요':'모든 시간에 담당자가 있어요';
+  $('guide').textContent=empty?'동료와 시간을 확인한 뒤 배정하세요.':'아래 인수인계표를 팀에 공유하세요.';
+  $('cover').textContent=names[1]+' 님에게 '+empty+'시간 배정';
+  $('cover').hidden=!empty;
+  $('undo').hidden=!previous;
+  $('copy').disabled=$('save').disabled=!!empty;
+  $('save').classList.toggle('primary',!empty);
+  $('status').textContent='';
+}
+$('cover').onclick=()=>{
+  previous=shift.owners;
+  shift.owners=shift.owners.map(n=>n===-1?1:n);
+  render();
+};
+$('undo').onclick=()=>{
+  shift.owners=previous;
+  previous=null;
+  render();
+};
+$('reset').onclick=()=>{shift=initial();previous=null;render()};
+for(let h=0;h<=20;h++)$('start').add(new Option(clock(h),String(h)));
+function refreshOptions(){
+  for(let i=0;i<4;i++){
+    $('hour'+i).textContent=(Number($('start').value)+i)+'시';
+    $('owner'+i).options[1].textContent=$('nameA').value.trim()||'담당자 1';
+    $('owner'+i).options[2].textContent=$('nameB').value.trim()||'담당자 2';
+  }
+}
+function openEditor(i){
+  $('date').value=shift.date;
+  $('start').value=shift.start;
+  $('nameA').value=shift.names[0];
+  $('nameB').value=shift.names[1];
+  $('warning').textContent='';
+  $('editRows').replaceChildren();
+  shift.duties.forEach((task,j)=>{
+    const row=node('div',undefined,'edit-row');
+    const hour=node('span');
+    hour.id='hour'+j;
+    const duty=node('input');
+    duty.id='duty'+j;duty.required=true;duty.value=task;duty.maxLength=14;
+    duty.setAttribute('aria-label',(j+1)+'번째 업무');
+    const owner=node('select');
+    owner.id='owner'+j;
+    owner.setAttribute('aria-label',(j+1)+'번째 담당자');
+    owner.add(new Option('미배정','-1'));
+    owner.add(new Option('','0'));
+    owner.add(new Option('','1'));
+    owner.value=shift.owners[j];
+    row.append(hour,duty,owner);
+    $('editRows').append(row);
+  });
+  refreshOptions();
+  $('editor').showModal();
+  if(i!==undefined)$('owner'+i).focus();
+}
+$('edit').onclick=()=>openEditor();
+$('cancel').onclick=()=>$('editor').close();
+$('schedule').oninput=()=>{$('warning').textContent='';refreshOptions()};
+$('schedule').onsubmit=e=>{
+  e.preventDefault();
+  const names=[$('nameA').value.trim(),$('nameB').value.trim()];
+  const duties=shift.duties.map((_,i)=>$('duty'+i).value.trim());
+  if([...names,...duties].includes('')){
+    $('warning').textContent='공백만 있는 이름이나 업무를 채워 주세요.';
+    return;
+  }
+  if(names[0]===names[1]){
+    $('warning').textContent='두 담당자를 구별할 수 있도록 다른 이름을 적어 주세요.';
+    return;
+  }
+  shift={date:$('date').value,start:Number($('start').value),names,duties,owners:duties.map((_,i)=>Number($('owner'+i).value)),sample:false};
+  previous=null;
+  $('editor').close();
+  render();
+};
+function handoff(){
+  return ['근무 인수인계표 · '+shift.date,...shift.owners.map((n,i)=>
+    clock(shift.start+i)+'–'+clock(shift.start+i+1)+'  '+shift.duties[i]+' · '+shift.names[n])].join('\n');
+}
+$('copy').onclick=async()=>{
+  try{
+    await navigator.clipboard.writeText(handoff());
+    $('status').textContent='인수인계표를 복사했어요.';
+  }catch{
+    $('status').textContent='복사가 차단됐어요. 파일 저장을 이용하세요.';
+  }
+};
+$('save').onclick=()=>{
+  const url=URL.createObjectURL(new Blob(['\uFEFF',handoff()],{type:'text/plain;charset=utf-8'}));
+  const link=node('a');
+  link.href=url;link.download='근무표-'+shift.date+'.txt';link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),10000);
+  $('status').textContent='인수인계표 파일을 만들었어요.';
+};
+render();
+</script>
+</body>
+</html>

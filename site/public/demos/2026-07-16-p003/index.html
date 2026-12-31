@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>식당 추가 요금 미리 보기</title>
+<style>
+:root{--paper:#fffcf3;--linen:#f3eedf;--ink:#173e32;--muted:#566155;--line:#d4d3c4;--red:#b93620;--blush:#fff2e8;--mint:#e3ecdc}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--linen);font:16px/1.48 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.035em;word-break:keep-all;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+button,input,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--paper);min-height:40px;border-radius:9px;font-weight:700;padding:8px 14px}
+button:disabled{cursor:default;opacity:.5}
+button:hover:enabled{filter:brightness(.96)}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+input,textarea{width:100%;min-width:0;background:#fffef9;border:1px solid var(--line);padding:10px 12px;border-radius:8px}
+input[type=number]{appearance:textfield}
+input::-webkit-inner-spin-button{appearance:none}
+input[aria-invalid=true]{border-color:var(--red)}
+h1,h2,p{margin:0}
+main{max-width:1112px;margin:auto;padding:clamp(16px,3.6vw,46px) 28px 24px}
+header,.line,.food,.controls,.presets,.receipt-head,.total,.foot{display:flex;align-items:center;gap:12px}
+header{margin-bottom:22px}
+h1{font-size:clamp(21px,2.65vw,32px);line-height:1.24;letter-spacing:-.055em}
+h2{font-size:20px}
+.logo{width:46px;flex:none}
+#reset{margin-left:auto;display:flex;align-items:center;gap:6px;flex:none;font-size:14px;background:transparent;border-color:#c9c7b7}
+.workspace{display:grid;grid-template-columns:1.03fr 1fr;gap:26px;align-items:start}
+.menu,.bill{min-width:0}
+.menu{border-radius:16px;background:var(--paper);box-shadow:0 2px 1px #44331715;overflow:hidden}
+.checks{height:14px;background:conic-gradient(var(--red) 25%,transparent 0 50%,var(--red) 0 75%,transparent 0) 0 0/28px 28px}
+.inner{padding:17px 27px 24px}
+.food{gap:5px;margin:0 -5px 4px -19px}
+.plate{width:45%;max-width:208px;flex:none;display:block}
+.food-copy{flex:1;min-width:0}
+.sample{font-size:13px;font-weight:800;color:var(--red)}
+#dish{font-weight:800;background:transparent;font-size:clamp(18px,2.05vw,27px);border:none;border-radius:0;border-bottom:1px solid var(--line);padding:3px 0 6px}
+#order{font-weight:600;font-size:15px;color:var(--muted);margin-top:7px}
+.controls{align-items:flex-end;gap:16px}
+label,.label{display:block;font-size:14px;font-weight:700}
+.controls label:first-child{flex:1;min-width:0}
+.unit{display:flex;align-items:center;position:relative;margin-top:6px}
+.unit input{padding:8px 34px 8px 12px;font-size:18px;font-weight:700;height:46px}
+.unit span{position:absolute;right:13px;pointer-events:none;color:var(--muted)}
+.quantity{width:38%;min-width:116px}
+.stepper{display:flex;margin-top:6px;background:white;border:1px solid var(--line);border-radius:8px}
+.stepper input{border:none;padding:6px 0;text-align:center;font-weight:800;font-size:18px}
+.stepper button{border:none;font-size:22px;background:transparent;padding:0 8px;width:43px;flex:none;height:44px}
+.fee{border-top:1px solid var(--line);padding-top:17px;margin-top:19px;display:flex;align-items:center;gap:14px}
+.fee>label{font-size:17px;font-weight:800;flex:1}
+.fee .unit{width:112px;flex:none;margin:0}
+#rate{border:1.5px solid var(--red);color:var(--red);background:var(--blush);font-size:22px;padding:2px 31px 2px 10px}
+.presets{gap:6px}
+.presets button{padding:6px 10px;min-width:46px}
+.presets [aria-pressed=true]{background:var(--red);color:white;border-color:var(--red)}
+.hint{font-size:13px;color:var(--muted);margin-top:7px}
+#error{font-size:14px;margin-top:10px;color:var(--red);font-weight:bold}
+.notice{margin-top:18px}
+#notice{margin-top:6px;resize:vertical;display:block;padding:8px 11px}
+.bill{background:var(--mint);padding:20px 23px 21px;border-radius:16px;background-image:linear-gradient(#2c563a0b 1px,transparent 1px),linear-gradient(90deg,#2c563a0b 1px,transparent 1px);background-size:18px 18px}
+.switch{display:flex;background:#ccdaca;border-radius:10px;padding:4px;margin-bottom:17px;gap:2px}
+.switch button{flex:1;min-width:0;padding:8px 3px;border:none;border-radius:7px;background:none;font-size:15px}
+.switch [aria-pressed=true]{background:var(--ink);color:white}
+.receipt{background:#fffefa;padding:19px 23px 24px;box-shadow:0 4px 9px #27382114;position:relative}
+.receipt:after{content:"";position:absolute;bottom:-6px;left:0;right:0;height:7px;background:conic-gradient(from 315deg at 50% 100%,#fffefa 90deg,transparent 0) 0 0/14px 7px}
+.receipt-head,.line,.foot{justify-content:space-between}
+.receipt-head{padding-bottom:11px;border-bottom:1px dashed #aaa997}
+#stamp{font-size:13px;font-weight:800;color:var(--red);border:1.5px solid;padding:3px 9px;border-radius:5px;transform:rotate(3deg)}
+.line{padding-top:13px;gap:6px;flex-wrap:wrap}
+.line>span:first-child{min-width:0}
+.line strong{margin-left:auto;white-space:nowrap}
+.extra{color:var(--red)}
+#result{display:block;background:var(--ink);color:white;font-weight:800;font-size:clamp(18px,1.95vw,25px);line-height:1.38;padding:14px 10px;text-align:center;margin-top:17px;border-radius:8px;letter-spacing:-.055em}
+#comparison{font-size:15px;margin:13px 0 3px;font-weight:700}
+#message{padding-top:12px;margin-top:12px;border-top:1px dashed #aaa997;font-size:14px;line-height:1.55;white-space:pre-line}
+#save{width:100%;background:var(--red);color:white;border:none;min-height:48px;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:24px}
+details{margin-top:20px;border-top:1px solid #c8c8b5}
+summary{font-weight:bold;font-size:15px;cursor:pointer;padding:14px 0}
+details .controls label{flex:1;min-width:0}
+#week{font-size:17px;font-weight:bold;margin:13px 0 5px}
+.foot{font-size:13px;color:var(--muted);flex-wrap:wrap;gap:8px;margin-top:6px}
+a{color:inherit}
+@media(max-width:965px){
+  main{padding-inline:18px}.workspace{gap:15px}.inner{padding-inline:18px}.bill{padding-inline:16px}.receipt{padding-inline:16px}
+  .fee{gap:8px}.fee .unit{width:94px}.fee .unit span{right:8px}#rate{padding-inline:7px 25px;font-size:18px}
+  .presets button{padding-inline:7px;min-width:42px}.food{margin-left:-10px}
+}
+@media(max-width:780px){
+  main{max-width:560px;padding:17px 14px}.workspace{grid-template-columns:minmax(0,1fr);gap:15px}
+  header{gap:8px;margin-bottom:16px}.logo{width:34px}.checks{height:10px;background-size:20px 20px}
+  .food{margin-bottom:8px}.plate{width:40%;max-width:140px}.inner{padding:8px 16px 16px}
+  #reset{padding:6px 8px;min-height:36px;font-size:13px}#reset svg{display:none}
+  .controls{gap:10px}.fee{margin-top:13px;padding-top:13px}.notice{margin-top:11px}
+  .stepper button{width:36px}.bill{padding:14px 13px 16px}.switch{margin-bottom:12px}
+  .receipt{padding:14px 15px 17px}.receipt-head{padding-bottom:8px}.line{padding-top:9px;font-size:15px}
+  #result{font-size:clamp(16px,5.1vw,22px);margin-top:12px;padding:12px 6px}.foot{font-size:12px}
+}
+@media(max-width:375px){
+  main{padding:12px 9px}.logo{display:none}h1{font-size:19px}.fee{flex-wrap:wrap}
+  .fee{gap:6px}.fee .unit{width:87px}#rate{font-size:17px}.presets{gap:4px}.presets button{min-width:35px;padding-inline:4px;font-size:14px}
+  .fee>label{font-size:14px}.inner{padding-inline:12px}.food{margin-left:-6px}.bill{padding-inline:10px}
+  .receipt{padding-inline:12px}#dish{font-size:17px}#order{font-size:13px}
+  .quantity{min-width:103px}.stepper button{width:31px}#price{font-size:16px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<svg aria-hidden="true" class="logo" viewBox="0 0 48 48">
+ <path d="M24 7C10 1 1 12 3 25c1 11 10 20 21 19C35 46 46 35 46 22 46 12 37 3 24 7Z" fill="#cf432b"/>
+ <path d="M23 11Q13 6 11 12l10 1-6 7 10-5 8 5-4-8 10-2Q32 5 26 9l1-8-5 1Z" fill="#27573a"/>
+ <path d="M9 23q-1 5 3 10" fill="none" stroke="#ffbd92" stroke-width="3" stroke-linecap="round"/>
+</svg>
+<h1>식당 추가 요금 미리 보기</h1>
+<button id="reset"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="1.8"><path d="M3 3v6h6"/><path d="M4 8a7 7 0 1 1 0 5"/></svg>처음으로</button>
+</header>
+<div class="workspace">
+<section class="menu" aria-label="메뉴와 요금 설정">
+<div class="checks"></div>
+<div class="inner">
+<div class="food">
+<svg aria-hidden="true" class="plate" viewBox="0 0 240 195" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<defs>
+ <pattern id="napkin" width="15" height="15" patternUnits="userSpaceOnUse"><rect width="15" height="15" fill="#f6e0b7"/><path d="M0 3H15M3 0V15" stroke="#b8321d" stroke-opacity=".55" stroke-width="6"/></pattern>
+ <g id="tomato"><circle r="13" fill="#c83c1e" stroke="#983520" stroke-width="1.5"/><circle r="10" fill="#ff7440"/><path d="M-8 4Q-4-4-7-5M5 7Q8 4 4-6M-2-9L0-6" stroke="#ffd18b" stroke-width="3"/></g>
+ <g id="leaf"><path d="M0 0Q-19-5-13-27Q10-21 0 0Z" fill="#4c8439" stroke="#245732" stroke-width="1.5"/><path d="M-10-20-1-2" stroke="#b1c76a" stroke-width="1.8"/></g>
+ <g id="noodles">
+ <path d="M56 98C44 127 91 143 111 114S174 68 136 54 73 87 62 82 80 53 113 60 153 81 138 102 92 155 77 129 91 74 121 73 174 116 139 140 102 123 112 99 151 78 162 97 175 142 137 146"/>
+ <path d="M58 117C39 93 75 66 103 74S141 113 124 132 70 140 72 106 98 47 129 52 182 96 155 114 113 143 89 121 67 75 93 68 138 61 137 93 104 127 91 108 113 73 135 78 173 122 144 128 105 129 97 110"/>
+ <path d="M76 58C95 42 116 51 126 62S163 104 131 121 81 113 72 89 78 57 98 59 127 88 112 109 57 110 66 94 83 73 93 73"/>
+ </g>
+</defs>
+<path d="m34 49 141-36 38 128-146 40Z" fill="url(#napkin)"/>
+<ellipse cx="114" cy="102" rx="94" ry="89" fill="#664119" opacity=".18"/>
+<circle cx="111" cy="96" r="89" fill="#fffef4" stroke="#264e3b" stroke-width="2.7"/>
+<circle cx="111" cy="96" r="82" stroke="#5e8761" stroke-width="2"/>
+<circle cx="111" cy="96" r="68" fill="#faead1" stroke="#cbbaa0" stroke-width="1.6"/>
+<path d="M50 98C44 67 92 32 116 38 151 45 186 78 172 113 162 150 134 155 101 155 72 155 51 135 50 98Z" fill="#d64b23"/>
+<use href="#noodles" stroke="#a0381b" stroke-width="10"/>
+<use href="#noodles" stroke="#ef9b32" stroke-width="7.5"/>
+<use href="#noodles" stroke="#ffcf63" stroke-width="3.8"/>
+<use href="#tomato" transform="translate(68 85) rotate(42)"/>
+<use href="#tomato" transform="translate(136 136) rotate(-22) scale(.85)"/>
+<use href="#tomato" transform="translate(151 69) rotate(14) scale(.8)"/>
+<use href="#leaf" transform="translate(111 94) rotate(-16) scale(1.26)"/>
+<use href="#leaf" transform="translate(112 94) rotate(71) scale(1.11)"/>
+<use href="#leaf" transform="translate(118 97) rotate(144) scale(.88)"/>
+<use href="#leaf" transform="translate(78 131) rotate(276) scale(.7)"/>
+<path d="m85 64 6 2m-6 40 8-4m21 26 5-4m24-20 6 3m-25-47-6-3m-21 82-2-5m53-16 4-2m-51-63 5-3" stroke="#fff1b4" stroke-width="3"/>
+<g transform="rotate(11 208 90)" stroke="#36554a" stroke-width="2.4">
+ <path d="M204 39v34q0 4 6 7l-4 78q6 7 11 0l-4-78q7-3 7-7V39" fill="#d0d6c5"/>
+ <path d="M210 39v27m5-27v27"/>
+</g>
+</svg>
+<div class="food-copy"><div class="sample">주문 예시 · 직접 수정</div>
+<input id="dish" aria-label="메뉴 이름" value="토마토 파스타" maxlength="24">
+<p id="order"></p></div>
+</div>
+<div class="controls">
+<label>한 접시 가격<span class="unit"><input type="number" inputmode="numeric" id="price" min="1" max="999999" step="1" value="10000" required><span>원</span></span></label>
+<div class="quantity"><label for="qty">수량</label><div class="stepper"><button id="minus" aria-label="수량 줄이기">−</button><input id="qty" type="number" inputmode="numeric" min="1" max="99" step="1" value="2" required><button id="plus" aria-label="수량 늘리기">+</button></div></div>
+</div>
+<div class="fee">
+<label for="rate">추가 요금</label>
+<div class="unit"><input type="number" inputmode="decimal" id="rate" aria-label="추가 요금 비율" min="0" max="100" step="0.01" value="0" required><span>%</span></div>
+<div class="presets"><button data-rate="0">0%</button><button data-rate="5">5%</button><button data-rate="10">10%</button></div>
+</div>
+<p id="error" role="alert" hidden></p>
+<label class="notice" for="notice">손님께 덧붙일 말</label>
+<textarea id="notice" rows="2" maxlength="160" placeholder="손님께 설명할 내용을 써 보세요.">주문 전에 결제 금액을 확인해 주세요.</textarea>
+</div>
+</section>
+<section class="bill" aria-label="손님이 보는 영수증">
+<div class="switch" role="group" aria-label="추가 요금 표시 방식">
+<button id="separate" aria-pressed="true">따로 받기</button><button id="included" aria-pressed="false">가격에 포함</button>
+</div>
+<div class="receipt">
+<div class="receipt-head"><h2>예상 영수증</h2><span id="stamp">두 접시</span></div>
+<div class="line"><span id="item"></span><strong id="subtotal"></strong></div>
+<div class="line extra"><span id="rateLabel"></span><strong id="fee"></strong></div>
+<output id="result" aria-live="polite" for="qty price rate"></output>
+<p id="comparison"></p>
+<p id="message"></p>
+</div>
+<button id="save"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>안내문과 영수증 저장</button>
+</section>
+</div>
+<details>
+<summary>일주일 동안 추가 요금을 면제하면 얼마나 줄어들까요?</summary>
+<div class="controls">
+<label>같은 주문 수<span class="unit"><input type="number" id="orders" min="1" max="9999" step="1" value="20" inputmode="numeric" required><span>건</span></span></label>
+<label>면제해 준 주문 수<span class="unit"><input type="number" id="waived" min="0" max="9999" step="1" value="2" inputmode="numeric" required><span>건</span></span></label>
+</div>
+<p id="week" aria-live="polite"></p>
+<p class="hint">추가 요금을 따로 받는 방식의 예시예요. 면제한 주문에는 추가 요금을 받지 않아요.</p>
+</details>
+<footer class="foot"><span>추가 요금은 주문 합계에서, 포함 가격은 한 접시 기준으로 원 단위 반올림해요.</span><span>기획 참고 · <a href="https://www.reddit.com/r/EndTipping/comments/1r5dqca/this_is_a_new_one_for_me_small_business_health/" target="_blank" rel="noopener noreferrer">손님 글</a> · <a href="https://www.reddit.com/r/restaurantowners/comments/1qg93d3/is_the_slow_down_for_middle_income_customers_more/" target="_blank" rel="noopener noreferrer">식당 운영자 글</a></span></footer>
+</main>
+<script>
+const byId = id => document.getElementById(id);
+const amount = n => n.toLocaleString('ko-KR') + '원';
+const dish = byId('dish'), price = byId('price'), qty = byId('qty'), rate = byId('rate');
+const notice = byId('notice'), orders = byId('orders'), waived = byId('waived');
+const fields = [dish, price, qty, rate, notice, orders, waived];
+const presets = document.querySelectorAll('[data-rate]');
+let included = false, displayPrice = 0;
+function update() {
+  const name = dish.value.trim(), p = price.valueAsNumber, q = qty.valueAsNumber, r = rate.valueAsNumber;
+  const totalOrders = orders.valueAsNumber, exempt = waived.valueAsNumber;
+  const checks = [
+    [dish, !name, '메뉴 이름을 적어 주세요.'],
+    [price, !price.validity.valid, '한 접시 가격을 1~999,999원 사이 정수로 적어 주세요.'],
+    [qty, !qty.validity.valid, '수량을 1~99 사이 정수로 적어 주세요.'],
+    [rate, !rate.validity.valid, '비율은 0~100% 사이로 소수 둘째 자리까지 써 주세요.']
+  ];
+  for (const [field, bad] of checks) field.setAttribute('aria-invalid', String(bad));
+  const error = checks.find(([, bad]) => bad);
+  byId('error').hidden = !error;
+  byId('error').textContent = error ? error[2] : '';
+  byId('save').disabled = Boolean(error);
+  for (const button of presets) button.setAttribute('aria-pressed', String(+button.dataset.rate === r));
+  byId('separate').setAttribute('aria-pressed', String(!included));
+  byId('included').setAttribute('aria-pressed', String(included));
+  byId('minus').disabled = q <= 1;
+  byId('plus').disabled = q >= 99;
+  if (error) {
+    for (const id of ['order','stamp','item','subtotal','rateLabel','fee','comparison','message','week']) byId(id).textContent = '';
+    byId('result').textContent = '입력한 값을 확인해 주세요';
+    return;
+  }
+  const basisPoints = Math.round(r * 100);
+  const surcharge = value => Math.round(value * basisPoints / 10000);
+  const base = p * q, fee = surcharge(base), each = p + surcharge(p);
+  const difference = each * q - (base + fee);
+  const extra = included ? 0 : fee;
+  displayPrice = included ? each : p;
+  const subtotal = displayPrice * q;
+  const total = extra + subtotal;
+  byId('order').textContent = q + '접시 합계 ' + amount(base);
+  byId('stamp').textContent = q + '접시 주문';
+  byId('item').textContent = name + ' × ' + q;
+  byId('subtotal').textContent = amount(subtotal);
+  byId('rateLabel').textContent = included ? '따로 받는 요금' : '추가 요금 ' + r + '%';
+  byId('fee').textContent = amount(extra);
+  byId('result').textContent = '추가 ' + amount(extra) + ' · 결제 ' + amount(total);
+  byId('comparison').textContent = included
+    ? '따로 받으면 ' + amount(p) + '씩, 총 ' + amount(fee) + ' 추가'
+    : '가격에 포함하면 한 접시 ' + amount(each);
+  if (difference) byId('comparison').textContent += ' · 반올림으로 포함 방식이 ' + amount(Math.abs(difference)) + (difference > 0 ? ' 비싸요.' : ' 저렴해요.');
+  const disclosure = included
+    ? '한 접시 ' + amount(each) + '입니다. 추가 요금은 없습니다.'
+    : r === 0 ? '표시된 가격 외에 추가 요금은 없습니다.' : '음식값에 ' + r + '%의 추가 요금이 붙습니다.';
+  byId('message').textContent = [disclosure, notice.value.trim()].filter(Boolean).join('\n');
+  const ordersOk = orders.validity.valid, waivedOk = waived.validity.valid && exempt <= totalOrders;
+  orders.setAttribute('aria-invalid', String(!ordersOk));
+  waived.setAttribute('aria-invalid', String(!waivedOk));
+  byId('week').textContent = !ordersOk ? '주문 수를 1~9,999 사이 정수로 적어 주세요.'
+    : !waivedOk ? '면제 건수는 0부터 전체 주문 수까지 정수로 적어 주세요.'
+    : '면제액 ' + amount(exempt * fee) + ' · 받은 추가 요금 ' + amount((totalOrders - exempt) * fee);
+}
+for (const field of fields) field.addEventListener('input', update);
+for (const button of presets) button.onclick = () => { rate.value = button.dataset.rate; update(); };
+for (const id of ['separate', 'included']) byId(id).onclick = () => { included = id === 'included'; update(); };
+byId('minus').onclick = () => { qty.stepDown(); update(); };
+byId('plus').onclick = () => { qty.stepUp(); update(); };
+byId('reset').onclick = () => {
+  for (const field of fields) field.value = field.defaultValue;
+  included = false;
+  document.querySelector('details').open = false;
+  update();
+};
+byId('save').onclick = () => {
+  const text = ['메뉴 안내', dish.value.trim() + ' 한 접시 ' + amount(displayPrice),
+    byId('message').textContent, '', '예상 영수증', byId('item').textContent + '   ' + byId('subtotal').textContent,
+    byId('rateLabel').textContent + '   ' + byId('fee').textContent, byId('result').textContent].join('\r\n');
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob(['\uFEFF',text],{type:'text/plain;charset=utf-8'}));
+  link.download = '메뉴-안내문과-예상-영수증.txt';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 3000);
+};
+update();
+</script>
+</body>
+</html>

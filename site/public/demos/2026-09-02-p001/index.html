@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>영수증과 보증서 보관함</title>
+<style>
+:root{
+  --paper:#fffefa;--cream:#f7f4ec;--ink:#143e3a;--muted:#526864;--line:#dadfd5;
+  --teal:#086754;--deep:#034d40;--mint:#e1f1e6;--citrus:#fa9641;--rust:#9e4007;--peach:#fff1de
+}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,"Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.035em;color:var(--ink);background:var(--cream)}
+button,input,textarea,select{font:inherit;color:inherit;letter-spacing:inherit}
+button,summary{cursor:pointer;font-weight:700}
+button{background:none;border:0;border-radius:10px;padding:9px 14px;min-height:42px}
+button:hover,summary:hover{background:#103b3310}
+:focus-visible{outline:3px solid #bc5309;outline-offset:3px}
+[hidden],.printed{display:none!important}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(20px,2.5vw,29px);letter-spacing:-.055em}
+h2{font-size:22px}
+main{width:min(1032px,93%);margin:auto;padding:clamp(18px,4vh,42px) 0 36px}
+header,.row,.brand,.tools,.pair{display:flex;align-items:center;gap:12px}
+header,.row{justify-content:space-between}
+header{margin-bottom:24px}
+.icon{width:22px;height:22px;flex:none;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.brand svg{width:39px;height:39px}
+.outline{background:var(--paper);border:1px solid #b9cac0}
+.outline:hover{background:var(--mint)}
+#reset{padding-inline:8px;font-size:14px}
+#reset .icon{width:17px;margin-right:5px}
+.wallet{display:grid;grid-template-columns:42% 1fr;border:1px solid var(--line);border-radius:26px;overflow:hidden;background:var(--paper);box-shadow:0 8px 25px #18352609}
+.product{padding:26px 30px;background:#e1ecdf;display:flex;flex-direction:column;min-width:0}
+.badge{border-radius:6px;font-size:13px;font-weight:750;color:var(--deep);background:#ffffffb8;padding:4px 9px}
+#machine{display:block;width:100%;max-height:250px;flex:1;min-height:165px}
+.product h2{font-size:clamp(23px,2.5vw,30px);letter-spacing:-.06em}
+#purchase{font-size:15px;color:#375a51;margin-top:4px}
+#until{margin-top:19px;padding-top:15px;border-top:1px dashed #8ca99d;font-size:15px;font-weight:650}
+#until .icon{margin-right:5px;width:18px}
+.proofs{padding:30px 36px 27px;min-width:0}
+.track{display:flex;gap:4px;min-width:93px}
+.track i{flex:1;height:8px;border-radius:6px;background:#e5e6de}
+.track .full{background:var(--teal)}
+.item{display:flex;align-items:center;gap:15px;padding:13px 0;border-bottom:1px solid var(--line)}
+.item:last-of-type{border:0}
+.thumb{height:55px;width:51px;flex:none;display:grid;place-items:center;position:relative;border-radius:11px;background:#f3f2ea}
+.thumb>svg,.thumb img{display:block;max-width:94%;max-height:54px}
+.missing .thumb{background:transparent;border:1.5px dashed #dba369}
+.missing .thumb>svg{opacity:.62}
+.label{flex:1;min-width:0}
+.label h3{font-size:18px}
+.label p,.small{color:var(--muted);font-size:14px}
+.missing .label p{color:var(--rust)}
+.done{background:var(--mint);color:var(--teal);border-radius:50%;padding:5px;width:28px;height:28px}
+.missing .done,.personal .done{display:none}
+.item button{color:var(--teal);font-size:14px;padding:7px;flex:none}
+.item .remove{font-weight:600;color:var(--muted)}
+.item .remove svg{width:17px}
+.primary{display:flex;align-items:center;justify-content:center;gap:9px;background:var(--teal);color:white;border-radius:12px;font-size:18px;width:100%;min-height:54px}
+.primary:hover{background:var(--deep)}
+#attach,#removeWarranty{margin:16px 0}
+#removeWarranty{min-height:54px;width:100%;font-size:17px}
+.summary{background:var(--peach);color:var(--rust);padding:16px 18px;border-radius:13px}
+.summary.ready{background:var(--mint);color:var(--deep)}
+#result{font-size:clamp(20px,2.2vw,26px);font-weight:800;line-height:1.3;letter-spacing:-.055em}
+#note{font-size:15px;margin-top:5px}
+details{margin-top:18px;border:1px solid var(--line);border-radius:17px;background:var(--paper)}
+summary{font-size:18px;padding:20px 24px;border-radius:16px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:14px 20px;padding:0 24px 21px}
+label{display:grid;gap:6px;font-size:14px;min-width:0;font-weight:650}
+input,textarea,select{background:white;border:1px solid #bdcbc4;border-radius:8px;font-weight:500;min-width:0;width:100%;padding:10px;font-size:16px}
+textarea{resize:vertical}
+#actions{margin-top:18px;flex-wrap:wrap}
+#actions .tools{flex-wrap:wrap}
+#save{color:white;background:var(--teal)}
+#save:hover{background:var(--deep)}
+#status{color:var(--rust);font-weight:650;margin-top:10px}
+.personal #machine{display:none}
+#preview{display:grid;justify-items:center;align-content:center;gap:7px;text-align:center;flex:1;min-height:135px;padding:18px 0;font-size:14px}
+#preview img{max-width:96%;max-height:190px;object-fit:contain;border-radius:5px;box-shadow:0 2px 10px #18352612}
+#preview .folder{width:90px}
+.personal #list{margin:8px 0 16px}
+@media(max-width:900px){
+  .wallet{grid-template-columns:39% 1fr}
+  .product,.proofs{padding:22px}
+  .tools,.pair{gap:6px}
+  .item{gap:10px}
+}
+@media(max-width:720px){
+  main{width:min(94%,525px)}
+  header{flex-wrap:wrap;gap:7px;margin-bottom:12px}
+  .brand{gap:6px}
+  .brand svg{width:30px;height:30px}
+  .tools{gap:6px}
+  #mine,#reset{font-size:14px;padding:6px 10px}
+  .wallet{display:block;border-radius:19px}
+  .product{position:relative;padding:14px 16px}
+  #machine{position:absolute;right:5px;top:4px;width:31%;min-height:0;height:100px}
+  .product h2{margin:5px 0 0;font-size:21px}
+  .product h2,#purchase{max-width:70%}
+  #purchase,#until{font-size:13px}
+  #purchase{margin-top:2px}
+  #until{margin-top:9px;padding-top:7px}
+  h2{font-size:19px}
+  .proofs{padding:17px}
+  .item{padding:8px 0;gap:10px}
+  .thumb{width:42px;height:47px}
+  .label h3{font-size:16px}
+  .label p,.small{font-size:13px}
+  .done{width:23px;height:23px}
+  .summary{padding:14px 12px}
+  #note{font-size:14px}
+  #attach,#removeWarranty{margin:12px 0;min-height:48px}
+  #result{font-size:clamp(17px,5vw,22px)}
+  summary{font-size:16px;padding:16px}
+  .fields{padding:0 14px 16px;grid-template-columns:1fr}
+  .personal .item{gap:5px}
+  .personal .item button{padding-inline:6px}
+  #preview{display:none}
+  .personal .product h2,.personal #purchase{max-width:100%}
+  #actions{gap:10px}
+  #actions .tools{width:100%}
+  #actions button{flex:1;padding-inline:7px}
+}
+@media(max-width:360px){
+  .proofs{padding:13px}
+  .product h2{font-size:18px}
+  .item{gap:7px}
+  #note{font-size:13px}
+  .personal .thumb{width:34px}
+}
+@media print{
+  body{background:white;color:black;font-size:12pt}
+  main{display:none}
+  .printed{display:block!important}
+  #packet{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}
+  figure{margin:8mm 0;break-inside:avoid}
+  figure img{max-width:100%;max-height:135mm}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+  <symbol id="cross" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+</defs></svg>
+<main>
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 44 44" aria-hidden="true"><rect x="2" y="2" width="40" height="40" rx="12" fill="#086754"/><path d="M11 10h13l4 5h5v16H11Z" fill="#f89a46"/><path d="M14 19V9h16v17H14Z" fill="#fffbea"/><path d="M18 12h8m-8 4h6" stroke="#086754" stroke-width="1.7"/><path d="M8 19h28l-2 12a4 4 0 0 1-4 3H14a4 4 0 0 1-4-3Z" fill="#fac36e"/></svg>
+      <h1>영수증과 보증서 보관함</h1>
+    </div>
+    <div class="tools"><button id="reset"><svg class="icon" viewBox="0 0 24 24"><path d="M3 5v6h6M3 11a9 9 0 1 1 2 7"/></svg>처음으로</button><button class="outline" id="mine">내 제품 등록</button></div>
+  </header>
+  <div class="wallet">
+    <section class="product">
+      <div><span class="badge" id="mode">예시 제품</span></div>
+      <svg id="machine" aria-hidden="true" viewBox="0 0 340 245">
+        <defs>
+          <linearGradient id="shell" x1="0" y1="0" x2="1" y2=".25"><stop stop-color="#ffca81"/><stop offset="1" stop-color="#ef8a3c"/></linearGradient>
+          <linearGradient id="chrome"><stop stop-color="#7aa29b"/><stop offset=".45" stop-color="#f7fcf0"/><stop offset=".76" stop-color="#b6cac1"/><stop offset="1" stop-color="#799b93"/></linearGradient>
+        </defs>
+        <path d="M55 203V120A111 111 0 0 1 277 120V203Z" fill="#f5f4d7"/>
+        <path d="M57 119h218M166 10v183" stroke="#e1ecdf" stroke-width="6"/>
+        <ellipse cx="169" cy="214" rx="142" ry="12" fill="#b8d0bb"/>
+        <g fill="#d4ac72" stroke="#244f44" stroke-linejoin="round" stroke-width="2.6">
+          <path d="M73 177Q15 151 31 117q35 7 42 60" fill="#599c73"/><path d="M73 174q-21-54 3-83 25 25-3 83" fill="#6eaa79"/>
+          <path d="M73 177q-5-31 28-42 2 24-28 42" fill="#417e63"/>
+          <path d="m47 174 7 34h38l5-34Z" fill="#fffcda"/><rect x="44" y="168" width="55" height="10" rx="3" fill="#e7b078"/>
+          <path d="M120 67v-9h117v12" fill="url(#chrome)"/>
+          <path d="M142 34h60l-8 24h-44Z" fill="#b9ded3"/>
+          <g fill="#98472b"><ellipse cx="158" cy="40" rx="9" ry="5" transform="rotate(20 158 40)"/><ellipse cx="181" cy="40" rx="8" ry="5"/><ellipse cx="170" cy="47" rx="9" ry="5"/></g>
+          <rect x="139" y="28" width="67" height="9" rx="4" fill="#22574e"/>
+          <rect x="103" y="68" width="151" height="140" rx="16" fill="#ce6c2f"/>
+          <rect x="99" y="62" width="151" height="141" rx="17" fill="url(#shell)"/>
+          <path d="M110 77q1-7 12-7h68" stroke="#ffe4b4" stroke-width="4" stroke-linecap="round" fill="none"/>
+          <path d="M113 190v-68q0-7 7-7h109q7 0 7 7v68Z" fill="#32675b"/>
+          <rect x="124" y="128" width="99" height="54" rx="6" fill="#19443e"/>
+          <circle cx="176" cy="90" r="17" fill="#fffce6"/><path d="M165 90a11 11 0 0 1 22 0" stroke="#ea9248" stroke-width="3" fill="none"/><path d="m176 91 6-8" stroke-linecap="round"/>
+          <circle cx="176" cy="91" r="2" fill="#244f44"/>
+          <circle cx="131" cy="91" r="8" fill="#f9faed"/><circle cx="218" cy="91" r="8" fill="#9fde9b"/>
+          <path d="M156 115h40l-5 14h-30Z" fill="url(#chrome)"/><path d="M169 129v5h14v-5" fill="url(#chrome)"/>
+          <path d="m191 123 30 6" stroke="#f9fceb" stroke-width="4"/><rect x="212" y="121" width="54" height="11" rx="5" transform="rotate(9 212 121)" fill="#a36439"/>
+          <rect x="92" y="187" width="168" height="22" rx="8" fill="url(#chrome)"/><path d="M111 198h128M176 135v24" stroke="#91633d"/>
+          <path d="M195 161c22-7 24 16 0 16" fill="none" stroke="#fffdeb" stroke-width="6"/>
+          <path d="M151 156h47q-1 26-16 30h-15q-15-4-16-30" fill="#fffdeb"/>
+          <ellipse cx="174.5" cy="156" rx="23.5" ry="5" fill="#c37b3d"/>
+          <path d="M167 154q8 5 16 0" stroke="#fae5ba" stroke-linecap="round" fill="none"/>
+          <path d="M263 94h18m-9-9v18m10-39h10m-5-5v10" stroke="#c26226" stroke-linecap="round" stroke-width="3"/>
+        </g>
+        <g transform="rotate(11 275 178)">
+          <path d="M252 136h49v76l-6-5-6 5-7-5-6 5-6-5-6 5-6-5-6 5Z" fill="#fffdf2" stroke="#214a41" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M262 147h28m-28 10h12m6 0h9m-27 7h11m8 0h8m-27 6h27" stroke="#52786e" stroke-width="2.5"/>
+          <circle cx="278" cy="188" r="10" fill="#086754"/><path d="m273 187 4 4 6-7" stroke="#fff" fill="none" stroke-width="2"/>
+        </g>
+      </svg>
+      <div id="preview" hidden>
+        <svg class="folder" viewBox="0 0 90 80" aria-hidden="true"><path d="M7 61V20Q7 12 14 12h25l7 9h29q7 0 7 7v33" fill="#df7831"/><rect x="20" y="4" width="50" height="54" rx="3" fill="#fffdf2" stroke="#37665b" stroke-width="2"/><path d="M29 15h32M29 22h20M29 29h29" stroke="#689384" stroke-width="3"/><path d="M2 35h86l-5 32q-1 6-7 6H14q-6 0-7-6Z" fill="#ffbe6b" stroke="#ca6826" stroke-width="2"/><path d="M37 48h16" stroke="#914023" stroke-width="4" stroke-linecap="round"/></svg>
+        <span>사진을 추가하면 여기에 보여요.</span>
+      </div>
+      <h2 id="productName">가정용 커피 머신</h2>
+      <p id="purchase"></p>
+      <p id="until"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M7 3v4M17 3v4m-9 8 3 3 5-5"/></svg><span id="clock"></span></p>
+    </section>
+    <section class="proofs">
+      <div class="row"><h2>수리 신청에 쓸 자료</h2><div class="track" aria-hidden="true"><i></i><i></i><i></i></div></div>
+      <div id="list"></div>
+      <button id="attach" class="primary"><svg class="icon" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg>예시 보증서 추가</button>
+      <button id="removeWarranty" class="outline" hidden>예시 보증서 빼기</button>
+      <div class="summary" aria-live="polite"><p id="result"></p><p id="note"></p></div>
+    </section>
+  </div>
+  <p id="status" role="status"></p>
+  <details id="editor">
+    <summary>구매 정보와 고장 내용 수정</summary>
+    <div class="fields">
+      <label>제품 이름<input id="name" maxlength="65" value="가정용 커피 머신" placeholder="제품 이름을 적어 주세요"></label>
+      <label>구입한 곳<input id="shop" maxlength="70" value="오후상점"></label>
+      <label>구입일<input id="bought" type="date" value="2026-08-14"></label>
+      <label>보증서에 적힌 만료일<input id="expires" type="date" value="2028-08-13"></label>
+      <label>제품 라벨의 일련번호<input id="serial" maxlength="64" value="CM-2408-017"></label>
+      <label>판매처에서 들은 안내<input id="promise" maxlength="140" value="수리 접수 시 구매 영수증을 함께 보내 주세요."></label>
+      <label>고장 증상<textarea id="fault" maxlength="600" rows="3">전원이 켜지지만 커피가 나오지 않아요.</textarea></label>
+      <label>접수 결과 메모<textarea id="log" maxlength="600" rows="3" placeholder="수리점 답변이나 다음 방문일을 적어 두세요."></textarea></label>
+    </div>
+  </details>
+  <div id="actions" class="row">
+    <p class="small">이 화면을 닫으면 자료가 사라져요. 사진은 인쇄에서 PDF로 저장하세요.</p>
+    <div class="tools"><button id="save">신청 메모 저장</button><button id="print" class="outline">인쇄 · PDF</button></div>
+  </div>
+  <input type="file" id="file" accept="image/jpeg,image/png,image/webp" hidden>
+</main>
+<section class="printed"><h1>수리 신청 자료</h1><pre id="packet"></pre><div id="photos"></div></section>
+<script>
+const $ = id => document.getElementById(id);
+const kinds = ['영수증', '제품 라벨', '보증서'];
+const icons = [
+  '<path d="M11 6h30v42l-5-3-5 3-5-3-5 3-5-3-5 3Z" fill="#fffef6"/><path d="M17 15h17M17 21h9m4 0h5M17 26h9m4 0h5M17 32h18" stroke-width="2.2"/><path d="M27 38h8" stroke="#e57a32" stroke-width="3"/>',
+  '<g transform="rotate(-10 26 26)"><rect x="5" y="12" width="42" height="29" rx="5" fill="#faffef"/><path d="M12 19v11m4-11v11m4-11v11m6-11v11m3-11v11m6-11v11m4-11v11"/><path d="M19 20v9m15-9v9" stroke-width="3"/><path d="M14 35h24" stroke="#59877b"/></g>',
+  '<rect x="9" y="6" width="33" height="40" rx="3" fill="#ffefd2"/><path d="M16 14h19m-19 6h19m-19 6h12"/><path d="m31 40-1 10 6-4 6 4-1-10" fill="#ef833d"/><circle cx="36" cy="35" r="8" fill="#ffb757"/><path d="m33 35 2 2 4-5"/>'
+];
+const fields = [...document.querySelectorAll('.fields input, .fields textarea')];
+const value = id => $(id).value.trim();
+const showDate = date => date.replaceAll('-', '. ');
+let sample = true;
+let proofs = [true, true, null];
+let selected = 0;
+let revision = 0;
+const rows = kinds.map((kind, i) => {
+  const row = document.createElement('div');
+  row.className = 'item';
+  row.innerHTML = '<span class="thumb"><svg viewBox="0 0 52 54" fill="none" stroke="#204d44" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[i]+'</svg></span>' +
+    '<div class="label"><h3>'+kind+'</h3><p></p></div><svg class="icon done" aria-label="준비됨"><use href="#check"/></svg>'+
+    '<button class="choose"></button><button class="remove" aria-label="'+kind+' 삭제"><svg class="icon"><use href="#cross"/></svg></button>';
+  const choose = row.querySelector('.choose');
+  choose.id = ['receiptPhoto','labelPhoto','warrantyPhoto'][i];
+  choose.onclick = () => {
+    selected = i;
+    $('file').click();
+  };
+  row.querySelector('.remove').onclick = () => change(i,null);
+  $('list').append(row);
+  return row;
+});
+function change(i,up) {
+  revision++;
+  const thumb = rows[i].querySelector('.thumb');
+  if (proofs[i]?.src) {
+    URL.revokeObjectURL(proofs[i].src);
+    thumb.querySelector('img').remove();
+  }
+  proofs[i] = up;
+  thumb.querySelector('svg').style.display = up?.src ? 'none' : '';
+  if (up?.src) thumb.append(up);
+  const preview = $('preview');
+  preview.hidden = sample;
+  preview.querySelector('img')?.remove();
+  const photo = up?.src ? up : proofs.find(p => p?.src);
+  preview.querySelector('svg').style.display = photo ? 'none' : '';
+  if (photo) preview.prepend(photo.cloneNode());
+  preview.querySelector('span').textContent = photo ? photo.alt : '사진을 추가하면 여기에 보여요.';
+  $('status').textContent = '';
+  render();
+}
+function render() {
+  const when = value('bought'), expiry = value('expires');
+  $('productName').textContent = value('name') || '내 제품';
+  $('purchase').textContent = [value('shop'), when && showDate(when)+' 구입'].filter(Boolean).join(' · ') || '구매 정보를 입력해 주세요.';
+  const conflict = Boolean(when && expiry && when > expiry);
+  $('expires').setCustomValidity(conflict ? '구입일보다 만료일이 빨라요. 두 날짜를 확인하세요.' : '');
+  $('clock').textContent = conflict ? '구입일과 만료일을 확인하세요.' : expiry ? '보증서 만료일  '+showDate(expiry) : '보증서 만료일 미입력';
+  const sampleText = [value('shop') || '구입처 미입력', value('serial') || '일련번호 미입력', expiry ? showDate(expiry)+'까지' : '기간 미입력'];
+  const missing = [];
+  let count = 0;
+  rows.forEach((row,i) => {
+    const file = proofs[i];
+    row.classList.toggle('missing',!file);
+    row.querySelector('p').textContent = file ? (sample ? sampleText[i] : '사진 첨부됨') : (sample ? '아직 없어요' : '사진 없음');
+    const choose = row.querySelector('.choose');
+    choose.hidden = sample;
+    choose.textContent = file ? '교체' : '사진 추가';
+    choose.setAttribute('aria-label', kinds[i]+' '+choose.textContent);
+    row.querySelector('.remove').hidden = sample || !file;
+    if (file) count++; else missing.push(kinds[i]);
+  });
+  $('attach').hidden = !sample || !!proofs[2];
+  $('removeWarranty').hidden = !sample || !proofs[2];
+  document.querySelectorAll('.track i').forEach((bar,i) => bar.classList.toggle('full', i < count));
+  $('result').textContent = '준비한 자료 '+count+'개 · 빠진 자료 '+missing.length+'개';
+  $('result').parentElement.classList.toggle('ready',count===3);
+  $('note').textContent = count===3 ? '세 가지 자료를 모두 모았어요. 고장 내용을 확인하세요.' :
+    sample ? '보증서만 더하면 세 가지 자료가 모여요.' :
+    missing.join(' · ')+' 사진을 추가하세요.';
+}
+$('file').onchange = async event => {
+  const file = event.target.files[0];
+  event.target.value = '';
+  if (!file) return;
+  if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 12 * 1024 * 1024) {
+    $('status').textContent = '12MB 이하의 JPG, PNG, WebP 사진을 골라 주세요.';
+    return;
+  }
+  const i = selected, ticket = ++revision;
+  const img = new Image();
+  img.alt = kinds[i]+' 사진';
+  img.src = URL.createObjectURL(file);
+  try {
+    await img.decode();
+    if (ticket !== revision || sample) return URL.revokeObjectURL(img.src);
+    change(i,img);
+  } catch {
+    URL.revokeObjectURL(img.src);
+    if (ticket === revision) $('status').textContent = '사진을 읽지 못했어요. 다른 파일로 다시 시도하세요.';
+  }
+};
+function start(example) {
+  if (!sample && (proofs.some(Boolean) || fields.some(el=>el.value.trim())) &&
+    !confirm('이 화면의 사진과 메모가 사라져요. 예시로 돌아갈까요?')) return;
+  sample = example;
+  fields.forEach(el => el.value = sample ? el.defaultValue : '');
+  document.querySelector('main').classList.toggle('personal',!sample);
+  $('mode').textContent = sample ? '예시 제품' : '내 제품';
+  $('mine').hidden = !sample;
+  $('editor').open = !sample;
+  [0,1,2].forEach(i => change(i, sample && i<2 ? true : null));
+  if (!sample) $('status').textContent = '사진은 이 기기에만 머물러요. 제품 정보와 일련번호는 직접 적어 주세요.';
+}
+$('mine').onclick = () => start(false);
+$('reset').onclick = () => start(true);
+$('attach').onclick = () => {change(2,true); $('removeWarranty').focus({preventScroll:true});};
+$('removeWarranty').onclick = () => {change(2,null); $('attach').focus({preventScroll:true});};
+fields.forEach(el => el.oninput = render);
+function packet() {
+  const details = fields.map(el => el.parentElement.firstChild.textContent+'  '+(el.value.trim() || '미입력'));
+  return [(sample ? '예시 제품' : '내 제품')+' · 수리 신청 메모', ...details, '',
+    $('result').textContent, ...kinds.map((kind,i) => kind+'  '+(proofs[i] ? (sample ? '예시 자료' : '사진 있음') : '없음'))].join('\n');
+}
+function validate() {
+  $('name').setCustomValidity(value('name') ? '' : '제품 이름을 입력하세요.');
+  for (const el of fields) {
+    if (!el.checkValidity()) {
+      $('editor').open = true;
+      el.reportValidity();
+      return false;
+    }
+  }
+  return true;
+}
+$('save').onclick = () => {
+  if (!validate()) return;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\ufeff', packet()],{type:'text/plain;charset=utf-8'}));
+  a.download = '수리-신청-메모.txt';
+  a.click();
+  setTimeout(()=> URL.revokeObjectURL(a.href),2000);
+  $('status').textContent = '메모를 저장했어요. 사진도 필요하면 인쇄에서 PDF를 선택하세요.';
+};
+window.addEventListener('beforeprint',() => {
+  $('packet').textContent = packet();
+  $('photos').replaceChildren();
+  proofs.forEach((proof,i) => {
+    if (!proof?.src) return;
+    const figure = document.createElement('figure');
+    const caption = document.createElement('figcaption');
+    caption.textContent = kinds[i];
+    figure.append(caption,proof.cloneNode());
+    $('photos').append(figure);
+  });
+});
+window.addEventListener('afterprint',() => $('photos').replaceChildren());
+$('print').onclick = () => { if (validate()) window.print(); };
+render();
+</script>
+</body>
+</html>

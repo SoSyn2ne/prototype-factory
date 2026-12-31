@@ -99,6 +99,9 @@ async function stage(browser,cfg,base,record=false,scene=1) {
   if (['sunpanels','doughbatch'].includes(cfg.art)) scripts.push('glass-bakery-covers.js')
   if (['loopedge','veilrooms'].includes(cfg.art)) scripts.push('loop-cave-covers.js')
   if (['dangletag','freightrack'].includes(cfg.art)) scripts.push('charm-rail-covers.js')
+  if (['proofkit','shiftfill'].includes(cfg.art)) scripts.push('wallet-shift-covers.js')
+  if (['duckhuntroom','pagegaps'].includes(cfg.art)) scripts.push('room-page-covers.js')
+  if (cfg.art==='mealbill') scripts.push('dining-cover.js')
   if (cfg.art==='peel') scripts.push('peel.js')
   for (const file of scripts) await page.addScriptTag({path:join(root,file)})
   const shots=record ? null : {}
