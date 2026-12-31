@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>반복 영상 끝에서 멈칫하는 장면 찾기</title>
+<style>
+:root{color-scheme:dark;--bg:#10111c;--panel:#1c1e32;--edge:#393d58;--text:#f3f4fc;--soft:#bfc1d9;--accent:#c1fb75;--flag:#ffb194;--ink:#19221d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 "Malgun Gothic",system-ui,sans-serif;letter-spacing:-.035em;word-break:keep-all;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+main{max-width:1150px;margin:auto;padding:18px 26px 22px}
+header,.row,.transport,.head{display:flex;align-items:center;gap:10px}
+header,.head{justify-content:space-between}
+header{margin-bottom:18px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(19px,2.05vw,26px);line-height:1.32}
+.logo{width:36px;color:var(--accent);flex-shrink:0}
+button,input,select,textarea{font:inherit;letter-spacing:inherit;min-width:0;color:inherit}
+button,select{cursor:pointer}
+button{border:1px solid var(--edge);padding:8px 14px;background:var(--panel);border-radius:9px;font-weight:700;min-height:42px}
+button:hover:not(:disabled){border-color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+button:disabled{opacity:.48;cursor:default}
+#reset{font-size:14px;background:none;flex-shrink:0}
+.grid{display:grid;grid-template-columns:1.25fr 1fr;gap:18px}
+figure{margin:0;position:relative;display:grid;align-content:space-between;border-radius:16px;overflow:hidden;background:#14142f;min-width:0}
+.sky{position:absolute;inset:0 0 61px;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 53%,#453379 0,#272149 50%,#171930 85%)}
+.sky svg{position:absolute;width:100%;height:100%}
+.figure-info{display:flex;align-items:center;justify-content:space-between;position:relative;padding:14px 18px;font-weight:bold;color:#e6e6f8}
+#deg{color:var(--accent);font-size:19px}
+.transport{position:relative;flex-wrap:wrap;padding:10px 16px;justify-content:center;background:var(--panel)}
+.transport button{background:#2c304a;border:0;font-size:14px}
+.transport .step{font-size:18px;line-height:1;padding:9px 15px}
+#play{width:103px}
+#slow[aria-pressed=true]{background:var(--accent);color:var(--ink)}
+.controls{padding:22px;border-radius:16px;background:var(--panel)}
+h2{font-size:18px}
+.fields{display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:16px;margin:14px 0}
+label{font-size:14px;font-weight:bold;color:var(--soft)}
+input,select,textarea{display:block;width:100%;background:var(--bg);border:1px solid var(--edge);border-radius:9px;padding:10px 11px;color:var(--text);font-size:18px;font-weight:bold;margin-top:5px;height:48px}
+#duration{color:var(--soft);font-size:14px}
+#verdict{border-top:1px solid var(--edge);padding:15px 0}
+#status{color:var(--flag);font-weight:bold}
+#result{font-size:clamp(22px,2.05vw,28px);line-height:1.35;font-weight:800;margin:5px 0}
+.fixed #status,.fixed #result{color:var(--accent)}
+#detail,#note,footer{font-size:14px;color:var(--soft)}
+.actions{display:flex;gap:9px;flex-wrap:wrap}
+#fix{flex:auto;background:var(--accent);border:0;color:var(--ink);min-height:51px;font-size:17px}
+#copy{color:var(--text);border-color:#696c88}
+.fixed #copy{background:var(--accent);color:var(--ink);border-color:transparent;flex:auto}
+.fixed #fix{background:transparent;color:var(--soft);border:1px solid var(--edge);font-size:15px;flex:none}
+#note:not(:empty){padding-top:8px}
+textarea{font-size:14px;height:100px}
+[hidden]{display:none!important}
+.strip{margin:22px 0 16px}
+#difference{color:var(--flag);font-weight:800}
+.fixed #difference{color:var(--accent)}
+.film{display:grid;grid-template-columns:1fr 1fr 12px 1fr 1fr;gap:10px;margin-top:10px}
+.film button{background:#20243b;display:flex;align-items:center;justify-content:center;gap:16px;position:relative;padding:14px 10px}
+.film button[aria-current=true]{box-shadow:inset 0 0 0 2px var(--accent)}
+.film button:nth-child(2),.film button:nth-child(4){background:#343044}
+.fixed .film button:nth-child(2),.fixed .film button:nth-child(4){background:#25383b}
+.film svg{width:76px}
+.film b,.film small{display:block}
+.film small{font-size:14px;color:var(--soft);margin-top:2px}
+.cut{display:grid;place-items:center;grid-template-columns:100%;background:linear-gradient(90deg,transparent 43%,var(--flag) 43% 57%,transparent 57%)}
+.fixed .cut{--flag:var(--accent)}
+.cut span{background:var(--bg);color:var(--flag);font-weight:bold;font-size:22px}
+footer{padding-bottom:5px}
+@media(max-width:900px){
+.grid{grid-template-columns:1fr 1fr;gap:12px}
+.controls{padding:15px}
+.transport{padding:10px 5px;gap:5px}
+.transport button,.transport .step{padding:7px 10px}
+.film button{gap:7px}.film svg{width:55px}
+main{padding:14px}
+}
+@media(max-width:735px){
+.grid{grid-template-columns:1fr}
+figure{height:345px}
+.controls{padding:17px}
+.film{gap:4px;grid-template-columns:1fr 1fr 12px 1fr 1fr}
+.film button{flex-direction:column;gap:3px;padding:9px 2px;font-size:13px}
+.film small{font-size:12px}
+.head{flex-wrap:wrap;gap:4px}
+h2,#difference{font-size:16px}
+#result{font-size:20px}
+.logo{display:none}
+header{margin-bottom:12px}
+#reset{font-size:12px;padding:7px 8px}
+}
+@media(max-width:385px){
+main{padding:10px}
+figure{height:290px}
+.figure-info{padding:8px 12px;font-size:13px}
+#deg{font-size:15px}
+.transport button,.transport .step{font-size:13px;padding:4px 8px}
+#play{width:81px}
+.controls{padding:13px}
+.fields{gap:9px}
+input,select{font-size:16px;padding:8px}
+.film svg{width:43px}
+#fix,#copy{font-size:15px}
+}
+@media(max-width:320px){
+#slow{max-width:62px}
+#fix,#copy{width:100%}
+#duration{font-size:13px}
+.film{grid-template-columns:1fr 1fr 9px 1fr 1fr;gap:2px}
+.film button{font-size:12px}
+.film small{font-size:11px}
+.film svg{width:36px}
+.cut span{font-size:13px}
+.transport button,.transport .step{padding:4px 6px}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+<defs>
+ <linearGradient id="planet" x1="0" x2="1" y1="0" y2="1">
+  <stop stop-color="#e9dbff"/><stop offset=".35" stop-color="#be9afa"/><stop offset="1" stop-color="#6644ba"/>
+ </linearGradient>
+ <clipPath id="disc"><circle r="68"/></clipPath>
+ <g id="world">
+  <circle r="68" fill="url(#planet)"/>
+  <g clip-path="url(#disc)" transform="rotate(-18)">
+   <path d="M-85 -54Q0 -11 85 -45M-76 37Q0 8 85 36" fill="none" stroke="#865ddb" stroke-width="14" opacity=".62"/>
+   <path d="M-80 -15Q-17 11 83 -11M-70 41Q-29 27 58 54" fill="none" stroke="#f2cfff" stroke-width="5" opacity=".72"/>
+   <ellipse cx="30" cy="12" rx="19" ry="7" fill="#a973ee"/>
+  </g>
+  <path d="M34 -59A68 68 0 0 1 -48 48Q50 49 34 -59" fill="#432582" opacity=".38"/>
+  <path d="M-67 -10C-147 6 -90 38 18 22S131 -15 67 -11" fill="none" stroke="#201c42" stroke-width="15" transform="rotate(-18)"/>
+  <path d="M-67 -10C-147 6 -90 38 18 22S131 -15 67 -11" fill="none" stroke="#ffd682" stroke-width="10" transform="rotate(-18)"/>
+ </g>
+ <g id="rocket">
+  <path d="M-29 -6L-51 0L-29 6Z" fill="#ffb063"/>
+  <path d="M-27 -3L-43 0L-27 3Z" fill="#fff0ac"/>
+  <path d="M-10 -8L-29 -19L-24 -5V5L-29 19L-10 8Z" fill="#b4fa69" stroke="#141933" stroke-width="2"/>
+  <path d="M-25 -6Q0 -20 28 0Q0 20 -25 6Z" fill="#f6f6ff" stroke="#141933" stroke-width="2.5"/>
+  <path d="M10 -8Q24 -4 27 0Q24 4 10 8Z" fill="#b4fa69"/>
+  <circle r="6.5" fill="#24214b"/><circle r="4" fill="#6dc9fd"/>
+  <path d="M-14 0H-29" stroke="#8264cd" stroke-width="5" stroke-linecap="round"/>
+ </g>
+ <g id="star"><path d="M0 -8Q0 0 8 0Q0 0 0 8Q0 0 -8 0Q0 0 0 -8" fill="#ffdc98"/></g>
+</defs>
+</svg>
+<main>
+<header>
+ <div class="row">
+  <svg class="logo" viewBox="0 0 36 36" aria-hidden="true"><path d="M29 15A12 12 0 1 0 29 22M22 14H30V6" stroke="currentColor" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 12L23 18L14 24Z" fill="currentColor"/></svg>
+  <h1>반복 영상 끝에서 멈칫하는 장면 찾기</h1>
+ </div>
+ <button id="reset">예시로 초기화</button>
+</header>
+<div class="grid">
+ <figure aria-label="우주선이 행성을 한 바퀴 도는 예시">
+  <div class="sky">
+   <svg viewBox="-285 -158 570 316" aria-hidden="true">
+    <g id="stars"></g>
+    <use href="#star" x="-160" y="-34"/><use href="#star" x="133" y="74"/><use href="#star" x="189" y="-55"/><use href="#star" x="-207" y="71"/>
+    <circle r="120" fill="none" stroke="#8474c3" stroke-width="2" stroke-dasharray="3 6"/>
+    <path d="M103 -61Q121 -32 120 -4M112 -13L120 -3L128 -13" fill="none" stroke="#c1fb75" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"/>
+    <use href="#world"/>
+    <g id="heading"><use href="#rocket" y="-120"/></g>
+   </svg>
+  </div>
+  <figcaption class="figure-info"><span id="frame"></span><span id="deg"></span></figcaption>
+  <div class="transport">
+   <button id="prev" class="step" aria-label="한 장 전으로">◀│</button>
+   <button id="play">▶ 재생</button>
+   <button id="next" class="step" aria-label="한 장 뒤로">│▶</button>
+   <button id="slow" aria-pressed="false">느리게</button>
+  </div>
+ </figure>
+ <section class="controls" aria-labelledby="settings">
+  <div class="head"><h2 id="settings">한 바퀴 돌려 보기</h2><span id="duration"></span></div>
+  <div class="fields">
+   <label>저장할 장수<input type="number" id="frames" min="4" max="3600" value="360" required inputmode="numeric"></label>
+   <label>1초에 재생할 장수<select id="fps"><option>24</option><option>25</option><option>30</option><option selected>60</option></select></label>
+  </div>
+  <div id="verdict" aria-live="polite">
+   <p id="status"></p>
+   <h2 id="result"></h2>
+   <p id="detail"></p>
+  </div>
+  <div class="actions">
+   <button id="fix">한 바퀴를 한 장 뒤로</button>
+   <button id="copy">설정 복사</button>
+  </div>
+  <p id="note" role="status"></p>
+  <textarea id="manual" readonly hidden aria-label="직접 복사할 설정"></textarea>
+ </section>
+</div>
+<section class="strip" aria-label="마지막 두 장과 처음 두 장">
+ <div class="head"><h2>끝에서 처음으로</h2><span id="difference"></span></div>
+ <div class="film" id="film"></div>
+</section>
+<footer>1번을 0°로 두고 시계 방향으로 일정하게 돌린 예시예요. 장면을 누르면 그 자리에 멈춰요. 편집기에는 복사한 숫자를 직접 넣어 주세요.</footer>
+</main>
+<script>
+const el=id=>document.getElementById(id)
+const angles=angle=>Number(angle.toFixed(3))+'°'
+let total=360,current=360,adjusted=false,playing=false,slow=false,valid=true,started=0,origin=0,raf
+const angleAt=i=>(i-1)*360/(adjusted?total:total-1)
+const key=()=>total+Number(adjusted)
+const ids=['prev','next','play','slow','fix','copy']
+for(let i=1;i<=72;i++){
+ const star=document.createElementNS('http://www.w3.org/2000/svg','circle')
+ star.setAttribute('cx',(i*143.9)%556-278)
+ star.setAttribute('cy',(i*53.1)%282-141)
+ star.setAttribute('r',i%5===0?1.7:1)
+ star.setAttribute('fill',i%3===0?'#bab2ff':'#7872bb')
+ el('stars').append(star)
+}
+function draw(i){
+ current=i
+ const angle=angleAt(i)
+ el('frame').textContent=i+'번 / '+total+'장'
+ el('deg').textContent=angles(angle)
+ el('heading').setAttribute('transform','rotate('+angle+')')
+ for (const button of el('film').querySelectorAll('button')){
+  button.setAttribute('aria-current',Number(button.dataset.index)===i?'true':'false')
+ }
+}
+function stop(){
+ cancelAnimationFrame(raf)
+ playing=false
+ el('play').textContent='▶ 재생'
+}
+function tick(now){
+ const speed=slow?2:Number(el('fps').value)
+ const frame=1+(origin-1+Math.floor(Math.max(0,now-started)*speed/1000))%total
+ if(current!==frame)draw(frame)
+ raf=requestAnimationFrame(tick)
+}
+function play(){
+ if(playing){stop();return}
+ playing=true
+ started=performance.now()
+ origin=current
+ el('play').textContent='Ⅱ 멈춤'
+ raf=requestAnimationFrame(tick)
+}
+function transport(){
+ el('slow').setAttribute('aria-pressed',String(slow))
+ el('slow').textContent=slow?'초당 2장':'느리게'
+ if(playing){stop();play()}
+}
+function select(i){stop();draw(i)}
+function show(){
+ stop()
+ el('note').textContent=''
+ el('manual').hidden=true
+ const count=el('frames')
+ valid=count.checkValidity()
+ count.setAttribute('aria-invalid',String(!valid))
+ ids.forEach(id=>el(id).disabled=!valid)
+ document.body.classList.toggle('fixed',adjusted&&valid)
+ el('film').replaceChildren()
+ if(!valid){
+  el('duration').textContent=''
+  el('status').textContent='장수를 확인해 주세요'
+  el('result').textContent='4~3600 사이의 정수를 넣어 주세요'
+  el('detail').textContent='마지막 두 장과 처음 두 장을 비교하려면 네 장 이상이 필요해요.'
+  el('frame').textContent='입력 대기'
+  el('deg').textContent=''
+  el('difference').textContent=''
+  return
+ }
+ total=count.valueAsNumber
+ el('duration').textContent='재생 시간 '+Number((total/el('fps').value).toFixed(3))+'초'
+ el('status').textContent=adjusted?'✓ 같은 자세가 겹치지 않아요':'첫 장과 마지막 장이 겹쳐요'
+ el('result').textContent=adjusted?key()+'번에 한 바퀴 · '+total+'번까지 저장':'끝에서 한 장 멈춰 보여요'
+ el('detail').textContent=adjusted?'마지막 '+angles(angleAt(total))+'에서 처음 0°로 넘어갈 때도 '+angles(360/total)+'씩 움직여요.':'한 바퀴를 마친 '+total+'번도, 처음 1번도 우주선이 같은 위치예요.'
+ el('fix').textContent=adjusted?'원래대로':'한 바퀴를 한 장 뒤로'
+ el('difference').textContent=adjusted?'연결할 때 '+angles(360/total)+' 이동':'연결할 때 0° 이동'
+ for(const i of [total-1,total,1,2]){
+  if(i===1){
+   const arrow=document.createElement('div')
+   arrow.className='cut'
+   arrow.innerHTML='<span aria-hidden="true">→</span>'
+   el('film').append(arrow)
+  }
+  const button=document.createElement('button')
+  button.dataset.index=i
+  button.innerHTML='<svg viewBox="-162 -162 324 324" aria-hidden="true"><circle r="120" fill="none" stroke="#796eac" stroke-width="5"/><use href="#world"/><g transform="rotate('+angleAt(i)+')"><use href="#rocket" y="-120"/></g></svg><span><b>'+i+'번</b><small>'+angles(angleAt(i))+'</small></span>'
+  button.onclick=()=>select(i)
+  el('film').append(button)
+ }
+ draw(total)
+}
+el('fix').onclick=()=>{adjusted=!adjusted;show()}
+el('frames').oninput=show
+el('fps').onchange=show
+el('play').onclick=play
+el('next').onclick=()=>select(current%total+1)
+el('prev').onclick=()=>select(current===1?total:current-1)
+el('slow').onclick=()=>{slow=!slow;transport()}
+el('reset').onclick=()=>{
+ stop()
+ slow=false
+ adjusted=false
+ el('frames').value='360'
+ el('fps').value='60'
+ transport()
+ show()
+}
+el('copy').onclick=async()=>{
+ const text=['시계 방향으로 한 바퀴 등속 회전','1번 0° → '+key()+'번 360°','저장 범위 1~'+total+'번','초당 '+el('fps').value+'장',el('difference').textContent].join('\n')
+ try{
+  await navigator.clipboard.writeText(text)
+  el('note').textContent='회전과 저장 설정을 복사했어요.'
+ }catch{
+  el('manual').hidden=false
+  el('manual').value=text
+  el('manual').select()
+  el('note').textContent='아래 설정을 직접 복사해 주세요.'
+ }
+}
+show()
+</script>
+</body>
+</html>

@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>화물 기차 색깔별로 보내기</title>
+<style>
+:root{--ink:#173c36;--paper:#fbf7e9;--green:#116848;--muted:#426058;--line:#c5d3c3;--panel:#fffef8;--error:#ac3524}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 system-ui,"Malgun Gothic",sans-serif;letter-spacing:-.035em;word-break:keep-all}
+main{max-width:1040px;margin:auto;padding:clamp(12px,2.25vw,30px) 16px}
+header,.row,.switches,.bottom,.brand,.cab{display:flex;align-items:center}
+header,.bottom{justify-content:space-between;gap:12px}
+header{margin-bottom:18px}
+.brand{gap:12px}
+.brand svg{width:44px;height:44px;flex:none}
+h1,p{margin:0}
+h1{font-size:clamp(19px,2.4vw,28px);letter-spacing:-.055em}
+button{border:0;cursor:pointer;font:inherit;font-weight:750;letter-spacing:inherit;color:inherit;min-height:46px;border-radius:12px;touch-action:manipulation}
+button:focus-visible{outline:3px solid #096cb9;outline-offset:3px}
+button:disabled{opacity:.52;cursor:default}
+button:not(:disabled):active{transform:translateY(2px)}
+#reset,#undo{background:none;white-space:nowrap;color:var(--muted);font-size:15px;padding:4px 10px}
+#reset:hover,#undo:not(:disabled):hover{background:#e6ecdf}
+#reset svg,#undo svg{width:18px;vertical-align:-4px;margin-right:5px}
+.board{overflow:hidden;border-radius:24px;background:var(--panel);border:2px solid var(--ink);box-shadow:0 5px 0 #173c3618}
+#scene{display:block;width:100%;height:auto;background:#acdd88}
+.row{padding:20px 24px;gap:18px;border-top:2px solid var(--ink)}
+.cab{flex:1;gap:12px}
+.cab strong,.cab small{display:block}
+.cab strong{font-size:21px}
+small{font-weight:650;color:var(--muted);font-size:14px}
+#mini{width:68px;flex:none}
+.switches{gap:8px}
+.switches button{--hue:#b73126;background:var(--panel);border:2px solid var(--line);min-width:96px;padding:12px 15px;height:58px;white-space:nowrap}
+.switches button:nth-child(2){--hue:#1e62aa}
+.switches button:nth-child(3){--hue:#ab6606}
+.switches button[aria-pressed=true]{border-color:var(--ink);box-shadow:0 2px 0 var(--ink);background:#fff2bc}
+.switches i{display:inline-block;margin-right:5px;color:var(--hue);font-style:normal;font-size:20px;line-height:1;vertical-align:-1px}
+#send{background:var(--green);box-shadow:0 3px 0 var(--ink);color:white;font-size:19px;height:58px;min-width:180px;padding:10px 20px}
+#send:not(:disabled):hover{background:#09583f}
+#send:after{content:"  →";font-size:22px}
+.bottom{border-top:1px solid var(--line);padding:16px 24px 18px;background:#f1f5e9;flex-wrap:wrap}
+#result{font-size:clamp(18px,2.2vw,24px);font-weight:850;letter-spacing:-.05em}
+#hint{font-size:15px;color:var(--muted);margin-top:3px}
+#hint.error{color:var(--error);font-weight:700}
+#undo{border:1px solid var(--line);background:var(--panel);padding:4px 14px}
+.help{color:var(--muted);text-align:center;font-size:14px;margin:16px 2px}
+@media(max-width:800px){
+ .row{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:16px}
+ .switches{grid-column:1/-1;grid-row:1}
+ .switches button{flex:1;min-width:0;height:49px;padding:6px}
+ .bottom{padding:14px 16px}
+ #send{min-width:0;height:52px;font-size:17px;padding:8px}
+ .cab strong{font-size:18px}
+ #mini{width:54px}
+}
+@media(max-width:540px){
+ main{padding:12px 8px}
+ header{margin:0 2px 10px;gap:6px}
+ .brand{gap:6px}
+ .brand svg{width:31px;height:31px}
+ #reset,#undo{font-size:13px}
+ #reset{padding:0 3px}
+ .board{border-radius:16px}
+ .row{padding:12px;gap:10px}
+ .cab{gap:6px}
+ .cab small{font-size:12px}
+ .cab strong{font-size:16px}
+ #mini{width:42px}
+ .switches{gap:5px}
+ .switches button{font-size:15px}
+ .switches i{font-size:16px;margin-right:3px}
+ .bottom{gap:8px;align-items:start;padding:12px}
+ #hint,.help{font-size:13px}
+ #undo{min-height:42px;padding:0 9px}
+}
+@media(max-width:355px){
+ .brand svg,#reset svg{display:none}
+ h1{font-size:16px}
+ .row{grid-template-columns:1fr;padding:10px}
+ .cab{justify-content:center}
+ .cab small,.cab strong{display:inline;font-size:14px}
+ .switches button{padding:2px;font-size:14px}
+ #send{height:46px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div class="brand">
+  <svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="14" fill="#126a49"/><g fill="#fffbe9"><rect x="11" y="6" width="26" height="29" rx="8"/><path d="M15 32h5l-5 9H9Zm18 0h-5l5 9h6Z"/></g><rect x="14" y="13" width="20" height="10" rx="3" fill="#126a49"/><path d="M24 13v10" stroke="#fffbe9" stroke-width="2"/><circle cx="17" cy="29" r="2.6" fill="#e25135"/><circle cx="31" cy="29" r="2.6" fill="#e25135"/></svg>
+  <h1>화물 기차 색깔별로 보내기</h1>
+ </div>
+ <button id="reset"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3v6h6M3 9a7 7 0 1 1 1 5"/></svg>처음부터</button>
+</header>
+<section class="board" aria-label="화물 기차 놀이">
+ <svg id="scene" viewBox="0 0 1040 438" role="img" aria-labelledby="sceneLabel" stroke-linecap="round" stroke-linejoin="round">
+ <title id="sceneLabel">깃발이 달린 세 창고로 갈라지는 철길</title>
+ <defs>
+  <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#91d7ee"/><stop offset="1" stop-color="#def5da"/></linearGradient>
+  <linearGradient id="lawn" x2="0.2" y2="1"><stop stop-color="#abd77b"/><stop offset="1" stop-color="#d4e887"/></linearGradient>
+  <g id="cloud" fill="#fffde9"><rect x="-45" y="0" width="96" height="14" rx="7"/><circle cx="-21" cy="1" r="14"/><circle cy="-4" r="20"/><circle cx="22" cy="2" r="12"/></g>
+  <g id="tree"><ellipse cx="2" cy="0" rx="22" ry="5" fill="#406439" opacity=".22"/><path d="M0 0v-24" stroke="#724629" stroke-width="8"/><path d="M-23-15 0-62 23-15Z" fill="#318755" stroke="#23674c" stroke-width="3"/><path d="M-18-31 0-71 18-31Z" fill="#479d5f" stroke="#23674c" stroke-width="3"/><path d="M-11-34 0-60" stroke="#88bd68" stroke-width="5"/></g>
+  <g id="bush" fill="#6fb660"><ellipse rx="29" ry="8"/><circle cx="-10" cy="-7" r="11"/><circle cx="6" cy="-12" r="14"/><circle cx="20" cy="-6" r="8"/></g>
+  <g id="home"><path d="M-37 0v-38h70V0" fill="#ffefc0" stroke="#7c6643" stroke-width="3"/><path d="M-44-37l15-25h52l18 25Z" fill="#db674d" stroke="#88513d" stroke-width="3"/><rect x="-8" y="-22" width="15" height="22" fill="#a96d44"/><path d="M-27-16h9m32 0h9" stroke="#6693a6" stroke-width="12" stroke-linecap="butt"/></g>
+  <g id="fence" fill="none" stroke="#fff2c6"><path d="M0-15H106M0-6H106" stroke-width="6"/><path d="M7 0v-24M37 0v-24M67 0v-24M97 0v-24" stroke-width="7"/></g>
+ </defs>
+ <path fill="url(#sky)" d="M0 0h1040v200H0z"/>
+ <circle cx="212" cy="61" r="36" fill="#ffe574"/>
+ <use href="#cloud" transform="translate(95 38)"/><use href="#cloud" transform="translate(418 32) scale(.75)"/><use href="#cloud" transform="translate(649 52)"/>
+ <path d="M0 95Q61 59 148 84L280 31Q300 21 322 40L466 102Q509 55 588 52L750 110L872 50L1040 67V146H0Z" fill="#6cb69e"/>
+ <path d="M0 98Q100 70 274 112Q394 61 559 90L809 67L1040 37V260H0Z" fill="#73ba67"/>
+ <path d="M0 131Q261 92 460 140Q650 75 1040 66V438H0Z" fill="url(#lawn)"/>
+ <path d="M0 363Q186 317 380 379T740 420L1040 419V438H0Z" fill="#95cb68"/>
+ <g id="meadow"></g>
+ <path d="M345 100C259 166 462 295 177 449" stroke="#e6ce86" stroke-width="68" fill="none"/>
+ <path d="M345 100C259 166 462 295 177 449" stroke="#61c3ce" stroke-width="57" fill="none"/>
+ <path d="M320 151l5 19M314 301l-9 18M269 359l-18 18M210 410l-13 10" stroke="#c6f6ed" stroke-width="5"/>
+ <use href="#home" transform="translate(104 150) scale(.97)"/><use href="#home" transform="translate(176 139) scale(.67)"/>
+ <use href="#fence" x="185" y="159"/><use href="#fence" x="43" y="361"/><use href="#fence" x="332" y="399"/>
+ <g id="trees"></g>
+ <rect x="283" y="213" width="129" height="65" rx="5" fill="#a46a42" stroke="#734b32" stroke-width="4"/>
+ <g id="road"></g>
+ <g id="rails"></g>
+ <g id="depots"></g>
+ <g id="signal" transform="translate(427 196)">
+   <path d="M0 11v-39M-13 11h26" stroke="#30453e" stroke-width="8"/>
+   <circle r="26" cy="-29" fill="#fffbdf" stroke="#253e39" stroke-width="5"/>
+   <path id="pointer" d="M-12-29h24M3-39l10 10L3-19" fill="none" stroke="#1b4537" stroke-width="6"/>
+   <text id="waiting" x="0" y="-16" font-size="37" text-anchor="middle" font-weight="900" fill="#1b4537">?</text>
+ </g>
+ <g id="cars"></g>
+ <g id="checks"></g>
+ </svg>
+ <div class="row">
+  <div class="cab">
+   <svg id="mini" viewBox="-52 -74 104 85" aria-hidden="true"></svg>
+   <div><small id="label">맨 앞 화차</small> <strong id="current"></strong></div>
+  </div>
+  <div class="switches" role="group" aria-label="도착할 창고 선택">
+   <button id="red"><i aria-hidden="true">●</i>빨강</button>
+   <button id="blue"><i aria-hidden="true">◆</i>파랑</button>
+   <button id="yellow"><i aria-hidden="true">▲</i>노랑</button>
+  </div>
+  <button id="send">화차 보내기</button>
+ </div>
+ <div class="bottom">
+  <div aria-live="polite"><p id="result"></p><p id="hint"></p></div>
+  <button id="undo"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 4 2 8l4 4M2 8h9a5 5 0 0 1 0 10H8"/></svg>되돌리기</button>
+ </div>
+</section>
+<p class="help">맨 앞 화차와 같은 색과 모양의 창고를 골라 한 칸씩 보내세요.</p>
+</main>
+<script>
+const byId = id => document.getElementById(id)
+const colors = [
+  {id:'red',name:'빨강',shape:'동그라미',paint:'#e34b36',shade:'#ae332b',y:117},
+  {id:'blue',name:'파랑',shape:'마름모',paint:'#3180d4',shade:'#22598f',y:245},
+  {id:'yellow',name:'노랑',shape:'세모',paint:'#ffc641',shade:'#b76e16',y:373}
+]
+const ink = '#283f39'
+function shape(i,x,y,s) {
+  const d=['M-10 0 A10 10 0 1 0 10 0 A10 10 0 1 0 -10 0', 'M0-12 12 0 0 12-12 0Z','M0-12 12 9H-12Z'][i]
+  return '<path d="'+d+'" transform="translate('+x+' '+y+') scale('+s+')" fill="#fffef1" stroke="'+colors[i].shade+'" stroke-width="2"/>'
+}
+function car(i) {
+  const c=colors[i]
+  return `<ellipse cx="0" cy="3" rx="48" ry="9" fill="#40312d" opacity=".24"/>
+    <path d="M-50-15h100" stroke="${ink}" stroke-width="6"/>
+    <g fill="#53615d" stroke="${ink}" stroke-width="4">
+      <circle cx="-27" cy="-8" r="10"/><circle cx="27" cy="-8" r="10"/>
+      <rect x="-43" y="-24" width="86" height="9" rx="3"/>
+    </g>
+    <g fill="#e9debb"><circle cx="-27" cy="-8" r="4"/><circle cx="27" cy="-8" r="4"/></g>
+    <rect x="-42" y="-68" width="84" height="48" rx="6" fill="${c.paint}" stroke="${ink}" stroke-width="4"/>
+    <path d="M-36-61h72" stroke="white" opacity=".36" stroke-width="5"/>
+    <path d="M-30-53v25M-22-53v25M22-53v25M30-53v25" stroke="${c.shade}" stroke-width="4"/>
+    ${shape(i,0,-43,1.42)}`
+}
+function depot(i) {
+  const c=colors[i]
+  return `<g transform="translate(933 ${c.y})" stroke="${ink}" stroke-width="4">
+    <ellipse cx="2" cy="7" rx="84" ry="11" fill="#293625" opacity=".15" stroke="none"/>
+    <path d="M-65 0v-65l65-36 65 36V0Z" fill="#fff2c6"/>
+    <path d="M-75-62 0-106 75-62 67-52 0-89-67-52Z" fill="${c.paint}"/>
+    <path d="M-46-4v-51h92v51Z" fill="${c.paint}"/>
+    <path d="M-37-45v33M-29-45v33M29-45v33M37-45v33" stroke="${c.shade}"/>
+    <path d="M-71 2H71" stroke-width="8"/>${shape(i,0,-31,1.5)}
+   </g>`
+}
+function scenery() {
+  let meadow = ''
+  for(let i=0;i<95;i++){
+    const x=(i*283+31)%1040, y=149+(i*191)%289
+    meadow+='<path d="M'+x+' '+y+'l3 6 5-8" fill="none" stroke="#7dbb5b" stroke-width="3" opacity=".68"/>'
+    if(i%3===0)meadow+='<circle cx="'+(x+13)+'" cy="'+(y+11)+'" r="3.5" fill="#fffadd"/>'
+  }
+  byId('meadow').innerHTML=meadow
+  const trees=[[13,164,1.14],[43,155,.8],[235,131,.7],[266,150,1],[473,126,1.05],[523,123,.76],[29,334,.9],[84,349,1.22],[168,367,.82],[357,363,1.05],[398,380,.73],[573,430,1.1],[624,419,.7],[1011,430,1],[756,69,.72],[790,64,.64]]
+  byId('trees').innerHTML=trees.map(([x,y,s])=>'<use href="#tree" transform="translate('+x+' '+y+') scale('+s+')"/>').join('')+
+    [[194,161],[480,132],[44,343],[145,388],[408,383],[395,432],[637,429],[942,413]].map(([x,y])=>'<use href="#bush" x="'+x+'" y="'+y+'"/>').join('')
+  byId('depots').innerHTML=colors.map((_,i)=>depot(i)).join('')
+}
+const routes=colors.map(c=>'M312 245H430C561 245 557 '+c.y+' 702 '+c.y+'H798')
+const route=(i)=>byId('track'+i)
+function tracks() {
+  byId('road').innerHTML=['M-10 245H429',...routes].map(d=>'<path d="'+d+'" fill="none" stroke-width="44" stroke="#cdb589"/>').join('')
+  byId('rails').innerHTML=['M-10 245H429',...routes].map((d,n)=>{
+    if(n)d+='H853'
+    const path=document.createElementNS('http://www.w3.org/2000/svg','path')
+    path.setAttribute('d',d)
+    let ties=''
+    for(let k=n===0?0:125;k<path.getTotalLength();k+=21){
+      const a=path.getPointAtLength(k),b=path.getPointAtLength(k+1)
+      const angle=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI
+      ties+='<rect x="-5" y="-19" width="10" height="38" rx="2" transform="translate('+a.x+' '+a.y+') rotate('+angle+')" fill="#9c6b4c" stroke="#674f3d" stroke-width="2"/>'
+    }
+    const start=n?' stroke-dasharray="0 116 999"':''
+    return '<g>'+ties+[24,19,14].map((w,i)=>'<path d="'+d+'" stroke="'+[ink,'#dedfcf','#bb9166'][i]+'" stroke-width="'+w+'" stroke-linecap="butt" fill="none"'+start+'/>').join('')+'</g>'
+  }).join('')+routes.map((d,i)=>'<path id="track'+i+'" d="'+d+'" stroke="'+colors[i].paint+'" fill="none" stroke-width="9" stroke-dasharray="8 12"/>').join('')
+}
+let queue=[0,1,2],count=0,chosen=0,moving=false,round=1
+const picks=colors.map(c=>byId(c.id)), send=byId('send'), undo=byId('undo')
+function place(i,x,y) {byId('car'+i).setAttribute('transform','translate('+x+' '+y+')')}
+function lock(locked) {
+  moving=locked
+  send.disabled=locked||(chosen<0&&count<3)
+  undo.disabled=locked||count===0
+  byId('reset').disabled=locked
+  picks.forEach((b,i)=>b.disabled=locked||queue.indexOf(i)<count)
+}
+function update(message,bad=false) {
+  const done=count===3
+  const front=queue[count]
+  lock(false)
+  picks.forEach((b,i)=>{
+    b.setAttribute('aria-pressed',String(!done&&i===chosen))
+    route(i).style.opacity=!done&&i===chosen?'1':'0'
+  })
+  byId('pointer').setAttribute('transform','rotate('+((chosen-1)*38)+' 0 -29)')
+  byId('pointer').style.display=chosen<0?'none':''
+  byId('waiting').style.display=chosen<0?'':'none'
+  byId('signal').style.display=done?'none':''
+  byId('mini').innerHTML=done?'<circle cy="-32" r="34" fill="#116848"/><path d="M-18-33l13 14 23-26" fill="none" stroke="#fff" stroke-width="8"/>':car(front)
+  byId('label').textContent=done?'모두 도착':round===1?'맨 앞 화차':round+'판 · 맨 앞 화차'
+  byId('current').textContent=done?'성공!':colors[front].name+' '+colors[front].shape
+  send.textContent=done?'다시 섞기':chosen<0?'창고를 골라요':'화차 보내기'
+  byId('result').textContent='도착 '+count+'칸 · 남은 화차 '+(3-count)+'칸'
+  byId('hint').textContent=message
+  byId('hint').classList.toggle('error',bad)
+  byId('sceneLabel').textContent=done?'세 화차가 모두 도착했어요.':'앞에서부터 '+queue.slice(count).map(i=>colors[i].name).join(', ')+' 화차. '+(chosen<0?'도착할 창고를 골라요.':colors[chosen].name+' 창고를 선택했어요.')
+  byId('checks').innerHTML=queue.slice(0,count).map(i=>'<g transform="translate(995 '+(colors[i].y-76)+')"><circle r="21" stroke="white" stroke-width="4" fill="#116848"/><path d="M-9 0l6 7L10-7" fill="none" stroke="white" stroke-width="5"/></g>').join('')
+  queue.forEach((i,k)=> k<count?place(i,798,colors[i].y):place(i,312-(k-count)*103,245))
+}
+function dispatch() {
+  if(moving)return
+  if(count===3){
+    const previous=queue.join()
+    const variants=[[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]].filter(v=>v.join()!==previous)
+    queue=variants[Math.floor(Math.random()*variants.length)]
+    count=0;chosen=-1;round++
+    update('순서가 바뀌었어요. 맨 앞 화차를 확인하세요.')
+    return
+  }
+  const current=queue[count],correct=chosen===current
+  const rail=route(chosen),length=rail.getTotalLength()
+  lock(true)
+  const t0=performance.now()
+  const duration=matchMedia('(prefers-reduced-motion: reduce)').matches?0:correct?740:600
+  function step(t){
+    const p=duration?Math.min(1,(t-t0)/duration):1
+    const u=correct?p*p*(3-2*p):Math.sin(Math.PI*p)*.35
+    const point=rail.getPointAtLength(u*length)
+    place(current,point.x,point.y)
+    if(correct)for(let j=count+1;j<3;j++)place(queue[j],312-103*(j-count-u),245)
+    if(p<1){requestAnimationFrame(step);return}
+    if(!correct){update('방향이 달라요. '+colors[current].name+' 창고로 선로를 바꿔 보세요.',true);return}
+    count++
+    chosen=-1
+    update(count===3?'세 창고에 모두 도착했어요! 순서를 섞어 다시 해 볼까요?':colors[current].name+' 창고에 도착했어요. 다음은 '+colors[queue[count]].name+' 화차예요.')
+  }
+  step(t0)
+}
+picks.forEach((b,i)=>b.onclick=()=>{
+  chosen=i
+  update(colors[i].name+' 창고 쪽으로 선로를 바꿨어요.')
+})
+send.onclick=dispatch
+undo.onclick=()=>{
+  chosen=queue[--count]
+  update('직전에 보낸 화차가 돌아왔어요.')
+}
+byId('reset').onclick=()=>{
+  queue=[0,1,2];count=0;chosen=0;round=1
+  update('빨강 창고로 가는 선로가 열려 있어요.')
+}
+scenery()
+tracks()
+byId('cars').innerHTML=colors.map((_,i)=>'<g id="car'+i+'">'+car(i)+'</g>').join('')
+update('빨강 창고로 가는 선로가 열려 있어요.')
+</script>
+</body>
+</html>

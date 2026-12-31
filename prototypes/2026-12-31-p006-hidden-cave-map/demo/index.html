@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>탐험한 방만 보여 주는 모험 지도</title>
+<style>
+:root{color-scheme:dark;--ink:#edf5f4;--quiet:#afc8cf;--night:#0b161f;--panel:#132936;--edge:#354e5b;--gold:#ffdb8e;--mint:#76e4d3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--night);color:var(--ink);font-family:"Pretendard","Malgun Gothic",system-ui,sans-serif;letter-spacing:-.03em;word-break:keep-all}
+main{max-width:1020px;padding:0 24px;margin:0 auto}
+header,.flex,.controls,.options{display:flex;align-items:center;gap:10px}
+header{justify-content:space-between;min-height:76px;padding:14px 0}
+h1{font-size:clamp(18px,2.1vw,24px);letter-spacing:-.05em;margin:0}
+svg{height:19px;width:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.logo{color:var(--mint);height:32px;width:32px}
+button{font:inherit;font-weight:700;border:1px solid var(--edge);border-radius:9px;background:var(--panel);color:inherit;cursor:pointer;min-height:42px;padding:9px 15px;display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:14px;letter-spacing:-.035em}
+button:disabled{opacity:.43;cursor:default}
+button:hover:not(:disabled){border-color:var(--mint);filter:brightness(1.1)}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{border-radius:16px;overflow:hidden;background:var(--panel);border:1px solid var(--edge)}
+#map{position:relative;isolation:isolate}
+canvas{display:block;width:100%;height:auto}
+#tiles{display:grid;grid-template-columns:repeat(3,1fr);position:absolute;inset:0}
+#tiles button{position:relative;padding:0;background:none;min-height:0;border:0}
+#tiles button:is(:focus-visible,:hover){box-shadow:inset 0 0 0 2px var(--mint);background:rgba(144,255,246,.055);outline-offset:-5px}
+#tiles span{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:grid;place-items:center;color:var(--ink);width:clamp(24px,4vw,41px);aspect-ratio:1;background:#152c3bee;border-radius:50%;border:1px solid #77a8b8;font-size:clamp(13px,2vw,19px);box-shadow:0 0 0 5px #1a354780}
+#tiles .lead span{background:var(--gold);color:#332417;border-color:var(--gold);box-shadow:0 0 0 5px #ffda8c39,0 0 34px #ffbe503f}
+#tiles [aria-pressed=true] span{display:none}
+.controls{padding:17px 21px;justify-content:space-between;flex-wrap:wrap}
+#result{font-size:clamp(18px,2.2vw,23px);letter-spacing:-.04em;line-height:1.35}
+p{margin:5px 0 0;color:var(--quiet);font-size:14px;line-height:1.55}
+.main{min-width:168px;min-height:51px;font-size:17px;background:var(--gold);border-color:var(--gold);color:#2a2116}
+#undo{min-height:51px}
+.options{flex-wrap:wrap;padding:14px 0 24px;gap:8px}
+.options p{flex:1;min-width:200px;margin:0}
+.options button{font-size:13px;padding:7px 11px;min-height:37px;color:var(--quiet);background:none;border-color:transparent}
+#status{color:var(--gold);margin:0 0 16px}
+.view .controls,.view #tiles,.view .options,.view #cast,.view h1,.view .logo,.view #status{display:none}
+.view header{justify-content:flex-end;min-height:0;padding:9px 0}
+.view main{max-width:min(100%, calc((100dvh - 70px) * 1.8 + 48px))}
+@media(max-width:745px){
+main{padding:0 14px}
+header{flex-wrap:wrap;gap:12px}
+header .flex{gap:6px}
+header button{font-size:13px;padding:7px 10px;min-height:36px}
+.controls{gap:13px;padding:14px}
+.controls .flex{width:100%;gap:6px}
+.controls button{min-height:45px;font-size:14px;padding:8px;min-width:0}
+.main{flex:1}
+.options p{flex-basis:100%;font-size:13px}
+#hint{font-size:13px}
+}
+@media(max-width:370px){
+main{padding:0 8px}
+.logo{display:none}
+h1{font-size:16px}
+header button{font-size:12px;padding:7px}
+.controls{padding:10px}
+button svg{display:none}
+#result{font-size:16px}
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="flex">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M2 8l9-4 10 4 9-4v20l-9 4-10-4-9 4zM11 4v20m10-16v20"/><path d="m15 14 3 3m0-3-3 3M5 18l2-1m17-3 2-2" stroke="#ffdb8e"/></svg>
+      <h1>탐험한 방만 보여 주는 모험 지도</h1>
+    </div>
+    <div class="flex">
+      <button id="view">참가자 시점</button>
+      <button id="cast"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8m-4-4v4M9 11l6-5m-5 0h5v5"/></svg>참가자 창 열기</button>
+    </div>
+  </header>
+  <div class="wrap">
+    <div id="map">
+      <canvas width="1440" height="800" aria-label="참가자에게 보이는 지도"></canvas>
+      <div id="tiles" role="group" aria-label="각 방을 눌러 열거나 다시 가리세요"></div>
+    </div>
+    <div class="controls">
+      <div>
+        <strong id="result" aria-live="polite"></strong>
+        <p id="hint"></p>
+      </div>
+      <div class="flex">
+        <button id="undo" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4 3 9l5 5M3 9h11a6 6 0 0 1 0 12h-3"/></svg>되돌리기</button>
+        <button id="reveal" class="main">첫 번째 방 열기</button>
+        <button id="next" class="main" hidden>다음 방 열기</button>
+      </div>
+    </div>
+  </div>
+  <div class="options">
+    <p id="note">숫자를 누르면 그 방만 열려요. 열린 방은 다시 눌러 가릴 수 있어요.</p>
+    <input id="upload" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+    <button id="load"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="m3 17 6-6 4 4 3-3 5 5"/><circle cx="15" cy="8" r="1"/></svg>내 지도 불러오기</button>
+    <button id="original" hidden>동굴 지도로</button>
+    <button id="reset">처음부터</button>
+  </div>
+  <p id="status" role="status"></p>
+</main>
+<script>
+'use strict'
+const $=id=>document.getElementById(id)
+const canvas=document.querySelector('canvas'), c=canvas.getContext('2d')
+const {PI}=Math, W=360, H=300
+c.scale(4/3,4/3)
+const names=['빛나는 수정굴','오래된 우물','해적의 보물','반딧불 연못','달빛 제단','별의 관문']
+let opened=[],historyStack=[],custom=null,player=null
+let seed=42
+function random(){seed=seed*16807%2147483647;return seed/2147483647}
+function poly(points,fill,stroke,width=1){
+ c.beginPath();points.forEach(([x,y])=>c.lineTo(x,y));c.closePath()
+ if(fill){c.fillStyle=fill;c.fill()}
+ if(stroke){c.lineWidth=width;c.strokeStyle=stroke;c.stroke()}
+}
+function oval(x,y,rx,ry,fill){
+ c.fillStyle=fill;c.beginPath();c.ellipse(x,y,rx,ry,0,0,2*PI);c.fill()
+}
+function glow(x,y,r,color){
+ const g=c.createRadialGradient(x,y,0,x,y,r)
+ g.addColorStop(0,color);g.addColorStop(1,color.slice(0,7)+'00')
+ oval(x,y,r,r,g)
+}
+function stone(x,y,size,tint){
+ const top=[[x-size,y],[x-size*.58,y-size*.6],[x+size*.32,y-size*.7],[x+size,y-size*.15],[x+size*.6,y+size*.32],[x-size*.45,y+size*.46]]
+ poly([...top.slice(3),top[0],[x-size,y+size*.5],[x-size*.4,y+size],[x+size*.65,y+size*.9],[x+size,y+size*.4]],'#0a1822')
+ poly(top,tint,'#203746')
+ poly([top[0],top[1],top[2],[x-size*.42,y-size*.42]],'#52738880')
+}
+function crystal(x,y,h,angle=0){
+ c.save();c.translate(x,y);c.rotate(angle)
+ glow(0,-h*.6,h*.95,'#0bfad470')
+ poly([[-h*.22,-h*.72],[0,-h],[h*.22,-h*.69],[h*.14,0],[-h*.14,0]],'#11b6b2','#86ffeb')
+ poly([[0,-h],[-h*.22,-h*.72],[0,-h*.57],[h*.22,-h*.69]],'#d9ffef')
+ poly([[0,-h*.57],[h*.22,-h*.69],[h*.14,0],[0,0]],'#07847f')
+ c.restore()
+}
+function torch(x,y){
+ c.save();c.translate(x,y)
+ stone(0,0,10,'#4b6473')
+ c.fillStyle='#9d7041';c.fillRect(-3,-25,6,25);c.fillStyle='#ffca76';c.fillRect(-6,-23,12,5)
+ glow(0,-29,50,'#ff9a36b0')
+ poly([[-7,-28],[-1,-45],[1,-38],[6,-42],[8,-29],[3,-23],[-2,-23]],'#ffae41')
+ poly([[-4,-29],[1,-36],[4,-28],[2,-25],[-1,-25]],'#fff7a4')
+ c.restore()
+}
+function background(){
+ c.fillStyle='#0c202e';c.fillRect(0,0,1080,600)
+ seed=92
+ for(let n=0;n<1300;n++)stone(random()*1080,random()*600,7+random()*22,random()>.5?'#1c394a':'#152d3d')
+ c.strokeStyle='#694e35';c.lineWidth=12
+ c.beginPath();c.moveTo(0,150);c.lineTo(900,150);c.lineTo(900,450);c.lineTo(180,450);c.stroke()
+ c.lineWidth=7;c.strokeStyle='#bd955c';c.setLineDash([5,5]);c.stroke();c.setLineDash([])
+ for(let x=40;x<1080;x+=126){
+  for(const y of [40,317,598]){
+   const px=x+random()*60
+   if(random()>.68) torch(px,y)
+   else{crystal(px,y,21+random()*14,-.36);crystal(px+9,y,16,.2)}
+  }
+ }
+}
+function fog(i){
+ seed=100+i
+ c.fillStyle='#0f2333';c.fillRect(-180,-150,360,300)
+ glow(10,3,177,'#254864')
+ for(let n=0;n<56;n++){
+  const x=random()*410-205,y=random()*320-160
+  glow(x,y,20+random()*70,n%2?'#6f9fba45':'#091a3080')
+ }
+ for(let n=0;n<48;n++){
+  const x=random()*330-165,y=random()*264-132
+  oval(x,y,1,1,n%4?'#8ecbe2b5':'#fbd395')
+  if(n%9===0)poly([[x-4,y],[x-1,y-1],[x,y-6],[x+1,y-1],[x+4,y],[x+1,y+1],[x,y+6],[x-1,y+1]],'#c6e3f3')
+ }
+}
+function treasure(){
+ c.fillStyle='#623636';c.fillRect(-41,-26,82,51)
+ c.fillStyle='#ad5936';c.fillRect(-40,-44,80,28)
+ c.fillStyle='#ffd77e'
+ for(const x of [-39,27])c.fillRect(x,-44,12,69)
+ c.fillRect(-41,-19,82,6);c.fillRect(-7,-18,14,19)
+ for(let n=0;n<34;n++)oval(random()*88-44,random()*15+24,5,3,'#ffda72')
+}
+function scene(i){
+ const tints=['#1d6b69','#2a6175','#905337','#285b70','#555381','#514567']
+ c.fillStyle=tints[i];c.fillRect(-180,-150,360,300)
+ for(let y=-150;y<=150;y+=30)for(let x=-180;x<180;x+=36){
+  c.strokeStyle='#1029394f';c.lineWidth=1
+  c.strokeRect(x+(y%60?18:0),y,36,30)
+ }
+ glow(12,10,165,i===2?'#ffad568c':'#5de9c75f')
+ for(let n=0;n<50;n++)oval(random()*280-140,random()*200-100,1+random()*3,2,'#a8eccc50')
+ torch(-116,-35);torch(118,44)
+ c.save();c.translate(18,2)
+ if(i===0){
+  for(let n=0;n<13;n++)stone(random()*118-58,random()*30+28,14,'#395f63')
+  crystal(-13,29,85,-.44);crystal(2,33,113,.19);crystal(22,35,66,.69)
+  crystal(-39,46,43,-.28);crystal(8,48,56,.15)
+ }else if(i===1||i===3){
+  oval(0,3,77,52,'#122f4b')
+  oval(0,5,69,43,'#177f99');oval(0,5,55,27,'#165273')
+  for(let n=0;n<18;n++){
+   const a=n*PI/9
+   if(i===1)stone(73*Math.cos(a),49*Math.sin(a),15,'#778c89')
+   else{glow(67*Math.cos(a),50*Math.sin(a),20,'#b3ed568c');oval(67*Math.cos(a),50*Math.sin(a),3,3,'#f8ff95')}
+  }
+ }else if(i===2)treasure()
+ else if(i===4){
+  for(let n=0;n<4;n++)oval(0,32-n*8,69-8*n,23,n%2?'#8d87af':'#595077')
+  glow(0,-41,76,'#fff3a367');oval(0,-41,33,33,'#ffe4a8');oval(13,-51,29,29,'#525782')
+ }else{
+  c.lineWidth=12;c.strokeStyle='#d5b0ff';c.beginPath();c.ellipse(0,-10,45,68,0,0,PI*2);c.stroke()
+  glow(0,-10,80,'#d7adff');crystal(-50,60,58,-.18);crystal(50,60,58,.18)
+ }
+ c.restore()
+}
+function cave(i,visible){
+ seed=30+i
+ const rows=[]
+ for(let j=0;j<28;j++){
+  const a=PI*2*j/28, k=.92+random()*.13
+  rows.push([Math.sign(Math.cos(a))*Math.abs(Math.cos(a))**.68*146*k, Math.sign(Math.sin(a))*Math.abs(Math.sin(a))**.68*110*k])
+ }
+ poly(rows,'#0a1720','#08161b',31)
+ for(const [x,y] of rows)stone(x*1.05,y*1.09,11+random()*11,visible?'#33636b':'#305266')
+ c.save()
+ poly(rows,null,visible?'#58d1bb':'#4a7487',4);c.clip()
+ if(visible)scene(i);else fog(i)
+ c.restore()
+ if(visible){
+  c.font='bold 19px sans-serif';c.textAlign='center'
+  c.fillStyle='#09212ee8';c.beginPath();c.roundRect(-80,66,160,31,9);c.fill()
+  c.fillStyle='#eafff6';c.fillText(names[i],0,88)
+ }
+}
+function pawn(){
+ glow(0,-26,50,'#ffc45490');oval(0,0,27,12,'#362a22');oval(0,-5,26,11,'#ffc557')
+ poly([[-20,-7],[-8,-32],[8,-32],[20,-7],[0,-3]],'#db8038','#ffe098',3)
+ oval(0,-39,17,17,'#ffca5c');oval(-5,-44,6,6,'#fff3c7')
+}
+function draw(){
+ if(!custom)background()
+ for(let i=0;i<6;i++){
+  const x=(i%3)*W,y=Math.floor(i/3)*H,visible=opened.includes(i)
+  c.save();c.translate(x+180,y+150)
+  if(!custom)cave(i,visible)
+  else if(visible){
+   const w=custom.width/3,h=custom.height/2
+   c.drawImage(custom,(i%3)*w,Math.floor(i/3)*h,w,h,-180,-150,W,H)
+  }else{
+   c.beginPath();c.rect(-180,-150,W,H);c.clip()
+   fog(i);c.strokeStyle='#7c98a6';c.strokeRect(-180,-150,W,H)
+  }
+  if(opened.at(-1)===i){c.translate(-77,37);pawn()}
+  c.restore()
+ }
+ if(player&&!player.closed){
+  try{
+   const screen=player.document.querySelector('canvas')
+   if(screen)screen.getContext('2d').drawImage(canvas,0,0)
+  }catch{player=null;$('status').textContent='참가자 창이 바뀌었어요. 새 창을 열어 주세요.'}
+ }
+}
+for(let i=0;i<6;i++){
+ const button=document.createElement('button')
+ const number=document.createElement('span')
+ number.textContent=i+1;button.append(number)
+ button.onclick=()=>toggle(i);$('tiles').append(button)
+}
+function update(){
+ const count=opened.length, first=[0,1,2,3,4,5].find(i=>!opened.includes(i))
+ $('result').textContent='열린 방 '+count+'개 · 숨은 방 '+(6-count)+'개'
+ $('hint').textContent=count?'현재 위치 · '+(custom?(opened.at(-1)+1)+'번 방':names[opened.at(-1)]):'아직 안개 속이에요. 탐험을 시작하세요.'
+ $('reveal').hidden=count>0;$('next').hidden=count===0
+ $('next').disabled=count===6;$('next').textContent=count===6?'모든 방을 열었어요':'다음 방 열기'
+ $('undo').disabled=!historyStack.length
+ $('reset').disabled=!count&&!historyStack.length
+ Array.from($('tiles').children).forEach((b,i)=>{
+  b.classList.toggle('lead',i===first)
+  b.setAttribute('aria-pressed',opened.includes(i))
+  b.setAttribute('aria-label',(i+1)+'번 방 '+(opened.includes(i)?'가리기':'열기'))
+ })
+ draw()
+}
+function toggle(i){
+ historyStack.push(opened)
+ if(historyStack.length>80)historyStack.shift()
+ opened=opened.includes(i)?opened.filter(n=>n!==i):opened.concat(i)
+ $('status').textContent=''
+ update()
+ const box=$('tiles').children[i]
+ if(!matchMedia('(prefers-reduced-motion:reduce)').matches)box.animate([{background:'#9affeb57'},{background:'transparent'}],{duration:270})
+}
+$('reveal').onclick=()=>toggle(0)
+$('next').onclick=()=>toggle([0,1,2,3,4,5].find(n=>!opened.includes(n)))
+$('undo').onclick=()=>{opened=historyStack.pop();update()}
+function reset(){opened=[];historyStack=[];$('status').textContent='';update()}
+$('reset').onclick=reset
+function selectMap(img){
+ custom=img;$('original').hidden=!img
+ $('note').textContent=img?'내 지도를 가로 3칸, 세로 2칸으로 나눴어요. 칸을 눌러 열거나 가리세요.':'숫자를 누르면 그 방만 열려요. 열린 방은 다시 눌러 가릴 수 있어요.'
+ reset()
+}
+$('load').onclick=()=>$('upload').click()
+$('upload').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return
+ e.target.value=''
+ if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>15*1024*1024){
+  $('status').textContent='15MB 이하의 PNG, JPG, WebP 그림을 골라 주세요.';return
+ }
+ const url=URL.createObjectURL(file),img=new Image()
+ try{
+  img.src=url;await img.decode()
+  if(img.width*img.height>24000000)throw Error()
+  selectMap(img)
+  $('status').textContent='그림은 이 기기에서만 열려요. 9대 5 비율의 가로 지도가 가장 잘 맞아요.'
+ }catch{$('status').textContent='그림을 열 수 없어요. 2,400만 화소 이하인지 확인해 주세요.'}
+ finally{URL.revokeObjectURL(url)}
+}
+$('original').onclick=()=>selectMap(null)
+function setView(show){
+ document.body.classList.toggle('view',show)
+ $('view').textContent=show?'진행자 시점으로':'참가자 시점'
+}
+$('view').onclick=()=>setView(!document.body.classList.contains('view'))
+addEventListener('keydown',e=>{if(e.key==='Escape')setView(false)})
+$('cast').onclick=()=>{
+ if(player&&!player.closed){player.focus();return}
+ player=window.open('','_blank','popup,width=1080,height=650')
+ if(!player){$('status').textContent='새 창이 막혔어요. 참가자 시점으로 전환하거나 새 탭에서 지도를 열어 주세요.';return}
+ const doc=player.document
+ doc.title='참가자 지도'
+ doc.body.style='margin:0;display:grid;place-items:center;min-height:100vh;background:#0b161f'
+ const screen=doc.createElement('canvas')
+ screen.width=canvas.width;screen.height=canvas.height;screen.style='width:min(100vw,180vh);height:auto'
+ doc.body.append(screen)
+ draw()
+ $('status').textContent='참가자 창을 두 번째 화면으로 옮겨 주세요. 여기서 방을 열면 그쪽도 같이 바뀌어요.'
+}
+update()
+</script>
+</body>
+</html>

@@ -5,8 +5,34 @@ import { ideaComparison } from '../lib/idea-comparisons.ts';
 const example = (slot, input) => ideaComparison('2026-12-24-p00' + slot, input);
 const values = (slot, input) => example(slot, input).rows.map(([, value]) => value);
 
+test('Dec 31 examples keep both endpoints and split uneven turns and batches fairly', () => {
+  const chart = (slot, input) => ideaComparison('2026-12-31-p00' + slot, input);
+  assert.deepEqual(chart(1, 11).rows.map(([, n]) => n), [15, 18]);
+  assert.equal(chart(2, 98).headline, '구멍 26개 · 간격 3.92mm');
+  assert.equal(chart(2, 90).headline, '구멍 24개 · 간격 3.91mm');
+  assert.equal(chart(3, 370).headline, '가로 2장 · 세로 1장 · 총 2장');
+  assert.equal(chart(3, 371).headline, '가로 3장 · 세로 1장 · 총 3장');
+  assert.equal(chart(4, 5).headline, '한 번에 5개');
+  assert.equal(chart(4, 11).headline, '3번에 나눠 4개 · 4개 · 3개');
+  assert.equal(chart(4, 24).headline, '5번에 나눠 4~5개씩');
+  assert.equal(chart(4, 30).headline, '6번에 나눠 5개씩');
+  assert.equal(chart(5, 60).headline, '61번에 한 바퀴 · 60번까지 저장');
+  assert.equal(chart(6, 6).headline, '열린 방 6개 · 숨은 방 0개');
+  assert.equal(chart(7, 0).headline, '기울기 0° · 똑바로 걸려요');
+  assert.equal(chart(7, 10).headline, '기울기 27° · 왼쪽으로 기울어요');
+  assert.equal(chart(8, 3).headline, '도착 3칸 · 남은 화차 0칸');
+});
+
 test('gallery and detail charts reproduce the films and respond to a second input', () => {
   for (const [id, before, oldRows, newRows] of [
+    ['2026-12-31-p001', 10, [18, 18], [15, 15]],
+    ['2026-12-31-p002', 90, [23, 24], [25, 26]],
+    ['2026-12-31-p003', 360, [2, 1], [3, 2]],
+    ['2026-12-31-p004', 10, [5, 5], [5, 4]],
+    ['2026-12-31-p005', 120, [120, 121], [360, 361]],
+    ['2026-12-31-p006', 2, [2, 4], [1, 5]],
+    ['2026-12-31-p007', 20, [45, 45], [45, 0]],
+    ['2026-12-31-p008', 0, [0, 3], [1, 2]],
     ['2026-06-09-p003', 2, [34, 6], [36, 4]],
     ['2026-06-30-p003', 5, [10000, 9000], [10000, 10500]],
     ['2026-04-08-p004', 3, [3, 4], [4, 3]],

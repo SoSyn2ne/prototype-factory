@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>농구 출전 시간 고르게 나누기</title>
+<style>
+:root{--ink:#122642;--quiet:#4f627b;--line:#d6dfe8;--blue:#124e8f;--tint:#e3edf8;--paper:#f2f5f8;--orange:#ff9b52;--white:#fff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.5 system-ui,"Malgun Gothic",sans-serif;letter-spacing:-.035em;word-break:keep-all;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+button,input,textarea{font:inherit;letter-spacing:inherit;color:inherit;max-width:100%}
+button,summary,input[type=range]{cursor:pointer}
+button{padding:9px 14px;border:1px solid var(--line);border-radius:9px;background:var(--white);font-size:14px;font-weight:700}
+button:disabled{opacity:.45;cursor:default}
+button:not(:disabled):hover{filter:brightness(.94)}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+[hidden]{display:none!important}
+main{width:min(1100px,93%);margin:auto;padding:24px 0 50px}
+header,.row,.title,.actions,.score{display:flex;align-items:center;gap:10px}
+header,.row{justify-content:space-between}
+header{margin-bottom:20px}
+.title svg{width:39px;height:auto;flex-shrink:0}
+h1,h2,p{margin:0}
+h1{font-size:clamp(19px,2.3vw,28px);letter-spacing:-.055em;line-height:1.25}
+h2{font-size:19px;line-height:1.4}
+#reset{font-size:13px;flex-shrink:0;background:transparent;padding:7px 11px}
+.grid{display:grid;grid-template-columns:minmax(0,1.56fr) minmax(355px,1fr);gap:20px;align-items:start}
+.panel{background:var(--white);border-radius:18px;padding:23px}
+.left{background:var(--ink);color:var(--white);padding:18px 21px}
+.score{gap:14px}
+#time{font-size:25px;font-weight:850;line-height:1.3;letter-spacing:-.04em}
+#phase{font-weight:750;color:var(--orange);font-size:15px}
+.actions{gap:6px}
+.actions button{font-size:14px;padding:7px 12px;background:#264565;border-color:#40607c;color:var(--white)}
+#court{width:100%;height:auto;display:block;margin:13px 0 14px;border-radius:10px}
+#court text{font-family:system-ui,"Malgun Gothic",sans-serif;text-anchor:middle;letter-spacing:0}
+#court .number{font-family:Arial,sans-serif;font-weight:900;font-size:25px}
+#court .nametag{font-size:16px;font-weight:750;letter-spacing:-.035em}
+#periods{display:grid;grid-template-columns:repeat(12,1fr);gap:5px;margin-top:7px}
+#periods button{font-size:14px;padding:6px 0;background:#24405f;border:none;color:var(--white);border-radius:6px}
+#periods button[aria-pressed=true]{background:var(--orange);color:var(--ink)}
+#forthcoming{font-size:14px;color:#e5eef9;min-height:23px;margin-top:12px}
+#forthcoming strong{color:var(--orange);margin-right:10px}
+.meta{font-size:14px;color:var(--quiet)}
+.left .meta{color:#c8d6e8;font-size:13px}
+.range{margin-top:14px}
+#count{font-size:26px;font-weight:850;color:var(--blue)}
+input[type=range]{margin:0;display:block;accent-color:var(--blue);width:100%;height:30px}
+.ticks{display:flex;justify-content:space-between;padding:0 4px;color:var(--quiet);font-size:12px;font-weight:600}
+#divide{font-size:17px;background:var(--blue);border:0;color:var(--white);padding:14px 8px;margin:18px 0;width:100%}
+.outcome{background:var(--tint);padding:18px;border-radius:12px}
+#result{font-size:clamp(21px,2.1vw,27px);line-height:1.35;letter-spacing:-.055em}
+#detail{font-size:14px;margin-top:7px}
+.ready .outcome{background:var(--ink);color:var(--white)}
+.ready #result{color:#ffbb79}
+#bars{display:flex;gap:5px;height:36px;align-items:end;margin-top:14px}
+#bars i{background:var(--orange);border-radius:3px 3px 0 0;flex:1}
+#bars i.low{background:#92b2d4}
+#bars i.blank{background:#c3d3e5}
+.share{margin-top:16px;display:flex;gap:8px}
+.share button{flex:1}
+#message{font-size:14px;margin-top:8px}
+#fallback{width:100%;height:110px;margin-top:10px}
+.roster{margin-top:19px;padding:18px 22px}
+#list{display:grid;grid-template-columns:repeat(6,1fr);gap:10px 14px;margin:14px 0}
+.player{display:flex;align-items:center;gap:6px;border-radius:8px;background:var(--paper);padding:8px 9px;font-size:14px;font-weight:600}
+.player b{font-size:12px;color:var(--quiet);flex-shrink:0}
+.player span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.player em{font-weight:750;font-size:13px;font-style:normal;margin-left:auto;flex-shrink:0;color:var(--blue)}
+.player.current{background:var(--tint)}
+.player.current b{color:var(--blue)}
+#edit{padding:7px 12px}
+#names{border-top:1px solid var(--line);padding-top:14px}
+#fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(126px,1fr));gap:10px;margin-bottom:12px}
+#fields label{font-size:13px;font-weight:600;color:var(--quiet)}
+#fields input{display:block;width:100%;border:1px solid var(--line);background:var(--white);padding:8px 10px;border-radius:6px;color:var(--ink)}
+#nameIssue{color:#a02818;font-size:14px;margin-bottom:8px}
+#names button[type=submit]{background:var(--blue);color:var(--white)}
+#names .meta{margin-bottom:10px}
+@media(max-width:1040px){
+ #list{grid-template-columns:repeat(4,1fr)}
+ .grid{gap:14px}.panel{padding:16px}
+ #periods{gap:4px}
+}
+@media(max-width:800px){
+ main{width:min(635px,94%);padding-top:15px}
+ .grid{grid-template-columns:1fr}
+ header{margin-bottom:14px}
+ .panel{padding:15px}
+ .settings{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:12px}
+ .settings>.meta,.settings>.share,.settings>#message,.settings>#fallback{grid-column:1/-1}
+ .range{margin-top:0}#divide{margin:0;grid-column:1}
+ .outcome{grid-column:2;grid-row:2/4}
+ .share{margin:0}
+ #list{grid-template-columns:repeat(3,1fr)}
+ #time{font-size:21px}
+}
+@media(max-width:515px){
+ .settings{display:block}
+ .panel{padding:13px;border-radius:13px}
+ #court{margin:9px 0}
+ #divide{margin:12px 0}
+ .share{margin-top:11px}
+ #count{font-size:23px}
+ .range{margin-top:6px}
+ #list{grid-template-columns:repeat(2,1fr);gap:7px}
+ .outcome{padding:14px}
+ .actions button{padding:7px 9px}
+ .score{gap:8px}
+ #phase{font-size:13px}
+ #time{font-size:18px}
+ #periods{grid-template-columns:repeat(6,1fr)}
+ #forthcoming{margin-top:9px}
+ #bars{height:25px;margin-top:9px}
+ .title svg{width:28px}
+ .title{gap:7px}
+ h2{font-size:17px}
+ .player{padding:8px 6px}
+}
+@media(max-width:355px){
+ #list{grid-template-columns:1fr}
+ .score{flex-direction:column;align-items:start;gap:0}
+ .title svg{display:none}
+ #reset{padding:5px 7px}
+ .share button{padding:8px 5px}
+ #count{font-size:20px}
+ #time{font-size:17px}
+ .actions button{padding:7px}
+ #edit{padding:6px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div class="title"><svg viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(27 24 24)" fill="none" stroke="#142b47" stroke-width="2.5"><circle cx="24" cy="24" r="21" fill="#ff9037"/><path d="M3 24h42M24 3v42M10 8Q27 24 10 40M38 8Q21 24 38 40"/></g></svg><h1>농구 출전 시간 고르게 나누기</h1></div>
+ <button id="reset">예시로 초기화</button>
+</header>
+<div class="grid">
+ <section class="panel left" aria-label="시간대별 출전 선수">
+  <div class="row">
+   <div class="score"><span id="phase">선발 예시</span><strong id="time">0–3분</strong></div>
+   <div class="actions"><button id="prev" disabled>‹ 이전</button><button id="next" disabled>다음 ›</button></div>
+  </div>
+  <svg id="court" role="img" aria-label="출전 선수 다섯 명" viewBox="0 0 600 294">
+   <defs>
+    <pattern id="wood" patternUnits="userSpaceOnUse" width="244" height="72">
+     <path fill="#ffb362" d="M0 0h244v72H0z"/>
+     <path fill="#ffbe79" d="M0 0h86v18H0zM135 18h109v18H135zM25 36h145v18H25zM52 54h145v18H52z"/>
+     <path fill="#f6a85a" d="M208 0h36v18h-36zM0 36h25v18H0zM197 54h47v18h-47z"/>
+     <path d="M0 0h244M0 18h244M0 36h244M0 54h244M86 0v18m122-18v18m-73 0v18M25 36v18m145-18v18m27 0v18M52 54v18" fill="none" stroke="#b56930" stroke-opacity=".34"/>
+     <path d="M26 6h29m-36 3h17M172 13h22M3 31h87M52 25h54M106 45h28M20 65h25M116 59h62M205 40h22" stroke="#fbe2b6" opacity=".42"/>
+    </pattern>
+    <g id="basket" fill="none" stroke="#fff6df" stroke-width="2.6">
+     <path d="M15 91h108v112H15" fill="#ef742f" fill-opacity=".76"/>
+     <circle cx="123" cy="147" r="35"/>
+     <path d="M15 24h63a128 128 0 0 1 0 246H15"/>
+     <path d="M38 121v52m0-26h6" stroke="#fff" stroke-width="5"/>
+     <circle cx="51" cy="147" r="8" stroke="#ae4420" stroke-width="4"/>
+    </g>
+    <g id="jersey">
+     <path d="M-13-30Q0-14 13-30L32-22 25-4 21-5 21 27H-21V-5L-25-4-32-22Z" fill="#864526" opacity=".35" transform="translate(0 4)"/>
+     <path d="M-13-30Q0-14 13-30L32-22 25-4 21-5 21 27H-21V-5L-25-4-32-22Z" fill="currentColor" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"/>
+     <path d="M-15-26Q0-9 15-26M-20 21H20M-29-20-23-7M29-20 23-7" fill="none" stroke="#ffb45b" stroke-width="3"/>
+    </g>
+   </defs>
+   <path fill="url(#wood)" d="M0 0H600V294H0z"/>
+   <g stroke="#fff6df" fill="none" stroke-width="2.6">
+    <rect x="15" y="14" width="570" height="266"/><path d="M300 14v266"/>
+    <circle cx="300" cy="147" r="49"/>
+   </g>
+   <use href="#basket"/><use href="#basket" transform="translate(600 0) scale(-1 1)"/>
+   <g id="magnets"></g>
+  </svg>
+  <div class="row meta"><span>출전 순서</span><span>한 칸에 3분</span></div>
+  <div id="periods" role="group" aria-label="출전 순서 선택"></div>
+  <p id="forthcoming"></p>
+ </section>
+ <section class="panel settings" aria-label="교대 기준">
+  <p class="meta">36분 경기 · 코트에 5명 · 3분마다 교대</p>
+  <div class="range">
+   <div class="row"><h2><label for="players">오늘 뛰는 선수</label></h2><output id="count" for="players"></output></div>
+   <input type="range" min="10" max="15" value="12" id="players" aria-describedby="detail">
+   <div class="ticks" aria-hidden="true"><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span><span>15</span></div>
+  </div>
+  <button id="divide">출전 시간 나누기</button>
+  <div class="outcome">
+   <h2 id="result" aria-live="polite"></h2>
+   <p id="detail"></p>
+   <div id="bars" aria-hidden="true"></div>
+  </div>
+  <div class="share"><button id="copy" disabled>교대표 복사</button><button id="save" disabled>파일 저장</button></div>
+  <p id="message" role="status" hidden></p>
+  <textarea id="fallback" hidden readonly aria-label="복사할 교대표"></textarea>
+ </section>
+</div>
+<section class="panel roster">
+ <div class="row"><h2>선수별 출전 시간</h2><button id="edit">이름 바꾸기</button></div>
+ <form id="names" hidden>
+  <p class="meta">등번호는 고정돼요. 같은 이름은 성이나 별명으로 구분하세요.</p>
+  <div id="fields"></div>
+  <p id="nameIssue" role="alert" hidden></p>
+  <button type="submit">이름 저장</button> <button id="cancel" type="button">취소</button>
+ </form>
+ <div id="list"></div>
+ <p class="meta">번호순으로 다섯 명씩 돌아가며 뛰는 예시예요. 실제 경기에서는 포지션과 휴식 시간도 확인하세요.</p>
+</section>
+</main>
+<script>
+const byId=id=>document.getElementById(id)
+const initial=['하준','지우','도윤','수아','시윤','민서','건우','지안','은우','나은','서준','채원','시우','유나','현우']
+let roster=initial.slice(),ready=false,start=0,turn=0
+const players=byId('players')
+const number=i=>String(i+1).padStart(2,'0')
+const total=()=>Number(players.value)
+const lineup=t=>Array.from({length:5},(_,i)=>(start+t*5+i)%total())
+const minutes=i=>3*(Math.floor(60/total())+Number((i-start+total())%total()<60%total()))
+const span=t=>t*3+'–'+(t*3+3)+'분'
+const positions=[[110,130],[219,62],[219,211],[412,62],[412,211]]
+function make(tag,label,className){
+ const el=document.createElement(tag)
+ el.textContent=label
+ if(className)el.className=className
+ return el
+}
+function court(group){
+ const ns='http://www.w3.org/2000/svg'
+ function svg(tag,attrs){
+  const el=document.createElementNS(ns,tag)
+  for(const [key,value] of Object.entries(attrs))el.setAttribute(key,value)
+  return el
+ }
+ const magnets=byId('magnets')
+ magnets.replaceChildren()
+ group.forEach((i,k)=>{
+  const [x,y]=positions[k]
+  const piece=svg('g',{transform:'translate('+x+' '+y+')',color:ready?'#122642':'#31547d'})
+  const jersey=svg('use',{href:'#jersey'})
+  const num=svg('text',{class:'number',y:13,fill:'white'})
+  num.textContent=number(i)
+  const tag=svg('rect',{x:-47,y:33,width:94,height:24,rx:8,fill:'#fff7e6'})
+  const label=svg('text',{class:'nametag',y:51,fill:'#122642'})
+  label.textContent=roster[i]
+  piece.append(jersey,num,tag,label)
+  magnets.append(piece)
+  if(label.getComputedTextLength()>86){label.setAttribute('textLength',86);label.setAttribute('lengthAdjust','spacingAndGlyphs')}
+ })
+ byId('court').setAttribute('aria-label','코트 위 선수 '+group.map(i=>number(i)+'번 '+roster[i]).join(', '))
+}
+function clearMessage(){
+ byId('fallback').hidden=byId('message').hidden=true
+ byId('fallback').value=''
+}
+function announce(text){
+ byId('message').hidden=false
+ byId('message').textContent=text
+}
+function display(){
+ clearMessage()
+ const n=total(),group=lineup(turn),rem=60%n,low=Math.floor(60/n)*3
+ document.body.classList.toggle('ready',ready)
+ byId('count').textContent=n+'명'
+ players.setAttribute('aria-valuetext',n+'명')
+ byId('divide').textContent=ready?'선발 순서 한 칸 바꾸기':'출전 시간 나누기'
+ byId('phase').textContent=ready?(turn+1)+'번째 출전':'선발 예시'
+ byId('time').textContent=span(turn)
+ byId('prev').disabled=!ready||turn===0
+ byId('next').disabled=!ready||turn===11
+ byId('save').disabled=byId('copy').disabled=!ready
+ byId('result').textContent=!ready?'한 명당 몇 분 뛸까요?':rem?n+'명 출전 · '+low+'분과 '+(low+3)+'분으로 나눠요':n+'명 모두 '+low+'분씩 뛰어요'
+ byId('detail').textContent=!ready?'선수 수를 정하면 12번의 출전 순서와 각자 뛸 시간을 계산해요.':rem?rem+'명은 '+(low+3)+'분, 나머지 '+(n-rem)+'명은 '+low+'분이에요. 선발을 바꿔 긴 차례를 돌려 주세요.':'한 명씩 '+(low/3)+'번 나와서 3분씩 뛰면 돼요.'
+ const bars=byId('bars'),list=byId('list')
+ bars.replaceChildren()
+ list.replaceChildren()
+ for(let i=0;i<n;i++){
+  const min=minutes(i)
+  const bar=make('i','',!ready?'blank':rem&&min===low?'low':'')
+  bar.style.height=(ready?min/18*100:20)+'%'
+  bars.append(bar)
+  const row=make('div','','player'+(group.includes(i)?' current':''))
+  row.append(make('b',number(i)),make('span',roster[i]),make('em',ready?min+'분':'—'))
+  row.title=roster[i]
+  list.append(row)
+ }
+ const upcoming=byId('forthcoming')
+ if(!ready)upcoming.textContent='교대표를 만들면 다음에 들어갈 다섯 명도 보여요.'
+ else if(turn===11)upcoming.textContent='마지막 출전이에요. 36분에 경기가 끝나요.'
+ else upcoming.replaceChildren(make('strong','다음 '+(turn*3+3)+'분'),lineup(turn+1).map(i=>roster[i]).join(' · '))
+ Array.from(byId('periods').children).forEach((btn,t)=>{
+  btn.disabled=!ready
+  btn.setAttribute('aria-pressed',String(ready&&t===turn))
+  btn.setAttribute('aria-label',span(t)+(ready?' '+lineup(t).map(i=>roster[i]).join(' '):''))
+ })
+ court(group)
+}
+for(let i=0;i<12;i++){
+ const btn=make('button',i+1)
+ btn.onclick=()=>{turn=i;display()}
+ byId('periods').append(btn)
+}
+byId('divide').onclick=()=>{
+ if(ready)start=(start+1)%total()
+ ready=true;turn=0;display()
+}
+byId('next').onclick=()=>{turn++;display()}
+byId('prev').onclick=()=>{turn--;display()}
+function closeEditor(){
+ byId('names').hidden=true
+ byId('nameIssue').hidden=true
+ byId('edit').hidden=false
+}
+players.oninput=()=>{
+ start=0;turn=0
+ if(!byId('names').hidden){closeEditor();display();announce('인원이 바뀌어 이름 편집을 닫았어요. 저장한 이름은 그대로예요.')}
+ else display()
+}
+byId('reset').onclick=()=>{
+ roster=initial.slice();ready=false;start=0;turn=0;players.value=12;closeEditor();display()
+}
+byId('edit').onclick=()=>{
+ const fields=byId('fields')
+ fields.replaceChildren()
+ roster.slice(0,total()).forEach((name,i)=>{
+  const label=make('label',number(i)+'번')
+  const input=make('input','')
+  input.value=name;input.maxLength=6;input.required=true
+  label.append(input)
+  fields.append(label)
+ })
+ byId('names').hidden=false;byId('edit').hidden=true
+ fields.querySelector('input').focus()
+}
+byId('cancel').onclick=closeEditor
+byId('names').onsubmit=e=>{
+ e.preventDefault()
+ const fields=Array.from(byId('fields').querySelectorAll('input'))
+ const values=fields.map(x=>x.value.trim())
+ const empty=values.findIndex(v=>!v)
+ if(empty>=0){
+  byId('nameIssue').textContent='선수 이름을 입력하세요.'
+  byId('nameIssue').hidden=false
+  fields[empty].focus();return
+ }
+ roster.splice(0,total(),...values)
+ closeEditor();display()
+ byId('edit').focus()
+}
+function schedule(){
+ const out=['농구 교대표 · '+total()+'명 · 36분 경기','']
+ for(let t=0;t<12;t++)out.push(span(t)+'   '+lineup(t).map(i=>number(i)+'번 '+roster[i]).join(' / '))
+ out.push('','선수별 출전 시간')
+ for(let i=0;i<total();i++)out.push(number(i)+'번 '+roster[i]+'   '+minutes(i)+'분')
+ return out.join('\n')
+}
+byId('copy').onclick=async()=>{
+ const text=schedule()
+ clearMessage()
+ try{await navigator.clipboard.writeText(text);announce('교대표를 복사했어요.')}
+ catch{
+  const field=byId('fallback')
+  field.value=text;field.hidden=false;field.focus();field.select()
+  announce('아래 교대표를 선택해 직접 복사하세요.')
+ }
+}
+byId('save').onclick=()=>{
+ const url=URL.createObjectURL(new Blob(['\uFEFF',schedule()],{type:'text/plain;charset=utf-8'}))
+ const link=make('a','')
+ link.href=url;link.download='농구-교대표.txt';link.click()
+ setTimeout(()=>URL.revokeObjectURL(url),1000)
+ announce('교대표 파일을 만들었어요.')
+}
+display()
+</script>
+</body>
+</html>

@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>키링 고리 위치와 기울기 미리 보기</title>
+<style>
+:root{--ink:#302345;--accent:#6840bf;--paper:#f9f7fc;--soft:#eee7fa;--mute:#726783;--line:#ded6eb}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 "Malgun Gothic",sans-serif;letter-spacing:-.035em;word-break:keep-all}
+main{max-width:1112px;padding:28px 26px;margin:auto}
+header,.row,.ends,.buttons{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(20px,2.3vw,27px);letter-spacing:-.06em;line-height:1.35}
+header{margin:0 0 24px}
+header>svg{flex:none}
+header h1{flex:1}
+button,input{font:inherit;cursor:pointer;letter-spacing:inherit}
+button{border:1px solid var(--line);font-weight:700;color:inherit;background:white;border-radius:13px;min-height:46px;padding:9px 15px;display:inline-flex;gap:7px;align-items:center;justify-content:center}
+button:hover{background:var(--soft)}
+button:focus-visible,input:focus-visible{outline:3px solid #9867e2;outline-offset:3px}
+#reset{font-size:14px;color:var(--mute);padding:5px 9px;background:none;border:none;flex:none}
+#reset:hover{text-decoration:underline}
+.workbench{border:1px solid var(--line);border-radius:26px;overflow:hidden;display:grid;grid-template-columns:1.1fr 1fr;background:white}
+.stage{position:relative;display:flex;flex-direction:column;justify-content:center;min-width:0;overflow:hidden;background:#ebe5fb}
+#scene{display:block;width:100%;height:auto}
+#result{font-size:clamp(21px,2.2vw,28px);line-height:1.36;letter-spacing:-.06em;text-align:center;padding:0 8px}
+.detail{font-size:14px;text-align:center;color:#594b72;padding:7px 14px 21px}
+.panel{display:grid;align-content:center;gap:27px;padding:36px;min-width:0}
+.choice{display:flex;gap:10px}
+.choice button{flex:1;padding:11px 6px;font-size:15px}
+.choice button[aria-pressed=true]{color:#553197;background:#f4eefe;border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+label,.label{font-weight:700;font-size:16px}
+.label{margin-bottom:11px}
+output{font-weight:800;font-size:19px;color:var(--accent);white-space:nowrap;font-variant-numeric:tabular-nums}
+input{display:block;accent-color:var(--accent);margin:1px 0;width:100%;height:35px}
+.ends{font-size:12px;color:var(--mute);gap:3px;position:relative}
+.ends span:nth-child(2):not(:last-child){position:absolute;left:50%;transform:translateX(-50%)}
+.buttons{margin-top:4px}
+#align{color:white;flex:1;background:var(--accent);border-color:var(--accent)}
+#align:hover{background:#542ea5}
+.buttons button{min-height:53px;font-size:16px}
+footer{font-size:13px;color:var(--mute);padding:18px 6px 0;line-height:1.75}
+#status{font-size:14px;color:var(--accent);text-align:center}
+#status:not(:empty){margin-top:-16px}
+#status:empty{display:none}
+@media(max-width:920px){
+ main{padding:18px 16px}
+ .panel{padding:25px 20px;gap:20px}
+ .buttons{flex-wrap:wrap}.buttons button{font-size:14px;padding:8px 10px}
+}
+@media(max-width:760px){
+ .workbench{grid-template-columns:minmax(0,1fr);border-radius:20px}
+ main{max-width:560px;padding:16px 12px}
+ header{margin-bottom:16px;gap:6px}header>svg{width:29px}
+ #reset{font-size:12px;padding:2px 3px}
+ #scene{max-height:317px}
+ .panel{padding:21px 18px;gap:17px}
+ .detail{font-size:13px;padding:4px 8px 14px}
+ .label{font-size:14px;margin-bottom:7px}
+ .choice button{font-size:14px;padding:6px}
+ .buttons button{min-height:48px}
+ .row label{font-size:15px}
+}
+@media(max-width:360px){
+ header>svg{display:none}
+ .panel{padding:17px 12px}
+ .choice{gap:5px}.choice button{font-size:13px;gap:3px}
+ h1{font-size:17px}
+ #result{font-size:18px}
+ .buttons button{flex:1 0 100%!important}
+ .row label{font-size:14px}
+ output{font-size:16px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<svg width="39" height="39" viewBox="0 0 42 42" aria-hidden="true"><circle cx="22" cy="9" r="7" stroke="#6346ab" fill="none" stroke-width="3"/><path d="M20 10Q22 7 24 11L28 19 37 20Q41 21 37 25L31 30 32 38Q32 41 28 39L22 35 14 39Q10 41 11 37L12 30 6 24Q3 20 8 20L16 19Z" stroke="#513381" stroke-width="2.6" fill="#ffd457"/></svg>
+<h1>키링 고리 위치와 기울기 미리 보기</h1>
+<button id="reset">처음으로</button>
+</header>
+<div class="workbench">
+<section class="stage" aria-label="매단 모습">
+<svg id="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 442" width="540" height="442" role="img" aria-label="왼쪽으로 기울어진 키링">
+<defs>
+ <pattern id="specks" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="11" cy="11" r="1.45" fill="#c8bbe5"/></pattern>
+ <linearGradient id="metal" x2="1" y2=".45"><stop stop-color="#585773"/><stop offset=".24" stop-color="#fefeff"/><stop offset=".52" stop-color="#a4a6c6"/><stop offset=".72" stop-color="#777c98"/><stop offset="1" stop-color="#eeedff"/></linearGradient>
+ <linearGradient id="shine" x1=".2" y1=".08" x2=".8" y2="1">
+  <stop stop-color="#fff" stop-opacity=".92"/><stop offset=".26" stop-color="#d5f8ff" stop-opacity=".7"/><stop offset=".5" stop-color="#fcf9ff" stop-opacity=".56"/><stop offset=".77" stop-color="#ffd7ed" stop-opacity=".64"/><stop offset="1" stop-color="#eee8ff"/>
+ </linearGradient>
+ <linearGradient id="sun" x1="0" y1="0" x2=".15" y2="1"><stop stop-color="#fff496"/><stop offset=".52" stop-color="#ffdb58"/><stop offset="1" stop-color="#ffab35"/></linearGradient>
+ <linearGradient id="juice" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffe08b"/><stop offset=".8" stop-color="#ff9c92"/><stop offset="1" stop-color="#ff7798"/></linearGradient>
+ <path id="ray" d="M0-17 Q1-2 12 0 Q1 2 0 17 Q-1 2-12 0 Q-1-2 0-17"/>
+ <g id="eyes" fill="#51303b">
+   <ellipse cx="-26" cy="-3" rx="5.3" ry="9.3"/><ellipse cx="26" cy="-3" rx="5.3" ry="9.3"/>
+   <path d="M-9 5 Q0 17 9 5" stroke="#51303b" stroke-linecap="round" stroke-width="4" fill="none"/>
+   <ellipse cx="-40" cy="9" rx="10" ry="6" fill="#fc8175"/><ellipse cx="40" cy="9" rx="10" ry="6" fill="#fc8175"/>
+ </g>
+ <path id="star" d="M-15-88 Q0-118 15-88 L40-44 L90-36 Q124-32 98-7 L60 30 L69 80 Q73 109 45 94 L0 70 L-45 94 Q-73 109-69 80 L-60 30 L-98-7 Q-124-32-90-36 L-40-44Z"/>
+</defs>
+<rect width="540" height="442" fill="#ebe5fb"/>
+<rect width="540" height="442" fill="url(#specks)"/>
+<path d="M270 0 V420" stroke="#bdaadd" stroke-width="2" stroke-dasharray="5 6"/>
+<ellipse cx="270" cy="419" rx="106" ry="9" fill="#b39bdb" opacity=".28"/>
+<g fill="#8b67cd">
+ <use href="#ray" transform="translate(75 169) scale(1.15)"/>
+ <use href="#ray" transform="translate(453 317) scale(.95)"/>
+ <use href="#ray" transform="translate(97 147) scale(.56)"/>
+</g>
+<g fill="none" stroke-linecap="round">
+ <g stroke="#5a5672" stroke-width="15"><circle cx="270" cy="43" r="34"/><ellipse cx="270" cy="89" rx="11" ry="19"/></g>
+ <g stroke="url(#metal)" stroke-width="11"><circle cx="270" cy="43" r="34"/><ellipse cx="270" cy="89" rx="11" ry="19"/></g>
+ <path d="M245 27 Q251 16 262 14 M284 68 Q292 65 295 59" stroke="white" stroke-width="3"/>
+ <ellipse cx="270" cy="111" rx="14" ry="19" stroke="#535372" stroke-width="13"/>
+ <ellipse cx="270" cy="111" rx="14" ry="19" stroke="url(#metal)" stroke-width="8"/>
+</g>
+<g id="pendulum">
+ <g id="acrylic">
+  <circle cy="7" r="150" stroke="#9781bf" stroke-width="4" fill="#c0b5e9"/>
+  <circle cy="3" r="150" fill="#f9edff" stroke="#b49ccf" stroke-width="2"/>
+  <circle r="150" fill="url(#shine)" stroke="#8e76bf" stroke-width="3.5"/>
+  <circle r="141" fill="none" stroke="#fff" stroke-width="3"/>
+  <circle r="133" fill="none" stroke="#b9a2e1" stroke-width="1.4" stroke-dasharray="2 6"/>
+  <g id="starArt" stroke-linejoin="round">
+   <use href="#star" y="7" fill="#eb7925" stroke="#6b3935" stroke-width="6"/>
+   <use href="#star" fill="url(#sun)" stroke="#6b3935" stroke-width="6"/>
+   <path d="M-31-42 L-11-78 Q-6-87-2-84 M-83-18 L-57-23" fill="none" stroke="#fffbc8" stroke-width="9" stroke-linecap="round"/>
+   <use href="#eyes" y="17"/>
+   <use href="#ray" x="73" y="-63" fill="#ffa852"/><use href="#ray" x="-95" y="58" fill="#ff82aa"/>
+  </g>
+  <g id="sodaArt" display="none" stroke-linejoin="round" stroke-linecap="round">
+   <g fill="none" stroke-width="6">
+    <path d="M15-33 L37-101 L68-110" stroke="#5b384d" stroke-width="20"/>
+    <path d="M15-33 L37-101 L68-110" stroke="#fc7f98" stroke-width="10"/>
+   </g>
+   <path d="M-70-49 L-54 80 Q0 102 54 80 L70-49Z" fill="url(#juice)" stroke="#653f47" stroke-width="6"/>
+   <path d="M-69-48 Q-61-97-25-82 Q9-124 34-73 Q63-74 69-48" stroke="#653f47" fill="#fff9ed" stroke-width="5"/>
+   <rect x="-77" y="-54" width="154" height="19" rx="9" fill="#fbfffe" stroke="#653f47" stroke-width="5"/>
+   <path d="M-55-19 L-49 42" stroke="#fff0ca" stroke-width="7"/>
+   <g fill="#ffe6b5"><circle cx="28" cy="64" r="11"/><circle cx="-25" cy="57" r="8"/><circle cx="42" cy="37" r="5"/></g>
+   <use href="#eyes" y="10"/>
+   <use href="#ray" x="94" y="-13" fill="#ffb744"/><use href="#ray" x="-96" y="32" fill="#ff7881"/>
+  </g>
+  <path d="M-126-40 A132 132 0 0 1-50-121 M122 40 A130 130 0 0 1 83 99" fill="none" stroke="white" stroke-width="8" opacity=".93" stroke-linecap="round"/>
+  <g id="eyelet">
+   <circle r="15" fill="url(#metal)" stroke="#635776" stroke-width="3"/>
+   <circle r="8" fill="#473d5d"/>
+  </g>
+ </g>
+</g>
+<path d="M256 111 Q256 128 270 129" fill="none" stroke="#47405c" stroke-width="13" stroke-linecap="round"/>
+<path d="M256 111 Q256 128 270 129" fill="none" stroke="url(#metal)" stroke-width="8" stroke-linecap="round"/>
+</svg>
+<h2 id="result" aria-live="polite"></h2>
+<p class="detail" id="hint"></p>
+</section>
+<section class="panel" aria-label="키링 조절">
+<div>
+ <p class="label">키링에 넣을 그림</p>
+ <div class="choice">
+ <button id="starPick" aria-pressed="true"><svg width="26" height="26" viewBox="-120 -110 240 230" aria-hidden="true"><use href="#star" fill="#ffd456" stroke="#784423" stroke-width="13"/></svg>반짝별</button>
+ <button id="sodaPick" aria-pressed="false"><svg width="24" height="27" viewBox="-110 -124 220 235" aria-hidden="true"><path d="M8-34 34-99 62-105" fill="none" stroke="#633842" stroke-width="16"/><path d="M-74-54H74L55 98H-55Z" fill="#ffac8c" stroke="#633842" stroke-width="14"/><path d="M-76-32H76" stroke="white" stroke-width="13"/></svg>복숭아 소다</button>
+ </div>
+</div>
+<div>
+ <div class="row"><label for="offset">중심에서 좌우로</label><output for="offset" id="horizontal"></output></div>
+ <input type="range" min="-20" max="20" step="1" value="20" id="offset">
+ <div class="ends"><span>왼쪽 20mm</span><span>가운데</span><span>오른쪽 20mm</span></div>
+</div>
+<div>
+ <div class="row"><label for="height">중심에서 위로</label><output for="height" id="vertical"></output></div>
+ <input type="range" min="10" max="25" value="20" id="height">
+ <div class="ends"><span>가까이 10mm</span><span>멀리 25mm</span></div>
+</div>
+<div class="buttons">
+ <button id="align">고리를 가운데로</button>
+ <button id="save"><svg width="18" height="19" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2V13M5 8L10 13 15 8M2 13V18H18V13" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="2"/></svg>시안 저장</button>
+</div>
+<p role="status" id="status"></p>
+</section>
+</div>
+<footer>두께가 고른 원형 아크릴판을 가정한 예시예요. 그림과 금속 고리의 무게, 구멍을 뚫으면서 빠지는 무게는 반영하지 않았어요. 실제 제작 전에 견본을 걸어 확인하세요.</footer>
+</main>
+<script>
+const byId = id => document.getElementById(id)
+const offset = byId('offset'), height = byId('height'), scene = byId('scene')
+const pendulum = byId('pendulum'), result = byId('result')
+let art = 'star', swing = 0, angle = 0, target = 0, label = ''
+function position(a) {
+ angle = a
+ pendulum.setAttribute('transform', 'translate(270 129) rotate(' + a + ')')
+}
+function draw(animate = true) {
+ cancelAnimationFrame(swing)
+ const x = Number(offset.value), y = Number(height.value)
+ target = -Math.atan2(x,y) * 180 / Math.PI
+ const degrees = Math.round(Math.abs(target))
+ const direction = x > 0 ? '왼쪽' : '오른쪽'
+ label = '기울기 ' + degrees + '° · ' + (x ? direction + '으로 기울어요' : '똑바로 걸려요')
+ byId('horizontal').textContent = (x > 0 ? '오른쪽 ' : x < 0 ? '왼쪽 ' : '') + Math.abs(x) + 'mm'
+ byId('vertical').textContent = y + 'mm'
+ offset.setAttribute('aria-valuetext',byId('horizontal').textContent)
+ height.setAttribute('aria-valuetext',byId('vertical').textContent)
+ byId('acrylic').setAttribute('transform','translate(' + -x*4 + ' ' + y*4 + ')')
+ byId('eyelet').setAttribute('transform','translate(' + x*4 + ' ' + -y*4 + ')')
+ byId('status').textContent = ''
+ scene.setAttribute('aria-label', (art === 'star' ? '반짝별' : '복숭아 소다') + ' 키링, ' + label)
+ function finish() {
+  position(target)
+  result.textContent = label
+  byId('hint').textContent = x ? '고리를 무게중심 바로 위로 옮겨 보세요.' : '고리 아래에 무게중심이 있어요.'
+ }
+ // The centre of mass settles directly below the eyelet. Damped rotation is about the eyelet.
+ const delta = Math.min(34, Math.max(-34,angle-target))
+ if(!animate || Math.abs(delta)<2 || matchMedia('(prefers-reduced-motion: reduce)').matches) return finish()
+ const start = performance.now(), frequency = Math.sqrt(9810 / Math.hypot(x,y))
+ function step(now) {
+  const t = Math.max(0, (now-start)/1000)
+  if (t >= .43) return finish()
+  position(target + delta * Math.exp(-11*t) * (Math.cos(frequency*t) + 11/frequency*Math.sin(frequency*t)))
+  swing = requestAnimationFrame(step)
+ }
+ step(start)
+}
+function select(type){
+ art = type
+ for(const name of ['star','soda']){
+  byId(name+'Art').setAttribute('display',name===type?'inline':'none')
+  byId(name+'Pick').setAttribute('aria-pressed',String(name===type))
+ }
+ draw(false)
+}
+offset.oninput = height.oninput = () => draw()
+byId('align').onclick = () => {offset.value = 0; draw()}
+byId('reset').onclick = () => {offset.value=20;height.value=20;select('star')}
+byId('starPick').onclick = () => select('star')
+byId('sodaPick').onclick = () => select('soda')
+byId('save').onclick = async () => {
+ draw(false)
+ const canvas=document.createElement('canvas')
+ canvas.width=canvas.height=1080
+ const ctx=canvas.getContext('2d'), image=new Image()
+ const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(scene)],{type:'image/svg+xml;charset=utf-8'}))
+ const caption=label, name=art==='star'?'반짝별':'복숭아 소다'
+ const notes=name+'   ·   좌우 '+byId('horizontal').textContent+'   ·   위로 '+byId('vertical').textContent
+ try {
+  image.src=url
+  await image.decode()
+  ctx.fillStyle='#ebe5fb';ctx.fillRect(0,0,1080,1080)
+  ctx.drawImage(image,0,0,1080,884)
+  ctx.textAlign='center';ctx.fillStyle='#302345';ctx.font='bold 50px "Malgun Gothic", sans-serif'
+  ctx.fillText(caption,540,956)
+  ctx.font='32px "Malgun Gothic", sans-serif';ctx.fillText(notes,540,1029)
+  const link=document.createElement('a')
+  link.href=canvas.toDataURL('image/png')
+  link.download='키링-'+name+'.png'
+  link.click()
+  byId('status').textContent='시안을 그림 파일로 저장했어요.'
+ } catch {
+  byId('status').textContent='그림 저장에 실패했어요. 다시 시도해 주세요.'
+ } finally {URL.revokeObjectURL(url)}
+}
+draw(false)
+</script>
+</body>
+</html>

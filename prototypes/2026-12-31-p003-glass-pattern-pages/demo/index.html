@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>큰 유리공예 도안 A4로 나눠 뽑기</title>
+<style>
+:root{--ink:#113f3c;--jade:#006960;--paper:#fffef8;--muted:#506960;--line:#cedbd4;--desk:#184841;--gold:#ffdc81}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f3e9;color:var(--ink);font:16px/1.5 "Pretendard","Malgun Gothic",sans-serif;word-break:keep-all;letter-spacing:-.025em}
+h1,h2,p{margin:0}
+button,input{font:inherit;color:inherit;min-width:0}
+button{cursor:pointer;background:transparent;border:0;font-weight:700;padding:0}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid #bd6916;outline-offset:3px}
+main{width:min(1170px,94%);margin:0 auto;padding:clamp(18px,4.7vh,56px) 0 30px}
+header,.row,button,.tools,footer{display:flex;align-items:center;gap:10px}
+header{gap:13px;margin-bottom:23px}
+h1{font-size:clamp(21px,2.3vw,32px);line-height:1.3;letter-spacing:-.055em}
+.logo{width:38px;flex-shrink:0}
+#reset{font-size:14px;text-decoration:underline;text-underline-offset:4px;margin-left:auto;min-height:40px;flex-shrink:0}
+.work{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(340px,1fr);border-radius:20px;overflow:hidden;box-shadow:0 6px 24px #103a3111}
+.desk{display:flex;flex-direction:column;min-width:0;gap:22px;padding:24px 28px;background-color:var(--desk);color:#fff;background-image:linear-gradient(#ffffff0a 1px,transparent 1px),linear-gradient(90deg,#ffffff0a 1px,transparent 1px);background-size:22px 22px}
+.tools{justify-content:space-between;flex-wrap:wrap;font-size:14px}
+#filename{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.tools label{display:flex;align-items:center;gap:6px;cursor:pointer}
+#guides{accent-color:var(--gold);width:17px;height:17px;margin:0}
+.view{flex:1;display:grid;place-items:center;position:relative;min-height:250px}
+#art{position:absolute;box-shadow:0 12px 28px #00151150;background:white}
+#art img,#grid{width:100%;height:100%;display:block}
+#grid{position:absolute;inset:0;overflow:hidden}
+#grid[hidden]{display:none}
+.seam{position:absolute;background:#ffea9170;box-shadow:0 0 0 1px #17322ed9}
+.column{height:100%;border-left:2px dashed white;border-right:1px solid white}
+.band{width:100%;border-top:2px dashed white;border-bottom:1px solid white}
+.num{position:absolute;background:#fffcf0;color:#183836;font-weight:900;font-size:13px;min-width:23px;text-align:center;border-radius:5px;box-shadow:0 0 0 1px #173e3e,0 2px 4px #0b231f55}
+footer{gap:8px;color:#d2e4dc;justify-content:center;flex-wrap:wrap;font-size:14px}
+.leg{width:25px;height:14px;background:#ffea9180;border-left:2px dashed white;border-right:1px solid white}
+.settings{background:var(--paper);padding:32px;display:grid;gap:24px;align-content:center;min-width:0}
+.choose{display:flex;align-items:center;flex-wrap:wrap;gap:10px;justify-content:space-between}
+#upload{display:none}
+.secondary{padding:10px 14px;border:1px solid var(--line);border-radius:9px;font-size:15px}
+.secondary:hover{background:#e8f0ea}
+.small,.ends,.note,#error{color:var(--muted);font-size:14px}
+#error{color:#9a2b29;overflow-wrap:anywhere}
+.row,.ends{justify-content:space-between;flex-wrap:wrap}
+.row{font-size:17px;font-weight:700}
+#amount{border:1px solid #91b6ab;background:#fff;border-radius:8px;text-align:right;padding:4px 7px;width:82px;font-size:22px;font-weight:800;color:var(--jade)}
+#width{width:100%;display:block;margin:7px 0 0;height:37px;accent-color:var(--jade);cursor:pointer;outline-offset:-2px}
+.ends{display:flex;font-size:13px}
+.measure{margin-top:10px;font-size:15px;color:var(--muted)}
+#size{font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink)}
+.summary{border-top:1px solid var(--line);padding-top:19px}
+#result{font-variant-numeric:tabular-nums;font-weight:800;letter-spacing:-.055em;font-size:clamp(19px,1.9vw,26px);color:var(--jade);margin:5px 0 8px}
+#print{font-size:17px;background:var(--jade);color:white;width:100%;justify-content:center;min-height:52px;border-radius:10px}
+#print:hover{background:#02514c}
+.note{margin-top:9px;text-align:center}
+.help{display:flex;gap:12px 28px;align-items:baseline;flex-wrap:wrap;margin:21px 7px 0}
+h2{font-size:17px}
+.help p{font-size:15px;color:var(--muted)}
+#pages{display:none}
+@media(max-width:940px){
+ .work{grid-template-columns:1fr minmax(300px,38%)}.settings{padding:24px 19px;gap:18px}.desk{padding:20px;gap:18px}
+}
+@media(max-width:740px){
+ .work{display:flex;flex-direction:column;border-radius:13px}main{width:min(94%,550px)}.desk{padding:14px;gap:12px}
+ .view{min-height:0;height:clamp(145px,56vw,308px);flex:none}
+ header{margin-bottom:13px;gap:8px}.logo{width:28px}.tools,footer{font-size:12px}
+ .settings{padding:16px;gap:15px}#result{font-size:clamp(18px,5.8vw,24px)}
+ .summary{padding-top:10px}.choose{order:1}.row{font-size:15px}.num{font-size:11px;min-width:17px;line-height:17px}
+ .help{margin-top:16px;display:grid;gap:5px}.small,.note,.help p{font-size:13px}#reset{font-size:13px}
+}
+@media(max-width:350px){
+ .settings,.desk{padding:12px}.logo{display:none}h1{font-size:18px}
+ .tools{gap:4px}.row,.choose{gap:5px}.secondary{padding:8px}
+ #amount{width:62px;font-size:17px}.measure,.row{font-size:14px}
+}
+@page{size:A4 portrait;margin:0}
+@media print{
+ body{margin:0;background:white;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ main{display:none}#pages{display:block}
+ .sheet{width:210mm;height:296mm;position:relative;break-after:page;break-inside:avoid;overflow:hidden}
+ .sheet:last-child{break-after:auto}
+ .tile{position:absolute;top:10mm;left:10mm;width:190mm;height:277mm;overflow:hidden}
+ .tile img{display:block;position:absolute;max-width:none}
+ .marks{position:absolute;inset:0;width:210mm;height:296mm}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<svg class="logo" viewBox="0 0 40 44" aria-hidden="true"><g stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M3 41V20a17 17 0 0 1 34 0v21Z" fill="#8bcec5"/><path d="M20 3V41M4 14l33 20m-1-20L3 34" fill="none"/><circle cx="20" cy="24" r="9" fill="#f9c855"/><path fill="#308575" d="m3 25 25 16H3Zm34 0L12 41h25Z"/></g></svg>
+<h1>큰 유리공예 도안 A4로 나눠 뽑기</h1>
+<button id="reset">예시로 초기화</button>
+</header>
+<div class="work">
+<section class="desk" aria-label="분할선과 조각 번호 미리보기">
+<div class="tools"><span id="filename"></span><label><input type="checkbox" id="guides" checked>분할선 보기</label></div>
+<div class="view"><div id="art"><img id="image" alt="인쇄할 유리공예 도안"><div id="grid" aria-hidden="true"></div></div></div>
+<footer><i class="leg"></i>겹치는 부분 10mm <span>·</span> 왼쪽 위에서 오른쪽 순서</footer>
+</section>
+<section class="settings" aria-label="도안 출력 설정">
+<div class="choose">
+<button id="choose" class="secondary"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 15V3m-5 5 5-5 5 5M4 13v7h16v-7"/></svg>내 도안 열기</button>
+<input id="upload" type="file" accept="image/png,image/jpeg">
+<span class="small">PNG · JPG / 기기 안에서만</span>
+</div>
+<div>
+<div class="row"><label for="width">완성할 가로 길이</label><span><input id="amount" type="number" min="100" max="900" step="1" aria-label="완성할 가로 길이 밀리미터"> mm</span></div>
+<input type="range" id="width" min="100" max="900" value="300" step="1" aria-label="완성할 가로 길이">
+<div class="ends"><span>100mm</span><span>900mm</span></div>
+<p class="measure">완성 크기　<span id="size"></span></p>
+</div>
+<div class="summary">
+<p class="small">필요한 A4 용지</p>
+<p id="result" aria-live="polite"></p>
+<p class="small">종이 네 면에 10mm씩 여백을 남기고 도안을 190 × 277mm씩 나눠요.</p>
+</div>
+<div>
+<p id="error" role="alert"></p>
+<button id="print"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 13h12v8H6Z"/><path d="M16 11h2"/></svg>인쇄 · PDF 저장</button>
+<p class="note">A4 세로 · 여백 없음 · 배율 100%</p>
+</div>
+</section>
+</div>
+<div class="help"><h2>도안 이어 붙이기</h2><p>아래쪽 50mm 눈금을 자로 확인하세요. 바깥 표시를 따라 여백을 자르고 같은 그림이 10mm씩 겹치도록 붙이세요.</p></div>
+</main>
+<div id="pages" aria-hidden="true"></div>
+<template id="sample">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600" width="900" height="600">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#fc885e"/><stop offset="1" stop-color="#f9d75e"/></linearGradient>
+<linearGradient id="lake" x2=".8" y2="1"><stop stop-color="#8ce6c9"/><stop offset="1" stop-color="#1271a5"/></linearGradient>
+<linearGradient id="crown" x2=".8" y2="1"><stop stop-color="#8fbee2"/><stop offset="1" stop-color="#50659c"/></linearGradient>
+<path id="tree" d="M0 0Q-64-9 0-201Q65-7 0 0Z" fill="#0d7060"/>
+<g id="fir"><use href="#tree"/><path fill="#188675" d="M0-201Q65-7 0 0Z"/><path d="M0 29V-179m0 70-14-22m14 50 19-31M0-49l-24-31M0-15l20-33" fill="none"/></g>
+</defs>
+<g stroke="#122e43" stroke-width="6.5" stroke-linejoin="round">
+<path d="M0 0h900v600H0Z" fill="#215d81"/>
+<path d="M20 580V20H880V580Z" fill="url(#crown)"/>
+<path d="M20 20 134 173 220 20ZM880 20 766 173 680 20Z" fill="#7275aa"/>
+<path d="M20 20 134 173 20 108ZM880 20 766 173 880 108Z" fill="#469ba4"/>
+<path d="m20 108 114 65L20 276Zm860 0-114 65 114 103Z" fill="#68c5bd"/>
+<path d="M108 415A342 385 0 0 1 792 415" fill="#ffeda1"/>
+<path d="M131 417A319 362 0 0 1 769 417" fill="url(#sky)"/>
+<path d="M450 286 378 65q72-20 144 0ZM450 286 212 176q28-37 70-67ZM450 286 688 176q-28-37-70-67Z" fill="#ffbe56"/>
+<path d="M450 286 141 325q9-50 30-92ZM450 286 759 325q-9-50-30-92Z" fill="#ffde74"/>
+<path d="M450 286 327 83M450 286 573 83M450 286V55" fill="none"/>
+<circle cx="450" cy="287" r="123" fill="#f9a34b"/>
+<circle cx="450" cy="287" r="99" fill="#ffe989"/>
+<path d="M20 360 192 246l60 24 56-46 114 96 56-28 70 39 87-107 57 50 60-8 128 51v100H20Z" fill="#63749d"/>
+<path d="m192 246 33 97 83-119-23 103 137-7M692 274l-52 75-5-125M478 292l-29 69" fill="none"/>
+<path d="M20 287Q240 272 464 418H20Z" fill="#2d9a8f"/>
+<path d="M880 276Q605 245 401 416H880Z" fill="#289197"/>
+<path d="M20 329Q197 239 432 401L20 454ZM880 307Q662 291 478 408L880 420Z" fill="#116e78"/>
+<path d="M20 398H880V580H20Z" fill="url(#lake)"/>
+<path d="m386 398-58 26 190 18-188 30 145 17-78 40 178 51h100l-155-54 94-53-107-16 59-32-51-27Z" fill="#ffc566"/>
+<path d="m20 465 308-41m2 48L80 539m800-79-314-35m48 48 187 75M397 529l-148 51M518 442l-64-44m21 91 80 24" fill="none"/>
+<g><use href="#fir" transform="translate(89 401) scale(1.42)"/><use href="#fir" transform="translate(152 392) scale(.94)"/><use href="#fir" transform="translate(212 408) scale(.77)"/><use href="#fir" transform="translate(796 408) scale(1.3)"/><use href="#fir" transform="translate(736 404) scale(.89)"/></g>
+<path d="M20 379Q342 425 344 580H20ZM880 371Q670 401 566 580H880Z" fill="#4c9b56"/>
+<path d="M20 379Q100 558 344 580H20ZM880 371Q866 526 566 580H880Z" fill="#19765e"/>
+<path d="M20 425Q211 475 215 580M880 430Q672 480 682 580M131 402l-39 157M756 413l39 149" fill="none"/>
+<path d="M0 0H900V600H0Z" fill="none" stroke-width="17"/>
+</g>
+</svg>
+</template>
+<script>
+const el=id=>document.getElementById(id);
+const example='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(el('sample').innerHTML.trim());
+const width=el('width'),amount=el('amount'),picture=el('image'),art=el('art'),grid=el('grid'),pages=el('pages');
+let ratio=2/3,uploadUrl=null,request=0,layout;
+const measure=n=>Number(n.toFixed(1));
+function place(){
+  const frame=art.parentElement;
+  const w=Math.min(frame.clientWidth,frame.clientHeight/ratio);
+  art.style.width=w+'px';
+  art.style.height=w*ratio+'px';
+}
+function guides(){
+  const {w,h,nx,ny}=layout;
+  grid.replaceChildren();
+  grid.hidden=!el('guides').checked;
+  if(nx*ny>36)return;
+  function mark(cls,x,y,ww,hh,num){
+    const cell=document.createElement('span');
+    cell.className=cls;
+    cell.style.left=x/w*100+'%';cell.style.top=y/h*100+'%';
+    if(ww)cell.style.width=ww/w*100+'%';
+    if(hh)cell.style.height=hh/h*100+'%';
+    if(num){
+      cell.textContent=num;
+      cell.style.left='min(calc('+cell.style.left+' + 3px), max(0px, 100% - 25px))';
+      cell.style.top='min(calc('+cell.style.top+' + 3px), max(0px, 100% - 22px))';
+    }
+    grid.append(cell);
+  }
+  for(let i=1;i<nx;i++)mark('seam column',i*180,0,10);
+  for(let j=1;j<ny;j++)mark('seam band',0,j*267,0,10);
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++)mark('num',i*180,j*267,0,0,j*nx+i+1);
+}
+function tilePages(){
+  const {w,h,nx,ny}=layout;
+  const stack=document.createDocumentFragment();
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
+    const page=document.createElement('div');
+    page.className='sheet';
+    const tile=document.createElement('div');
+    tile.className='tile';
+    const image=picture.cloneNode();
+    image.removeAttribute('id');image.alt='';
+    image.style.cssText='width:'+w+'mm;height:'+h+'mm;left:'+-i*180+'mm;top:'+-j*267+'mm';
+    tile.append(image);
+    page.append(tile);
+    const num=j*nx+i+1;
+    const x=10+Math.min(w-i*180,190), y=10+Math.min(h-j*267,277);
+    const ns='http://www.w3.org/2000/svg';
+    const marks=document.createElementNS(ns,'svg');
+    marks.setAttribute('class','marks');
+    marks.setAttribute('viewBox','0 0 210 296');
+    marks.innerHTML='<path stroke="#222" fill="none" stroke-width=".25" d="M10 6V10H6 M'+x+' 6V10h4 M10 '+(y+4)+'v-4H6 M'+x+' '+(y+4)+'v-4h4 M135 290v2h50v-2 M160 292v-1.5"/>'+
+      '<path stroke="#00786d" stroke-width=".45" d="'+(i?'M20 6v4M20 '+y+'v4':'')+(i<nx-1?'M190 6v4M190 '+y+'v4':'')+(j?'M6 20h4M'+x+' 20h4':'')+(j<ny-1?'M6 277h4M'+x+' 277h4':'')+'"/>'+
+      '<g fill="#222" font-family="sans-serif" font-size="3.2"><text x="'+(x<80?90:30)+'" y="8">'+num+' / '+nx*ny+'　·　'+(j+1)+'행 '+(i+1)+'열</text><text x="29" y="292">'+measure(w)+' × '+measure(h)+' mm　·　10 mm 겹침</text><text x="189" y="292">50 mm</text></g>';
+    page.append(marks);
+    stack.append(page);
+  }
+  pages.replaceChildren(stack);
+}
+function render(){
+  const w=Number(width.value),h=w*ratio;
+  const nx=Math.max(1,Math.ceil((w-10)/180)),ny=Math.max(1,Math.ceil((h-10-1e-8)/267));
+  layout={w,h,nx,ny};
+  amount.value=w;
+  width.setAttribute('aria-valuetext',w+'밀리미터');
+  el('size').textContent=w+' × '+measure(h)+' mm';
+  el('result').textContent='가로 '+nx+'장 · 세로 '+ny+'장 · 총 '+nx*ny+'장';
+  el('error').textContent=nx*ny>36?'최대 36장까지 출력할 수 있어요. 가로 길이를 줄여 보세요.':'';
+  el('print').disabled=nx*ny>36;
+  place();guides();
+  pages.replaceChildren();
+  if(nx*ny<=36)tilePages();
+}
+function reset(){
+  request++;
+  picture.src=example;
+  if(uploadUrl)URL.revokeObjectURL(uploadUrl);
+  uploadUrl=null;
+  el('filename').textContent='예시 도안 · 노을 호수';
+  ratio=2/3;
+  width.value=300;
+  el('guides').checked=true;
+  render();
+}
+width.addEventListener('input',render);
+amount.addEventListener('input',()=>{
+  if(amount.value!==''&&amount.validity.valid){
+    width.value=amount.value;
+    render();
+  }else{
+    el('error').textContent='100부터 900까지 정수로 입력하세요.';
+    el('print').disabled=true;
+  }
+});
+el('guides').addEventListener('change',guides);
+el('reset').addEventListener('click',reset);
+el('print').addEventListener('click',()=>window.print());
+el('choose').addEventListener('click',()=>el('upload').click());
+el('upload').addEventListener('change',async event=>{
+  const file=event.target.files[0];event.target.value='';
+  if(!file)return;
+  const current=++request;
+  if(!['image/png','image/jpeg'].includes(file.type)||file.size>20*1024*1024){
+    el('error').textContent='20MB 이하의 PNG나 JPG를 골라 주세요.';return;
+  }
+  const url=URL.createObjectURL(file);
+  const next=new Image();
+  next.src=url;
+  try{
+    await next.decode();
+    if(current!==request)return;
+    if(next.naturalWidth*next.naturalHeight>40000000||next.naturalWidth/next.naturalHeight>20||next.naturalHeight/next.naturalWidth>20){
+      el('error').textContent='4천만 화소 이하, 긴 쪽이 짧은 쪽의 20배 이하인 그림을 골라 주세요.';return;
+    }
+    if(uploadUrl)URL.revokeObjectURL(uploadUrl);
+    uploadUrl=url;
+    ratio=next.naturalHeight/next.naturalWidth;
+    picture.src=url;
+    el('filename').textContent=file.name;
+    render();
+  }catch{
+    if(current===request)el('error').textContent='그림을 읽지 못했어요. 파일을 다시 확인하세요.';
+  }finally{
+    if(uploadUrl!==url)URL.revokeObjectURL(url);
+  }
+});
+reset();
+new ResizeObserver(place).observe(art.parentElement);
+</script>
+</body>
+</html>

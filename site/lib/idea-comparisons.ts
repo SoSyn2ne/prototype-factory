@@ -9,6 +9,90 @@ type Comparison = {
 
 export function ideaComparison(id: string, input?: number): Comparison | undefined {
   switch (id) {
+    case '2026-12-31-p001': {
+      const control = { label: '경기에 온 선수', min: 10, max: 15, initial: 12, unit: '명' };
+      const players = input ?? control.initial;
+      const shortest = Math.floor(60 / players) * 3;
+      const longest = Math.ceil(60 / players) * 3;
+      return {
+        control, rows: [['가장 짧게', shortest], ['가장 길게', longest]], unit: '분',
+        headline: shortest === longest ? players + '명 모두 ' + shortest + '분씩 뛰어요' : players + '명 출전 · ' + shortest + '분과 ' + longest + '분으로 나눠요',
+        note: '36분을 3분씩 나눈 열두 구간에 다섯 명씩 뛰어요. 총 60자리를 차례로 돌려 맡으면 출전 시간 차이는 최대 3분이에요.',
+      };
+    }
+    case '2026-12-31-p002': {
+      const control = { label: '양 끝 구멍 사이 길이', min: 80, max: 120, initial: 98, unit: 'mm' };
+      const length = input ?? control.initial;
+      const gaps = Math.round(length / 4);
+      return {
+        control, rows: [['간격', gaps], ['구멍', gaps + 1]], unit: '개',
+        headline: '구멍 ' + (gaps + 1) + '개 · 간격 ' + (length / gaps).toFixed(2) + 'mm',
+        note: '4mm 간격에 가깝게 맞추려고 길이를 4로 나눠 반올림한 만큼 칸을 만들어요. 양 끝에도 구멍이 있어 구멍은 칸보다 하나 더 많아요.',
+      };
+    }
+    case '2026-12-31-p003': {
+      const control = { label: '완성할 도안 너비', min: 300, max: 600, initial: 450, unit: 'mm' };
+      const width = input ?? control.initial;
+      const across = Math.ceil((width - 10) / 180);
+      const down = Math.ceil((width * 2 / 3 - 10) / 267);
+      return {
+        control, rows: [['가로', across], ['세로', down]], unit: '장',
+        headline: '가로 ' + across + '장 · 세로 ' + down + '장 · 총 ' + across * down + '장',
+        note: '가로세로 비율이 3대 2인 그림이에요. A4 한 장에 190×277mm씩 인쇄하고 10mm씩 겹쳐요. 한 줄에 드는 장수에 줄 수를 곱하면 필요한 종이 수가 나와요.',
+      };
+    }
+    case '2026-12-31-p004': {
+      const control = { label: '만들 빵', min: 5, max: 30, initial: 14, unit: '개' };
+      const loaves = input ?? control.initial;
+      const batches = Math.ceil(loaves / 5);
+      const first = Math.ceil(loaves / batches);
+      const last = Math.floor(loaves / batches);
+      const sizes = batches <= 4
+        ? Array.from({ length: batches }, (_, i) => (i < loaves % batches ? first : last) + '개').join(' · ')
+        : (first === last ? last : last + '~' + first) + '개씩';
+      return {
+        control, rows: [['첫 반죽', first], ['마지막 반죽', last]], unit: '개',
+        headline: batches === 1 ? '한 번에 ' + loaves + '개' : batches + '번에 나눠 ' + sizes,
+        note: '한 개에 400g, 반죽기에 2kg까지 넣으면 한 번에 최대 5개예요. 필요한 횟수를 먼저 구하고 남는 빵은 앞에서부터 하나씩 더해요.',
+      };
+    }
+    case '2026-12-31-p005': {
+      const control = { label: '저장할 장면 수', min: 60, max: 360, initial: 360, unit: '장' };
+      const frames = input ?? control.initial;
+      return {
+        control, rows: [['마지막 저장', frames], ['한 바퀴 완성', frames + 1]], unit: '번',
+        headline: (frames + 1) + '번에 한 바퀴 · ' + frames + '번까지 저장',
+        note: '1번에서 시작해 같은 속도로 한 바퀴 돌아요. 제자리로 돌아온 장면은 처음과 같아서 그 직전까지만 저장하면 같은 자세가 두 번 이어지지 않아요.',
+      };
+    }
+    case '2026-12-31-p006': {
+      const control = { label: '탐험한 방', min: 0, max: 6, initial: 1, unit: '개' };
+      const opened = input ?? control.initial;
+      return {
+        control, rows: [['열린 방', opened], ['숨은 방', 6 - opened]], unit: '개',
+        headline: '열린 방 ' + opened + '개 · 숨은 방 ' + (6 - opened) + '개',
+        note: '동굴에는 방이 여섯 개 있어요. 진행자가 들어간 곳만 열면 참가자 화면에는 나머지 방이 계속 가려져 있어요.',
+      };
+    }
+    case '2026-12-31-p007': {
+      const control = { label: '중심에서 오른쪽으로', min: 0, max: 20, initial: 0, unit: 'mm' };
+      const offset = input ?? control.initial;
+      const degrees = Math.round(Math.atan2(offset, 20) * 180 / Math.PI);
+      return {
+        control, rows: [['처음', 45], ['옮긴 뒤', degrees]], unit: '°',
+        headline: '기울기 ' + degrees + '° · ' + (offset ? '왼쪽으로 기울어요' : '똑바로 걸려요'),
+        note: '처음에는 고리가 무게중심보다 위로 20mm, 오른쪽으로 20mm 떨어져 있어요. 평평한 장식에서 고리 무게를 빼고 계산한 각도라 실물과 다를 수 있어요.',
+      };
+    }
+    case '2026-12-31-p008': {
+      const control = { label: '도착한 화차', min: 0, max: 3, initial: 1, unit: '칸' };
+      const arrived = input ?? control.initial;
+      return {
+        control, rows: [['도착', arrived], ['남은 화차', 3 - arrived]], unit: '칸',
+        headline: '도착 ' + arrived + '칸 · 남은 화차 ' + (3 - arrived) + '칸',
+        note: '처음에 화차가 세 칸 있어요. 색이 맞는 창고에 보낼 때만 한 칸씩 줄어요. 잘못 고른 길은 다시 고를 수 있어요.',
+      };
+    }
     case '2026-06-09-p003': {
       const control = { label: '화요일에 가족이 도울 시간', min: 0, max: 4, initial: 4, unit: '시간' };
       const help = input ?? control.initial;

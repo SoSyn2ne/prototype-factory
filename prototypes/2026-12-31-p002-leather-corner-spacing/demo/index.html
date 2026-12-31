@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>가죽 모서리 바늘구멍 간격 맞추기</title>
+<style>
+:root{--paper:#f6f2e9;--ink:#31261e;--quiet:#716358;--seam:#d8cec0;--pine:#115446;--table:#25493f;--copper:#9a4521;--cream:#fffbf4}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.45 "Pretendard","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+main{max-width:1190px;margin:auto;padding:clamp(14px,4vw,48px) clamp(12px,3vw,34px)}
+header,.row,button{display:flex;align-items:center;gap:10px}
+header{justify-content:space-between;margin-bottom:24px}
+h1{font-size:clamp(20px,2.35vw,30px);letter-spacing:-.06em;line-height:1.25;margin:0}
+header svg{flex-shrink:0;width:42px}
+button,input{font:inherit;letter-spacing:inherit;color:inherit}
+button{background:none;border:1px solid var(--seam);cursor:pointer;border-radius:9px;font-weight:700;padding:10px 12px;justify-content:center;min-height:42px}
+button:hover:enabled{background:#ece5d8}
+button:disabled{opacity:.53;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid #da891c;outline-offset:2px}
+#reset{font-size:14px;border:0;text-decoration:underline;text-underline-offset:4px;flex-shrink:0;color:var(--quiet);padding:4px}
+section{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(355px,1fr);background:var(--cream);border:1px solid var(--seam);border-radius:20px;overflow:hidden;box-shadow:0 9px 24px #48270c08}
+figure{margin:0;background-color:var(--table);background-image:linear-gradient(#cbdcbd16 1px,transparent 1px),linear-gradient(90deg,#cbdcbd16 1px,transparent 1px);background-size:24px 24px;display:grid;align-content:center;position:relative;min-width:0}
+figure svg{display:block;width:100%}
+figcaption{padding:0 14px 18px;color:#d1e2d5;text-align:center;font-size:13px}
+form{min-width:0;padding:clamp(18px,2.3vw,34px);display:flex;flex-direction:column;justify-content:center}
+label{display:block;font-size:15px;font-weight:700}
+.field{display:flex;background:white;align-items:center;border:1px solid #c5b9a9;border-radius:9px;margin-top:6px}
+.field span{flex-shrink:0;font-size:16px;color:var(--quiet);margin-right:16px;font-weight:500}
+input{background:transparent;border:none;padding:9px 14px;font-size:21px;font-weight:700;min-width:0;width:100%;border-radius:inherit}
+label+label{margin-top:18px}
+#sizes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:9px}
+#sizes button{font-size:14px;min-height:36px;padding:5px 0}
+#sizes button[aria-pressed=true]{color:var(--pine);background:#e5f0e8;border-color:var(--pine)}
+#fit{background:var(--pine);color:white;font-size:17px;border-color:transparent;min-height:51px;margin-top:18px}
+#fit:hover:enabled{background:#0a4338}
+.outcome{margin:22px 0 18px;border-top:1px dashed #c9b8a6;padding-top:19px}
+#result{font-size:clamp(19px,1.85vw,23px);letter-spacing:-.055em;color:var(--copper);line-height:1.25;font-weight:800;margin:0}
+#result.done{color:var(--pine)}
+#explain{font-size:14px;color:var(--quiet);margin:8px 0 0;line-height:1.55;min-height:44px}
+#print{font-size:15px}
+#print svg{width:20px;flex-shrink:0}
+aside{display:flex;gap:10px;align-items:flex-start;margin-top:18px;font-size:14px;line-height:1.6;color:var(--quiet)}
+aside b{color:var(--ink);flex-shrink:0}
+#paper,[hidden]{display:none}
+@media(max-width:860px){main{max-width:680px;padding-top:20px}section{display:flex;flex-direction:column}form{display:grid;grid-template-columns:1fr 1fr;column-gap:12px}label{min-width:0}label+label{margin:0}form>:not(label){grid-column:1/-1}header{margin-bottom:15px}header svg{width:34px}#fit{margin-top:13px}.outcome{margin:15px 0;padding-top:15px}#explain{min-height:0}.field span{margin-right:9px;font-size:13px}input{padding:8px;font-size:18px}figcaption{font-size:12px;padding-bottom:11px}aside{display:block}aside b{display:block}}
+@media(max-width:490px){header svg{display:none}h1{font-size:19px}#reset{font-size:12px}form{padding:15px 13px}label{font-size:13px}#sizes button{min-height:40px}#result{font-size:20px}#fit{min-height:44px}section{border-radius:14px}aside{font-size:13px}}
+@media(max-width:340px){header{gap:5px}.field span{margin-right:5px}input{font-size:16px;padding:6px 4px}form{column-gap:7px}#result{font-size:18px}label{font-size:12px}#sizes button{font-size:11px;white-space:nowrap}}
+@page{size:A4 portrait;margin:10mm}
+@media print{body{background:white;color:black;margin:0;font-size:11pt}main{display:none}#paper{display:block;width:186mm}.printshape{width:186mm;height:52mm;display:block;margin:6mm 0}#paper p{margin:2mm 0}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="row">
+<svg viewBox="0 0 42 42" aria-hidden="true"><rect x="1" y="3" width="40" height="36" rx="8" fill="#a7582c"/><path d="M6 8H36V34H6Z" fill="none" stroke="#ffd9ab" stroke-width="2" stroke-dasharray="4 3"/><path d="M13 14h16v4H13zM13 23h11v4H13z" fill="#fff4dd"/></svg>
+<h1>가죽 모서리 바늘구멍 간격 맞추기</h1>
+</div>
+<button id="reset" type="button">예시로 초기화</button>
+</header>
+<section>
+<figure>
+<svg viewBox="0 0 680 484" role="img" aria-label="가죽 한 변 위에 놓인 구멍과 끝부분 확대도">
+<defs>
+ <linearGradient id="brass" x2=".1" y2="1"><stop stop-color="#dba85a"/><stop offset=".38" stop-color="#f9df97"/><stop offset="1" stop-color="#c8984e"/></linearGradient>
+ <linearGradient id="tan" x2=".18" y2="1"><stop stop-color="#b75f30"/><stop offset=".24" stop-color="#d08348"/><stop offset=".76" stop-color="#b36230"/><stop offset="1" stop-color="#8d431f"/></linearGradient>
+ <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".36 .91" numOctaves="3" seed="6"/><feColorMatrix type="saturate" values="0"/></filter>
+ <path id="hide" d="M47 91H633Q650 91 650 108V241Q650 257 634 257H46Q30 257 30 241V108Q30 91 47 91Z"/>
+ <clipPath id="swatch"><use href="#hide"/></clipPath>
+ <clipPath id="zoom"><rect x="30" y="316" width="620" height="138" rx="14"/></clipPath>
+ <g id="hole"><ellipse cy="1" rx="4.1" ry="5.2" fill="#f2b879"/><ellipse rx="3.7" ry="4.7" fill="#562b18"/><ellipse cy="-1" rx="2.6" ry="3" fill="#281911"/></g>
+ <g id="tack"><use href="#hole"/><circle r="3.1" fill="#edb668"/></g>
+</defs>
+<rect x="32" y="30" width="620" height="56" fill="#15241a" opacity=".32" rx="6"/>
+<rect x="30" y="26" width="620" height="55" rx="6" fill="url(#brass)" stroke="#976729" stroke-width="2"/>
+<g id="ruler"></g>
+<use href="#hide" y="9" fill="#162d25"/>
+<use href="#hide" y="6" fill="#542812"/>
+<use href="#hide" y="3" fill="#8d4322"/>
+<use href="#hide" fill="url(#tan)" stroke="#ffbb6f" stroke-width="2"/>
+<g clip-path="url(#swatch)"><rect width="680" height="300" filter="url(#grain)" opacity=".29"/></g>
+<rect x="40" y="101" width="600" height="145" rx="11" fill="none" stroke="#773918" stroke-width="2"/>
+<rect x="42" y="103" width="596" height="141" rx="10" fill="none" stroke="#f1af76" stroke-width="1.4"/>
+<path d="M58 230V120H622V230" fill="none" stroke="#572a16" stroke-linejoin="round" stroke-width="2"/>
+<g id="thread"></g>
+<rect x="183" y="171" width="314" height="47" rx="9" stroke="#6a3319" fill="#67361c" fill-opacity=".42"/>
+<text id="edge" x="340" y="202" text-anchor="middle" font-weight="700" font-size="23" fill="#fff9e3"></text>
+<circle cx="595" cy="122" r="43" fill="#ffd685" fill-opacity=".12" stroke="#fff0bf" stroke-width="3" stroke-dasharray="6 4"/>
+<path d="M632 145L668 183V292L645 318" stroke="#ffeabb" stroke-width="2" stroke-dasharray="5 5" fill="none"/>
+<text x="31" y="300" font-weight="700" font-size="23" fill="white">끝부분 확대</text>
+<text x="645" y="300" id="stage" text-anchor="end" font-weight="700" font-size="22" fill="#f4dea7"></text>
+<g clip-path="url(#zoom)">
+ <rect x="30" y="316" width="620" height="138" fill="url(#tan)"/>
+ <rect x="30" y="316" width="620" height="138" filter="url(#grain)" opacity=".27"/>
+ <path d="M30 342H623V454" fill="none" stroke="#763a1a" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M30 345H620V454" fill="none" stroke="#f8b37a" stroke-width="2" stroke-linejoin="round"/>
+ <g id="magnified"></g>
+</g>
+<rect x="30" y="316" width="620" height="138" rx="14" stroke="#f7e3b4" stroke-width="2" fill="none"/>
+</svg>
+<figcaption>가로 한 변의 양 끝은 고정해요. 화면은 확대 예시예요.</figcaption>
+</figure>
+<form novalidate>
+<label for="length">두 모서리 사이 길이<div class="field"><input id="length" type="number" min="10" max="174" step=".01" value="98" inputmode="decimal" required><span>mm</span></div></label>
+<label for="pitch">원하는 구멍 간격<div class="field"><input id="pitch" type="number" min="2" max="9" step=".01" value="4" inputmode="decimal" required><span>mm</span></div></label>
+<div id="sizes" aria-label="자주 쓰는 간격"></div>
+<button type="submit" id="fit">간격 고르게 맞추기</button>
+<div class="outcome" aria-live="polite">
+<h2 id="result"></h2>
+<p id="explain"></p>
+</div>
+<button type="button" id="print" disabled><svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linejoin="round"><path d="M6 8V3h12v5M6 17H2V8h20v9h-4M6 13h12v8H6zM17 11h2"/></svg>실물 크기 도안 인쇄</button>
+</form>
+</section>
+<aside><b>인쇄 전 확인</b> A4에 배율 100%로 인쇄하고 기준선이 50mm인지 자로 확인하세요. 구멍을 뚫기 전에 가죽 조각에 먼저 대 보세요.</aside>
+</main>
+<div id="paper"></div>
+<script>
+const find = id => document.getElementById(id);
+const lengthField = find('length'), pitchField = find('pitch');
+const choices = [3,3.38,4,5];
+let fitted = false;
+for (const value of choices) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = value + 'mm';
+  button.onclick = () => { pitchField.value = value; render(); };
+  find('sizes').append(button);
+}
+
+const format = n => Number(n.toFixed(2)) + 'mm';
+const line = (x,y,u,v,color,w=2) => '<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" stroke="'+color+'" stroke-width="'+w+'"/>';
+const use = (x,y,s=1,id='hole') => '<use href="#'+id+'" transform="translate('+x+' '+y+') scale('+s+')"/>';
+const label = (x,y,msg) => '<text x="'+x+'" y="'+y+'" fill="#fff9ed" text-anchor="middle" font-size="22" font-weight="700">'+msg+'</text>';
+
+function draw(L, pitch, gaps) {
+  const k=564/L, step=fitted?L/gaps:pitch;
+  const marks = Array.from({length:gaps+1},(_,i)=>i===gaps?L:i*step);
+  const last = L-marks[gaps-1];
+  let ruler = '', seam = '';
+  const stride=L>125?20:L>45?10:5;
+  for(let mm=0; mm<=L; mm++){
+    const x=58+mm*k, big=mm%stride===0;
+    ruler+=line(x,80,x,big?57:mm%5===0?63:70,'#583d1c',big?2:1);
+    if(big)ruler+='<text x="'+x+'" y="51" fill="#453019" font-weight="700" font-size="18" text-anchor="middle">'+mm+'</text>';
+  }
+  find('ruler').innerHTML = ruler;
+  for(let i=0;i<marks.length;i++){
+    const x=58+marks[i]*k, prev=58+marks[i-1]*k;
+    if(i && x-prev>6)seam+=line(prev+2,120,x-2,120,'#ffe0ae',3.1);
+    seam+=use(x,120,Math.min(.78,pitch*k/10));
+  }
+  const down=Math.min(50,Math.max(12,step*k));
+  for(const x of [58,622]){
+    for(let y=120+down;y<=234;y+=down){
+      seam+=line(x,y-down+3,x,y-3,'#ffe0ae',3)+use(x,y,.78);
+    }
+  }
+  find('thread').innerHTML=seam;
+  find('edge').textContent='모서리 사이 '+format(L);
+  find('stage').textContent=fitted?'간격을 맞춘 뒤':'처음 간격대로 찍으면';
+  const right=569, prev=right-200*last/step;
+  let zoom=line(right,375,right,460,'#512812',5)+line(right,383,right,452,'#ffe0ae',7);
+  for(let j=0;j<Math.min(3,gaps);j++){
+    const a=prev-200*j,b=j?a+200:right;
+    zoom+=line(a,375,b,375,'#602e13',6)+line(a,375,b,375,'#ffe0ae',5)+use(a,375,2.25);
+  }
+  zoom+=use(right,375,2.25);
+  if(gaps>1)zoom+=label(prev-100,422,format(step));
+  const mid=(prev+right)/2, fill=fitted?'#154939':'#732b18';
+  zoom+=line(prev,388,prev,419,'#fff4dc')+line(right,388,right,419,'#fff4dc')+line(prev,403,right,403,'#fff4dc');
+  zoom+='<rect x="'+(mid-55)+'" y="397" width="110" height="40" fill="'+fill+'" rx="8"/>'+label(mid,425,format(last));
+  find('magnified').innerHTML=zoom;
+}
+
+function paper(L,gaps) {
+  let ticks='';
+  for(let i=0;i<=gaps;i++){
+    const x=6+i*L/gaps;
+    ticks+=line(x,18,x,22,'#000',.12)+'<circle cx="'+x+'" cy="20" r=".35"/>';
+  }
+  find('paper').innerHTML='<h2>가죽 한 변 바늘구멍 도안</h2><p>'+format(L)+' · 양 끝 포함 구멍 '+(gaps+1)+'개 · '+gaps+'칸</p>'+
+    '<p>간격은 약 '+(L/gaps).toFixed(2)+'mm예요. 각 구멍은 반올림 전 값으로 표시했어요.</p>'+
+    '<svg class="printshape" viewBox="0 0 186 52">'+line(6,20,6+L,20,'#000',.12)+ticks+
+    line(6,41,56,41,'#000',.22)+line(6,39,6,43,'#000',.22)+line(56,39,56,43,'#000',.22)+
+    '<text x="31" y="48" font-size="3.3" text-anchor="middle">기준선 50mm</text></svg>'+
+    '<p>배율 100%로 인쇄하고 기준선이 정확히 50mm인지 자로 먼저 재세요.</p>';
+}
+
+function render(){
+  const L=lengthField.valueAsNumber, pitch=pitchField.valueAsNumber;
+  const badLength=!lengthField.validity.valid, badPitch=!pitchField.validity.valid;
+  const invalid=badLength||badPitch;
+  const result=find('result');
+  Array.from(find('sizes').children).forEach((b,i)=>b.setAttribute('aria-pressed',choices[i]===pitch));
+  find('fit').disabled=invalid;
+  find('print').disabled=invalid||!fitted;
+  result.classList.toggle('done',!invalid&&fitted);
+  document.querySelector('figure').style.opacity=invalid ? .42 : 1;
+  if(invalid){
+    result.textContent=badLength?'길이는 10~174mm로 입력하세요':'간격은 2~9mm로 입력하세요';
+    find('explain').textContent='소수점 아래 두 자리까지 쓸 수 있어요.';
+    find('paper').textContent='입력값을 먼저 확인하세요.';
+    return;
+  }
+  const ratio=Math.round(100*L)/Math.round(100*pitch);
+  const gaps=fitted?Math.round(ratio):Math.ceil(ratio);
+  draw(L,pitch,gaps);
+  if(fitted){
+    result.textContent='구멍 '+(gaps+1)+'개 · 간격 '+(L/gaps).toFixed(2)+'mm';
+    find('explain').textContent=format(L)+'를 '+gaps+'칸으로 나눴어요. 양 끝 구멍을 포함한 개수예요. 값을 바꾸면 다시 계산해요.';
+    paper(L,gaps);
+  } else {
+    result.textContent=Number.isInteger(ratio)?'마지막 간격도 '+format(pitch)+'예요':'마지막 간격은 '+format(L-(gaps-1)*pitch)+'예요';
+    find('explain').textContent=Number.isInteger(ratio)?'이미 고른 간격이에요. 양 끝 구멍까지 세어 도안으로 뽑아 보세요.':'끝에만 구멍이 가까워져요. 양 끝을 유지한 채 사이를 고르게 나눠 보세요.';
+    find('paper').textContent='먼저 간격을 맞추고 실물 크기 도안 인쇄를 누르세요.';
+  }
+  find('fit').textContent=fitted?'처음 간격과 비교하기':'간격 고르게 맞추기';
+}
+document.querySelector('form').onsubmit=e=>{e.preventDefault();fitted=!fitted;render();};
+find('reset').onclick=()=>{document.querySelector('form').reset();fitted=false;render();};
+find('print').onclick=()=>{if(fitted && document.querySelector('form').checkValidity())window.print()};
+lengthField.oninput=pitchField.oninput=render;
+render();
+</script>
+</body>
+</html>
