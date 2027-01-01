@@ -1,59 +1,329 @@
 <!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Shorts Hook Winner Bench - Dashboard Demo</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="./assets/style.css" />
-  </head>
-  <body>
-    <main class="app-shell">
-      <aside class="rail">
-        <p class="rail-id">2026-03-28-p002</p>
-        <h1>Shorts Hook Winner Bench</h1>
-        <p>A creative review bench that ranks short-form video hooks by retention signal so teams can scale winners before ad spend is wasted.</p>
-        <nav>
-          <a href="#">Overview</a>
-          <a href="#">Alerts</a>
-          <a href="#">Experiments</a>
-          <a href="#">Settings</a>
-        </nav>
-      </aside>
-      <section class="content">
-        <header>
-          <h2>Realtime Snapshot</h2>
-          <p id="clock">--:--:--</p>
-        </header>
-        <div class="cards">
-          <article>
-            <span>Active users</span>
-            <strong>12,480</strong>
-            <small>+8.2% vs yesterday</small>
-          </article>
-          <article>
-            <span>Conversion</span>
-            <strong>7.4%</strong>
-            <small>New onboarding flow</small>
-          </article>
-          <article>
-            <span>Blockers</span>
-            <strong>3</strong>
-            <small>2 need triage</small>
-          </article>
-        </div>
-        <section class="panel">
-          <h3>Next actions</h3>
-          <ul>
-            <li>Review anomaly spikes at 14:00</li>
-            <li>Ship checklist updates to QA</li>
-            <li>Capture a screenshot for the daily report</li>
-          </ul>
-        </section>
-      </section>
-    </main>
-    <script src="./assets/app.js" defer></script>
-  </body>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>짧은 영상 첫 장면 비교</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#2b193e;--quiet:#665b73;--accent:#6231bb;--a:#c3415c;--b:#6a3acf;--line:#e7dfed;--paper:#fff;--tint:#f4effb}
+body{margin:0;background:#f8f5fb;color:var(--ink);font:16px/1.5 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.035em;word-break:keep-all}
+main{width:min(1080px,94%);margin:auto;padding:clamp(18px,5vh,52px) 0}
+h1,h2,p,figure{margin:0}h1,h2,strong,b{font-weight:800}h1{font-size:clamp(19px,2.3vw,31px);letter-spacing:-.06em}
+header,.group,.actions,.row,.label,figcaption{display:flex;align-items:center;gap:10px}
+header,.actions,.row,.label{justify-content:space-between}
+header{margin-bottom:24px}
+header svg{width:40px;height:40px;flex-shrink:0}
+button,input{font:inherit;letter-spacing:inherit;color:inherit}
+button{cursor:pointer;border:none;background:none;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:15px;font-weight:700;padding:10px 15px;min-height:44px}
+button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8}
+button:hover{background:#ebe3f6}
+:focus-visible{outline:3px solid #883ac4;outline-offset:3px}
+#reset{color:var(--quiet);padding:8px}
+.workspace{display:grid;grid-template-columns:1.04fr 1fr;gap:clamp(20px,3vw,40px);background:var(--paper);padding:clamp(18px,2.6vw,34px);border-radius:24px;box-shadow:0 10px 35px #4317820c,0 0 0 1px var(--line)}
+.frames{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-self:center}
+figure{min-width:0}
+.art{width:100%;height:auto;display:block;border-radius:18px}
+figcaption{justify-content:center;font-size:18px;margin-top:14px;gap:8px}
+.key{display:inline-grid;place-items:center;border-radius:8px;width:27px;height:27px;font:bold 16px Arial;letter-spacing:0;color:white;background:var(--a)}
+.b .key{background:var(--b)}
+.stats{align-self:center;min-width:0}
+#source{font-size:14px;color:var(--quiet);font-weight:600}
+h2{font-size:clamp(21px,2.05vw,28px);margin:3px 0 15px;line-height:1.38;letter-spacing:-.055em}
+.times{display:flex;background:var(--tint);padding:5px;gap:4px;border-radius:14px}
+.times button{flex:1;padding:10px 3px;color:#58466e;font-size:17px}
+button[aria-pressed=true],.primary{color:white;background:var(--accent)}
+button[aria-pressed=true]:hover,.primary:hover{background:#512499}
+.bar{margin-top:19px}
+.label{margin-bottom:5px;font-weight:700}
+.label strong{font-size:21px;font-variant-numeric:tabular-nums}
+.track{background:#eee9f2;width:100%;height:21px;border-radius:7px;overflow:hidden}
+.track i{display:block;background:linear-gradient(90deg,#ce365e,#fa8d80);height:100%;border-radius:inherit;transition:width .42s ease-out}
+.b .track i{background:linear-gradient(90deg,#6130bb,#af80f2)}
+.insight{background:#312041;color:#fff;border-radius:15px;margin-top:23px;padding:17px 18px}
+#result{display:block;font-weight:800;font-size:clamp(17px,1.63vw,22px);font-variant-numeric:tabular-nums}
+#gap{font-size:15px;margin-top:5px;color:#ede3ff}
+.actions{margin:23px 0 0}
+.actions p{color:var(--quiet);font-size:14px}
+.outline{background:#fff;border:1px solid #d7cde3}
+dialog{width:min(440px,94vw);max-height:92dvh;border:0;padding:24px;border-radius:21px;color:var(--ink);box-shadow:0 14px 68px #23134130}
+dialog::backdrop{background:#1d0e37a8}
+dialog p{font-size:14px;color:var(--quiet)}
+input{border:1px solid #b7acc7;background:#fff;width:100%;min-width:0;border-radius:8px;padding:9px 6px;font-variant-numeric:tabular-nums}
+#start{width:40%}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+form label,legend{font-size:15px;font-weight:700}
+fieldset{border:0;padding:0;margin:16px 0;min-width:0}
+legend{margin:0 0 6px;padding:0}
+.row{margin:16px 0}
+.pair label{color:var(--quiet);font-size:14px;font-weight:500}
+#message{color:#9d2245;font-weight:700}
+form .group{justify-content:flex-end;margin-top:14px}
+@media(max-width:820px){
+  main{width:min(560px,94%)}
+  .workspace{grid-template-columns:1fr;gap:20px;padding:18px}
+  .frames{width:min(100%,356px);margin:auto}
+  .art{aspect-ratio:1/1.06;object-fit:cover;border-radius:11px}
+  .actions{align-items:stretch;flex-direction:column;gap:14px;margin-top:14px}
+  .actions button{flex:1}
+  .times button{min-height:40px;font-size:16px;padding:6px 0}
+  h2{margin:2px 0 10px}
+  .bar{margin-top:12px}
+  .track{height:16px}
+  .insight{margin-top:16px;padding:14px}
+  figcaption{font-size:16px;margin-top:7px}
+  header{margin-bottom:14px}
+  header svg{width:30px;height:30px}
+  .label strong{font-size:18px}
+  .actions p{font-size:13px}
+}
+@media(max-width:440px){
+  .workspace{padding:13px;gap:13px;border-radius:18px}
+  .group,.frames{gap:7px}
+  #reset{font-size:13px;padding:4px;gap:3px}
+  button{font-size:14px;padding:9px 6px}
+  #source,#gap{font-size:13px}
+  .label{font-size:15px;margin-bottom:3px}
+  h2{font-size:19px}
+  .key{width:22px;height:22px;font-size:13px;border-radius:6px}
+  figcaption{font-size:14px;gap:6px}
+  dialog{padding:16px}
+}
+@media(max-width:355px){
+  header .group>svg,#reset svg{display:none}
+  h1{font-size:17px}
+  .actions button svg{display:none}
+  #result{font-size:16px}
+  .insight{padding:10px}
+}
+@media(prefers-reduced-motion:reduce){.track i{transition:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <pattern id="check" width="32" height="32" patternUnits="userSpaceOnUse"><rect width="16" height="32" fill="#fff" opacity=".26"/><rect width="32" height="16" fill="#fff" opacity=".26"/></pattern>
+  <linearGradient id="peach" x2=".3" y2="1"><stop stop-color="#ffc5ac"/><stop offset="1" stop-color="#ffead4"/></linearGradient>
+  <linearGradient id="violet" x2=".3" y2="1"><stop stop-color="#ba9bdd"/><stop offset="1" stop-color="#f4d8fa"/></linearGradient>
+  <linearGradient id="red" x2=".8" y2=".7"><stop stop-color="#ff9174"/><stop offset=".53" stop-color="#ed4050"/><stop offset="1" stop-color="#ce274d"/></linearGradient>
+  <linearGradient id="cream" x2=".5" y2="1"><stop stop-color="#fffdf3"/><stop offset="1" stop-color="#ffe7cc"/></linearGradient>
+  <g id="berry" stroke="#7c243d" stroke-width="1.4" stroke-linejoin="round">
+    <path d="M-16 0Q-20-16 0-15Q19-16 16 1Q12 16 2 23Q-9 23-16 0Z" fill="url(#red)"/>
+    <path d="M-14-10L-8-16L-12-22L-2-17L2-25L5-17L15-21L10-14L17-10L6-11L3-5L-3-12Z" fill="#578b46" stroke="#31492e"/>
+    <path d="M-11-3Q-12-6-8-7" stroke="#ffe5d5" fill="none" stroke-width="3"/>
+    <path d="M-4-4l.4 2M5-1l-.7 1.7M10-5l-.4 1.6M-8 4l.7 2M-.5 5v2M7 8l-1 1.5M0 14v2" fill="none" stroke="#fff0a2" stroke-width="1.8"/>
+  </g>
+  <g id="swirl" stroke="#ad694f" stroke-width="1.2">
+    <path d="M-15 1Q-18-3-11-9Q-12-15-4-17L2-24Q3-18 8-17Q15-14 12-8Q22 1 10 4Q-7 7-15 1Z" fill="url(#cream)"/>
+    <path d="M-11-8Q-2-9 2-17M-11 3Q0 0 7-12M4 4Q12 0 12-8" fill="none" stroke="#edbd9b" stroke-width="2"/>
+  </g>
+  <g id="spark" fill="#fffcea"><path d="M0-14Q1-1 11 0Q1 2 0 14Q-1 2-11 0Q-1-1 0-14Z"/></g>
+</defs>
+</svg>
+<main>
+<header>
+  <div class="group"><svg aria-hidden="true" viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="#6634bc"/><path d="M8 16h24M14 8l-4 8M23 8l-5 8M31 8l-5 8" stroke="white" stroke-width="2.5"/><path d="M17 20l9 5-9 5z" fill="white"/></svg><h1>짧은 영상 첫 장면 비교</h1></div>
+  <button id="reset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10a9 9 0 1 1 1 7M3 4v6h6"/></svg>처음으로</button>
+</header>
+<div class="workspace">
+  <div class="frames">
+    <figure>
+      <svg class="art" viewBox="0 0 210 338" preserveAspectRatio="xMidYMid slice" role="img" aria-label="딸기 케이크 재료인 달걀, 딸기, 거품기와 크림 그릇이 놓인 첫 장면">
+        <rect width="210" height="338" fill="url(#peach)"/>
+        <path d="M0 90L210 48V338H0Z" fill="#ed9d91"/>
+        <path d="M0 90L210 48V338H0Z" fill="url(#check)"/>
+        <path d="M-22 43Q35 7 105 39T250 0" fill="none" stroke="#fde5cb" stroke-width="3"/>
+        <use href="#spark" x="48" y="44"/><use href="#spark" x="198" y="107"/>
+        <g transform="translate(51 116) rotate(-14)" stroke="#854e3e" stroke-width="1.6">
+          <ellipse rx="41" ry="34" cy="5" fill="#e29b7f" stroke="none"/>
+          <ellipse rx="41" ry="34" fill="#fff6d6"/>
+          <ellipse rx="34" ry="27" fill="#f2d6b7"/>
+          <use href="#berry" transform="translate(-14 -7) rotate(-27) scale(.84)"/>
+          <use href="#berry" transform="translate(13 -6) rotate(27) scale(.88)"/>
+          <use href="#berry" transform="translate(2 12) rotate(52) scale(.85)"/>
+        </g>
+        <g transform="translate(150 109) rotate(20)" fill="url(#cream)" stroke="#8a4b42" stroke-width="1.6">
+          <path d="M-26-30H24L34-12V34H-24V-13Z" fill="#fff8e7"/>
+          <path d="M-26-30L-10-47H19L24-30Z" fill="#97c7cc"/>
+          <path d="M-10-47L-10-53H19V-47Z" fill="#edfcf8"/>
+          <path d="M24-30L8-12V34H34V-12Z" fill="#90bfc7"/>
+          <path d="M-24 21Q-14 8 8 17V34H-24Z" fill="#9dcfd1" stroke="none"/>
+          <use href="#berry" transform="translate(-8 1) scale(.52)"/>
+        </g>
+        <ellipse cx="102" cy="243" rx="70" ry="20" fill="#ab5152" opacity=".22"/>
+        <g stroke="#804749" stroke-width="2" stroke-linejoin="round">
+          <path d="M33 186Q37 258 104 253Q173 255 176 186Z" fill="#80bbae"/>
+          <path d="M45 197Q47 243 103 248Q153 246 159 200Z" fill="#badfce" stroke="none"/>
+          <ellipse cx="104" cy="186" rx="72" ry="30" fill="#e1f0dd"/>
+          <ellipse cx="104" cy="186" rx="64" ry="24" fill="#629795"/>
+          <path d="M44 194C55 170 76 179 94 165Q119 189 151 177Q179 197 133 207Q62 216 44 194Z" fill="url(#cream)" stroke-width="1.4"/>
+          <path d="M64 195Q103 206 126 189Q99 201 91 195" fill="none" stroke="#e4ae89"/>
+          <g transform="translate(136 166) rotate(46)">
+            <path d="M-6 0V-60Q0-68 6-60V0Z" fill="#e9a24f"/>
+            <circle cy="-56" r="2.3" fill="#fff7dd"/>
+            <path d="M0 0C-41 61 41 61 0 0M0 0C-19 61 19 61 0 0M0 0V44" stroke="#624452" stroke-width="1.7" fill="none"/>
+          </g>
+          <g transform="translate(40 262) rotate(38)"><path d="M0-23C-16-23-28 21 0 20C26 20 17-23 0-23" fill="#e6a572"/><path d="M-11-4Q-10-12-6-14" fill="none" stroke="#fff0cb" stroke-width="4" stroke-linecap="round"/></g>
+          <use href="#berry" transform="translate(166 259) rotate(-33)"/>
+          <use href="#berry" transform="translate(137 291) rotate(61) scale(.73)"/>
+        </g>
+        <use href="#spark" x="21" y="171"/><use href="#spark" x="195" y="223"/>
+      </svg>
+      <figcaption><span class="key">A</span><b>재료부터</b></figcaption>
+    </figure>
+    <figure class="b">
+      <svg class="art" viewBox="0 0 210 338" preserveAspectRatio="xMidYMid slice" role="img" aria-label="딸기와 생크림을 가득 올린 완성 케이크 첫 장면">
+        <rect width="210" height="338" fill="url(#violet)"/>
+        <path d="M-10 25Q105 109 220 13" fill="none" stroke="#f9ebff" stroke-width="2"/>
+        <path d="M18 43L19 68L38 53M72 63L82 85L94 66M129 63L144 82L151 57M182 40L203 53L200 28" fill="#fff1ae"/>
+        <path d="M0 218L210 192V338H0Z" fill="#b5a8dd"/>
+        <path d="M0 218L210 192V338H0Z" fill="url(#check)"/>
+        <ellipse cx="108" cy="254" rx="80" ry="28" fill="#683d88" opacity=".18"/>
+        <g stroke="#78334a" stroke-width="1.8" stroke-linejoin="round">
+          <path d="M13 221Q12 266 105 267Q196 266 197 221Z" fill="#d08fb5"/>
+          <ellipse cx="105" cy="220" rx="92" ry="40" fill="#fff0eb"/>
+          <ellipse cx="105" cy="220" rx="83" ry="33" fill="#ffd1d5"/>
+          <path d="M33 144V214C34 256 176 256 177 214V144Z" fill="#f4b569"/>
+          <path d="M33 187C34 229 176 229 177 187V205C176 247 34 247 33 205Z" fill="#fff6df"/>
+          <path d="M34 198C56 231 158 231 176 197" stroke="#e64261" stroke-width="5" fill="none"/>
+          <path d="M33 143V176Q34 191 43 185C50 179 54 187 55 198Q57 211 66 204C72 199 65 190 78 194Q96 199 96 209Q100 220 106 210Q109 192 121 196T136 196Q150 190 152 199T163 196Q163 181 177 175V143Z" fill="url(#cream)"/>
+          <ellipse cx="105" cy="144" rx="72" ry="32" fill="#fff8eb"/>
+          <ellipse cx="105" cy="144" rx="64" ry="24" fill="none" stroke="#ffdac9" stroke-width="1.3"/>
+          <use href="#swirl" x="66" y="129"/><use href="#swirl" x="103" y="125"/><use href="#swirl" x="143" y="132"/>
+          <use href="#berry" transform="translate(76 121) rotate(167) scale(1.09)"/>
+          <use href="#berry" transform="translate(124 114) rotate(196) scale(1.2)"/>
+          <use href="#swirl" x="50" y="147"/><use href="#swirl" x="152" y="149"/>
+          <use href="#berry" transform="translate(57 146) rotate(157) scale(.9)"/>
+          <use href="#berry" transform="translate(138 149) rotate(205) scale(.98)"/>
+          <use href="#swirl" x="79" y="162"/><use href="#swirl" x="119" y="163"/>
+          <use href="#berry" transform="translate(100 145) rotate(187) scale(1.18)"/>
+          <path d="M54 221l1 1M62 228l3 1M69 212l2 1M90 235l2-1M144 229l2 1M133 236l2-2M151 212l2-1M44 214l2 2M121 233l2-1M158 221l2-2" stroke="#d38a4a" stroke-linecap="round"/>
+          <g transform="translate(108 289) rotate(-12)"><path d="M-52-5H64Q74 0 64 5H-52L-67 10H-88V6H-68V2H-88V-2H-68V-6H-88V-10H-67Z" fill="#ffdd93" stroke-width="1.5"/></g>
+        </g>
+        <use href="#spark" x="40" y="100"/><use href="#spark" x="165" y="86"/>
+        <use href="#spark" x="192" y="182"/><use href="#spark" x="19" y="182"/>
+        <path d="M29 124l-13-8M178 119l13-10M90 100l-2-6M20 137l-9-2" stroke="white" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+      <figcaption><span class="key">B</span><b>완성부터</b></figcaption>
+    </figure>
+  </div>
+  <section class="stats" aria-label="시청자 수 비교">
+    <p id="source"></p>
+    <h2>몇 명이 계속 보고 있을까요?</h2>
+    <div class="times" role="group" aria-label="영상에서 비교할 시점">
+      <button id="zero" aria-pressed="true">시작</button>
+      <button id="three" aria-pressed="false">3초 뒤</button>
+      <button id="five" aria-pressed="false">5초 뒤</button>
+    </div>
+    <div class="bar">
+      <div class="label"><span>A　재료부터</span><strong id="aCount"></strong></div>
+      <div class="track" aria-hidden="true"><i id="aBar"></i></div>
+    </div>
+    <div class="bar b">
+      <div class="label"><span>B　완성부터</span><strong id="bCount"></strong></div>
+      <div class="track" aria-hidden="true"><i id="bBar"></i></div>
+    </div>
+    <div class="insight" aria-live="polite" aria-atomic="true">
+      <strong id="result"></strong><p id="gap"></p>
+    </div>
+  </section>
+</div>
+<footer class="actions">
+  <p>그림은 두 영상의 첫 장면이에요. 시청자 수는 직접 바꿀 수 있어요.</p>
+  <div class="group">
+    <button class="outline" id="edit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l5-1 13-13-4-4L4 16zM13 7l4 4"/></svg>숫자 바꾸기</button>
+    <button class="primary" id="save"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>비교표 저장</button>
+  </div>
+</footer>
+</main>
+<dialog id="editor" aria-labelledby="editTitle">
+  <form id="form">
+    <h2 id="editTitle">시청자 수 바꾸기</h2>
+    <p>두 영상을 같은 인원이 보기 시작했다고 가정해요. 인원은 시간이 지날수록 같거나 줄어들어야 해요.</p>
+    <label class="row">시작 인원 (각각)<input id="start" type="number" inputmode="numeric" min="1" max="999999" step="1" required></label>
+    <fieldset>
+      <legend> A　재료부터</legend>
+      <div class="pair">
+        <label>3초 뒤<input id="a3" type="number" inputmode="numeric" min="0" max="999999" required></label>
+        <label>5초 뒤<input id="a5" type="number" inputmode="numeric" min="0" max="999999" required></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend> B　완성부터</legend>
+      <div class="pair">
+        <label>3초 뒤<input id="b3" type="number" inputmode="numeric" min="0" max="999999" required></label>
+        <label>5초 뒤<input id="b5" type="number" inputmode="numeric" min="0" max="999999" required></label>
+      </div>
+    </fieldset>
+    <p id="message" role="alert"></p>
+    <div class="group">
+      <button id="cancel" type="button">취소</button>
+      <button class="primary" id="apply">적용하기</button>
+    </div>
+  </form>
+</dialog>
+<script>
+const $ = id => document.getElementById(id)
+const example = {start:100,a3:60,a5:45,b3:80,b5:55}
+const times = {0:'zero',3:'three',5:'five'}
+const number = n => n.toLocaleString('ko-KR')
+let values = example
+let time = 0
+const count = (track,t) => t ? values[track+t] : values.start
+const origin = () => values===example ? '예시' : '직접 입력'
+const summary = t => '재료부터 '+number(count('a',t))+'명 · 완성부터 '+number(count('b',t))+'명'
+function note(t) {
+  if (!t) return '3초 뒤와 5초 뒤를 눌러 차이를 확인해 보세요.'
+  const diff = count('b',t)-count('a',t)
+  return t+'초 뒤 '+(!diff ? '두 영상에 같은 수의 시청자가 남았어요.' :
+    (diff>0 ? '완성 장면' : '재료 장면')+'으로 시작한 쪽에 '+number(Math.abs(diff))+'명이 더 남았어요.')
+}
+function render(t) {
+  time=t
+  $('source').textContent=origin()+' · 두 영상 모두 '+number(values.start)+'명으로 시작'
+  for(const [key,id] of Object.entries(times)) $(id).setAttribute('aria-pressed',String(Number(key)===t))
+  for(const track of ['a','b']) {
+    const n=count(track,t)
+    $(track+'Count').textContent=number(n)+'명'
+    $(track+'Bar').style.width=(100*n/values.start)+'%'
+  }
+  $('result').textContent=summary(t)
+  $('gap').textContent=note(t)
+}
+for(const [key,id] of Object.entries(times)) $(id).onclick=()=>render(Number(key))
+$('reset').onclick=()=>{values=example; render(0)}
+$('edit').onclick=()=>{
+  for(const [id,value] of Object.entries(values)) $(id).value=value
+  $('message').textContent=''
+  $('editor').showModal()
+}
+$('cancel').onclick=()=>$('editor').close()
+$('form').oninput=()=>{$('message').textContent=''}
+$('form').onsubmit=e=>{
+  e.preventDefault()
+  const next=Object.fromEntries(Object.keys(example).map(id=>[id,$(id).valueAsNumber]))
+  for(const track of ['a','b']) {
+    const wrong=next[track+'3']>next.start?'3':next[track+'5']>next[track+'3']?'5':''
+    if(wrong){
+      $('message').textContent=track.toUpperCase()+'의 '+wrong+'초 인원이 앞 시점보다 많아요.'
+      $(track+wrong).focus()
+      return
+    }
+  }
+  values=next
+  $('editor').close()
+  render(time||3)
+}
+$('save').onclick=()=>{
+  const rows=Object.keys(times).map(t=>$(times[t]).textContent+'   '+summary(Number(t)))
+  const text=['짧은 영상 첫 장면 비교 · '+origin(),...rows,'',note(3),note(5)].join('\n')
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(new Blob(['\uFEFF',text],{type:'text/plain;charset=utf-8'}))
+  a.download='첫 장면 시청자 비교표.txt'
+  a.click()
+  setTimeout(()=>URL.revokeObjectURL(a.href),1500)
+}
+render(0)
+</script>
+</body>
 </html>

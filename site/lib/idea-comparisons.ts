@@ -9,6 +9,56 @@ type Comparison = {
 
 export function ideaComparison(id: string, input?: number): Comparison | undefined {
   switch (id) {
+    case '2026-10-14-p004': {
+      const control = { label: '오늘 밤 참여할 컴퓨터', min: 0, max: 8, initial: 0, unit: '대' };
+      const active = input ?? control.initial;
+      const resting = control.max - active;
+      return {
+        control, rows: [['참여', active], ['쉬는 컴퓨터', resting]], unit: '대',
+        headline: '참여 ' + active + '대 · 쉬는 컴퓨터 ' + resting + '대',
+        note: '밤 11시부터 아침 6시까지 컴퓨터 여덟 대 중 몇 대를 쓸지 정하는 예시예요. 참여할 대수를 바꿔도 실제 컴퓨터는 켜지거나 꺼지지 않아요.',
+      };
+    }
+    case '2026-03-28-p002': {
+      const control = { label: '완성부터 본 쪽의 3초 뒤 인원', min: 0, max: 100, initial: 80, unit: '명' };
+      const finished = input ?? control.initial;
+      return {
+        control, rows: [['재료부터', 60], ['완성부터', finished]], unit: '명',
+        headline: '재료부터 60명 · 완성부터 ' + finished + '명',
+        note: '두 영상 모두 100명이 보기 시작한 예시예요. 3초 뒤에 재료로 시작한 영상은 60명이 남았어요. 완성된 케이크로 시작한 영상의 인원을 바꿔 보세요.',
+      };
+    }
+    case '2026-03-19-p002': {
+      const control = { label: '맞춘 조건', min: 0, max: 2, initial: 2, unit: '개' };
+      const met = input ?? control.initial;
+      const missed = control.max - met;
+      return {
+        control, rows: [['맞춘 조건', met], ['어긋난 조건', missed]], unit: '개',
+        headline: '맞춘 조건 ' + met + '개 · 어긋난 조건 ' + missed + '개',
+        note: '두 테이블에 네 명씩 앉아요. 서연과 민준은 같이, 서연과 지우는 따로 앉으면 두 조건을 모두 맞출 수 있어요.',
+      };
+    }
+    case '2026-04-06-p004': {
+      const control = { label: '엔진오일 교체 시간', min: 30, max: 120, initial: 60, unit: '분' };
+      const oilMinutes = input ?? control.initial;
+      const fits = 120 + oilMinutes <= 180;
+      const profit = fits ? 8 + 5 : 8;
+      return {
+        control, rows: [['냉각수 먼저', 8], ['오일 먼저', profit]], unit: '만 원',
+        headline: '마감 전 ' + (fits ? 2 : 1) + '대 · 예상 이익 ' + profit + '만 원',
+        note: '마감까지 180분 중 브레이크 정비에 120분을 써요. 남은 60분에 냉각수 점검(90분)과 오일 교체 중 무엇을 먼저 할지 비교해요. 데모에서는 첫 작업까지 바꿔 모든 순서를 비교해요.',
+      };
+    }
+    case '2026-06-17-p003': {
+      const control = { label: '판매할 기간', min: 1, max: 10, initial: 5, unit: '일' };
+      const days = input ?? control.initial;
+      const order = Math.max(0, days * 4 - 12);
+      return {
+        control, rows: [['현재 재고', 12], ['추가 주문', order]], unit: '개',
+        headline: '주문 ' + order + '개 · 매입비 ' + (order * 5000).toLocaleString('ko-KR') + '원',
+        note: '하루에 손선풍기 네 개씩 팔고 새 물건은 사흘째 아침에 들어오는 예시예요. 필요한 수량에서 재고 12개를 빼고 모자란 만큼만 개당 5,000원에 사요.',
+      };
+    }
     case '2026-09-02-p001': {
       const control = { label: '준비한 자료', min: 0, max: 3, initial: 3, unit: '개' };
       const ready = input ?? control.initial;

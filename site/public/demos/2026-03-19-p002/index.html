@@ -1,4 +1,334 @@
 <!doctype html>
-<html lang="en"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Wedding Seating Constraint Checker - PF Safe Demo</title><link rel="stylesheet" href="./assets/style.css" /></head>
-<body><main class="shell"><header class="topbar"><div><p class="eyebrow">PF SAFE DEMO · 2026-03-19-p002</p><h1>Wedding Seating Constraint Checker</h1><p class="lede">Check whether a wedding seating plan violates social or logistical constraints before the final printout.</p></div><a class="ghost" href="./original/code.html">original stitch html</a></header><section class="hero-card"><div><p class="label">ingest status</p><strong>Imported from Stitch export</strong><p>The approved Stitch layout now ships through a local PF-safe viewer for reliable build, preview, and publication.</p></div><ul><li>Source preserved as local artifact</li><li>Public demo path avoids remote CDN dependency</li><li>Preview uses the shipped Stitch screen</li></ul></section><section class="screen-card"><img src="./assets/stitch-screen.png" alt="Wedding Seating Constraint Checker Stitch screen" /></section></main></body></html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>결혼식 하객 자리 배치 점검</title>
+<style>
+:root{--ink:#382d2a;--muted:#74625a;--paper:#fffdf8;--wine:#872944;--line:#ded3c4;--green:#27684b;--sage:#deeede;--blush:#fae4e2;--gold:#bc965e}
+*{box-sizing:border-box}
+body{margin:0;background:#f5eee4;color:var(--ink);font-family:"Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.035em;word-break:keep-all}
+main{width:min(1030px,95%);margin:clamp(16px,4.5vh,46px) auto}
+button,input,select{font:inherit;color:inherit;letter-spacing:inherit;min-width:0}
+button{cursor:pointer;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:7px;background:var(--paper);border:1px solid var(--line);padding:0 16px;min-height:42px;border-radius:10px;font-size:15px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #ba7739;outline-offset:3px}
+button:hover:not(:disabled){box-shadow:0 0 0 2px #953c531f;border-color:var(--wine)}
+button:disabled{cursor:default;opacity:.48}
+button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+header,.status,.controls,.actions,.rule,h1,.title,.row{display:flex;align-items:center}
+header,.status,.controls,.row{justify-content:space-between;gap:10px}
+header{margin-bottom:20px}
+h1{font-family:Georgia,"Batang",serif;font-size:clamp(20px,2.3vw,29px);margin:0;gap:12px;letter-spacing:-.06em}
+h1 svg{width:49px;height:49px}
+.actions{gap:8px}
+.plain{border-color:transparent;background:transparent;min-height:40px;padding:0 8px;color:var(--muted)}
+.sheet{background:var(--paper);border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 6px 18px #7654270b}
+.status{padding:20px 30px 0}
+#result{font-size:clamp(21px,2.15vw,28px);color:var(--wine);letter-spacing:-.055em}
+#result.good{color:var(--green)}
+#mode{font-size:14px;color:var(--muted)}
+.board{position:relative;display:flex;justify-content:center;gap:clamp(28px,7vw,90px);align-items:center;padding:9px 12px 10px}
+.table{position:relative;width:min(40%,380px);aspect-ratio:1.16}
+.table>svg{position:absolute;width:88%;height:100%;left:6%;top:0;pointer-events:none}
+.tableNum{position:absolute;display:grid;place-items:center;top:40%;left:42%;width:16%;height:20%;font:italic 700 clamp(26px,3.6vw,46px) Georgia,serif;color:#633a2d;pointer-events:none}
+.seat{position:absolute;transform:translate(-50%,-50%);padding:0 7px;min-height:0;height:14%;width:25%;min-width:72px;border-radius:9px;font-size:clamp(14px,1.55vw,19px);box-shadow:0 3px 0 #d8c1a4,0 6px 11px #714e331c;border-color:#d6bfa3;white-space:nowrap}
+.seat:nth-of-type(1){left:50%;top:11%}
+.seat:nth-of-type(2){left:89%;top:50%}
+.seat:nth-of-type(3){left:50%;top:89%}
+.seat:nth-of-type(4){left:11%;top:50%}
+.seat[aria-pressed=true]{color:#fff8ec;background:var(--wine);border-color:#73203a;box-shadow:0 3px 0 #591729,0 6px 14px #6f002b28}
+.seat.moved{color:#164b38;background:var(--sage);border-color:#81aa85;box-shadow:0 3px 0 #91aa86}
+#between{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:var(--wine);width:48px;height:48px}
+#between.good{color:var(--green)}
+.rulelist{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 28px}
+.rule{border-radius:13px;padding:14px 18px;background:#f9eee9;gap:14px;line-height:1.5}
+.rule.ok{background:#edf4eb}
+.badge{font-size:14px;line-height:1.5;background:var(--blush);color:var(--wine);padding:4px 9px;border:1px solid #edc7c0;border-radius:18px;font-weight:700;flex-shrink:0}
+.ok .badge{color:var(--green);background:var(--sage);border-color:#c5dabf}
+.rule b{font-size:17px}.rule small{font-size:14px;color:var(--muted);display:block}
+.controls{padding:22px 28px;flex-wrap:wrap}
+.primary{background:var(--wine);color:white;border-color:var(--wine);font-size:17px;min-height:48px;padding:0 24px}
+#tip{font-size:15px;line-height:1.6;color:var(--muted);margin:0}
+footer{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--muted);margin:14px 2px;gap:10px}
+footer button{color:var(--wine);flex-shrink:0}
+dialog{width:min(490px,95vw);border:0;padding:22px;border-radius:18px;background:var(--paper);color:var(--ink)}
+dialog::backdrop{background:#2d171877}
+h2{margin:0;font-size:21px}fieldset{margin:14px 0 0;padding:0;border:0;min-width:0}legend{padding:0;margin:0 0 7px;font-weight:700}
+.names,.pair{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.pair{grid-template-columns:1fr 1fr 1.4fr;margin-bottom:8px}
+input,select{width:100%;border:1px solid var(--line);border-radius:8px;background:white;padding:10px 5px;font-size:15px}
+input{text-align:center}#error{color:var(--wine);margin:8px 0;font-weight:700;font-size:14px}
+#apply{width:100%}
+@media(max-width:790px){
+.rulelist,.controls,.status{padding-left:14px;padding-right:14px}
+.rule{padding:10px;gap:8px}.rule b{font-size:15px}.rule small{font-size:13px}
+.controls .actions{width:100%}#swap{flex:1}
+header{flex-wrap:wrap;margin-bottom:12px}h1 svg{width:35px;height:35px}
+.seat{font-size:14px;min-width:60px;min-height:35px}
+#between{width:32px;height:32px}
+}
+@media(max-width:615px){
+main{margin:12px auto}header{gap:5px}header .actions{width:100%;justify-content:space-between}
+.status{align-items:flex-start;flex-direction:column;gap:5px;padding-top:13px}
+#mode{font-size:12px;order:-1}
+.board{gap:6%;padding:8px 6px 9px}
+.table{width:46%;aspect-ratio:.81}
+.table>svg{width:100%;left:0}
+.tableNum{font-size:clamp(17px,5.1vw,25px)}
+.seat{min-width:0;width:37%;height:18%;min-height:32px;padding:0 2px;border-radius:7px;font-size:clamp(12px,3.5vw,16px)}
+.seat:nth-of-type(1){top:12%}.seat:nth-of-type(3){top:88%}.seat:nth-of-type(2){left:82%}.seat:nth-of-type(4){left:18%}
+#between{width:5%}.rulelist{grid-template-columns:1fr;gap:7px}
+.rule{padding:8px 10px;gap:10px}.badge{font-size:12px;padding:3px 6px}
+.controls{padding-block:13px}#tip,footer{font-size:13px}button{font-size:14px;padding:0 10px}
+.primary{padding:0 10px;font-size:15px}.sheet{border-radius:16px}
+footer{margin:10px 1px}dialog{padding:16px}
+}
+@media(max-width:360px){
+.status,.rulelist,.controls{padding-inline:9px}#result{font-size:18px}.rule b{font-size:14px}
+.controls .actions{gap:5px}.controls button{padding:0 7px;font-size:13px}#swap svg{display:none}
+.seat{font-size:11px}.rule small{font-size:12px}h1{font-size:18px}
+footer{font-size:12px}.pair select{font-size:13px}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+<defs>
+<linearGradient id="cloth" x2=".75" y2="1"><stop stop-color="#fffdf5"/><stop offset="1" stop-color="#efddbd"/></linearGradient>
+<linearGradient id="plate" x2="1" y2="1"><stop stop-color="#f8f1e4"/><stop offset=".55" stop-color="white"/><stop offset="1" stop-color="#e8d9c2"/></linearGradient>
+<g id="bloom" fill="currentColor">
+<path d="M0-8C12-22 19-4 11 1C23 9 5 22 0 11C-6 19-19 8-11 1C-20-6-8-21 0-8"/>
+<path fill="#ffffff52" d="M-8-3Q0-9 5-4Q12 3 4 9Q7 1-1 3Q3-3-8-3"/>
+<circle r="3.5" fill="#efc678"/>
+</g>
+<g id="bouquet">
+<path fill="#6e8260" d="M-4 5Q-39 18-52-13Q-26-13-4 5M1 4Q-16-10-7-36Q7-27 1 4M5 2Q32-23 49-21Q36-4 5 2M3 4Q24 0 35 13Q23 22 3 4"/>
+<path fill="#9fa777" d="M-3 2Q-7-24-33-28Q-32-10-3 2M2 4Q4-26 20-28Q19-6 2 4M10 6Q45-2 54 5Q33 16 10 6"/>
+<use href="#bloom" transform="translate(-18 0) scale(.88)" color="#ca807a"/>
+<use href="#bloom" transform="translate(16 -3) scale(.8)" color="#f5b3a0"/>
+<use href="#bloom" transform="translate(0 -10) scale(1.14)" color="#9d3451"/>
+<use href="#bloom" transform="translate(4 6) scale(.67)" color="#ebad80"/>
+</g>
+<g id="setting">
+<rect x="132" y="3" width="96" height="57" rx="24" fill="#dbbc91" stroke="#b19166"/>
+<rect x="140" y="10" width="80" height="47" rx="18" fill="#f6dccc" stroke="#fff1db" stroke-width="2"/>
+<circle cx="180" cy="86" r="33" fill="#bd9d74" opacity=".3"/>
+<circle cx="180" cy="83" r="33" fill="url(#plate)" stroke="#c49c62" stroke-width="1.6"/>
+<circle cx="180" cy="83" r="25" fill="none" stroke="#dcc28e"/>
+<path d="M159 95L180 61L197 95Z" fill="#a15363"/><path d="M169 86L180 63L184 87Z" fill="#c77d85"/>
+<path d="M140 64V102M136 64V76Q140 81 144 76V64M219 101V64Q211 74 216 85H219" fill="none" stroke="#b08b53" stroke-width="2.3" stroke-linecap="round"/>
+</g>
+<g id="banquet">
+<circle cx="180" cy="186" r="143" fill="#92703b25"/>
+<circle cx="180" cy="180" r="142" fill="url(#cloth)" stroke="#c6a476" stroke-width="2"/>
+<circle cx="180" cy="180" r="134" fill="none" stroke="#caa66a" stroke-dasharray="2 5"/>
+<use href="#setting"/><use href="#setting" transform="rotate(90 180 180)"/><use href="#setting" transform="rotate(180 180 180)"/><use href="#setting" transform="rotate(270 180 180)"/>
+<circle cx="180" cy="180" r="54" fill="#fffaf0" stroke="#cca973" stroke-width="2"/>
+<circle cx="180" cy="180" r="49" stroke="#dfc79b" fill="none"/>
+<use href="#bouquet" transform="translate(180 138) scale(.8)"/>
+<use href="#bouquet" transform="translate(180 223) rotate(180) scale(.7)"/>
+</g>
+<symbol id="arrows" viewBox="0 0 24 24"><path d="M3 8h18l-5-5m5 13H3l5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="m4 13 5 5 11-12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</defs>
+</svg>
+<main>
+<header>
+<h1><svg viewBox="0 0 54 54" aria-hidden="true"><circle cx="19" cy="31" r="14" stroke="#af8349" stroke-width="3" fill="none"/><circle cx="35" cy="31" r="14" stroke="#902e49" stroke-width="3" fill="none"/><use href="#bouquet" transform="translate(27 15) scale(.42)"/></svg>결혼식 하객 자리 배치 점검</h1>
+<div class="actions">
+<button class="plain" id="reset"><svg viewBox="0 0 24 24"><path d="M3 5v6h6M3 11a9 9 0 1 1 2 7"/></svg>처음으로</button>
+<button id="edit"><svg viewBox="0 0 24 24"><path d="m4 15 12-12 5 5-12 12-6 1zM14 6l4 4"/></svg>이름·조건 수정</button>
+</div>
+</header>
+<section class="sheet" aria-label="하객 8명 자리 배치">
+<div class="status"><strong id="result" role="status"></strong><span id="mode"></span></div>
+<div class="board">
+<section class="table" aria-label="1번 테이블"><svg viewBox="0 0 360 360" aria-hidden="true"><use href="#banquet"/></svg><span class="tableNum">1</span></section>
+<svg id="between" viewBox="0 0 24 24" aria-hidden="true"><use href="#arrows"/></svg>
+<section class="table" aria-label="2번 테이블"><svg viewBox="0 0 360 360" aria-hidden="true"><use href="#banquet"/></svg><span class="tableNum">2</span></section>
+</div>
+<div class="rulelist"></div>
+<div class="controls"><p id="tip"></p><div class="actions"><button id="undo">배치 취소</button><button id="swap" class="primary"><svg viewBox="0 0 24 24"><use href="#arrows"/></svg><span></span></button></div></div>
+</section>
+<footer>이름표 두 개를 눌러 직접 자리를 바꿀 수 있어요.<button id="save"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>좌석표 저장</button></footer>
+</main>
+<dialog id="settings" aria-labelledby="caption">
+<form id="changes">
+<div class="row"><h2 id="caption">이름과 조건 수정</h2><button type="button" id="close" class="plain">닫기</button></div>
+<div id="names"></div>
+<fieldset><legend>원하는 자리 조건</legend><div id="rules"></div></fieldset>
+<p id="error" role="alert"></p>
+<button class="primary" id="apply">적용하기</button>
+</form>
+</dialog>
+<script>
+const $ = id => document.getElementById(id);
+const defaults = () => ({
+  names: ['서연','지우','하린','준호','다은','태호','지민','민준'],
+  seats: Array.from({length:8}, (_,i) => i),
+  rules: [[0,7,'같이'],[0,1,'따로']],
+  custom: false
+});
+let plan, selected, moved, previous;
+const table = guest => Math.floor(plan.seats.indexOf(guest)/4)+1;
+function reset(){
+  plan=defaults();
+  selected=[1,7];
+  previous=null;
+  moved=[];
+  render();
+}
+const seats=[];
+document.querySelectorAll('.table').forEach(board=>{
+  for(let i=0;i<4;i++){
+    const s=document.createElement('button');
+    const index=seats.length;
+    s.id='seat'+index;
+    s.className='seat';
+    s.onclick=()=>{
+      const guest=plan.seats[index];
+      if(selected.length===2) selected=[guest];
+      else if(selected.includes(guest)) selected=[];
+      else selected.push(guest);
+      moved=[];
+      render();
+    };
+    seats.push(s);
+    board.append(s);
+  }
+});
+function render(){
+  seats.forEach((seat,i)=>{
+    const guest=plan.seats[i];
+    seat.textContent=plan.names[guest];
+    seat.setAttribute('aria-pressed',selected.includes(guest));
+    seat.setAttribute('aria-label',table(guest)+'번 테이블 '+plan.names[guest]);
+    seat.classList.toggle('moved',moved.includes(guest)&&!selected.includes(guest));
+  });
+  $('mode').textContent=(plan.custom?'직접 편집':'예시')+' · 하객 8명 · 한 테이블에 4명';
+  const cards=document.querySelector('.rulelist');
+  cards.replaceChildren();
+  let count=0;
+  for(const [a,b,kind] of plan.rules){
+    const same=table(a)===table(b);
+    const ok=same===(kind==='같이');
+    if(ok) count++;
+    const card=document.createElement('div');
+    card.className='rule'+(ok?' ok':'');
+    const badge=document.createElement('span');
+    badge.className='badge';
+    badge.textContent=ok?'맞음':'어긋남';
+    const content=document.createElement('div');
+    const title=document.createElement('b');
+    title.textContent=plan.names[a]+' · '+plan.names[b]+' '+kind+' 앉기';
+    const where=document.createElement('small');
+    where.textContent=plan.names[a]+' '+table(a)+'번 · '+plan.names[b]+' '+table(b)+'번 테이블';
+    content.append(title,where);
+    card.append(badge,content);
+    cards.append(card);
+  }
+  $('result').textContent='맞춘 조건 '+count+'개 · 어긋난 조건 '+(2-count)+'개';
+  $('result').classList.toggle('good',count===2);
+  $('between').classList.toggle('good',count===2);
+  $('between').firstElementChild.setAttribute('href',count===2?'#check':'#arrows');
+  $('undo').disabled=!previous;
+  $('swap').disabled=selected.length!==2;
+  $('swap').querySelector('span').textContent=selected.length===2
+    ? selected.map(i=>plan.names[i]).join(' · ')+' 자리 바꾸기' : '선택한 자리 바꾸기';
+  $('tip').textContent=selected.length===2?'진한 색으로 고른 두 이름표를 맞바꿔요.'
+    : selected.length===1?'서로 자리를 바꿀 한 명을 더 골라 주세요.'
+    : count===2?'두 조건을 모두 맞췄어요. 좌석표를 저장해 보세요.'
+    :'다른 자리를 골라 바꾼 뒤 조건을 다시 확인해요.';
+}
+$('swap').onclick=()=>{
+  if(selected.length!==2)return;
+  previous={seats:plan.seats.slice(),selected:selected.slice()};
+  const [i,j]=selected.map(id=>plan.seats.indexOf(id));
+  [plan.seats[i],plan.seats[j]]=[plan.seats[j],plan.seats[i]];
+  moved=selected;
+  selected=[];
+  render();
+};
+$('undo').onclick=()=>{
+  if(!previous)return;
+  plan.seats=previous.seats;
+  selected=previous.selected;
+  moved=[];
+  previous=null;
+  render();
+};
+$('reset').onclick=reset;
+$('save').onclick=()=>{
+  const text=['결혼식 하객 좌석표'];
+  for(let n=1;n<=2;n++)text.push(n+'번 테이블 · '+plan.seats.filter(g=>table(g)===n).map(g=>plan.names[g]).join(', '));
+  const file=new Blob(['\ufeff'+text.join('\r\n')],{type:'text/plain;charset=utf-8'});
+  const anchor=document.createElement('a');
+  anchor.href=URL.createObjectURL(file);
+  anchor.download='결혼식-좌석표.txt';
+  anchor.click();
+  setTimeout(()=>URL.revokeObjectURL(anchor.href),1000);
+};
+function updateOptions(){
+  document.querySelectorAll('select[data-guest]').forEach(select=>{
+    for(const o of select.options)o.textContent=$('name'+o.value).value.trim()||'하객 '+(+o.value+1);
+  });
+}
+$('edit').onclick=()=>{
+  $('names').replaceChildren();
+  $('rules').replaceChildren();
+  $('error').textContent='';
+  for(let i=0;i<8;i++){
+    if(i%4===0){
+      const group=document.createElement('fieldset');
+      group.innerHTML='<legend>'+(i/4+1)+'번 테이블</legend><div class="names"></div>';
+      $('names').append(group);
+    }
+    const guest=plan.seats[i];
+    const field=document.createElement('input');
+    field.id='name'+guest;
+    field.maxLength=3;
+    field.value=plan.names[guest];
+    field.setAttribute('aria-label','하객 '+(guest+1)+' 이름');
+    field.oninput=updateOptions;
+    $('names').lastElementChild.lastElementChild.append(field);
+  }
+  plan.rules.forEach(([a,b,kind],i)=>{
+    const row=document.createElement('div');
+    row.className='pair';
+    [a,b,kind].forEach((value,j)=>{
+      const s=document.createElement('select');
+      s.id='rule'+i+'-'+j;
+      s.setAttribute('aria-label',(i+1)+'번째 조건 '+['첫 하객','두 번째 하객','자리 관계'][j]);
+      if(j<2)s.dataset.guest='true';
+      (j<2?plan.names:['같이','따로']).forEach((name,k)=>s.add(new Option(name,j<2?k:name)));
+      s.value=value;
+      row.append(s);
+    });
+    $('rules').append(row);
+  });
+  $('settings').showModal();
+};
+$('close').onclick=()=>$('settings').close();
+$('changes').onsubmit=event=>{
+  event.preventDefault();
+  const names=plan.names.map((_,i)=>$('name'+i).value.trim().normalize());
+  const rules=plan.rules.map((_,i)=>[+$('rule'+i+'-0').value,+$('rule'+i+'-1').value,$('rule'+i+'-2').value]);
+  if(names.some(n=>!n)||new Set(names).size<8){
+    $('error').textContent='빈 이름이나 같은 이름이 있어요. 서로 다른 별명을 적어 주세요.';
+    return;
+  }
+  if(rules.some(([a,b])=>a===b)||new Set(rules.map(([a,b])=>[a,b].sort().join('-'))).size<2){
+    $('error').textContent='두 조건에는 서로 다른 두 쌍의 하객을 골라 주세요.';
+    return;
+  }
+  plan={names,rules,seats:plan.seats,custom:true};
+  previous=null;
+  moved=[];
+  selected=[];
+  $('settings').close();
+  render();
+};
+reset();
+</script>
+</body>
+</html>

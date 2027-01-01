@@ -38,8 +38,21 @@ test('missing items and shift hours count down to zero, while fees add to the or
   assert.equal(ideaComparison('2026-07-16-p003').headline, '추가 1,000원 · 결제 21,000원');
 });
 
+test('the garage counts only jobs finished in order, and fan orders cover only missing stock', () => {
+  const garage = minutes => ideaComparison('2026-04-06-p004', minutes);
+  assert.equal(garage(60).headline, '마감 전 2대 · 예상 이익 13만 원');
+  assert.equal(garage(61).headline, '마감 전 1대 · 예상 이익 8만 원');
+  assert.equal(ideaComparison('2026-06-17-p003', 3).headline, '주문 0개 · 매입비 0원');
+  assert.equal(ideaComparison('2026-06-17-p003', 4).headline, '주문 4개 · 매입비 20,000원');
+});
+
 test('gallery and detail charts reproduce the films and respond to a second input', () => {
   for (const [id, before, oldRows, newRows] of [
+    ['2026-10-14-p004', 1, [1, 7], [0, 8]],
+    ['2026-03-28-p002', 70, [60, 70], [60, 80]],
+    ['2026-03-19-p002', 0, [0, 2], [2, 0]],
+    ['2026-04-06-p004', 75, [8, 8], [8, 13]],
+    ['2026-06-17-p003', 4, [12, 4], [12, 8]],
     ['2026-09-02-p001', 2, [2, 1], [3, 0]],
     ['2026-08-14-p001', 2, [2, 2], [4, 0]],
     ['2026-08-12-p007', 2, [2, 1], [1, 2]],
