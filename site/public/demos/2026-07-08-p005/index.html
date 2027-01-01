@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>배달 앱과 직접 주문 비용 비교하기</title>
+<style>
+:root{--ink:#17353a;--muted:#48625f;--green:#076557;--mint:#adf3df;--wash:#d8f4ef;--line:#dce6e1;--paper:#fffefa;--cream:#f5f7f3}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.5 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.035em;font-variant-numeric:tabular-nums;word-break:keep-all;overflow-wrap:anywhere}
+main{width:min(1132px,94%);margin:clamp(16px,3.5vw,40px) auto}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(21px,2.2vw,29px);line-height:1.3;letter-spacing:-.06em}
+h2{font-size:20px}h3{font-size:17px}
+button,input{font:inherit;color:inherit;letter-spacing:inherit}
+button,summary{cursor:pointer;font-weight:700}
+button{border:1px solid var(--line);border-radius:10px;background:white;font-size:14px;min-height:42px;padding:7px 14px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button svg{height:18px;width:18px;flex:none}
+button:hover{background:#ebf6f1}
+button:focus-visible,input[type=checkbox]:focus-visible,summary:focus-visible{outline:3px solid #358fd1;outline-offset:2px}
+#save,button[aria-pressed=true]{background:var(--green);color:white;border-color:var(--green)}
+#save:hover,button[aria-pressed=true]:hover{background:#104e46}
+button:disabled{cursor:default;opacity:.55}
+header,.brand,nav,.row,.receipt header,.line{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{flex-wrap:wrap;margin-bottom:22px}
+.brand>svg{width:46px;flex:none}
+.workspace{display:grid;grid-template-columns:minmax(318px, .8fr) minmax(420px,1.2fr);gap:18px}
+.inputs,details{border:1px solid var(--line);border-radius:20px;background:#fff}
+.inputs{padding:clamp(16px,2.3vw,29px);display:grid;gap:16px;align-content:start}
+.badge{font-size:12px;color:var(--green);background:var(--wash);padding:4px 10px;border-radius:25px;font-weight:700}
+label{display:block;font-size:14px;font-weight:700}
+.field{display:flex;align-items:center;background:#f8faf8;border:1px solid #cddbd4;border-radius:10px;margin-top:5px;color:var(--muted);font-size:14px;padding:0 12px;gap:5px}
+.field:focus-within{outline:2px solid var(--green);background:#fff}
+input[type=text]{text-align:right;width:100%;font-size:18px;font-weight:700;line-height:1.2;letter-spacing:-.02em;background:none;padding:10px 0;outline:0;border:0;color:var(--ink)}
+.field:has([aria-invalid=true]){border-color:#b53e33;background:#fff4f2}
+#problem{color:#a52f23;font-size:14px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.quick{margin-top:8px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.quick button{font-size:14px;border-radius:9px;padding:6px 2px}
+.direct{border-top:1px dashed #bacfc7;padding-top:14px}
+.desk{border-radius:20px;background-color:#104f48;background-image:radial-gradient(#ffffff12 1px,transparent 1px);background-size:13px 13px;display:flex;flex-direction:column;justify-content:center;padding:26px clamp(15px,2.8vw,36px)}
+.papers{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,1.5vw,22px)}
+.receipt{position:relative;background:var(--paper);border-radius:7px 7px 0 0;padding:16px clamp(12px,1.75vw,23px) 20px;filter:drop-shadow(0 5px 3px #06272240);display:flex;flex-direction:column}
+.receipt:after{content:"";position:absolute;bottom:-8px;left:0;right:0;height:9px;background:linear-gradient(135deg,var(--paper) 50%,transparent 51%),linear-gradient(-135deg,var(--paper) 50%,transparent 51%);background-size:13px 100%}
+.receipt header{margin:0 0 10px;padding-bottom:11px;border-bottom:1px dashed #9fb9b2}
+.receipt svg{width:clamp(48px,5.5vw,70px);height:auto}
+.line{color:var(--muted);font-size:14px;gap:5px;margin-top:6px;flex-wrap:wrap}
+.line b{color:var(--ink);font-weight:600;margin-left:auto}
+.total{border-top:1px dashed #9fb9b2;padding-top:10px;margin-top:14px}
+.total strong{font-size:clamp(23px,2.45vw,33px);line-height:1.28;letter-spacing:-.055em;color:var(--green);display:block}
+.total small{color:var(--muted);font-size:13px}
+.track{height:8px;margin-top:9px;border-radius:8px;background:#e1ece7;overflow:hidden}
+.track i{display:block;background:#168a77;height:100%;border-radius:8px;transition:width .24s}
+#directBar{background:#739b94}
+.verdict{text-align:center;color:white;margin-top:32px}
+#diff{font-size:clamp(22px,2.2vw,31px);letter-spacing:-.06em;line-height:1.3;color:var(--mint)}
+#result{font-size:17px;margin-top:6px;font-weight:600}
+.note{font-size:14px;color:var(--muted);margin:14px 2px 18px}
+details{border-radius:14px;padding:14px 20px}
+summary{color:var(--green);font-size:15px}
+.more{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:16px 0 4px}
+.more p{font-size:14px;margin-top:10px}
+.more label:has(input[type=checkbox]){display:flex;gap:7px;align-items:center;font-weight:500;min-height:32px}
+input[type=checkbox]{accent-color:var(--green);height:17px;width:17px;margin:0;flex:none}
+#message{margin-top:8px;background:#eaf8f1;padding:10px 13px;border-radius:8px}
+@media(max-width:850px){
+ main{width:min(590px,92%)}
+ .workspace,.more{grid-template-columns:1fr}
+ header{gap:12px;margin-bottom:14px}
+ nav{margin-left:auto}
+ .inputs{gap:12px}
+ .desk{padding:23px 16px}
+ .receipt header{flex-wrap:nowrap}
+}
+@media(max-width:480px){
+ .brand{gap:6px}.brand>svg{width:34px}
+ h1{font-size:19px}
+ nav{width:100%;gap:6px}nav button{flex:auto;padding:6px 8px;font-size:13px}
+ .desk{padding:18px 10px}.papers{gap:8px}
+ .receipt{padding:10px 9px 14px}
+ .receipt header{flex-direction:column-reverse;gap:2px;margin-bottom:4px;padding-bottom:6px}
+ .receipt h3{font-size:15px}
+ .line{font-size:12px;gap:0 3px}
+ .total strong{font-size:21px}
+ #result{font-size:15px}.verdict{margin-top:26px}
+ .pair{gap:8px}.field{padding:0 8px}
+ .more .pair{grid-template-columns:1fr}
+ details{padding:12px}
+}
+@media(max-width:335px){
+ .inputs{padding:12px}.pair{grid-template-columns:1fr}
+ .quick button{font-size:12px}.line{flex-direction:column;align-items:start}
+ .line b{margin-left:0}.total strong{font-size:18px}.total small{font-size:12px}
+ .brand>svg{display:none}.receipt{padding:10px 6px}
+ #result{font-size:14px}#diff{font-size:18px}
+}
+@media(prefers-reduced-motion:reduce){.track i{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+      <rect width="48" height="48" rx="14" fill="#076557"/>
+      <path d="M13 10h22v28l-4-3-4 3-3-3-3 3-4-3-4 3Z" fill="#fffefa"/>
+      <path d="M18 17h12m-12 5h8m-8 6h12" stroke="#076557" stroke-width="2.6" stroke-linecap="round"/>
+    </svg>
+    <h1>배달 앱과 직접 주문 비용 비교하기</h1>
+  </div>
+  <nav aria-label="계산 도구">
+    <button id="reset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 11a8 8 0 1 1 1 5M4 4v7h7"/></svg>처음으로</button>
+    <button id="save"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2v13m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>비교표 저장</button>
+  </nav>
+</header>
+<div class="workspace">
+  <section class="inputs" aria-labelledby="inputTitle">
+    <div class="row"><h2 id="inputTitle">주문 한 건의 조건</h2><span class="badge" id="mode">예시 금액</span></div>
+    <label>주문 금액<span class="field"><input type="text" id="price" inputmode="numeric" value="20,000" maxlength="15">원</span></label>
+    <div class="pair">
+      <label>앱 중개 수수료<span class="field"><input type="text" id="rate" inputmode="decimal" value="10" maxlength="6">%</span></label>
+      <label>가게 부담 할인액<span class="field"><input type="text" id="coupon" inputmode="numeric" value="1,000" maxlength="15">원</span></label>
+    </div>
+    <div>
+      <label>앱 광고비<span class="field"><input type="text" id="ad" inputmode="numeric" value="0" maxlength="15">원</span></label>
+      <div class="quick" aria-label="광고비 빠른 선택" role="group">
+        <button id="noads" data-amount="0">없음</button>
+        <button id="ads" data-amount="1500">1,500원</button>
+        <button id="highads" data-amount="3000">3,000원</button>
+      </div>
+    </div>
+    <label class="direct">직접 주문을 받을 때 드는 비용<span class="field"><input type="text" id="direct" inputmode="numeric" value="1,000">원</span></label>
+    <p id="problem" role="alert" hidden></p>
+  </section>
+  <section class="desk" aria-label="주문 방식별 영수증">
+    <div class="papers">
+      <article class="receipt">
+        <header><h3>배달 앱</h3>
+          <svg viewBox="0 0 84 72" aria-hidden="true" stroke="#17353a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+            <ellipse cx="43" cy="64" rx="35" ry="5" fill="#d7e7df" stroke="none"/>
+            <path d="M27 23c0-21 23-21 23-4" fill="none"/>
+            <path d="m18 19 42-3 8 41-44 7Z" fill="#24907d"/>
+            <path d="M18 19 12 59l12 5 9-43Z" fill="#106659"/>
+            <path d="m33 21 35-3 6 41-43 5Z" fill="#66dbc0"/>
+            <path d="m19 19 9-4 40 3-35 3Z" fill="#fff3cd"/>
+            <path d="M41 26c0-19 19-22 19-2" fill="none"/>
+            <path d="M40 47a12 12 0 0 1 23-2m-25 2 27-2m-15-12V31" fill="#fffefa"/>
+            <path d="m7 30 7-1M3 38l10-1M6 46h5"/>
+          </svg>
+        </header>
+        <div class="line">중개 수수료<b id="commission"></b></div>
+        <div class="line">가게 할인<b id="discount"></b></div>
+        <div class="line">광고비<b id="adCost"></b></div>
+        <div class="total"><small>한 건 비용</small><strong id="platformTotal"></strong><div class="track"><i id="platformBar"></i></div></div>
+      </article>
+      <article class="receipt">
+        <header><h3>직접 주문</h3>
+          <svg viewBox="0 0 84 72" aria-hidden="true" stroke="#17353a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+            <ellipse cx="42" cy="64" rx="35" ry="5" fill="#d7e7df" stroke="none"/>
+            <path d="M12 23h60v40H12Z" fill="#ffe6b4"/>
+            <path d="M20 35h20v28H20Z" fill="#fffbec"/>
+            <path d="M47 35h17v16H47Zm-23 4h12v10H24Z" fill="#a7e7db"/>
+            <path d="M18 9h48l9 15H9Z" fill="#fffefa"/>
+            <path d="M18 9h6l-4 15H9Zm17 0h7v15H31Zm18 0h7l4 15H53Z" stroke="none" fill="#30ac91"/>
+            <path d="M9 24h66M64 24a5.5 6 0 0 0 11 0" fill="#fffefa"/>
+            <path d="M9 24a5.5 6 0 0 0 11 0m11 0a5.5 6 0 0 0 11 0m11 0a5.5 6 0 0 0 11 0" fill="#30ac91"/>
+            <path d="M20 24a5.5 6 0 0 0 11 0m11 0a5.5 6 0 0 0 11 0" fill="#fffefa"/>
+            <path d="M35 55h-1m10-3h23M7 63h70M49 58h14"/>
+          </svg>
+        </header>
+        <div class="line">앱 수수료<b>0원</b></div>
+        <div class="line">앱 광고비<b>0원</b></div>
+        <div class="line">직접 비용<b id="directCost"></b></div>
+        <div class="total"><small>한 건 비용</small><strong id="directTotal"></strong><div class="track"><i id="directBar"></i></div></div>
+      </article>
+    </div>
+    <div class="verdict" aria-live="polite">
+      <h2 id="diff"></h2>
+      <p id="result"></p>
+    </div>
+  </section>
+</div>
+<p class="note">처음 금액은 예시예요. 재료비와 배달료 등 입력하지 않은 비용은 제외하고, 수수료는 주문 금액에 비율을 곱해 원 단위로 반올림해요.</p>
+<details>
+  <summary>한 달 비용과 직접 주문 준비 상태 살펴보기</summary>
+  <div class="more">
+    <section>
+      <div class="pair">
+        <label>한 달 주문 수<span class="field"><input type="text" id="count" inputmode="numeric" value="100" maxlength="7">건</span></label>
+        <label>한 건당 비용 한도<span class="field"><input type="text" id="limit" inputmode="numeric" value="4,000">원</span></label>
+      </div>
+      <p id="monthly"></p><p id="cap"></p>
+    </section>
+    <section>
+      <h3 id="ready"></h3>
+      <label><input type="checkbox">전화 주문을 받을 직원이 있어요.</label>
+      <label><input type="checkbox">결제 방법을 정했어요.</label>
+      <label><input type="checkbox">포장 시간과 수령 장소를 안내할 수 있어요.</label>
+      <p id="message"></p>
+    </section>
+  </div>
+</details>
+</main>
+<script>
+const $ = id => document.getElementById(id)
+const fields = [...document.querySelectorAll('input[type=text]')]
+const checks = [...document.querySelectorAll('input[type=checkbox]')]
+const presets = [...document.querySelectorAll('[data-amount]')]
+const won = n => n.toLocaleString('ko-KR') + '원'
+const first = fields.map(input => input.defaultValue)
+const show = (id, value) => $(id).textContent = value
+
+function calculate() {
+  let error = ''
+  const values = fields.map((field, i) => {
+    const str = field.value.trim()
+    const value = Number(str.replaceAll(',', ''))
+    const rate = field.id === 'rate'
+    const high = rate ? 100 : field.id === 'count' ? 99999 : 99999999
+    const low = i === 0 ? 1 : 0
+    const format = rate ? /^\d+(\.\d{1,2})?$/ : /^(\d+|\d{1,3}(,\d{3})+)$/
+    const valid = format.test(str) && value >= low && value <= high
+    field.setAttribute('aria-invalid', String(!valid))
+    if (!valid && !error) {
+      const label = field.closest('label').firstChild.nodeValue
+      error = rate ? '수수료율은 0~100 사이로 소수 둘째 자리까지 입력해 주세요.' :
+        label + '에 ' + low + '~' + high.toLocaleString('ko-KR') + ' 사이의 정수를 입력해 주세요.'
+    }
+    return value
+  })
+  const [price, rate, coupon, ad, direct, count, limit] = values
+  for (const b of presets) b.setAttribute('aria-pressed', String($('ad').getAttribute('aria-invalid') === 'false' && ad === Number(b.dataset.amount)))
+  if (!error && coupon > price) {
+    error = '가게 부담 할인액은 주문 금액 이하로 입력해 주세요.'
+    $('coupon').setAttribute('aria-invalid','true')
+  }
+  const selected = checks.filter(c => c.checked).length
+  show('ready','직접 주문 준비 ' + selected + ' / 3')
+  show('message',selected === 3 ? '손님 안내 예시 · 포장 주문은 매장으로 전화 주세요. 준비 시간과 받을 곳을 알려 드릴게요.' : '세 항목을 확인하면 손님께 전할 안내 문구가 나와요.')
+  $('problem').hidden = !error
+  show('problem',error)
+  $('save').disabled = Boolean(error)
+  show('mode',fields.every((el,i) => el.value === first[i]) ? '예시 금액' : '입력한 금액')
+  if (error) {
+    for (const key of ['commission','discount','adCost','directCost','platformTotal','directTotal','monthly','cap','result']) show(key,'–')
+    $('platformBar').style.width = $('directBar').style.width = '0'
+    show('diff','입력한 값을 확인해 주세요')
+    return
+  }
+  const commission = Math.round(price * Math.round(rate * 100) / 10000)
+  const app = commission + coupon + ad
+  const gap = app - direct
+  const largest = Math.max(app,direct,1)
+  show('commission',won(commission))
+  show('discount',won(coupon))
+  show('adCost',won(ad))
+  show('directCost',won(direct))
+  show('platformTotal',won(app))
+  show('directTotal',won(direct))
+  $('platformBar').style.width = app / largest * 100 + '%'
+  $('directBar').style.width = direct / largest * 100 + '%'
+  show('diff',gap ? (gap > 0 ? '앱이 ' : '직접 주문이 ') + won(Math.abs(gap)) + ' 더 들어요' : '두 방식의 비용이 같아요')
+  show('result','앱 ' + won(app) + ' · 직접 주문 ' + won(direct))
+  show('monthly', '같은 조건으로 한 달에 ' + count.toLocaleString('ko-KR') + '건을 받으면 앱 ' + won(app*count) + ', 직접 주문 ' + won(direct*count) + '이 들어요.')
+  show('cap', '한 건당 한도 ' + won(limit) + ' 기준으로 앱 비용이 ' + (limit === app ? '한도와 같아요.' : won(Math.abs(limit-app)) + (app > limit ? ' 높아요.' : ' 낮아요.')))
+  return ['주문 한 건 비용 비교표', '주문 금액 ' + won(price), '앱 수수료 ' + rate + '% · ' + won(commission),
+    '가게 부담 할인 ' + won(coupon), '앱 광고비 ' + won(ad), $('result').textContent, $('diff').textContent,
+    $('monthly').textContent, $('cap').textContent, $('ready').textContent,
+    ...checks.map(c => (c.checked ? '[✓] ' : '[ ] ') + c.parentElement.textContent),
+    selected === 3 ? $('message').textContent : '', '입력한 비용만 비교한 예시이며 재료비와 배달료 등은 제외했어요.']
+}
+for (const field of fields) {
+  field.addEventListener('input', calculate)
+  field.addEventListener('focus', () => field.select())
+  field.addEventListener('blur', () => {
+    if (field.id !== 'rate' && field.getAttribute('aria-invalid') === 'false') {
+      field.value = Number(field.value.replaceAll(',', '')).toLocaleString('ko-KR')
+      calculate()
+    }
+  })
+}
+for (const b of presets) b.addEventListener('click', () => {
+  $('ad').value = Number(b.dataset.amount).toLocaleString('ko-KR')
+  calculate()
+})
+for (const check of checks) check.addEventListener('change', calculate)
+$('reset').addEventListener('click', () => {
+  fields.forEach((field,i) => field.value = first[i])
+  checks.forEach(check => check.checked = false)
+  document.querySelector('details').open = false
+  calculate()
+})
+$('save').addEventListener('click', () => {
+  const rows = calculate()
+  if (!rows) return
+  const anchor = document.createElement('a')
+  const url = URL.createObjectURL(new Blob(['\uFEFF' + rows.join('\r\n')], {type:'text/plain;charset=utf-8'}))
+  anchor.href = url
+  anchor.download = '주문-비용-비교표.txt'
+  anchor.click()
+  setTimeout(() => URL.revokeObjectURL(url), 30000)
+})
+calculate()
+</script>
+</body>
+</html>

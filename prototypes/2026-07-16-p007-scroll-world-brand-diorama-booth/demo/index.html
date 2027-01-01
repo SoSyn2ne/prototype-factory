@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>사진으로 입체 브랜드 전시 만들기</title>
+<style>
+:root{--ink:#202820;--lime:#cefb62;--soft:#f0f2e9;--muted:#626a60;--line:#dce0d5;--card:#fff;--r:12px}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);background:#f5f6ef;font:15px/1.45 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.035em}
+main{width:min(1056px,94%);margin:auto}
+header,.row,.actions,button,.nav,.caption,.choices,.logo{display:flex;align-items:center}
+header,.row,.caption{justify-content:space-between;gap:10px}
+header{padding:15px 0}
+h1,h2,p{margin:0}
+h1{display:flex;align-items:center;gap:10px;font-size:clamp(17px,2.1vw,24px);line-height:1.25;letter-spacing:-.06em}
+.logo{background:var(--ink);color:var(--lime);padding:7px;border-radius:11px;flex:none}
+h2{font-size:19px}
+.actions{gap:8px;flex:none}
+button,input{font:inherit;letter-spacing:inherit;color:inherit}
+button{background:var(--card);border:1px solid var(--line);padding:10px 15px;justify-content:center;gap:7px;font-weight:700;cursor:pointer;border-radius:10px;min-height:42px;font-size:14px}
+button:hover{filter:brightness(.96)}
+button:active{transform:translateY(1px)}
+:focus-visible{outline:3px solid #47751a;outline-offset:3px}
+button svg{width:17px;height:17px;flex:none}
+#save,.nav button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+#save svg{color:var(--lime)}
+section{display:grid;grid-template-columns:minmax(0,1fr) 315px;gap:20px;align-items:start}
+canvas{width:100%;display:block;aspect-ratio:8/5;background:#e1f1b0;border-radius:17px;touch-action:pan-x pinch-zoom;cursor:grab}
+.caption{padding:13px 1px;flex-wrap:wrap}
+#result{font-size:17px;letter-spacing:-.06em}
+.hint{font-size:13px;color:var(--muted)}
+.nav{gap:8px}
+.nav button{flex:1;background:var(--card);font-size:15px;padding:13px 3px;gap:10px}
+.num{font:700 13px/23px system-ui;letter-spacing:0;width:23px;background:var(--soft);border-radius:50%;flex:none}
+.nav [aria-pressed=true] .num{background:var(--lime);color:var(--ink)}
+aside{display:grid;gap:13px;padding:19px;border-radius:17px;background:var(--card);border:1px solid var(--line)}
+.field, .group{display:grid;gap:6px;font-size:14px;font-weight:bold}
+input[type=text]{width:100%;padding:10px 11px;border:1px solid var(--line);background:#f9faf7;border-radius:8px;font-weight:500;font-size:16px}
+.choices{gap:8px;justify-content:space-between}
+.choices button{flex:1;height:37px;min-height:37px;border-radius:8px;color:#142111;position:relative}
+.choices [aria-pressed=true]{outline:2px solid var(--ink);outline-offset:2px}
+.choices [aria-pressed=true]::after{content:'✓';font-size:19px}
+#upload{border:1px dashed #90a289;min-height:50px;background:#f7faef}
+#clear{min-height:26px;padding:0;border:0;color:var(--muted);text-decoration:underline;font-size:13px}
+#message{font-size:12px;font-weight:normal;color:var(--muted)}
+#message.warn{color:#963413}
+#story{background:var(--lime);border:0}
+#angle{accent-color:var(--ink);width:100%;margin:4px 0;cursor:pointer}
+[hidden]{display:none!important}
+footer{color:var(--muted);font-size:12px;padding:16px 0}
+@media(max-width:1000px){
+section{grid-template-columns:minmax(0,1fr) 264px;gap:13px}
+aside{gap:11px;padding:15px}
+.nav button{font-size:14px;gap:6px}
+}
+@media(max-width:790px){
+main{width:min(94%,640px)}
+section{display:block}aside{margin-top:16px;gap:15px}
+header{padding:13px 0}
+h1{font-size:17px;gap:6px}
+.logo{padding:5px}.logo svg{width:20px;height:20px}
+.actions button{padding:9px 10px;font-size:13px;gap:5px}
+.caption{gap:4px}
+#result{font-size:16px}
+.nav{gap:5px}.nav button{font-size:13px;gap:6px}
+#reset span{display:none}
+}
+@media(max-width:525px){
+header{align-items:start;flex-wrap:wrap}
+.actions{width:100%;justify-content:flex-end}
+#reset span{display:inline}#save{flex:1}
+.hint{font-size:12px}
+.num{font-size:12px;line-height:20px;width:20px}
+.nav button{flex-direction:column;padding:7px 1px;gap:3px}
+.logo{display:none}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1><span class="logo"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m2 7 10-5 10 5-10 5Z M2 12l10 5 10-5M2 17l10 5 10-5"/></svg></span>사진으로 입체 브랜드 전시 만들기</h1>
+<div class="actions">
+<button id="reset" aria-label="처음으로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4v6h6M4 10a8.5 8.5 0 1 1 2 9"/></svg><span>처음으로</span></button>
+<button id="save"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>이 장면 저장</button>
+</div>
+</header>
+<section>
+<div>
+<canvas id="scene" width="1600" height="1000" tabindex="0" aria-label="입체 전시 미리보기. 방향키로 장면을 넘기세요."></canvas>
+<div class="caption"><strong id="result" role="status"></strong><span class="hint">그림을 위로 밀거나 아래로 스크롤하세요</span></div>
+<div class="nav" role="group" aria-label="전시 장면 고르기">
+<button id="first"><span class="num">1</span>전시 전경</button>
+<button id="middle"><span class="num">2</span>가까이 보기</button>
+<button id="reveal"><span class="num">3</span>정면 포스터</button>
+</div>
+</div>
+<aside>
+<h2>전시 꾸미기</h2>
+<label class="field">브랜드 이름<input id="brand" type="text" value="LIMU" maxlength="18" placeholder="이름을 입력하세요" autocomplete="off"></label>
+<label class="field">한 줄 소개<input id="phrase" type="text" value="라임 한 조각, 톡 쏘는 오후" maxlength="32" placeholder="제품에 어울리는 한 줄"></label>
+<div class="group">
+<div class="row"><span>제품 사진</span><button id="clear" hidden>예시로 바꾸기</button></div>
+<input type="file" id="file" accept="image/png,image/jpeg,image/webp" hidden>
+<button id="upload"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="3" width="20" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m3 18 5-5 3 3 5-6 6 8"/></svg>사진 넣기</button>
+<div id="message" role="status">라임 소다 예시 · 사진은 이 기기에서만 사용해요.</div>
+</div>
+<div class="group">전시 색
+<div class="choices" role="group" aria-label="전시 색 선택">
+<button aria-label="라임" title="라임"></button><button aria-label="살구" title="살구"></button>
+<button aria-label="하늘" title="하늘"></button><button aria-label="분홍" title="분홍"></button>
+</div></div>
+<label class="field"><span class="row">장면별 회전 <output id="degrees"></output></span><input id="angle" type="range" min="-25" max="25" value="0"></label>
+<button id="story">세 장면 한 장에 저장</button>
+</aside>
+</section>
+<footer>그림 파일은 PNG로 저장돼요. 화면을 떠나면 편집 내용이 사라져요.</footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const canvas=$('scene'), ctx=canvas.getContext('2d'), TAU=2*Math.PI;
+const palettes=[
+ ['#c7f554','#698d14','#163b28','#f6ffda'],
+ ['#ffad64','#d8612a','#622e20','#fff4df'],
+ ['#83dbfa','#2472ad','#10354e','#ebfaff'],
+ ['#ffbad6','#d1497d','#4f1837','#fff1f4']
+];
+const steps=Array.from(document.querySelectorAll('.nav button'));
+const colors=Array.from(document.querySelectorAll('.choices button'));
+let photo=null, page=0, theme=0, angles=[0,0,0], request=0;
+const brand=()=>$('brand').value.trim()||'나의 전시';
+const [sourceWidth,sourceHeight]=[800,500];
+
+function gradient(c,x,y,u,v,stops){
+ const g=c.createLinearGradient(x,y,u,v);
+ stops.forEach(([at,color])=>g.addColorStop(at,color));
+ return g;
+}
+function oval(c,x,y,rx,ry,fill){
+ c.fillStyle=fill;c.beginPath();c.ellipse(x,y,rx,ry,0,0,TAU);c.fill();
+}
+function type(c,text,x,y,size,max,color,weight=850,align='center'){
+ c.font=weight+' '+size+'px Arial, "Malgun Gothic",sans-serif';
+ c.fillStyle=color;c.textAlign=align;c.textBaseline='middle';c.fillText(text,x,y,max);
+}
+function sparkle(c,x,y,r,color){
+ c.beginPath();c.moveTo(x-r,y);
+ for(const [a,b] of [[0,-1],[1,0],[0,1],[-1,0]])c.quadraticCurveTo(x,y,x+a*r,y+b*r);
+ c.fillStyle=color;c.fill();
+}
+function fruit(c,x,y,r,tone,turn){
+ c.save();c.translate(x,y);c.rotate(turn);c.scale(r/80,r/80);
+ oval(c,-6,6,80,80,tone[1]);oval(c,0,0,80,80,tone[0]);oval(c,0,0,72,72,'#ffffde');
+ for(let i=0;i<9;i++){
+  c.rotate(TAU/9);
+  c.beginPath();c.moveTo(5,1);c.arc(0,0,67,.035,TAU/9-.035);c.closePath();
+  c.fillStyle=i%2?tone[0]:gradient(c,0,0,67,0,[[0,'#faffcd'],[1,tone[0]]]);c.fill();
+  for(let k=0;k<4;k++)oval(c,28+k*10,9+(i+k)%3*5,3.2,1.8,'#ffffdfaa');
+ }
+ c.restore();
+}
+function leaf(c,x,y,size,turn,dark){
+ c.save();c.translate(x,y);c.rotate(turn);c.scale(size,size);
+ c.beginPath();c.moveTo(0,0);c.bezierCurveTo(28,-56,77,-40,111,-23);c.quadraticCurveTo(56,27,0,0);
+ c.fillStyle=gradient(c,0,-33,0,7,[[0,'#639a31'],[1,dark]]);c.fill();
+ c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(46,-15,107,-23);c.strokeStyle='#edff8d88';c.lineWidth=2;c.stroke();
+ c.restore();
+}
+// The camera orbits the stage. Depth changes the scale of both the set and the product.
+function camera(azimuth,pitch,zoom,originX,originY){
+ const sin=Math.sin(azimuth),cos=Math.cos(azimuth),s=Math.sin(pitch),c=Math.cos(pitch);
+ return (x,y,z)=>{
+  const front=z*cos+x*sin,depth=front*c+y*s,scale=zoom*1200/(1200-depth);
+  return {x:originX+(x*cos-z*sin)*scale,y:originY+(front*s-y*c)*scale,scale,depth};
+ };
+}
+function path(c,pts,fill){
+ c.beginPath();
+ pts.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.closePath();c.fillStyle=fill;c.fill();
+}
+function plinth(c,project,r,y,h,light,shadow){
+ const rim=(height,i)=>project(r*Math.cos(i*TAU/72),height,r*Math.sin(i*TAU/72));
+ const ring=height=>Array.from({length:72},(_,i)=>rim(height,i));
+ const top=ring(y),bottom=ring(y-h);
+ const xs=top.map(p=>p.x),l=Math.min(...xs),u=Math.max(...xs);
+ const shine=gradient(c,l,0,u,0,[[0,shadow],[.22,light],[.56,light],[1,shadow]]);
+ path(c,bottom,shine);
+ for(let i=0;i<72;i++){
+  const n=(i+1)%72;
+  path(c,[top[i],top[n],bottom[n],bottom[i]],shine);
+  c.strokeStyle=shine;c.lineWidth=1;c.stroke();
+ }
+ path(c,top,light);
+}
+function texture(tone){
+ const sheet=document.createElement('canvas');sheet.width=800;sheet.height=840;
+ const c=sheet.getContext('2d');
+ c.fillStyle=tone[0];c.fillRect(0,0,800,840);
+ for(let i=0;i<8;i++){
+  c.fillStyle=tone[3]+'83';c.beginPath();c.moveTo(i*126-205,840);
+  c.quadraticCurveTo(i*126-144,380,i*126+200,0);
+  c.lineTo(i*126+224,0);c.quadraticCurveTo(i*126-70,420,i*126-123,840);c.fill();
+ }
+ type(c,'✦   S P A R K L I N G   ✦',400,110,30,370,tone[2]);
+ c.save();c.translate(400,270);c.rotate(-.11);
+ type(c,brand(),6,8,212,590,'#fffde5',950);type(c,brand(),0,0,212,590,tone[2],950);c.restore();
+ type(c,'L I M E    S O D A',400,416,36,420,tone[2],800);
+ leaf(c,385,565,1.42,-.5,tone[2]);fruit(c,381,599,112,tone,-.32);
+ sparkle(c,202,554,37,tone[2]);sparkle(c,550,651,21,tone[2]);
+ type(c,'330 mL',400,766,30,290,tone[2]);
+ return sheet;
+}
+// Warp the label one strip at a time between the projected rims of a cylinder.
+function can(c,project,turn,tilt,sheet){
+ const point=(x,y,z)=>project(x*Math.cos(tilt)-y*Math.sin(tilt),y*Math.cos(tilt)+x*Math.sin(tilt)+8,z);
+ const rim=(a,h,r=72)=>point(Math.sin(a)*r,h,Math.cos(a)*r);
+ const disc=(h,r,fill)=>path(c,Array.from({length:90},(_,i)=>rim(i*TAU/90,h,r)),fill);
+ const base=point(0,0,0),cap=point(0,246,0);
+ const metal=gradient(c,cap.x-70*cap.scale,0,cap.x+70*cap.scale,0,
+  [[0,'#65695c'],[.14,'#f9fff3'],[.45,'#b4b8b2'],[.75,'#ffffff'],[1,'#757b73']]);
+ disc(0,63,'#595f58');disc(4,66,metal);disc(11,71,metal);
+ const light=gradient(c,base.x-72*base.scale,base.y,base.x+72*base.scale,base.y,
+ [[0,'#061b1688'],[.22,'#ffffff14'],[.29,'#ffffff68'],[.42,'#ffffff09'],[.67,'#12291711'],[1,'#13291b8c']]);
+ const slices=326;
+ let prev;
+ for(let i=0;i<=slices;i++){
+  const a=i/slices*Math.PI-Math.PI/2;
+  const upper=rim(a+turn,241),lower=rim(a+turn,11);
+  if(prev){
+   const [u,l]=prev,w=Math.hypot(u.x-upper.x,u.y-upper.y);
+   if(upper.x>u.x&&lower.x>l.x&&w>.02){
+    const sx=sheet.width*(i-1)/slices;
+    c.save();
+    c.transform(upper.x-u.x,upper.y-u.y,l.x-u.x,l.y-u.y,u.x,u.y);
+    c.drawImage(sheet,sx,0,sheet.width/slices,sheet.height,0,0,1+.72/w,1);
+    c.restore();
+   }
+  }
+  prev=[upper,lower];
+ }
+ const arc=h=>Array.from({length:96},(_,i)=>rim(turn+(i/95-.5)*3,h));
+ path(c,arc(11).concat(arc(241).reverse()),light);
+ path(c,[rim(turn-1.52,241),rim(turn+1.52,241),rim(turn+1.52,255,63),rim(turn-1.52,255,63)],metal);
+ disc(241,72,metal);disc(246,68,metal);disc(252,63,'#696e61');disc(255,63,metal);disc(256,58,'#8a9180');disc(257,56,'#d6d9ce');
+ const tab=point(0,258,4);
+ oval(c,tab.x,tab.y,14*tab.scale,4*tab.scale,'#666d5e');
+ oval(c,tab.x,tab.y-2,9*tab.scale,2.4*tab.scale,'#eef0e8');
+}
+// An uploaded photograph occupies a framed plane in the same space.
+function photoBoard(c,project,tone){
+ const w=108,h=237;
+ const corners=[[-w,h],[w,h],[w,3],[-w,3]];
+ path(c,corners.map(([x,y])=>project(x+5,y,-12)),tone[2]);
+ path(c,corners.map(([x,y])=>project(x,y,0)),'#fffef3');
+ const k=Math.min(194/photo.width,211/photo.height);
+ const width=photo.width*k,height=photo.height*k;
+ for(let i=0;i<400;i++){
+  const x=width*(i/400-.5);
+  const a=project(x,120+height/2,0),b=project(x+width/400,120+height/2,0),d=project(x,120-height/2,0);
+  c.save();c.transform(b.x-a.x,b.y-a.y,d.x-a.x,d.y-a.y,a.x,a.y);
+  c.drawImage(photo,i*photo.width/400,0,photo.width/400,photo.height,0,0,1+.45/Math.max(.01,b.x-a.x),1);
+  c.restore();
+ }
+}
+function draw(c,frame){
+ const tone=palettes[theme], [pop,shade,dark,paper]=tone;
+ const [azimuth,pitch,zoom,x,y,tilt]=[[-.42,.27,.94,415,337,-.10],[.52,.38,1.42,358,427,.13],[.075,.16,1.12,536,375,-.06]][frame];
+ const turn=azimuth+angles[frame]*Math.PI/180;
+ const project=camera(turn,pitch,zoom,x,y);
+ c.save();c.scale(c.canvas.width/sourceWidth,c.canvas.height/sourceHeight);
+ c.fillStyle=gradient(c,0,0,480,500,[[0,paper],[1,pop]]);c.fillRect(0,0,800,500);
+ if(frame!==2){
+  type(c,brand(),400,166,205,750,'#ffffffad',950);
+  if(frame===0)type(c,$('phrase').value.trim(),400,458,20,665,dark,730);
+ }else{
+  oval(c,578,270,300,300,dark);
+  sparkle(c,95,324,28,shade);sparkle(c,134,301,13,shade);
+ }
+ const floor=project(0,-43,0);
+ oval(c,floor.x+18*zoom,floor.y+6,247*zoom,49*zoom,dark+'19');
+ const floats=[
+  [-235,101,-76,78,-.48],[237,132,-69,48,.88],[-190,251,10,16,-.4],
+  [172,282,-26,23,.4],[-130,26,92,54,.25],[146,13,85,71,-.42]
+ ];
+ function prop(index){
+  const [x0,y0,z0,r,rot]=floats[index];
+  const p=project(x0,y0,z0);
+  c.save();c.translate(p.x,p.y);c.rotate(rot+turn/3);c.scale(p.scale,p.scale);
+  if(index===2||index===3){
+   sparkle(c,0,0,r,frame===2?pop:dark);
+   sparkle(c,r,r,r*.4,'white');
+  }else if(photo){
+   oval(c,0,0,r*.66,r*.66,pop);
+   sparkle(c,0,0,r*.6,dark);
+  }else{
+   leaf(c,0,0,r/49,-.70,dark);
+   leaf(c,0,0,r/69,-1.72,dark);
+   c.scale(.91,1);fruit(c,0,0,r,tone,turn);
+  }
+  c.restore();
+ }
+ (frame===2?[1,3]:[0,1,2,3]).forEach(prop);
+ for(let i=0;i<25;i++){
+  const p=project(Math.sin(i*32.1)*308,16+(i*109)%310,Math.cos(i*75)*117);
+  const radius=3+i*13%8;
+  oval(c,p.x,p.y,radius,radius,'#ffffff42');
+  c.strokeStyle='#ffffffac';c.lineWidth=1.4;c.stroke();
+  oval(c,p.x-radius*.28,p.y-radius*.36,radius*.22,radius*.16,'#fff');
+ }
+ plinth(c,project,217,-15,25,dark,shade);
+ plinth(c,project,217,-12,5,pop,shade);
+ plinth(c,project,217,0,13,'#fffde8',paper);
+ oval(c,x+8,y+3,113*zoom,14*zoom,dark+'32');
+ if(photo)photoBoard(c,project,tone);
+ else can(c,project,turn,tilt,texture(tone));
+ if(frame===2){
+  if(!photo)prop(4);
+  prop(5);
+  type(c,brand(),38,178,75,234,dark,950,'left');
+  type(c,$('phrase').value.trim(),40,244,20,218,dark,750,'left');
+ }else if(!photo)[4,5].forEach(prop);
+ c.restore();
+}
+function render(){
+ draw(ctx,page);
+ steps.forEach((btn,i)=>btn.setAttribute('aria-pressed',String(page===i)));
+ colors.forEach((btn,i)=>btn.setAttribute('aria-pressed',String(theme===i)));
+ $('angle').value=angles[page];$('degrees').value=angles[page]+'°';
+ $('result').textContent=['첫','두','세'][page]+' 번째 장면 · 남은 장면 '+(2-page)+'개';
+ canvas.setAttribute('aria-label',brand()+' '+steps[page].innerText+', 방향키로 장면을 넘기세요.');
+}
+function change(i){
+ if(i<0||i>=3||page===i)return;
+ page=i;render();
+}
+steps.forEach((btn,i)=>btn.onclick=()=>change(i));
+colors.forEach((btn,i)=>{
+ btn.style.background=palettes[i][0];
+ btn.onclick=()=>{theme=i;render()};
+});
+$('angle').oninput=e=>{angles[page]=Number(e.target.value);render()};
+$('brand').oninput=$('phrase').oninput=render;
+canvas.onkeydown=e=>{
+ if(['ArrowDown','ArrowRight','ArrowUp','ArrowLeft'].includes(e.key)){
+  e.preventDefault();change(page+(e.key==='ArrowDown'||e.key==='ArrowRight'?1:-1));
+ }
+};
+let last=0, start=null;
+canvas.addEventListener('wheel',e=>{
+ if(!e.deltaY||e.ctrlKey)return;
+ if(performance.now()-last<350){e.preventDefault();return}
+ const next=page+Math.sign(e.deltaY);
+ if(next<0||next>2)return;
+ e.preventDefault();last=performance.now();change(next);
+},{passive:false});
+canvas.onpointerdown=e=>{start=e.clientY;canvas.setPointerCapture(e.pointerId)};
+canvas.onpointercancel=()=>{start=null};
+canvas.onpointerup=e=>{
+ if(start!==null&&Math.abs(start-e.clientY)>28)change(page+Math.sign(start-e.clientY));
+ start=null;
+};
+const sample='라임 소다 예시 · 사진은 이 기기에서만 사용해요.';
+function message(text,error=false){
+ $('message').textContent=text;$('message').classList.toggle('warn',error);
+}
+function clearPhoto(){
+ request++;photo=null;$('file').value='';$('clear').hidden=true;message(sample);render();
+}
+async function insert(file){
+ const n=++request;
+ if(!file||!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>12*1024*1024){
+  message('12MB 이하의 PNG, JPG, WebP 사진을 골라 주세요.',true);return;
+ }
+ const url=URL.createObjectURL(file);
+ try{
+  const image=new Image();image.src=url;await image.decode();
+  if(n!==request)return;
+  photo=image;$('clear').hidden=false;message(file.name+' · 내 기기에서만 사용');render();
+ }catch{if(n===request)message('사진을 열 수 없어요. 다른 파일을 골라 주세요.',true)}
+ finally{URL.revokeObjectURL(url)}
+}
+$('file').onchange=e=>{if(e.target.files.length)insert(e.target.files[0]);e.target.value=''};
+$('clear').onclick=clearPhoto;
+$('upload').onclick=()=>$('file').click();
+for(const node of [canvas,$('upload')]){
+ node.ondragover=e=>e.preventDefault();
+ node.ondrop=e=>{e.preventDefault();insert(e.dataTransfer.files[0])};
+}
+$('reset').onclick=()=>{
+ $('brand').value=$('brand').defaultValue;$('phrase').value=$('phrase').defaultValue;
+ theme=0;angles=[0,0,0];page=0;clearPhoto();
+};
+function save(image,name){
+ image.toBlob(blob=>{
+  if(!blob){message('저장할 그림을 만들지 못했어요. 다시 시도해 주세요.',true);return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name+'.png';a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+ });
+}
+$('save').onclick=()=>save(canvas,'브랜드-전시-'+(page+1));
+$('story').onclick=()=>{
+ const strip=document.createElement('canvas');strip.width=canvas.width;strip.height=canvas.height*3;
+ const display=strip.getContext('2d');
+ for(let i=0;i<3;i++){draw(ctx,i);display.drawImage(canvas,0,canvas.height*i)}
+ draw(ctx,page);save(strip,'브랜드-전시-세-장면');
+};
+render();
+</script>
+</body>
+</html>

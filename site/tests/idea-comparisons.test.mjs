@@ -5,6 +5,17 @@ import { ideaComparison } from '../lib/idea-comparisons.ts';
 const example = (slot, input) => ideaComparison('2026-12-24-p00' + slot, input);
 const values = (slot, input) => example(slot, input).rows.map(([, value]) => value);
 
+test('Jan 2 examples keep four choices, three scenes and the fixed costs per order', () => {
+  for (const id of ['2026-08-14-p002', '2026-07-15-p004', '2026-07-07-p007']) {
+    for (let count = 0; count <= 4; count++) {
+      assert.deepEqual(ideaComparison(id, count).rows.map(([, n]) => n), [count, 4 - count]);
+    }
+  }
+  assert.equal(ideaComparison('2026-07-16-p007', 1).headline, '첫 번째 장면 · 남은 장면 2개');
+  assert.equal(ideaComparison('2026-07-08-p005', 3000).headline, '앱 6,000원 · 직접 주문 1,000원');
+  assert.match(ideaComparison('2026-07-08-p005').note, /3,500원 더/);
+});
+
 test('Jan 1 examples preserve whole tiles, distinct markers and shared beats', () => {
   const chart = (slot, input) => ideaComparison('2027-01-01-p00' + slot, input);
   const bars = (slot, input) => chart(slot, input).rows.map(([, value]) => value);
@@ -63,6 +74,11 @@ test('the garage counts only jobs finished in order, and fan orders cover only m
 
 test('gallery and detail charts reproduce the films and respond to a second input', () => {
   for (const [id, before, oldRows, newRows] of [
+    ['2026-08-14-p002', 3, [3, 1], [4, 0]],
+    ['2026-07-16-p007', 2, [2, 1], [3, 0]],
+    ['2026-07-15-p004', 2, [2, 2], [3, 1]],
+    ['2026-07-08-p005', 0, [3000, 1000], [4500, 1000]],
+    ['2026-07-07-p007', 1, [1, 3], [3, 1]],
     ['2027-01-01-p001', 144, [12, 27], [5, 20]],
     ['2027-01-01-p002', 1, [1, 1], [0, 2]],
     ['2027-01-01-p003', 12, [600, 2400], [1000, 4000]],

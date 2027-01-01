@@ -9,6 +9,51 @@ type Comparison = {
 
 export function ideaComparison(id: string, input?: number): Comparison | undefined {
   switch (id) {
+    case '2026-08-14-p002': {
+      const control = { label: '새 담당자를 정한 거래처', min: 0, max: 4, initial: 4, unit: '곳' };
+      const assigned = input ?? control.initial;
+      return {
+        control, rows: [['담당자 지정', assigned], ['미지정', 4 - assigned]], unit: '곳',
+        headline: '담당자 지정 ' + assigned + '곳 · 미지정 ' + (4 - assigned) + '곳',
+        note: '거래처 네 곳 중 다음에 연락할 사람을 정한 곳을 세요. 마지막 거래처인 소나무 문구에 이지우를 지정하면 빈자리가 사라져요.',
+      };
+    }
+    case '2026-07-16-p007': {
+      const control = { label: '지금 보는 장면', min: 1, max: 3, initial: 3, unit: '번째' };
+      const scene = input ?? control.initial;
+      return {
+        control, rows: [['여기까지', scene], ['남은 장면', 3 - scene]], unit: '개',
+        headline: ['첫', '두', '세'][scene - 1] + ' 번째 장면 · 남은 장면 ' + (3 - scene) + '개',
+        note: '라임 소다 전시를 세 장면으로 나눴어요. 첫 장면부터 지금 위치까지 몇 장면인지, 뒤에 몇 장면이 남았는지 보여 줘요.',
+      };
+    }
+    case '2026-07-15-p004': {
+      const control = { label: '안내판에 넣을 상황', min: 0, max: 4, initial: 3, unit: '개' };
+      const selected = input ?? control.initial;
+      return {
+        control, rows: [['안내할 상황', selected], ['미선택', 4 - selected]], unit: '개',
+        headline: '안내할 상황 ' + selected + '개 · 미선택 ' + (4 - selected) + '개',
+        note: '매장에서 정한 네 가지 상황 중 안내판에 넣을 것만 골라요. 두 가지를 고른 뒤 카드 결제 오류를 더하면 세 가지가 돼요.',
+      };
+    }
+    case '2026-07-08-p005': {
+      const control = { label: '한 건당 광고비', min: 0, max: 3000, initial: 1500, unit: '원' };
+      const app = 2000 + 1000 + (input ?? control.initial);
+      return {
+        control, rows: [['배달 앱', app], ['직접 주문', 1000]], unit: '원',
+        headline: '앱 ' + app.toLocaleString('ko-KR') + '원 · 직접 주문 1,000원',
+        note: '2만 원짜리 주문의 앱 수수료 10%와 가게 부담 할인 1,000원에 광고비를 더해요. 직접 주문 비용을 1,000원으로 잡으면 앱이 한 건에 ' + (app - 1000).toLocaleString('ko-KR') + '원 더 들어요. 원가와 배달료는 뺐어요.',
+      };
+    }
+    case '2026-07-07-p007': {
+      const control = { label: '배경색과 맞는 칸', min: 0, max: 4, initial: 3, unit: '칸' };
+      const matches = input ?? control.initial;
+      return {
+        control, rows: [['같은 색', matches], ['다른 색', 4 - matches]], unit: '칸',
+        headline: '같은 색 ' + matches + '칸 · 다른 색 ' + (4 - matches) + '칸',
+        note: '캐릭터 몸통 네 칸을 바로 뒤 소파와 한 칸씩 비교해요. 원래 무늬는 한 칸, 민트 무늬는 세 칸이 배경색과 같아요.',
+      };
+    }
     case '2027-01-01-p001': {
       const control = { label: '벽 너비', min: 120, max: 150, initial: 130, unit: 'cm' };
       const width = input ?? control.initial;

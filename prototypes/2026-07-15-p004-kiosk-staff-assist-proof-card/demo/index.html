@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>무인 주문기 도움 안내판 만들기</title>
+<style>
+:root{--ink:#39231c;--muted:#755f56;--page:#faf7f1;--paper:#fffefa;--cream:#fff0db;--line:#dfd6ca;--accent:#a73e15;--orange:#ff934b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.5 "Pretendard","Malgun Gothic",system-ui,sans-serif;letter-spacing:-.035em;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3,p,ul{margin:0}
+button,input{color:inherit;font:inherit;letter-spacing:inherit;min-width:0}
+button{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:750;cursor:pointer;border:1px solid var(--line);background:var(--paper);border-radius:11px;padding:9px 14px;min-height:44px}
+button:hover:not(:disabled){border-color:var(--accent)}
+button:disabled{opacity:.46;cursor:not-allowed}
+:focus-visible{outline:3px solid #1c70a4;outline-offset:2px}
+svg{display:block;flex-shrink:0}
+.icon{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+main{max-width:1120px;padding:22px 28px 24px;margin:auto}
+header,h1,.actions,.row,.brand{display:flex;align-items:center;gap:10px}
+header,.row{justify-content:space-between;flex-wrap:wrap}
+header{margin-bottom:23px}
+h1{font-size:clamp(19px,2vw,25px);line-height:1.25;letter-spacing:-.055em}
+h1 .icon{width:38px;height:38px;color:var(--paper);background:var(--accent);padding:7px;border-radius:12px}
+#save{background:var(--accent);color:white;border-color:var(--accent)}
+#save:hover{background:var(--ink)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.04fr);grid-template-areas:"pick sign" "details sign" "help sign";gap:20px 36px;align-items:start}
+.layout>*{min-width:0}
+h2{font-size:19px;letter-spacing:-.05em}
+.picker{grid-area:pick}
+#result{font-size:14px;font-weight:800;color:var(--accent)}
+#choices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+#choices button{justify-content:start;gap:10px;text-align:left;min-height:68px;padding:10px 12px;font-size:16px;line-height:1.32;background:var(--paper)}
+#choices .icon{width:24px;height:24px}
+#choices button::after{content:"";width:20px;height:20px;margin-left:auto;border:1.5px solid #b5a69b;border-radius:50%;flex-shrink:0;box-sizing:border-box}
+#choices button[aria-pressed=true]{color:var(--accent);background:var(--cream);border-color:var(--accent);box-shadow:inset 0 0 0 .5px var(--accent)}
+#choices button[aria-pressed=true]::after{background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m5 10 3 3 7-7' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E") center/18px no-repeat;border-color:var(--accent)}
+.stage{grid-area:sign;background-color:#f4c69e;background-image:conic-gradient(#f7d3b3 25%, transparent 25% 50%,#f7d3b3 50% 75%,transparent 75%);background-size:40px 40px;border-radius:20px;padding:26px 34px;align-self:stretch;display:flex;justify-content:center;align-items:center}
+#sign{width:100%;border-radius:5px;background:var(--paper);padding:22px clamp(16px,2.4vw,34px) 28px;box-shadow:0 6px 14px #69310922;text-align:center;border-top:9px solid var(--accent)}
+.brand{justify-content:center;font-size:18px;font-weight:850;color:var(--accent)}
+.art{width:100%;max-width:310px;margin:4px auto 8px}
+#sign h2{font-size:clamp(27px,3.1vw,39px);line-height:1.2;font-weight:900;letter-spacing:-.07em}
+#situations{padding:0;list-style:none;margin:17px auto;display:grid;gap:6px;max-width:max-content}
+#situations li{display:flex;align-items:center;text-align:left;gap:10px;font-weight:700;font-size:clamp(15px,1.5vw,19px);line-height:1.45}
+#situations .icon{color:var(--accent)}
+.callout{padding:13px 8px;background:var(--cream);border-radius:12px;font-size:clamp(17px,1.6vw,21px);font-weight:800}
+#where{color:var(--accent);font-size:1.22em;line-height:1.4;display:block}
+.store,.staff{border-top:1px solid var(--line);padding-top:15px}
+.store{grid-area:details}
+.fields{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:10px;margin-top:9px}
+label{font-weight:700;color:var(--muted);font-size:14px;min-width:0}
+input[type=text]{display:block;background:var(--paper);border:1px solid var(--line);border-radius:8px;width:100%;padding:10px;margin-top:4px;color:var(--ink);font-weight:600;font-size:15px}
+.staff{grid-area:help}
+#record{min-height:40px;font-size:14px;padding:7px 11px}
+#script{margin:10px 0 8px;font-size:15px;font-weight:650;color:var(--accent)}
+.step{display:grid;grid-template-columns:22px 1fr;align-items:center;gap:9px;margin-top:5px}
+.step input[type=text]{margin-top:0;font-size:14px;min-height:38px;padding:7px 9px}
+input[type=checkbox]{width:21px;height:21px;cursor:pointer;accent-color:var(--accent);margin:0}
+#log,.hint{font-size:13px;color:var(--muted);margin-top:8px}
+#proof{display:none}
+[hidden]{display:none!important}
+@media(max-width:990px){
+ .layout{gap:18px 22px}
+ .stage{padding:20px}
+ #choices button{padding:8px;gap:6px;font-size:15px}
+ .fields{grid-template-columns:1fr 1fr}
+ .fields label:nth-child(2){grid-row:2;grid-column:1/-1}
+}
+@media(max-width:790px){
+ main{max-width:580px;padding:16px}
+ header{margin-bottom:18px}
+ .actions{width:100%}
+ #save{flex:1}
+ .layout{grid-template-columns:minmax(0,1fr);grid-template-areas:"pick" "sign" "details" "help";gap:16px}
+ .stage{padding:16px}
+ #sign{padding:15px 16px 18px}
+ .art{max-width:232px;margin:0 auto 6px}
+ #situations{margin:12px auto}
+ .row{gap:3px}
+ #choices button{min-height:54px}
+ .step input[type=text],input[type=text]{font-size:16px}
+}
+@media(max-width:390px){
+ main{padding:12px}
+ h1{font-size:18px;gap:7px}
+ #choices{gap:6px}
+ #choices button{font-size:14px}
+ #choices .icon{width:19px;height:19px}
+ #choices button::after{width:18px;height:18px}
+ .stage{padding:11px}
+ #sign h2{font-size:25px}
+ #sign{padding:14px 10px}
+ button{font-size:14px;padding:8px}
+}
+@media(max-width:335px){
+ #choices button{flex-wrap:wrap;align-content:center;gap:6px}
+ #choices button .icon{display:none}
+ .fields{grid-template-columns:1fr}
+ #sign h2{font-size:21px}
+ .actions{gap:5px}
+ #save .icon{display:none}
+}
+@page{size:A4 portrait;margin:14mm}
+@media print{
+ *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ body{background:white}
+ main,.layout{display:block;max-width:none;padding:0}
+ header,.picker,.store,.staff,.stage,body[data-print=record] main{display:none}
+ body:not([data-print=record]) .stage,body[data-print=record] #proof{display:block;background:none;padding:0}
+ #sign{box-shadow:none;border:2px solid var(--ink);border-top:12px solid var(--accent);padding:10mm}
+ #sign h2{font-size:32pt}
+ #situations li,.brand{font-size:19pt}
+ #situations{margin:7mm auto}
+ .callout{font-size:20pt}
+ .art{max-width:90mm}
+ #proof{font-size:15pt;white-space:pre-wrap}
+ #proof h2{font-size:25pt;margin-bottom:10mm}
+}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+ <symbol id="cup" viewBox="0 0 24 24"><path d="M3 9h14v6a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5ZM17 10h1a3 3 0 0 1 0 6h-1M7 3v3m5-3v3"/></symbol>
+ <symbol id="small" viewBox="0 0 24 24"><path d="M3 19 9 5l6 14M5 14h8M15 9h6m-3-3v6"/></symbol>
+ <symbol id="menu" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7 8h10m-10 4h7m-7 4h5"/></symbol>
+ <symbol id="card" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20m-16 5h4"/></symbol>
+ <symbol id="ticket" viewBox="0 0 24 24"><path d="M5 3h14v18l-4-2-3 2-3-2-4 2ZM9 8h6m-6 4h5"/></symbol>
+ <symbol id="print" viewBox="0 0 24 24"><path d="M6 8V3h12v5m-12 9H3V8h18v9h-3M6 14h12v7H6Zm11-3h1"/></symbol>
+ <symbol id="undo" viewBox="0 0 24 24"><path d="M5 5v6h6m-6 0a8 8 0 1 1 1 7"/></symbol>
+</defs>
+</svg>
+<main>
+<header>
+ <h1><svg class="icon" aria-hidden="true"><use href="#cup"/></svg>무인 주문기 도움 안내판 만들기</h1>
+ <div class="actions">
+  <button id="reset"><svg class="icon" aria-hidden="true"><use href="#undo"/></svg>처음으로</button>
+  <button id="save"><svg class="icon" aria-hidden="true"><use href="#print"/></svg>안내판 인쇄</button>
+ </div>
+</header>
+<div class="layout">
+ <section class="picker">
+  <div class="row"><h2>어떤 도움이 필요한가요?</h2><p id="result" role="status"></p></div>
+  <div id="choices"></div>
+ </section>
+ <section class="stage" aria-label="손님용 안내판 미리보기">
+  <div id="sign">
+   <div class="brand"><svg class="icon" aria-hidden="true"><use href="#cup"/></svg><span id="shop"></span></div>
+   <svg class="art" aria-hidden="true" viewBox="0 0 320 165" fill="none" stroke="#39231c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M38 143C12 114 32 33 86 21c36-8 58 16 93 11 43-7 78-8 101 31 21 36 10 71-16 80Z" stroke="none" fill="#ffebcb"/>
+    <ellipse cx="160" cy="147" rx="126" ry="7" fill="#f5d4b2" stroke="none"/>
+    <path d="M83 121h22v22H83zM67 140h53v6H67z" fill="#ffb369"/>
+    <rect x="51" y="17" width="89" height="113" rx="11" fill="#e46d26"/>
+    <rect x="45" y="17" width="88" height="113" rx="11" fill="#ff9850"/>
+    <rect x="55" y="28" width="68" height="69" rx="5" fill="#fffefa"/>
+    <path d="M68 86h42" stroke="#ee8543" stroke-width="7"/>
+    <path d="M74 56h30v8q0 10-15 10T74 64Zm30 2h3a5 5 0 0 1 0 10h-3" fill="#ffb16e" stroke-width="2.6"/>
+    <path d="M84 49q-5-4 0-9m9 9q-5-4 0-9" stroke-width="2.6"/>
+    <rect x="61" y="109" width="29" height="6" rx="2" fill="#ffdfad"/>
+    <rect x="102" y="105" width="19" height="16" rx="2" fill="#684438"/>
+    <path d="M34 29 26 22m7 23-11-1m14-30-2-6" stroke="#c95921"/>
+    <path d="M224 87q-6-13-1-26l15-26q28 1 33 33 2 15-11 28" fill="#573728"/>
+    <path d="M197 91q24-7 48 0 28 9 27 52h-95q-1-45 20-52Z" fill="#ff954a"/>
+    <path d="M204 91v18h35V91l9 3 3 49h-56l1-49Z" fill="#744d38"/>
+    <path d="M212 83v8q8 12 18 0v-8" fill="#f9ba89"/>
+    <path d="M201 33q-20 13-12 40 6 18 32 16 21-3 25-19 15 0 11-11-2-5-8-3 1-24-18-27-16-4-30 4Z" fill="#ffd4a6"/>
+    <path d="M185 58q-2-32 34-36 25-4 35 18l-3 15q-11 2-18-14-20 16-48 17Z" fill="#52301f"/>
+    <path d="M181 39q4-23 30-26 28-4 44 20l-1 10q-18-9-42-5l-23 4Z" fill="#ff8b42"/>
+    <path d="M238 37q-38-6-68 5 4 10 25 8 25-2 43-13Z" fill="#ffbc73"/>
+    <path d="M202 61v4m24-5v4m-18 9q5 7 12 0" stroke-width="3.5"/>
+    <path d="M195 69h5m29-1h5" stroke="#ef8e6b" stroke-width="4"/>
+    <path d="M193 94q-10 7-14 17l-8-12-16 11q9 26 22 24 10 0 17-11" fill="#ff954a"/>
+    <path d="M157 109q-12-3-14-19l-2-11q3-7 7 1l4 8-2-17q1-6 6-3l3 14 1-15q3-5 6 0l1 17 4-10q5-4 6 3l-3 17-3 6Z" fill="#ffd4a6"/>
+    <path d="M151 58l-4-6m15 3 2-8m10 12 6-6" stroke="#ce6020"/>
+    <path d="M265 108q12 18 2 31-6 6-29 3l-1-17 11-2" fill="#ff954a"/>
+    <path d="M237 127q-8-7-15-6-5 0-2 5-12-1-9 5-4 9 13 11h14Z" fill="#ffd4a6"/>
+    <path d="M168 145h114"/>
+    <path d="M285 26v17m-8-8h16" stroke="#f5853d" stroke-width="4"/>
+   </svg>
+   <h2>주문이 어려우세요?</h2>
+   <ul id="situations"></ul>
+   <p class="callout"><strong id="where"></strong>직원에게 말씀해 주세요</p>
+  </div>
+ </section>
+ <section class="store">
+  <div class="row"><h2>매장 정보</h2><span class="hint">예시를 바꿔 보세요</span></div>
+  <div class="fields">
+   <label>매장 이름<input type="text" id="name" maxlength="20" value="귤빛 카페"></label>
+   <label>도움받을 곳<input type="text" id="place" maxlength="20" value="오른쪽 계산대"></label>
+   <label>담당 직원<input type="text" id="owner" maxlength="15" value="오전 담당"></label>
+  </div>
+ </section>
+ <section class="staff">
+  <div class="row"><h2>직원 응대 순서</h2><button id="record">점검표 인쇄</button></div>
+  <p id="script"></p>
+  <div id="steps"></div>
+  <p id="log" role="status"></p>
+ </section>
+</div>
+</main>
+<article id="proof"><h2>무인 주문기 도움 점검표</h2><p></p></article>
+<script>
+const get=id=>document.getElementById(id)
+const choices=[
+ ['read','small','작은 글씨','글씨가 작아 읽기 힘들 때','큰 글씨 메뉴판을 보여 드릴게요.','큰 글씨 메뉴판 준비하기'],
+ ['options','menu','메뉴 선택','메뉴 고르기가 어려울 때','메뉴를 함께 골라 드릴게요.','원하는 메뉴와 옵션 확인하기'],
+ ['payment','card','카드 결제 오류','카드 결제가 안 될 때','결제 내역부터 함께 확인할게요.','결제 여부 확인 후 다른 방법 안내하기'],
+ ['receipt','ticket','주문표 미출력','주문표가 나오지 않을 때','주문 번호를 찾아 드릴게요.','주문 내역 확인 후 번호 적어 드리기']
+]
+const selected=new Set()
+const date=()=>new Date().toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',timeZone:'Asia/Seoul'})
+const value=id=>get(id).value.trim()
+const icon=name=>'<svg class="icon" aria-hidden="true"><use href="#'+name+'"/></svg>'
+for(const [id,image,label,,,task] of choices){
+  const button=document.createElement('button')
+  button.id=id
+  button.innerHTML=icon(image)+'<span>'+label+'</span>'
+  get('choices').append(button)
+  const row=document.createElement('div')
+  row.className='step'
+  row.id='step-'+id
+  row.innerHTML='<input type="checkbox" aria-label="'+label+' 점검 완료"><input type="text" maxlength="40" aria-label="'+label+' 응대 방법">'
+  const [check,input]=row.children
+  input.defaultValue=task
+  get('steps').append(row)
+  button.onclick=()=>{
+    if(selected.has(id)){selected.delete(id);check.checked=false}
+    else selected.add(id)
+    render()
+  }
+  input.oninput=()=>{check.checked=false;render()}
+  check.onchange=render
+}
+function render(){
+  get('result').textContent='안내할 상황 '+selected.size+'개 · 미선택 '+(choices.length-selected.size)+'개'
+  get('shop').textContent=value('name')||'우리 매장'
+  get('where').textContent=value('place')||'도움받을 곳을 적어 주세요'
+  const list=get('situations')
+  list.replaceChildren()
+  let count=0,empty=false
+  for(const [id,image,,text] of choices){
+    const active=selected.has(id)
+    get(id).setAttribute('aria-pressed',String(active))
+    const row=get('step-'+id)
+    row.hidden=!active
+    if(!active)continue
+    const li=document.createElement('li')
+    li.innerHTML=icon(image)+text
+    list.append(li)
+    const [check,input]=row.children
+    check.disabled=!input.value.trim()
+    if(check.disabled)empty=true
+    if(check.checked)count++
+  }
+  const recent=choices.find(c=>c[0]===Array.from(selected).at(-1))
+  get('script').textContent=recent?'“'+recent[4]+'”':'위에서 손님이 어려워하는 상황을 골라 주세요.'
+  if(!selected.size)list.textContent='안내할 상황을 하나 이상 선택해 주세요.'
+  get('save').disabled=!selected.size||!value('place')
+  get('record').disabled=get('save').disabled||!value('owner')||empty
+  get('log').textContent=!value('place')?'도움받을 곳을 입력해야 인쇄할 수 있어요.':
+    !value('owner')||empty?'점검표에 넣을 담당 직원과 응대 방법을 적어 주세요.':
+    date()+' · '+(value('owner'))+' · '+count+'개 점검 완료'
+  const lines=choices.filter(([id])=>selected.has(id)).map(([id,,,text,script],i)=>{
+    const [check,input]=get('step-'+id).children
+    return (i+1)+'. '+text+' · '+(check.checked?'점검 완료':'미점검')+'\n'+input.value.trim()+'\n“'+script+'”'
+  })
+  get('proof').querySelector('p').textContent=[date(),get('shop').textContent+' · '+value('place'),'담당 직원 '+value('owner')+' · '+count+'개 점검 완료',...lines].join('\n\n')
+}
+function reset(){
+  for(const field of document.querySelectorAll('input')){
+    if(field.type==='checkbox')field.checked=false
+    else field.value=field.defaultValue
+  }
+  selected.clear()
+  selected.add('read')
+  selected.add('options')
+  render()
+}
+for(const id of ['name','place','owner'])get(id).oninput=()=>{
+  for(const check of document.querySelectorAll('[type=checkbox]'))check.checked=false
+  render()
+}
+for(const id of ['save','record'])get(id).onclick=()=>{
+  render()
+  document.body.dataset.print=id
+  window.print()
+  delete document.body.dataset.print
+}
+get('reset').onclick=reset
+reset()
+</script>
+</body>
+</html>

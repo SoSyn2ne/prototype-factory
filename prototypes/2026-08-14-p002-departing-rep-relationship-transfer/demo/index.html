@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>거래처 인수인계표 만들기</title>
+<style>
+:root{--bg:#eff2fa;--ink:#182748;--muted:#566583;--line:#dce2ee;--blue:#4649b9;--tint:#eff0ff;--warn:#a63e17;--soft:#fff0dc;--ok:#00654f;--mint:#dbf7ef;--paper:white}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,"Malgun Gothic",sans-serif;letter-spacing:-.035em;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,p{margin:0}h1{font-size:clamp(18px,2vw,26px);letter-spacing:-.06em}h2{font-size:19px}
+button,input,textarea{font:inherit;letter-spacing:inherit;color:inherit;border:1px solid var(--line);border-radius:9px;background:var(--paper)}
+button{display:inline-flex;gap:6px;align-items:center;justify-content:center;padding:8px 13px;cursor:pointer;font-weight:700;font-size:14px;line-height:1.4;min-height:39px}
+button:hover{border-color:var(--blue);color:var(--blue)}button:active{transform:translateY(1px)}
+:focus-visible{outline:3px solid #8b95fc;outline-offset:2px}button.primary{background:var(--blue);border-color:var(--blue);color:white}button.primary:hover{background:#343594}
+button.thin{background:none;border-color:transparent;font-size:13px;padding:5px}
+input,textarea{display:block;width:100%;padding:9px 10px;font-weight:500;line-height:1.45;font-size:15px;letter-spacing:-.03em}
+textarea{resize:vertical;min-height:70px}
+svg{display:block;flex:none}.icon{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+header,main,footer{width:min(1130px,94%);margin:auto}
+header,.row,.title{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.between{justify-content:space-between}
+header{padding:24px 0 18px;justify-content:space-between}.logo{width:40px}
+main{display:grid;grid-template-columns:minmax(324px,36%) minmax(0,1fr);grid-template-rows:auto 1fr;gap:16px;align-items:start}
+.summary,.ledger,.sheet{border-radius:17px;box-shadow:0 4px 13px #1b2f5f09;background:var(--paper)}
+.summary{padding:20px 22px;background:linear-gradient(125deg,#253975,#4743aa);color:white;position:relative;overflow:hidden}
+.summary small{color:#dddfff;font-weight:650}.summary strong{display:block;position:relative;font-size:clamp(20px,1.75vw,25px);font-weight:800;letter-spacing:-.055em;line-height:1.45;margin:4px 0 12px}
+.summary .track{height:8px;border-radius:8px;background:#ffffff42;overflow:hidden}.track div{height:100%;border-radius:inherit;background:#9ff2dc;transition:width .22s ease}
+.summary p{color:#e1e9ff;margin-top:10px;font-size:14px}
+.ledger{grid-column:1;padding:16px;display:grid;gap:12px}
+.tag{display:inline-block;padding:4px 9px;border-radius:6px;font-size:12px;font-weight:750;color:var(--blue);background:var(--tint)}
+#accounts{display:grid;gap:6px;max-height:372px;overflow:auto;padding:3px;margin:-3px}
+.account{width:100%;padding:10px;gap:10px;text-align:left;justify-content:flex-start;border-radius:11px;background:#f7f9fc;border-color:transparent}
+.account[aria-pressed=true]{background:var(--tint);box-shadow:inset 0 0 0 1px var(--blue);border-color:var(--blue)}
+.symbol{display:grid;place-items:center;width:37px;height:37px;border-radius:10px;color:#344585;background:#e0e7ff;font-weight:850;font-size:17px;flex:none}
+.account:nth-child(3n+2) .symbol{background:#f8e9d8;color:#8a4c1f}
+.account:nth-child(3n) .symbol{background:var(--mint);color:var(--ok)}
+.account b{display:block;font-size:15px}.account small{color:var(--muted);font-weight:500;font-size:12px}.who{margin-left:auto;text-align:center;color:var(--blue);font-size:13px;max-width:37%;flex-shrink:0}
+.missing{color:var(--warn);background:var(--soft);border-radius:6px;padding:4px 7px}
+.ledger .full{width:100%;border-style:dashed;color:var(--blue)}.footnote{font-size:12px;color:var(--muted)}
+.sheet{grid-column:2;grid-row:1/3;padding:22px 26px 18px;position:relative;border-top:5px solid var(--blue)}
+.sheet:before{content:"";width:6px;height:88%;position:absolute;left:-3px;top:6%;background:radial-gradient(circle at center,#a5b1ca 3px,transparent 3.5px) center top/6px 28px repeat-y}
+#company{font-size:23px;font-weight:820;border-color:transparent;padding:3px 6px;margin-left:-6px;flex:1;min-width:140px;max-width:100%;letter-spacing:-.05em}
+#company:hover{border-color:var(--line)}
+#stamp{display:inline-block;transform:rotate(-4deg);font-weight:850;letter-spacing:.04em;border:3px double currentColor;border-radius:6px;color:var(--warn);padding:3px 10px;font-size:14px}
+#stamp.done{color:var(--ok)}
+.assignbox{padding:12px 14px;background:#f0f3ff;border-radius:12px;margin:12px 0 14px}
+.person{display:flex;align-items:center;gap:10px;flex:1}.portrait{width:55px;height:55px}.person label{font-size:12px;color:var(--muted);font-weight:650;flex:1}
+#owner{font-size:17px;font-weight:760;max-width:170px;background:transparent;padding:2px 0;border-radius:0;border-width:0 0 1px;border-color:#b6c0db;color:var(--ink)}
+#assign,#unassign{min-height:44px;font-size:15px}#unassign{color:var(--blue)}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:11px 14px}
+label,.label{font-size:13px;font-weight:700;display:block}
+label input,label textarea{margin-top:4px}
+.wide{grid-column:1/-1}
+#message{background:#f6f8fd;border-color:transparent;min-height:72px}
+details{border-top:1px solid var(--line);margin-top:15px;padding-top:12px}
+summary{font-weight:700;cursor:pointer;font-size:14px}
+.sign{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}
+#feedback{font-weight:650;color:var(--ok)}#feedback.error{color:var(--warn)}
+footer{display:flex;flex-wrap:wrap;gap:5px;justify-content:space-between;padding:12px 0 24px;font-size:13px;color:var(--muted)}
+dialog{color:var(--ink);width:min(440px,94%);border:none;padding:20px;border-radius:14px}
+dialog::backdrop{background:#15224377}dialog p{font-size:14px;color:var(--muted);margin:8px 0 16px}dialog .row{margin-top:13px}#importError{color:var(--warn)}
+[hidden]{display:none!important}
+@media(max-width:900px){main{grid-template-columns:292px 1fr;gap:12px}.sheet{padding:17px}.assignbox{padding:8px 10px}.portrait{width:42px;height:42px}.ledger{padding:12px}.summary{padding:16px}.person{min-width:135px}}
+@media(max-width:740px){
+ header,main,footer{width:min(520px,94%)}header{padding:12px 0;gap:8px}.logo{width:31px}.title{gap:6px}header .row{margin-left:auto}
+ main{display:flex;flex-direction:column;gap:10px}main>*{width:100%}.ledger{order:3}.summary{padding:12px 16px}.summary strong{margin:2px 0 7px;font-size:21px}.summary p{margin-top:6px;font-size:13px}
+ .sheet{padding:12px 15px}#company{font-size:19px}.sheet:before{display:none}.assignbox{margin:8px 0 12px}.fields{gap:10px}.sign{grid-template-columns:1fr}#accounts{max-height:340px}
+ input,textarea{font-size:16px}#stamp{font-size:12px;padding:3px 7px}
+ #message{min-height:150px}
+}
+@media(max-width:385px){.fields{grid-template-columns:1fr}.sheet{padding:12px}.assignbox button{width:100%}.summary strong{font-size:18px}.account{padding:8px;gap:6px}#company{min-width:115px;font-size:17px}.title{gap:4px}.portrait{width:39px;height:39px}.symbol{width:29px;height:32px}.sign{gap:6px}button{padding:7px 10px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+ <div class="title">
+  <svg class="logo" viewBox="0 0 42 42" aria-hidden="true">
+   <rect x="4" y="4" width="34" height="35" rx="6" fill="#373584"/><rect x="9" y="2" width="30" height="34" rx="5" fill="#5b5dcd"/><path d="M16 2V36" stroke="#a7bcff" stroke-width="2"/><path d="M22 11h11M22 16h8" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><path d="M23 25l3 3 7-8" fill="none" stroke="#9ff2dc" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  <h1>거래처 인수인계표 만들기</h1>
+ </div>
+ <div class="row">
+  <button id="reset"><svg class="icon" viewBox="0 0 24 24"><path d="M3 5v6h6M3 11a9 9 0 1 1 2 7"/></svg>처음으로</button>
+  <button class="primary" id="save"><svg class="icon" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>인수증 저장</button>
+ </div>
+</header>
+<main>
+ <section class="summary" aria-label="배정 현황">
+  <small id="mode"></small>
+  <strong id="result" aria-live="polite"></strong>
+  <div class="track"><div id="progress"></div></div>
+  <p id="hint"></p>
+ </section>
+ <section class="ledger" id="ledger">
+  <div class="row between"><h2>거래처 목록</h2><button class="thin" id="missing">미지정만 보기</button></div>
+  <div id="accounts"></div>
+  <button class="full" id="import">＋ 거래처 추가 · 한꺼번에 입력</button>
+  <p class="footnote">실제 거래처를 추가하면 예시와 분리해 새 목록을 만들어요.</p>
+  <button id="switch" hidden></button>
+ </section>
+ <section class="sheet" id="sheet">
+  <div class="row between">
+   <input id="company" aria-label="거래처 이름" maxlength="45" required>
+   <span id="stamp"></span>
+  </div>
+  <div class="assignbox row between">
+   <div class="person">
+    <svg class="portrait" viewBox="0 0 64 64" aria-hidden="true">
+     <defs><clipPath id="circle"><circle cx="32" cy="32" r="31"/></clipPath></defs>
+     <g clip-path="url(#circle)">
+      <path fill="#c4d8ff" d="M0 0h64v64H0z"/>
+      <path fill="#243455" d="M16 42C10 15 20 8 32 8s18 7 17 34l-15 6z"/>
+      <path fill="#f9c8a6" d="M27 38h10v14H27z"/>
+      <path fill="#4056ad" d="M7 68q4-21 19-23l6 7 6-7q16 2 19 23"/>
+      <path fill="#fff" d="M24 45l6 3 2 4-5 2zm16 0-6 3-2 4 5 2z"/>
+      <path fill="#ffdbbb" d="M19 27l1-5 9-7q4 9 15 9v7q-3 12-12 12T19 27"/>
+      <path d="M22 29q3-2 6 0m8 0q3-2 6 0m-13 7q3 3 6 0" fill="none" stroke="#243455" stroke-linecap="round" stroke-width="1.7"/>
+      <ellipse cx="24" cy="33" rx="3" ry="1.7" fill="#f7b196"/><ellipse cx="40" cy="33" rx="3" ry="1.7" fill="#f7b196"/>
+      <path stroke="#525fb6" stroke-width="2" d="M18 18l7-6"/>
+     </g>
+    </svg>
+    <label>새 담당자<input id="owner" aria-label="새 담당자 이름" maxlength="25"></label>
+   </div>
+   <button id="assign" class="primary">이지우 지정</button>
+   <button id="unassign">지정 해제</button>
+  </div>
+  <div class="fields">
+   <label>거래처 연락 상대<input id="contact" placeholder="이름과 역할" maxlength="44"></label>
+   <label>다음 연락일<input id="date" type="date"></label>
+   <label>지킬 약속<textarea id="promise" rows="2" maxlength="350" placeholder="전화로 약속한 일"></textarea></label>
+   <label>주의할 점<textarea id="risk" rows="2" maxlength="350" placeholder="내부에서만 볼 내용"></textarea></label>
+   <div class="wide">
+    <div class="row between"><label for="message">첫 연락 문구</label><button class="thin" id="rewrite">약속으로 다시 쓰기</button></div>
+    <textarea id="message" aria-label="첫 연락 문구" rows="2" maxlength="650"></textarea>
+   </div>
+  </div>
+  <details id="confirm">
+   <summary>인수인계 확인 이름 쓰기</summary>
+   <div class="sign"><label>넘긴 사람<input id="sender" maxlength="25"></label><label>받은 사람<input id="receiver" maxlength="25"></label><label>책임자<input id="manager" maxlength="25"></label></div>
+   <p class="footnote">이 거래처의 확인 이름을 남겨요. 내용을 고치면 다시 확인해야 해요.</p>
+  </details>
+ </section>
+</main>
+<footer><span>입력한 정보는 이 화면에만 남아요. 창을 닫기 전에 저장하세요.</span><span id="feedback" role="status"></span></footer>
+<dialog id="bulk">
+ <h2>내 거래처 넣기</h2>
+ <p>거래처 이름을 한 줄에 하나씩 적어 주세요. 예시와 내 목록은 따로 저장돼요.</p>
+ <label>거래처 이름<textarea id="names" rows="5" maxlength="5000" placeholder="우리 서점&#10;하늘 사진관"></textarea></label>
+ <span id="importError" role="alert"></span>
+ <div class="row between"><button id="cancel">닫기</button><button class="primary" id="add">내 목록에 추가</button></div>
+</dialog>
+<script>
+'use strict'
+const $=id=>document.getElementById(id)
+const keys=['company','owner','contact','date','promise','risk','message']
+const signs=['sender','receiver','manager']
+const names=['거래처','새 담당자','연락 상대','다음 연락일','약속','주의할 점','첫 연락 문구','넘긴 사람','받은 사람','책임자']
+let samples,personal,list,current,onlyMissing
+function account(company,owner='',contact='',date='',promise='',risk=''){
+ return {company,owner,contact,date,promise,risk,assigned:!!owner,custom:false,message:'',sender:'',receiver:'',manager:''}
+}
+function init(){
+ samples=[
+  account('봄빛 서점','김민서','선우진 점장','2027-01-05','신학기 도서 목록 보내기','오전에만 통화 가능'),
+  account('달빛 공방','최하준','이해인 실장','2027-01-07','포장 견본 세 가지 전달','색상 변경은 대표 확인 필요'),
+  account('바다 인쇄소','윤서진','한도현 과장','2027-01-08','견적서와 종이 샘플 전달','종이 규격 먼저 확인'),
+  account('소나무 문구','이지우','김하늘 대표','2027-01-06','수요일까지 새 학기 단가표 보내기','가격 변경은 대표와 먼저 상의')
+ ]
+ samples[3].assigned=false
+ personal=[]
+ list=samples
+ onlyMissing=false
+ $('names').value=''
+ select(samples[3])
+}
+function note(text,error=false){
+ $('feedback').textContent=text
+ $('feedback').classList.toggle('error',error)
+}
+function draft(row){
+ const name=row.contact.trim()?row.contact.trim()+'님, ':''
+ const owner=row.owner.trim()?'새로 담당할 '+row.owner.trim()+'입니다. ':''
+ const promise=row.promise.trim()?'‘'+row.promise.trim()+'’ 건은 제가 이어서 챙기겠습니다. ':''
+ const date=row.date?Number(row.date.slice(5,7))+'월 '+Number(row.date.slice(8,10))+'일에 다시 연락드리겠습니다.':'편하신 연락 시간을 알려 주세요.'
+ return name+'안녕하세요. '+owner+promise+date
+}
+function updateMessage(){
+ if(!current.custom) $('message').value=current.message=draft(current)
+}
+function select(row){
+ current=row
+ for(const k of [...keys,...signs]) $(k).value=row[k]
+ $('confirm').open=false
+ note('')
+ updateMessage()
+ draw()
+}
+function node(tag,text,cls=''){
+ const el=document.createElement(tag)
+ el.className=cls
+ el.textContent=text
+ return el
+}
+function draw(){
+ const n=list.filter(row=>row.assigned).length,remaining=list.length-n
+ $('mode').textContent=(list===samples?'예시':'내 목록')+' · 거래처 '+list.length+'곳'
+ $('result').textContent='담당자 지정 '+n+'곳 · 미지정 '+remaining+'곳'
+ $('progress').style.width=n/list.length*100+'%'
+ $('hint').textContent=remaining?'담당자가 없는 거래처를 확인하세요.':'모든 거래처에 새 담당자가 생겼어요.'
+ $('stamp').textContent=current.assigned?'지정 완료':'담당자 미지정'
+ $('stamp').classList.toggle('done',current.assigned)
+ $('assign').hidden=current.assigned
+ $('assign').textContent=current.owner.trim()?current.owner.trim()+' 지정':'담당자 지정'
+ $('unassign').hidden=!current.assigned
+ $('missing').textContent=onlyMissing?'전체 보기':'미지정만 보기'
+ $('switch').hidden=!personal.length
+ $('switch').textContent=list===samples?'내 목록 보기':'예시 보기'
+ const group=$('accounts')
+ group.replaceChildren()
+ for(const row of list){
+  if(onlyMissing&&row.assigned)continue
+  const card=node('button','','account')
+  card.setAttribute('aria-pressed',String(row===current))
+  const info=node('span','')
+  info.append(node('b',row.company.trim()||'이름 없음'),node('small',row.date?'다음 연락 '+row.date.slice(5).replace('-','월 ')+'일':'연락일 미정'))
+  card.append(node('span',Array.from(row.company.trim())[0]||'?','symbol'),info,node('span',row.assigned?row.owner.trim():'미지정','who'+(row.assigned?'':' missing')))
+  card.onclick=()=>{select(row);if(innerWidth<=740)$('sheet').scrollIntoView({block:'start'})}
+  group.append(card)
+ }
+ if(!group.childElementCount)group.textContent='모두 지정했어요.'
+}
+function clearNames(){
+ for(const k of signs)current[k]=$(k).value=''
+}
+for(const k of keys){
+ $(k).oninput=()=>{
+  current[k]=$(k).value
+  if(k==='owner')current.assigned=false
+  if(k==='message')current.custom=true
+  clearNames()
+  updateMessage()
+  note('')
+  draw()
+ }
+}
+for(const k of signs)$(k).oninput=()=>{current[k]=$(k).value;note('')}
+function required(row){
+ for(const [key,warning] of [['company','거래처 이름을 입력하세요.'],['owner','새 담당자 이름을 입력하세요.']]){
+  if(row[key].trim())continue
+  if(current!==row)select(row)
+  $(key).setCustomValidity(warning)
+  $(key).reportValidity()
+  $(key).setCustomValidity('')
+  $(key).focus()
+  return false
+ }
+ return true
+}
+$('assign').onclick=()=>{
+ if(!required(current))return
+ current.assigned=true
+ clearNames()
+ draw()
+}
+$('unassign').onclick=()=>{current.assigned=false;clearNames();draw()}
+$('rewrite').onclick=()=>{current.custom=false;clearNames();updateMessage();note('입력한 약속으로 첫 연락 문구를 바꿨어요.')}
+$('missing').onclick=()=>{onlyMissing=!onlyMissing;draw()}
+$('import').onclick=()=>{$('importError').textContent='';$('bulk').showModal()}
+$('cancel').onclick=()=>$('bulk').close()
+$('add').onclick=()=>{
+ const rows=$('names').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean)
+ const error=msg=>$('importError').textContent=msg
+ if(!rows.length)return error('거래처 이름을 적어 주세요.')
+ if(rows.length+personal.length>100)return error('거래처는 100곳까지 넣을 수 있어요.')
+ if(rows.some(x=>x.length>45))return error('이름은 45자 이내로 적어 주세요.')
+ if(new Set([...rows,...personal.map(x=>x.company.trim())]).size!==rows.length+personal.length)return error('같은 이름이 있어요. 지점 등을 덧붙여 구분해 주세요.')
+ const additions=rows.map(x=>account(x))
+ personal.push(...additions)
+ list=personal
+ onlyMissing=false
+ $('bulk').close()
+ $('names').value=''
+ select(additions[0])
+}
+$('switch').onclick=()=>{list=list===samples?personal:samples;onlyMissing=false;select(list[0])}
+$('reset').onclick=()=>{if(!personal.length||window.confirm('입력한 내 거래처를 지우고 예시로 돌아갈까요?'))init()}
+$('save').onclick=()=>{
+ const source=list===samples?'예시':'내 거래처'
+ const count=list.filter(x=>x.assigned).length
+ const lines=['거래처 인수인계 확인서 · '+source,'담당자 지정 '+count+'곳 · 미지정 '+(list.length-count)+'곳','확인 이름은 입력한 기록이며 본인 인증을 거치지 않았습니다.']
+ for(const row of list){
+  if(!row.company.trim()){select(row);$('company').focus();note('거래처 이름을 입력하세요.',true);return}
+  if(!row.custom)row.message=draft(row)
+  lines.push('','─────────────────')
+  ;[...keys,...signs].forEach((key,i)=>lines.push(names[i]+'　'+(key==='owner'&&!row.assigned?'미지정':row[key].trim()||'미입력')))
+ }
+ const link=document.createElement('a')
+ link.href=URL.createObjectURL(new Blob(['\uFEFF'+lines.join('\r\n')],{type:'text/plain;charset=utf-8'}))
+ link.download='거래처-인수인계-'+source+'.txt'
+ link.click()
+ setTimeout(()=>URL.revokeObjectURL(link.href),1000)
+ note('현재 목록 '+list.length+'곳을 텍스트 파일로 저장했어요.')
+}
+init()
+</script>
+</body>
+</html>
