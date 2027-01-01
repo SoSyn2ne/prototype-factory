@@ -5,6 +5,21 @@ import { ideaComparison } from '../lib/idea-comparisons.ts';
 const example = (slot, input) => ideaComparison('2026-12-24-p00' + slot, input);
 const values = (slot, input) => example(slot, input).rows.map(([, value]) => value);
 
+test('Jan 1 examples preserve whole tiles, distinct markers and shared beats', () => {
+  const chart = (slot, input) => ideaComparison('2027-01-01-p00' + slot, input);
+  const bars = (slot, input) => chart(slot, input).rows.map(([, value]) => value);
+  assert.deepEqual(bars(1, 120), [30, 15]);
+  assert.deepEqual(bars(1, 121), [0.5, 15.5]);
+  assert.deepEqual(bars(1, 150), [15, 30]);
+  assert.deepEqual(bars(2, 2), [2, 0]);
+  assert.equal(chart(3, 20).headline, '원액 1,000mL · 물 4,000mL');
+  assert.deepEqual(bars(4, 1), [4, 2]);
+  assert.deepEqual(bars(6, 3), [3, 0]);
+  assert.deepEqual(bars(7, 3), [3, 3]);
+  assert.deepEqual(bars(7, 5), [15, 1]);
+  assert.deepEqual(bars(8, 7), [20, 8]);
+});
+
 test('Dec 31 examples keep both endpoints and split uneven turns and batches fairly', () => {
   const chart = (slot, input) => ideaComparison('2026-12-31-p00' + slot, input);
   assert.deepEqual(chart(1, 11).rows.map(([, n]) => n), [15, 18]);
@@ -48,6 +63,14 @@ test('the garage counts only jobs finished in order, and fan orders cover only m
 
 test('gallery and detail charts reproduce the films and respond to a second input', () => {
   for (const [id, before, oldRows, newRows] of [
+    ['2027-01-01-p001', 144, [12, 27], [5, 20]],
+    ['2027-01-01-p002', 1, [1, 1], [0, 2]],
+    ['2027-01-01-p003', 12, [600, 2400], [1000, 4000]],
+    ['2027-01-01-p004', 0, [2, 4], [6, 0]],
+    ['2027-01-01-p005', 1, [6, 7], [5, 6]],
+    ['2027-01-01-p006', 0, [0, 3], [1, 2]],
+    ['2027-01-01-p007', 6, [6, 3], [12, 1]],
+    ['2027-01-01-p008', 10, [20, 6], [20, 12]],
     ['2026-10-14-p004', 1, [1, 7], [0, 8]],
     ['2026-03-28-p002', 70, [60, 70], [60, 80]],
     ['2026-03-19-p002', 0, [0, 2], [2, 0]],

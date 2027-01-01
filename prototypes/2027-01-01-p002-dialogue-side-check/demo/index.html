@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>대화 장면에서 좌우가 바뀌는 곳 찾기</title>
+<style>
+:root {
+  color-scheme: dark;
+  --ink:#f3f6ff; --muted:#b7c5dd; --sky:#9dceff; --accent:#83bcff;
+  --base:#0b1225; --paper:#15223d; --line:#304568; --orange:#ffb479;
+  --good:#80e2ca; --dark:#0f1d37;
+  font:16px/1.5 "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+}
+* { box-sizing:border-box }
+body { margin:0; background:var(--base); color:var(--ink); word-break:keep-all }
+main { width:min(1080px,94%); margin:auto; padding:28px 0 }
+h1,h2,p,figure { margin:0 }
+h1 { font-size:clamp(21px,2.2vw,29px); line-height:1.3; letter-spacing:-.055em }
+h2 { font-size:18px; letter-spacing:-.045em }
+button { font:inherit; cursor:pointer; background:var(--paper); color:var(--ink); border:1px solid var(--line); border-radius:8px; font-size:14px; font-weight:650; min-height:42px }
+button:hover { border-color:var(--sky); color:var(--sky) }
+button:focus-visible { outline:3px solid var(--orange); outline-offset:2px }
+header,nav,header>div,.review,.note,.row,.choices,.legend { display:flex; align-items:center }
+header,.review,.note,.row { justify-content:space-between; gap:10px }
+header>div { gap:12px }
+header svg { flex:none }
+nav { gap:8px }
+nav button { display:inline-flex; align-items:center; gap:7px; padding:0 14px }
+#save { border-color:var(--sky); color:var(--sky) }
+#save:hover { color:var(--base); background:var(--sky) }
+p { color:var(--muted); font-size:14px }
+.stage { display:grid; grid-template-columns:1.9fr 1fr; gap:24px; margin-top:23px; align-items:center }
+.plan { background:var(--paper); border:1px solid var(--line); border-radius:14px; overflow:hidden }
+.plan svg { display:block; width:100% }
+.plan text { font-weight:750 }
+.legend { gap:12px; font-size:13px; color:var(--muted); justify-content:center; padding:4px 5px 12px }
+.legend span { display:flex; align-items:center; gap:5px }
+.legend i { width:10px; height:10px; border-radius:50%; background:var(--orange) }
+.legend span:nth-child(2) i { background:var(--sky) }
+.legend span:last-child i { width:22px; height:0; border-radius:0; border-top:2px dashed var(--muted) }
+.controls p { margin:3px 0 15px }
+.row { margin-top:9px; font-size:15px; font-weight:650 }
+.choices { padding:3px; border-radius:10px; border:1px solid var(--line); background:var(--dark); width:63%; min-width:145px; gap:3px }
+.choices button { flex:1; color:var(--muted); font-size:15px; border:0; min-height:37px; padding:0; background:transparent; border-radius:7px }
+.choices button:hover { color:var(--ink); background:var(--line) }
+.choices button:first-child::before { content:"↑ " }
+.choices button:last-child::before { content:"↓ " }
+.choices button[aria-pressed=true] { color:var(--base); background:var(--accent) }
+.review { margin:24px 0 12px; flex-wrap:wrap }
+#result { font-size:clamp(18px,2vw,24px); letter-spacing:-.045em; color:var(--orange); font-weight:bold; line-height:1.2 }
+#result.clear,.same,.same b { color:var(--good) }
+.film { display:grid; grid-template-columns:repeat(3,1fr); gap:12px }
+.film svg { display:block; width:100%; border-radius:11px; border:1px solid var(--line); background:var(--paper) }
+figcaption { display:flex; justify-content:space-between; align-items:center; margin-top:8px; font-size:14px; gap:2px; flex-wrap:wrap; color:var(--muted) }
+figcaption strong { color:var(--ink) }
+.swap { color:var(--orange) }
+.note { margin-top:19px; padding-top:16px; border-top:1px solid var(--line); align-items:flex-start }
+.note strong { color:var(--ink) }
+@media (max-width:860px) {
+  .stage { grid-template-columns:1.45fr 1fr; gap:16px }
+  .row { margin-top:6px }
+  .controls p { margin-bottom:10px; font-size:13px }
+  .note { display:block }
+  .note p+p { margin-top:5px }
+  nav button { padding:0 9px }
+}
+@media (max-width:710px) {
+  main { width:min(96%,530px); padding:16px 6px }
+  header { align-items:flex-start; flex-wrap:wrap }
+  nav { margin-left:auto }
+  nav button { min-height:35px; font-size:13px }
+  header>div { gap:8px }
+  header>div svg { width:29px }
+  .stage { display:flex; flex-direction:column; margin-top:13px; gap:13px }
+  .plan,.controls { width:100% }
+  .legend { flex-direction:row; font-size:12px; padding:4px 0 8px; gap:10px }
+  .rows { display:grid; grid-template-columns:repeat(3,1fr); gap:6px }
+  .row { flex-direction:column; gap:4px; margin:0; font-size:13px }
+  .choices { min-width:0; width:100%; padding:2px; gap:1px }
+  .choices button { font-size:13px; min-height:39px }
+  .review { margin:16px 0 8px }
+  .review h2 { font-size:15px }
+  .film { gap:5px }
+  .film svg { border-radius:5px }
+  figcaption { font-size:12px; justify-content:center; margin-top:5px; flex-direction:column }
+  .note { margin-top:13px; padding-top:10px }
+  .note p { font-size:13px }
+}
+@media (max-width:345px) {
+  h1 { font-size:18px }
+  .choices button { font-size:12px }
+  .choices button::before { display:none }
+  .choices { padding:1px }
+  .row { font-size:12px }
+  .review { gap:4px }
+  .review h2 { font-size:13px }
+  #result { font-size:16px }
+}
+@media print {
+  :root { color-scheme:light; --ink:#172243; --muted:#364964; --base:white; --orange:#963916; --good:#145848 }
+  * { print-color-adjust:exact }
+  main { width:98%; padding:0 }
+  nav { display:none }
+  .stage { display:grid; grid-template-columns:1.5fr 1fr }
+  .choices { background:transparent; border:none; width:auto }
+  .choices button { color:var(--ink)!important }
+  .choices button[aria-pressed=false] { display:none }
+  .rows { display:block }
+  .row { flex-direction:row }
+  .legend { color:white }
+  main,figure { break-inside:avoid }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse">
+    <path d="M22 0H0V22" fill="none" stroke="#36486a" stroke-width="1"/>
+  </pattern>
+  <linearGradient id="cone" x2="0" y2="1">
+    <stop stop-color="#64b1ff" stop-opacity=".37"/><stop offset="1" stop-color="#64b1ff" stop-opacity=".03"/>
+  </linearGradient>
+  <g id="camera">
+    <path d="M-10 11L-14 20H14L10 11" fill="#9dceff" stroke="#0b1225" stroke-width="2"/>
+    <rect x="-20" y="-13" width="40" height="28" rx="8" stroke="#bdddff" stroke-width="2" fill="#2760aa"/>
+    <circle cx="13" cy="-7" r="2" fill="#a8fff0"/>
+  </g>
+  <g id="seated">
+    <rect x="-31" y="-26" width="46" height="52" rx="18" fill="#0c172e"/>
+    <path d="M-10-24Q6-27 21-21L41-14L38-6L5-10V10L38 6L41 14L21 21Q6 27-10 24Q-23 18-21 0Q-23-18-10-24" fill="currentColor"/>
+    <rect x="35" y="-14" width="12" height="9" rx="4" fill="#f5b38b"/>
+    <rect x="35" y="5" width="12" height="9" rx="4" fill="#f5b38b"/>
+    <circle r="16" fill="#ffcc9e"/><ellipse cx="-5" rx="17" ry="16" fill="#171931"/>
+    <path d="M-16-6Q-12-15 4-12" fill="none" stroke="#414868" stroke-linecap="round" stroke-width="4"/>
+  </g>
+  <linearGradient id="dusk" x2="0" y2="1">
+    <stop stop-color="#274c96"/><stop offset=".52" stop-color="#fb9e76"/><stop offset="1" stop-color="#f5b477"/>
+  </linearGradient>
+  <radialGradient id="lamp">
+    <stop stop-color="#fff4cd" stop-opacity=".87"/><stop offset="1" stop-color="#ffcb72" stop-opacity="0"/>
+  </radialGradient>
+  <pattern id="windows" width="14" height="11" patternUnits="userSpaceOnUse">
+    <rect x="3" y="3" width="6" height="4" rx="1" fill="#ffd294"/>
+  </pattern>
+  <g id="diner">
+    <rect width="360" height="190" fill="url(#dusk)"/>
+    <circle cx="223" cy="78" r="21" fill="#ffda95"/>
+    <path d="M0 49L84 51L108 47L164 50L141 53H0M251 41L276 37L360 37V42Z" fill="#ffceba" opacity=".5"/>
+    <path d="M0 96H45V69H60V57H85V73H126V94H154V80H160V67H174V80H185V92H191V84H213V97H235V68H247V72H294V57H360V190H0Z" fill="#665782"/>
+    <path d="M0 96H84V85H106V109H139V97H159V128H187V100H200V92H226V117H241V80H287V70H360V190H0Z" fill="#2b3961"/>
+    <path d="M86 88H105V123H86ZM141 101H157V126H141ZM201 95H221V126H201ZM241 84H268V120H241Z" fill="url(#windows)" opacity=".73"/>
+    <path d="M0 124H360M133 0V124M230 0V124" stroke="#172344" stroke-width="5"/>
+    <path d="M0 135H360V190H0Z" fill="#111b38"/>
+    <rect x="0" width="360" height="7" fill="#182341"/>
+    <circle cx="180" cy="31" r="54" fill="url(#lamp)"/>
+    <path d="M180 0V18" stroke="#19203b" stroke-width="3"/>
+    <circle cx="180" cy="31" r="5" fill="#fff6d2"/>
+    <path d="M161 30Q180 0 199 30Z" fill="#16233e" stroke="#172440" stroke-width="2"/>
+    <path d="M161 31H199" stroke="#ffe7b4" stroke-width="3" stroke-linecap="round"/>
+    <path d="M92 190L121 146H239L268 190Z" fill="#b96f58"/>
+    <path d="M112 158H248L252 163H108Z" fill="#fac37d"/>
+    <path d="M144 146Q136 142 138 150Q139 154 146 154M219 146Q227 142 225 150Q224 154 217 154" fill="none" stroke="#ffd7ac" stroke-width="3"/>
+    <path d="M143 143H160L158 157H145ZM202 143H219L217 157H204Z" fill="#ffe3b6"/>
+  </g>
+  <g id="speaker">
+    <path d="M30 190V127L38 111Q65 98 99 115L113 144L140 151Q149 160 139 171L110 176L113 190Z" fill="currentColor"/>
+    <path d="M76 128L95 157L129 162L108 169L92 165Z" fill="#1a254e" opacity=".24"/>
+    <path d="M134 152L147 149Q156 149 159 156L146 162L136 163Z" fill="#f7b487"/>
+    <path d="M69 114L69 84L95 85L94 108L103 119L86 127Z" fill="#d8815f"/>
+    <path d="M52 66Q57 30 94 44Q113 49 111 72L117 82L111 85Q112 104 103 105L84 102Q69 103 63 91Z" fill="#ffbe8d"/>
+    <path d="M99 66L108 65M107 94L111 93" stroke="#332035" stroke-width="2.8" stroke-linecap="round"/>
+    <ellipse cx="106" cy="74" rx="2.1" ry="3.4" fill="#191733"/>
+    <ellipse cx="99" cy="84" rx="6" ry="3" fill="#f49875"/>
+    <path d="M62 100Q44 93 44 71Q36 59 45 51Q50 37 65 39Q73 26 83 35Q103 26 118 46Q114 56 102 56L95 54L86 63L81 72L78 80L71 93Z" fill="#181b34"/>
+    <path d="M53 52Q66 43 74 45M84 41L98 40" stroke="#394264" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="77" cy="82" r="7.7" fill="#f9af82"/>
+    <path d="M63 106L86 123L100 114L103 122L90 136L53 113Z" fill="#fff0d9"/>
+  </g>
+  <g id="orange">
+    <use href="#speaker" color="#ffa356"/>
+    <path d="M29 137Q20 116 39 106L60 99L87 126L78 144L42 121Z" fill="#f67b45"/>
+    <path d="M81 123L83 143M93 128L97 140" stroke="#ffe7bd" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <g id="blue">
+    <circle cx="42" cy="45" r="19" fill="#141933"/>
+    <path d="M30 39Q33 31 45 32" stroke="#414b72" stroke-width="4" stroke-linecap="round" fill="none"/>
+    <use href="#speaker" color="#589dfe"/>
+    <path d="M46 53Q48 26 84 33Q112 33 115 52Q97 63 79 53L71 72L62 108Q42 92 46 53" fill="#171c37"/>
+    <path d="M53 63Q55 45 76 41" stroke="#3c4768" stroke-width="5" stroke-linecap="round" fill="none"/>
+    <circle cx="77" cy="90" r="4" fill="#ffdd83"/>
+    <path d="M37 144L77 150M33 155L84 163M31 166L88 176" stroke="#b7e4ff" stroke-width="6"/>
+  </g>
+</defs>
+</svg>
+<main>
+  <header>
+    <div>
+      <svg width="38" height="36" viewBox="0 0 38 36" aria-hidden="true">
+        <rect x="2" y="14" width="34" height="20" rx="4" fill="#83bcff"/>
+        <path d="M4 9L33 2L35 8L5 15ZM3 14H35V19H3Z" fill="#e7f5ff"/>
+        <path d="M8 8L13 14M18 5L23 11M28 3L33 8M12 14L8 19M22 14L18 19M32 14L28 19" stroke="#182947" stroke-width="3"/>
+        <path d="M8 24H28M8 28H19" stroke="#0b2243" stroke-width="2"/>
+      </svg>
+      <h1>대화 장면에서 좌우가 바뀌는 곳 찾기</h1>
+    </div>
+    <nav aria-label="촬영표 도구">
+      <button id="reset"><svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 9A7 7 0 1 1 5 15M3 3V9H9" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round"/></svg>처음으로</button>
+      <button id="save"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8V2H15V8M5 14H2V7H18V14H15M5 11H15V18H5Z" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round"/></svg>촬영표 인쇄</button>
+    </nav>
+  </header>
+  <section class="stage" aria-label="촬영 위치 바꾸기">
+    <figure class="plan">
+      <svg viewBox="0 0 620 228" role="img" aria-labelledby="mapTitle">
+        <title id="mapTitle">위에서 본 촬영 위치</title>
+        <rect width="620" height="228" fill="url(#grid)"/>
+        <g id="cones"></g>
+        <path d="M18 114H602" stroke="#b7c5dd" stroke-width="2.2" stroke-dasharray="7,7"/>
+        <rect x="252" y="86" width="116" height="59" rx="10" fill="#0b1425" opacity=".55"/>
+        <rect x="252" y="84" width="116" height="59" rx="10" fill="#945b43" stroke="#efb883" stroke-width="2"/>
+        <path d="M259 104H361M259 124H361" stroke="#ac6d47" stroke-width="2"/>
+        <g stroke="#f7dec2" stroke-width="4" fill="#503334">
+          <circle cx="279" cy="105" r="7"/><circle cx="341" cy="123" r="7"/>
+        </g>
+        <use href="#seated" x="221" y="114" color="#ff9c52"/>
+        <g transform="translate(399 114) scale(-1 1)">
+          <use href="#seated" color="#589dfe"/>
+          <circle cx="-18" cy="-10" r="8" fill="#141933"/>
+        </g>
+        <path d="M292 114H328M296 110L291 114L296 118M324 110L329 114L324 118" fill="none" stroke="#ffe6c1" stroke-width="2.4" stroke-linecap="round"/>
+        <g id="places"></g>
+      </svg>
+      <figcaption class="legend">
+        <span><i></i>민준</span><span><i></i>수아</span><span><i></i>시선이 만나는 선</span>
+      </figcaption>
+    </figure>
+    <div class="controls">
+      <h2>카메라 옮기기</h2>
+      <p>점선을 기준으로 촬영할 쪽을 골라요.</p>
+      <div class="rows">
+        <div class="row"><span>카메라 1</span><div class="choices" role="group" aria-label="카메라 1"><button id="first">위쪽</button><button>아래쪽</button></div></div>
+        <div class="row"><span>카메라 2</span><div class="choices" role="group" aria-label="카메라 2"><button>위쪽</button><button id="align">아래쪽</button></div></div>
+        <div class="row"><span>카메라 3</span><div class="choices" role="group" aria-label="카메라 3"><button id="third">위쪽</button><button>아래쪽</button></div></div>
+      </div>
+    </div>
+  </section>
+  <section aria-label="장면 연결 결과">
+    <div class="review">
+      <h2>이어 붙인 세 장면</h2>
+      <output id="result" aria-live="polite"></output>
+    </div>
+    <div class="film"></div>
+    <div class="note">
+      <p id="guide"></p>
+      <p>좌우를 일부러 바꾸는 연출도 가능해요.</p>
+    </div>
+  </section>
+</main>
+<script>
+const find = selector => document.querySelector(selector)
+const rows = [...document.querySelectorAll('.choices')]
+const initial = ['아래쪽', '위쪽', '아래쪽']
+const sides = initial.slice()
+const positions = [134, 310, 486]
+
+function drawPlan() {
+  find('#mapTitle').textContent = sides.map((side,i) => '카메라 ' + (i+1) + ' ' + side).join(', ')
+  find('#cones').innerHTML = positions.map((x,i) => {
+    const flip = sides[i] === '위쪽' ? '' : 'translate(0 228) scale(1 -1)'
+    return `<path transform="${flip}" d="M${x} 31L193 113H427Z" fill="url(#cone)" stroke="#86bdff" stroke-opacity=".56" stroke-width="1.4"/>`
+  }).join('')
+  find('#places').innerHTML = positions.map((x,i) => {
+    const top = sides[i] === '위쪽'
+    const angle = Math.round(Math.atan2(x - 310, 83) * 180 / Math.PI)
+    return `<g transform="translate(${x} ${top ? 31 : 197})">
+      <use href="#camera" transform="rotate(${top ? angle : 180-angle})"/>
+      <text text-anchor="middle" y="6.5" font-size="18" fill="white">${i+1}</text></g>`
+  }).join('')
+}
+
+function drawShot(side,i) {
+  const top = side === '위쪽'
+  const identity = top ? '왼쪽 수아, 오른쪽 민준' : '왼쪽 민준, 오른쪽 수아'
+  const label = i === 0 ? '시작' : sides[i-1] === side ? '→ 좌우 유지' : '⇄ 좌우 바뀜'
+  const status = i === 0 ? '' : sides[i-1] === side ? 'same' : 'swap'
+  const distance = [19,0,-19][i] * (top ? -1 : 1)
+  return `<figure>
+    <svg viewBox="0 0 360 190" aria-label="${identity}" role="img">
+      <use href="#diner" transform="${top ? 'translate(360) scale(-1 1)' : ''}"/>
+      <g transform="translate(${distance} 0)">
+        <use href="#${top ? 'blue' : 'orange'}"/>
+        <use href="#${top ? 'orange' : 'blue'}" transform="translate(360) scale(-1 1)"/>
+      </g>
+    </svg>
+    <figcaption><strong>장면 ${i+1}</strong><span class="${status}">${label}</span></figcaption>
+  </figure>`
+}
+
+function render() {
+  rows.forEach((row,i) => [...row.children].forEach((button,j) => {
+    button.setAttribute('aria-pressed', sides[i] === (j ? '아래쪽' : '위쪽'))
+  }))
+  drawPlan()
+  find('.film').innerHTML = sides.map(drawShot).join('')
+  const count = sides.filter((side,i) => i > 0 && sides[i-1] !== side).length
+  find('#result').textContent = `좌우 바뀜 ${count}번 · 유지 ${2-count}번`
+  find('#result').classList.toggle('clear', count === 0)
+  const odd = sides.findIndex(side => sides.indexOf(side) === sides.lastIndexOf(side))
+  find('#guide').innerHTML = count
+    ? `좌우를 유지하려면 <strong>${odd+1}번 카메라를 ${sides[odd] === '위쪽' ? '아래쪽' : '위쪽'}으로</strong> 옮겨 보세요.`
+    : `세 장면 모두 <strong>${sides[0] === '위쪽' ? '수아' : '민준'}이 왼쪽</strong>에 있어요.`
+}
+rows.forEach((row,i) => [...row.children].forEach((button,j) => {
+  button.addEventListener('click', () => {
+    sides[i] = j ? '아래쪽' : '위쪽'
+    render()
+  })
+}))
+find('#reset').addEventListener('click', () => { sides.splice(0,3,...initial); render() })
+find('#save').addEventListener('click', () => window.print())
+render()
+</script>
+</body>
+</html>

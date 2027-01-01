@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>당근 씨앗 붙일 간격표 만들기</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#263b20;--green:#395e1c;--paper:#fffef4;--light:#edf2ce;--orange:#bf5116;--line:#c6cea6;--muted:#536849}
+body{margin:0;color:var(--ink);font:16px/1.5 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.04em;word-break:keep-all;background:var(--light);background-image:linear-gradient(#7286300c 1px,transparent 1px),linear-gradient(90deg,#7286300c 1px,transparent 1px);background-size:24px 24px}
+main{width:min(92%,980px);margin:clamp(18px,5vh,50px) auto}
+h1,h2,p{margin:0}
+button,input{font:inherit;font-weight:700;color:inherit;letter-spacing:inherit}
+button{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line);background:var(--paper);border-radius:10px;min-height:44px;cursor:pointer;transition:background .15s}
+button svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+button:hover{background:var(--light)}
+:is(button,input):focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+button:disabled{cursor:default;opacity:.52}
+header,.bar,.pair,.field,.sub{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{margin-bottom:24px}
+h1{font-size:clamp(23px,3.2vw,36px);line-height:1.24;letter-spacing:-.065em}
+.brand{display:flex;align-items:center;gap:6px;color:var(--green);font-size:14px;font-weight:800;margin-bottom:7px}
+#reset{color:var(--green);background:transparent;border:none;flex:none}
+#reset:hover{background:#ffffff63}
+.work{display:grid;grid-template-columns:36% 1fr;align-items:stretch;overflow:hidden;background:var(--paper);border-radius:24px;box-shadow:0 3px 0 #485d1724,0 12px 36px #3040070d}
+.picture{display:grid;place-items:center;position:relative;isolation:isolate;min-height:240px;background-color:#d8e6b2;background-image:repeating-linear-gradient(0deg,#fff9d93b 0 16px,transparent 16px 32px),repeating-linear-gradient(90deg,#fff9d93b 0 16px,transparent 16px 32px)}
+.picture svg{position:absolute;width:100%;height:100%}
+.controls{padding:28px 36px;min-width:0}
+.field{font-weight:750;font-size:19px}
+.field + .field{border-top:1px dashed var(--line);margin-top:20px;padding-top:20px}
+.number{display:inline-flex;align-items:center;gap:7px;font-size:16px}
+input{font-variant-numeric:tabular-nums;min-height:44px;font-size:21px;width:83px;background:white;border:1px solid var(--line);border-radius:10px;padding:4px 6px;text-align:center}
+input[aria-invalid=true]{border-color:var(--orange)}
+.pair{gap:9px;margin-top:14px}
+.pair button{flex:1;font-size:18px}
+button[aria-pressed=true],#save{background:var(--green);border-color:var(--green);color:white}
+#save{padding:0 19px;min-height:47px;flex:none}
+#save:enabled:hover{background:var(--ink)}
+small{display:block;font-size:14px;font-weight:500;color:var(--muted);letter-spacing:-.035em}
+.output{grid-column:1/-1;padding:26px 36px 25px;border-top:2px dashed var(--line);position:relative}
+h2{font-size:clamp(22px,3vw,34px);line-height:1.3;letter-spacing:-.06em;font-variant-numeric:tabular-nums}
+#tape{margin-top:18px;border-radius:9px;background:#fff0c7;box-shadow:inset 0 0 0 1px #dbc792;position:relative;height:89px;padding:0 16px}
+#ticks{width:100%;height:100%;display:block}
+.sub{margin-top:12px;font-size:15px;color:var(--muted);flex-wrap:wrap;gap:3px 12px}
+#first{font-weight:700;color:var(--ink)}
+footer{margin-top:17px;color:var(--muted);font-size:15px;text-align:center}
+#print{display:none}
+@media(max-width:730px){
+ .controls,.output{padding:22px}
+ .work{grid-template-columns:31% 1fr}
+ .picture{min-height:215px}
+ .field{font-size:17px}
+ .pair button{font-size:16px}
+}
+@media(max-width:550px){
+ main{width:94%;margin:14px auto 18px}
+ header{margin:0 2px 14px;position:relative}
+ .brand{margin:0 0 10px;font-size:13px}
+ #reset{position:absolute;right:0;top:-10px;font-size:14px}
+ h1{font-size:clamp(18px,5.85vw,25px)}
+ .picture{min-height:125px}
+ .work{display:block;border-radius:18px}
+ .controls,.output{padding:16px}
+ .field + .field{margin-top:12px;padding-top:12px}
+ .pair{gap:6px;margin-top:10px}
+ .bar{display:block}
+ #save{width:100%;margin-top:12px}
+ .output{display:flex;flex-direction:column}
+ .bar{display:contents}
+ #save{order:1}
+ #tape{margin-top:10px;padding:0 9px;height:72px}
+ .sub{font-size:14px;margin-top:9px}
+ input{min-height:40px;font-size:18px;width:68px}
+ footer{font-size:13px}
+}
+@media(max-width:340px){
+ .field{font-size:15px}
+ .field,.number{gap:4px}
+ .controls,.output{padding:12px}
+ .number,small{font-size:13px}
+ .pair button{font-size:15px}
+ h2{font-size:19px}
+}
+@page{size:A4 landscape;margin:12mm}
+@media print{
+ body{color:black;background:white}
+ main{display:none}
+ #print{display:block;font-size:10pt}
+ #print h2{font-size:16pt}
+ #print svg{display:block;width:245mm;height:26mm}
+ #print p{margin:2mm 0}
+}
+</style>
+</head>
+<body>
+<main>
+ <header>
+  <div>
+   <p class="brand"><svg width="23" height="23" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11 20V14C5 14 2 10 2 5Q11 5 12 12Q13 3 22 3Q22 12 13 13V20Z"/><path d="M5 21Q12 17 19 21Z"/></svg> 주말 텃밭</p>
+   <h1>당근 씨앗 붙일 간격표 만들기</h1>
+  </div>
+  <button id="reset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5v6h6M4 10a8 8 0 1 1 1 7"/></svg>초기화</button>
+ </header>
+ <section class="work" aria-label="씨앗 간격표">
+  <div class="picture">
+   <svg viewBox="0 0 340 252" aria-hidden="true">
+    <defs>
+     <g id="carrot">
+      <path fill="#4e792b" d="M0 7Q-41-17-33-33Q-21-33-10-17Q-21-47-8-50Q3-48 3-24Q9-53 20-47Q26-40 14-19Q33-35 36-26Q36-17 0 7"/>
+      <path d="M0 6L-26-24M1 2L-7-41M2 1L15-38M1 3L29-22" stroke="#254d17" stroke-width="2" fill="none"/>
+      <path fill="#f48b25" stroke="#aa4819" stroke-width="1.4" d="M0-3C38-3 16 38 2 91Q0 97-3 89C-14 54-41-3 0-3Z"/>
+      <path d="M-19 12Q-17 36 1 91Q-5 53-8 13Q-6 0 1-2Q-16-3-19 12" fill="#e26422"/>
+      <path d="M-18 16l14 2M4 8l14 2M6 30l10-2M-12 41l12 2M0 61l7-1" stroke="#ab441d" fill="none" stroke-width="2.5" stroke-linecap="round"/>
+     </g>
+     <g id="seed"><ellipse rx="5.7" ry="3.8" fill="#85552e" stroke="#714323"/><path d="M-3 0Q0-3 4 0" fill="none" stroke="#efc389"/></g>
+    </defs>
+    <g transform="translate(69 23) rotate(-9 87 106)">
+     <path fill="#596d2840" d="M7 7h174v211H7z"/>
+     <path fill="#fff7d6" stroke="#a89854" d="M0 0h174v211H0z"/>
+     <path fill="#32572a" d="M0 0h174v17H0zM0 181h174v30H0z"/>
+     <path d="M5 8h164M5 203h164" stroke="#c8d68b" stroke-dasharray="2 3"/>
+     <rect x="9" y="25" width="156" height="148" rx="58" fill="#fae8aa"/>
+     <use href="#carrot" transform="translate(48 95) rotate(-17) scale(.8)"/>
+     <use href="#carrot" transform="translate(130 88) rotate(17) scale(.82)"/>
+     <use href="#carrot" transform="translate(88 82) rotate(4) scale(.95)"/>
+     <text x="87" y="199" font-size="16" font-weight="bold" text-anchor="middle" fill="#fff7cb">당 근 씨 앗</text>
+    </g>
+    <use href="#seed" transform="translate(281 146) rotate(32)"/>
+    <use href="#seed" transform="translate(293 176) rotate(120)"/>
+    <use href="#seed" transform="translate(269 170) rotate(30)"/>
+    <use href="#seed" transform="translate(256 195) rotate(-58)"/>
+    <use href="#seed" transform="translate(277 199) rotate(-20)"/>
+    <use href="#seed" transform="translate(46 176) rotate(-35)"/>
+    <use href="#seed" transform="translate(38 200) rotate(43)"/>
+   </svg>
+  </div>
+  <div class="controls">
+   <div class="field">
+    <label for="length">종이띠 길이<small>1~100cm</small></label>
+    <div class="number"><input id="length" type="number" inputmode="numeric" min="1" max="100" value="60" required>cm</div>
+   </div>
+   <div class="field">
+    <label for="gap">씨앗 사이 간격<small>1~20cm</small></label>
+    <div class="number"><input id="gap" type="number" inputmode="numeric" min="1" max="20" value="3" required>cm</div>
+   </div>
+   <div class="pair" role="group" aria-label="자주 쓰는 간격">
+    <button id="three" data-gap="3">3cm</button>
+    <button id="five" data-gap="5">5cm</button>
+    <button id="ten" data-gap="10">10cm</button>
+   </div>
+  </div>
+  <div class="output">
+   <div class="bar">
+    <h2 id="result" aria-live="polite"></h2>
+    <button id="save"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6ZM17 11h1"/></svg>간격표 인쇄</button>
+   </div>
+   <div id="tape"><svg id="ticks" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg></div>
+   <div class="sub"><span id="first"></span><span id="pieces"></span></div>
+  </div>
+ </section>
+ <footer>인쇄할 때 A4 가로, 실제 크기(100%)를 선택하세요. 번호 순으로 잘라 끝을 맞대면 돼요.</footer>
+</main>
+<section id="print" aria-label="인쇄용 간격표"></section>
+<script>
+const byId = id => document.getElementById(id)
+const lengthField = byId('length')
+const gapField = byId('gap')
+const presets = document.querySelectorAll('[data-gap]')
+const tape = byId('ticks')
+
+function positions(length, gap) {
+  return Array.from({length: Math.floor(length / gap)}, (_, i) => i * gap + gap / 2)
+}
+
+function preview(length, points) {
+  const width = tape.clientWidth
+  const height = tape.clientHeight
+  const x = cm => cm * width / length
+  const radius = Math.min(7.5, width / (points.length + 1) * .34)
+  const step = [1,2,5,10,20,50,100].find(n => x(n) >= 40)
+  let drawing = ''
+  for (let i = 0; i <= length; i++) {
+    const major = i % step === 0
+    drawing += `<path d="M${x(i)} 0v${major ? 15 : 7}" stroke="#917338"/>`
+    if (major && x(length - i) > 34 || i === length) {
+      drawing += `<text x="${x(i)}" y="${height - 7}" fill="#604620" font-size="12" text-anchor="${i === length ? 'end' : i ? 'middle' : 'start'}">${i}${i === length ? ' cm' : ''}</text>`
+    }
+  }
+  for (const point of points) {
+    drawing += `<circle cx="${x(point)}" cy="${height * .46}" r="${radius}" fill="#b84612"/>`
+  }
+  tape.innerHTML = drawing
+}
+
+function printTemplate(length, gap, points) {
+  const rows = []
+  // One SVG unit is one millimetre on A4 at 100%. Match the ends without overlapping.
+  for (let start = 0; start < length; start += 20) {
+    const end = Math.min(start + 20, length)
+    const mm = (end - start) * 10
+    const dots = points.filter(p => p >= start && p <= end).map(p => {
+      const x = (p - start) * 10
+      // A seed on a cut line appears as two half circles on neighbouring pieces.
+      if (p === start || p === end) return `<path d="M${x} 6a1.5 1.5 0 0 ${p === start ? 1 : 0} 0 3Z"/>`
+      return `<circle cx="${x}" cy="7.5" r="1.5"/>`
+    }).join('')
+    rows.push(`<svg viewBox="0 0 245 26">
+      <text x="1" y="15" font-size="4">${rows.length+1}번</text>
+      <g transform="translate(15 5)"><rect width="${mm}" height="15" stroke="black" stroke-width=".25" stroke-dasharray="2 1" fill="none"/>${dots}</g>
+      <text x="220" y="15" font-size="3.5">${start}~${end}cm</text></svg>`)
+  }
+  byId('print').innerHTML = `<h2>당근 씨앗 간격표 · ${length}cm · ${gap}cm 간격 · 씨앗 ${points.length}개</h2>
+    <p>점선을 따라 자르고 번호 순으로 양끝을 맞대세요. 반쪽 점이 만나면 씨앗 하나를 붙이세요.</p>
+    ${rows.join('')}
+    <p>실제 크기(100%)로 인쇄하세요. 아래 선이 5cm인지 확인하세요.</p>
+    <svg viewBox="0 0 245 26"><path d="M1 0v5m0-2.5h50M51 0v5" stroke="black" stroke-width=".3" fill="none"/></svg>`
+}
+
+function update() {
+  const length = lengthField.valueAsNumber
+  const gap = gapField.valueAsNumber
+  for (const field of [lengthField, gapField]) field.setAttribute('aria-invalid', !field.validity.valid)
+  for (const preset of presets) preset.setAttribute('aria-pressed', Number(preset.dataset.gap) === gap)
+  const error = !lengthField.validity.valid ? '길이는 1~100 사이의 정수로 넣어 주세요.'
+    : !gapField.validity.valid ? '간격은 1~20 사이의 정수로 넣어 주세요.'
+    : gap > length ? '종이띠 길이보다 간격이 커요.' : ''
+  byId('save').disabled = Boolean(error)
+  byId('tape').hidden = Boolean(error)
+  if (error) {
+    byId('result').textContent = error
+    byId('first').textContent = byId('pieces').textContent = byId('print').textContent = ''
+    return
+  }
+  const points = positions(length, gap)
+  byId('result').textContent = `씨앗 ${points.length}개 · 간격 ${gap}cm`
+  byId('first').textContent = `첫 점 ${points[0]}cm · 마지막 점 ${points.at(-1)}cm`
+  byId('pieces').textContent = `인쇄할 띠 ${Math.ceil(length / 20)}조각 · 한 조각 최대 20cm`
+  preview(length, points)
+  printTemplate(length, gap, points)
+}
+
+for (const field of [lengthField, gapField]) field.addEventListener('input', update)
+for (const preset of presets) preset.addEventListener('click', () => {
+  gapField.value = preset.dataset.gap
+  update()
+})
+byId('reset').addEventListener('click', () => {
+  lengthField.value = lengthField.defaultValue
+  gapField.value = gapField.defaultValue
+  update()
+})
+byId('save').addEventListener('click', () => window.print())
+window.addEventListener('resize', update)
+update()
+</script>
+</body>
+</html>

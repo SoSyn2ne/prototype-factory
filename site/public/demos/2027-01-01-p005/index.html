@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>여행 가방에서 빼도 될 옷 찾기</title>
+<style>
+:root {
+  --ink:#49241f; --wine:#992d3d; --red:#7d1d2c; --paper:#fffaf0; --pink:#fce1dc; --soft:#fff3ea;
+  --rule:#dfcbbd; --mute:#775d54; --white:#fffefa; --tan:#f6edde; --salmon:#f99280;
+  font:16px/1.5 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  background:var(--paper); color:var(--ink); letter-spacing:-.035em;
+}
+* { box-sizing:border-box }
+body,h1,h2,p { margin:0 }
+body { padding:clamp(15px,3vw,38px) clamp(12px,4vw,60px) }
+button,input { font:inherit; color:inherit; letter-spacing:inherit }
+button { border:0; background:none; padding:0; cursor:pointer }
+button:focus-visible,input:focus-visible { outline:3px solid var(--wine); outline-offset:2px }
+button:disabled { cursor:default }
+svg { display:block; flex-shrink:0 }
+.defs { position:absolute; width:0; height:0 }
+.icon { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round }
+header,main { max-width:1096px; margin:auto }
+header,.bar,.tools,.link,.stamp,.heading { display:flex; align-items:center }
+header,.bar { justify-content:space-between; gap:8px }
+header { border-bottom:2px solid var(--ink); padding-bottom:17px; flex-wrap:wrap }
+.heading { gap:14px }
+h1 { font-size:clamp(21px,2.45vw,32px); line-height:1.3; letter-spacing:-.065em; word-break:keep-all }
+h2 { font-size:21px; line-height:1.4; letter-spacing:-.055em }
+p { word-break:keep-all; overflow-wrap:anywhere }
+.link { gap:6px; font-size:14px; font-weight:650; color:var(--wine); min-height:40px }
+.link:hover { text-decoration:underline; text-underline-offset:4px }
+.tools { gap:20px }
+.tools .link:first-child { color:var(--mute) }
+main { display:grid; grid-template-columns:minmax(0,1.45fr) minmax(330px,1fr); gap:clamp(24px,4vw,52px); margin-top:26px }
+.board,.ticket { min-width:0 }
+.lead { color:var(--mute); font-size:15px; margin:3px 0 14px }
+.matrix {
+  display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:7px; text-align:center;
+  grid-template-rows:repeat(4,clamp(85px,8.2vw,104px))
+}
+.axes { display:grid; align-content:center; gap:5px; font-size:13px; font-weight:700; color:var(--mute) }
+.garment,.pair { display:flex; flex-direction:column; align-items:center; justify-content:center; position:relative; min-width:0; border-radius:9px }
+.garment { gap:4px; font-weight:650; font-size:14px }
+.garment:hover,.garment[aria-pressed=false] { background:var(--tan) }
+.garment[aria-pressed=false] svg { opacity:.34 }
+.garment[aria-pressed=false] span { text-decoration:line-through }
+.garment span { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; max-width:98% }
+.cloth { width:68px; height:68px; filter:drop-shadow(1px 2px 1px #4b201220) }
+.pair { background:var(--white); border:1px dashed var(--rule); color:var(--mute) }
+.pair[aria-pressed=true] { background:var(--tan); border:1px solid transparent; color:var(--wine) }
+.pair:not(:disabled):hover { border-color:var(--wine); background:var(--soft) }
+.pair .cloth { width:47px; height:47px }
+.pair .cloth:first-child { z-index:1; margin-bottom:-7px }
+.pair[aria-pressed=true] .icon { position:absolute; top:9px; right:9px; width:17px; height:17px; padding:2px; background:var(--wine); color:white; border-radius:50%; stroke-width:2.8 }
+.pair:disabled { background:none; border-style:dashed; border-color:var(--rule); color:var(--rule) }
+.foot { margin-top:14px; border-top:1px solid var(--rule); padding-top:13px; font-size:14px; color:var(--mute) }
+.ticket { background:var(--pink); border-radius:17px; align-self:start; margin-top:4px; overflow:hidden }
+.top,.suggest { padding:clamp(21px,2.4vw,32px) }
+.stamp { gap:7px; color:var(--wine); font-size:15px; font-weight:700 }
+#result { display:block; font-size:clamp(26px,2.65vw,35px); line-height:1.3; letter-spacing:-.06em; font-weight:800; margin:11px 0 17px; font-variant-numeric:tabular-nums }
+#packed { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:5px }
+#packed .cloth { width:100%; height:auto }
+#packed .off { opacity:.22; filter:grayscale(1) }
+#hint { font-size:14px; color:var(--red); margin-top:13px }
+.suggest { position:relative; padding-top:24px; border-top:2px dashed var(--salmon) }
+.suggest:before,.suggest:after { content:""; position:absolute; top:-12px; width:22px; height:22px; background:var(--paper); border-radius:50% }
+.suggest:before { left:-11px }
+.suggest:after { right:-11px }
+.focus { display:grid; grid-template-columns:36% minmax(0,1fr); align-items:center; gap:18px; min-height:142px }
+.focus .cloth { width:100%; height:auto; transform:rotate(-9deg); filter:drop-shadow(3px 5px 2px #5b1c1930) }
+#name { font-weight:800; font-size:23px; overflow-wrap:anywhere }
+#effect { font-size:16px; margin-top:6px }
+.primary { width:100%; padding:14px 10px; border-radius:10px; font-size:18px; font-weight:750; background:var(--wine); color:white; margin-top:20px; overflow-wrap:anywhere }
+.primary:hover { background:var(--red) }
+dialog { max-width:min(440px,94vw); padding:22px; background:var(--paper); color:var(--ink); border:0; border-radius:15px }
+dialog::backdrop { background:#351b1777 }
+dialog .entry { display:flex; align-items:center; gap:9px; margin-top:10px }
+dialog input { border:1px solid var(--rule); padding:7px; border-radius:6px; min-width:0; width:100%; background:var(--white) }
+dialog input[type=color] { width:45px; height:40px; flex:none; padding:3px }
+dialog .cloth { width:43px; height:43px }
+@media(max-width:800px){
+  body { padding:16px 4vw 25px }
+  header,main { max-width:575px }
+  main { display:flex; flex-direction:column; gap:15px; margin-top:14px }
+  header { padding-bottom:8px }
+  .heading { gap:8px }
+  .case { width:32px; height:32px }
+  .tools { width:100%; justify-content:flex-end }
+  .link { font-size:13px; min-height:32px }
+  .ticket { order:-1; width:100%; margin-top:0; border-radius:13px }
+  .top,.suggest { padding:15px 18px }
+  .stamp { font-size:13px }
+  #result { font-size:26px; margin:6px 0 8px }
+  #packed { max-width:342px; gap:10px }
+  #hint { margin-top:8px; font-size:13px }
+  .focus { grid-template-columns:68px minmax(0,1fr); min-height:70px; gap:14px }
+  #name { font-size:19px }
+  #effect { font-size:14px; margin-top:3px }
+  .primary { font-size:16px; padding:11px 7px; margin-top:12px }
+  h2 { font-size:18px }
+  .lead { font-size:14px; margin:5px 0 10px }
+  .matrix { gap:5px }
+  .pair .cloth { width:39px; height:39px }
+  .pair[aria-pressed=true] .icon { top:4px; right:4px; width:14px; height:14px }
+  .garment { font-size:12px }
+  .garment .cloth { width:54px; height:54px }
+}
+@media(max-width:365px){
+  h1 { font-size:18px }
+  .heading { gap:5px }
+  .case { width:24px; height:24px }
+  .top,.suggest { padding:12px }
+  .matrix { gap:4px; grid-template-rows:repeat(4,72px) }
+  .garment .cloth { width:43px; height:43px }
+  .pair .cloth { width:32px; height:32px }
+  .pair[aria-pressed=true] .icon { width:12px; height:12px; right:2px; top:3px }
+  .garment,.axes { font-size:11px }
+  .focus { grid-template-columns:52px minmax(0,1fr); gap:9px }
+  #result { font-size:22px }
+}
+@media print {
+  :root { print-color-adjust:exact }
+  body { padding:0 }
+  .tools,.bar .link,.primary,.lead,.foot,.suggest { display:none }
+  .matrix { grid-template-rows:repeat(4,100px) }
+  .garment span { white-space:normal; overflow:visible; font-size:11px; word-break:break-all }
+  .board,.ticket { break-inside:avoid }
+}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="defs" aria-hidden="true">
+<defs>
+  <pattern id="pinstripe" patternUnits="userSpaceOnUse" width="7" height="7"><path stroke="#f7f3df" stroke-width="2.5" d="M2 0v7"/></pattern>
+  <pattern id="linen" patternUnits="userSpaceOnUse" width="4" height="5"><path stroke="#fff" opacity=".22" d="M0 0h4M1 0v5"/></pattern>
+  <pattern id="sail" patternUnits="userSpaceOnUse" width="10" height="11"><path stroke="#fff8df" stroke-width="5" d="M0 5h10"/></pattern>
+  <pattern id="denim" patternUnits="userSpaceOnUse" width="4" height="4"><path stroke="#fff" opacity=".2" d="M0 4L4 0"/></pattern>
+  <symbol id="tee" viewBox="0 0 100 100">
+    <path fill="currentColor" stroke="#603b33" stroke-width="1.6" d="M36 8Q49 19 64 8L80 14 97 36 79 48 72 38 75 91Q49 96 25 91L28 38 21 48 3 36 20 14Z"/>
+    <path fill="url(#sail)" d="M36 10Q49 21 64 10L79 16 95 36 79 46 71 35 73 89Q49 93 27 89L29 35 21 46 5 36 21 16Z"/>
+    <path fill="none" stroke="#653729" d="M34 9Q48 33 66 9M26 86Q51 90 74 86M21 16Q30 26 28 38M79 16Q70 26 72 38"/>
+    <path fill="#c52d39" d="M55 33h12v12l-6 3-6-3Z"/>
+  </symbol>
+  <symbol id="vest" viewBox="0 0 100 100">
+    <path fill="currentColor" stroke="#593029" stroke-width="1.6" d="M23 11L36 6Q50 54 64 6L77 11Q72 36 84 43L80 91Q50 96 20 91L16 43Q28 36 23 11Z"/>
+    <path fill="url(#linen)" d="M23 11L36 6Q50 54 64 6L77 11Q72 36 84 43L80 91Q50 96 20 91L16 43Q28 36 23 11Z"/>
+    <path fill="none" stroke="#643029" stroke-width="1.5" d="M31 8Q50 64 69 8M28 10Q33 37 17 48M72 10Q67 37 83 48M20 84Q50 89 80 84"/>
+    <path fill="#3d1815" opacity=".1" d="M22 84L27 52 35 81 61 74 76 87Z"/>
+  </symbol>
+  <symbol id="shirt" viewBox="0 0 100 100">
+    <path fill="currentColor" stroke="#153b2e" stroke-width="1.6" d="M33 10L16 16 2 47 18 54 25 40 21 88Q37 97 50 91Q63 97 79 88L75 40 82 54 98 47 84 16 67 10Z"/>
+    <path fill="url(#pinstripe)" d="M33 10L16 16 2 47 18 54 25 40 21 88Q37 97 50 91Q63 97 79 88L75 40 82 54 98 47 84 16 67 10Z"/>
+    <path fill="#193526" d="M35 6Q50 3 65 6L50 24Z"/>
+    <path fill="currentColor" stroke="#173a30" d="M35 6L50 23 36 30 29 13ZM65 6L50 23 64 30 71 13Z"/>
+    <path fill="none" stroke="#143c2e" stroke-width="1.7" d="M50 23V91M59 35h12v12l-6 3-6-3ZM5 42L20 49M95 42L80 49M15 17L25 40M85 17L75 40"/>
+    <path stroke="#fff" stroke-width="3.6" stroke-dasharray=".4 11" stroke-linecap="round" d="M50 29V88"/>
+  </symbol>
+  <symbol id="jeans" viewBox="0 0 100 100">
+    <path fill="currentColor" stroke="#253c52" stroke-width="1.5" d="M24 4H76L80 30 84 94H56L50 37 44 94H16L20 30Z"/>
+    <path fill="url(#denim)" d="M24 4H76L80 30 84 94H56L50 37 44 94H16L20 30Z"/>
+    <path fill="none" stroke="#ffdc9d" stroke-width="1.2" d="M24 12H76M21 27Q36 27 37 11M79 27Q64 27 63 11M50 12V34Q56 32 56 12M17 88H44M56 88H83"/>
+    <path fill="none" stroke="#112944" stroke-width="2" d="M35 4v11M65 4v11"/>
+    <circle fill="#efd398" cx="50" cy="8" r="2.3"/>
+  </symbol>
+  <symbol id="shorts" viewBox="0 0 100 100">
+    <path fill="currentColor" stroke="#704b30" stroke-width="1.5" d="M21 15Q50 18 79 15L92 75 54 81 50 54 46 81 8 75Z"/>
+    <path fill="url(#linen)" d="M21 15Q50 18 79 15L92 75 54 81 50 54 46 81 8 75Z"/>
+    <path stroke="#795333" fill="none" stroke-width="1.6" d="M19 24Q50 27 81 24M19 26Q27 36 15 47M81 26Q73 36 85 47M10 69L46 75M90 69L54 75M50 26V47"/>
+    <path fill="none" stroke="#fff5df" stroke-width="2.6" d="M39 44Q42 29 50 25Q57 35 56 48M50 25C28 7 29 39 50 25C70 9 68 36 50 25"/>
+  </symbol>
+  <symbol id="skirt" viewBox="0 0 100 100">
+    <path fill="currentColor" stroke="#885f50" stroke-width="1.6" d="M26 7H74Q82 57 96 86Q48 99 4 86Q17 57 26 7Z"/>
+    <path fill="url(#linen)" d="M26 7H74Q82 57 96 86Q48 99 4 86Q17 57 26 7Z"/>
+    <path fill="#724421" opacity=".17" d="M35 16L32 91 23 89ZM58 16L67 92 74 90ZM75 38L89 88 82 90Z"/>
+    <path stroke="#916957" stroke-width="1.2" fill="none" d="M25 15H75M50 15V92M7 81Q50 92 93 81"/>
+    <path stroke="#916957" stroke-width="4" stroke-dasharray=".2 14" stroke-linecap="round" d="M50 23V84"/>
+  </symbol>
+  <symbol id="yes" viewBox="0 0 20 20"><path d="M4 10l4 4 8-9"/></symbol>
+  <symbol id="plus" viewBox="0 0 20 20"><path d="M4 10h12M10 4v12"/></symbol>
+  <symbol id="none" viewBox="0 0 20 20"><path d="M4 10h12"/></symbol>
+</defs>
+</svg>
+<header>
+  <div class="heading">
+    <svg class="case" aria-hidden="true" width="45" height="45" viewBox="0 0 48 48" fill="none" stroke="#49241f" stroke-width="2" stroke-linejoin="round">
+      <g transform="rotate(-8 24 24)">
+        <path d="M17 15V9Q17 6 20 6H28Q31 6 31 9V15"/>
+        <rect x="4" y="13" width="40" height="29" rx="5" fill="#f99280"/>
+        <path d="M4 24H44M13 14V41M35 14V41"/>
+        <path fill="#fffaf0" d="M10 21H16V27H10ZM32 21H38V27H32Z"/>
+        <path fill="#fffaf0" d="M21 30H30V36H21Z" transform="rotate(15 25 33)"/>
+      </g>
+    </svg>
+    <h1>여행 가방에서 빼도 될 옷 찾기</h1>
+  </div>
+  <div class="tools">
+    <button id="reset" class="link"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 11A8 8 0 1 1 6 17M4 4v7h7"/></svg>처음으로</button>
+    <button id="save" class="link"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6ZM17 11h1"/></svg>조합표 인쇄</button>
+  </div>
+</header>
+<main>
+  <section class="board">
+    <div class="bar">
+      <h2>함께 입을 짝</h2>
+      <button class="link" id="edit"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 15L16 3l5 5L9 20l-6 1ZM14 5l5 5"/></svg>옷 이름과 색 바꾸기</button>
+    </div>
+    <p class="lead">함께 입을 조합을 누르세요. 옷 하나를 누르면 짐에서 빠져요.</p>
+    <div class="matrix" id="matrix">
+      <div class="axes"><span>하의 →</span><span>상의 ↓</span></div>
+    </div>
+    <p class="foot">상의와 하의 한 벌씩을 한 조합으로 세요. 뺀 옷을 다시 누르면 고른 짝도 돌아와요.</p>
+  </section>
+  <section class="ticket" aria-label="여행 가방">
+    <div class="top" aria-live="polite">
+      <div class="stamp">
+        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 6V3h6v3M4 6h16v14H4zM8 6v14M16 6v14"/></svg>
+        가방에 담은 옷
+      </div>
+      <output id="result"></output>
+      <div id="packed" aria-hidden="true"></div>
+      <p id="hint"></p>
+    </div>
+    <div class="suggest">
+      <div class="focus">
+        <div id="picture" aria-hidden="true"></div>
+        <div aria-live="polite"><p id="name"></p><p id="effect"></p></div>
+      </div>
+      <button class="primary" id="omit"></button>
+    </div>
+  </section>
+</main>
+<dialog id="closet" aria-labelledby="editTitle">
+  <form>
+    <div class="bar">
+      <h2 id="editTitle">옷 이름과 색 바꾸기</h2>
+      <button type="button" class="link" id="cancel">취소</button>
+    </div>
+    <div id="rows"></div>
+    <button class="primary">변경 적용</button>
+  </form>
+</dialog>
+<script>
+const byId = id => document.getElementById(id);
+const defaults = [
+  ['tee', '줄무늬 티', '#304868'], ['vest', '민소매', '#e76f5d'], ['shirt', '초록 셔츠', '#2f8465'],
+  ['jeans', '청바지', '#5782a4'], ['shorts', '반바지', '#ceaa70'], ['skirt', '린넨 치마', '#f6e5c3']
+];
+const names = [];
+const colors = [];
+const packed = new Set();
+const chosen = new Set();
+const items = [];
+const pairs = [];
+const action = byId('omit');
+const wardrobe = byId('closet');
+const slots = defaults.map((_, i) => i);
+const art = i => '<svg class="cloth" viewBox="0 0 100 100" aria-hidden="true" style="color:' + colors[i] + '"><use href="#' + defaults[i][0] + '"/></svg>';
+const icon = id => '<svg class="icon" aria-hidden="true"><use href="#' + id + '"/></svg>';
+
+function control(press) {
+  const button = document.createElement('button');
+  button.onclick = press;
+  byId('matrix').append(button);
+  return button;
+}
+
+function garment(i) {
+  items[i] = control(() => toggle(i));
+  items[i].className = 'garment';
+}
+
+for (let b = 3; b < 6; b++) garment(b);
+for (let t = 0; t < 3; t++) {
+  garment(t);
+  for (let b = 3; b < 6; b++) {
+    const key = t * 3 + b - 3;
+    const button = control(() => {
+      if (chosen.has(key)) chosen.delete(key);
+      else chosen.add(key);
+      update();
+    });
+    button.className = 'pair';
+    pairs.push({ t, b, key, button });
+  }
+}
+
+function toggle(i) {
+  if (packed.has(i)) packed.delete(i);
+  else packed.add(i);
+  update(packed.has(i) ? null : i);
+}
+
+function update(removed = null) {
+  const counts = slots.map(() => 0);
+  let total = 0;
+  for (const {t, b, key, button} of pairs) {
+    const available = packed.has(t) && packed.has(b);
+    const on = available && chosen.has(key);
+    if (on) {
+      total++;
+      counts[t]++;
+      counts[b]++;
+    }
+    button.disabled = !available;
+    button.setAttribute('aria-pressed', String(on));
+    button.setAttribute('aria-label', names[t] + '와 ' + names[b] + ' 조합');
+    button.innerHTML = on ? art(t) + art(b) + icon('yes') : icon(available ? 'plus' : 'none');
+  }
+
+  for (const i of slots) {
+    const button = items[i];
+    button.innerHTML = art(i) + '<span></span>';
+    button.lastElementChild.textContent = names[i];
+    button.setAttribute('aria-pressed', String(packed.has(i)));
+    button.setAttribute('aria-label', names[i] + (packed.has(i) ? ' 빼기' : ' 다시 넣기'));
+  }
+  byId('packed').innerHTML = slots.map(i => '<div class="' + (packed.has(i) ? '' : 'off') + '">' + art(i) + '</div>').join('');
+  byId('result').textContent = '옷 ' + packed.size + '벌 · 조합 ' + total + '가지';
+  const tops = [...packed].filter(j => j < 3).length;
+  byId('hint').textContent = total ? '상의 ' + tops + '벌과 하의 ' + (packed.size - tops) + '벌을 챙겼어요.' :
+    packed.size ? '상의와 하의를 담고 함께 입을 짝을 골라 보세요.' : '표에서 옷을 눌러 가방에 담아 보세요.';
+
+  // Offer the smallest loss first, or let the user undo their last removal.
+  const i = removed ?? slots.filter(j => packed.has(j)).sort((a, b) => counts[a] - counts[b])[0] ?? 2;
+  const inside = packed.has(i);
+  byId('picture').innerHTML = art(i);
+  byId('name').textContent = names[i];
+  byId('effect').textContent = inside
+    ? '이 옷을 빼면 ' + (total - counts[i]) + '가지 조합이 남아요.'
+    : '가방에서 빠졌어요. 다시 넣으면 고른 짝도 돌아와요.';
+  action.id = inside ? 'omit' : 'restore';
+  action.textContent = names[i] + (inside ? ' 빼기' : ' 다시 넣기');
+  action.onclick = () => toggle(i);
+}
+
+function reset() {
+  defaults.forEach(([, name, color], i) => {
+    names[i] = name;
+    colors[i] = color;
+    packed.add(i);
+  });
+  chosen.clear();
+  for (const k of [0, 1, 2, 3, 4, 5, 7]) chosen.add(k);
+  update();
+}
+byId('reset').onclick = reset;
+byId('save').onclick = () => window.print();
+
+byId('edit').onclick = () => {
+  byId('rows').replaceChildren();
+  for (const i of slots) {
+    const row = document.createElement('div'); row.className = 'entry';
+    row.innerHTML = art(i) + '<input type="text" maxlength="10" required pattern=".*\\S.*"><input type="color">';
+    const title = row.querySelector('[type=text]');
+    const color = row.querySelector('[type=color]');
+    const label = (i < 3 ? '상의 ' : '하의 ') + (i % 3 + 1);
+    title.setAttribute('aria-label', label + ' 이름');
+    title.value = names[i];
+    color.setAttribute('aria-label', label + ' 색');
+    color.value = colors[i];
+    color.oninput = () => { row.firstElementChild.style.color = color.value; };
+    byId('rows').append(row);
+  }
+  wardrobe.showModal();
+};
+byId('cancel').onclick = () => wardrobe.close();
+wardrobe.querySelector('form').onsubmit = event => {
+  event.preventDefault();
+  byId('rows').querySelectorAll('.entry').forEach((row, i) => {
+    names[i] = row.querySelector('[type=text]').value.trim();
+    colors[i] = row.querySelector('[type=color]').value;
+  });
+  wardrobe.close();
+  update();
+};
+reset();
+</script>
+</body>
+</html>

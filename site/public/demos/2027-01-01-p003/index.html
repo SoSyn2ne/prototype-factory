@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>레모네이드 여러 잔 한 번에 만들기</title>
+<style>
+:root {
+  --ink:#193824; --green:#186038; --cream:#fffcf0; --line:#d9dac0;
+  --lemon:#fff6bf; --honey:#ffca26; --water:#77d5d7; --error:#a4341c;
+  font-family:Pretendard,"Malgun Gothic",system-ui,sans-serif;
+  color:var(--ink); font-variant-numeric:tabular-nums; letter-spacing:-.045em;
+  background-color:#fff7cf;
+  background-image:linear-gradient(90deg,#68a96e22 50%,transparent 50%),linear-gradient(#68a96e22 50%,transparent 50%);
+  background-size:44px 44px;
+}
+* {box-sizing:border-box}
+body {margin:0; padding:clamp(12px,5vh,54px) 4vw; word-break:keep-all}
+main {margin:auto; max-width:1060px; background:var(--cream); border-radius:24px; box-shadow:0 9px 42px #4a572717; overflow:hidden}
+header,.toolbar,.bar,.cup-amount,.stepper,.entry,.recipe {display:flex; align-items:center}
+header,.bar,.cup-amount {justify-content:space-between; gap:12px}
+header {padding:24px 34px; border-bottom:1px solid var(--line)}
+h1,h2,p {margin:0}
+h1 {font-size:clamp(20px,2.4vw,32px); letter-spacing:-.065em; line-height:1.25}
+h2 {font-size:20px}
+.logo {display:flex; gap:12px; align-items:center}
+.logo svg {width:54px; flex:none}
+button,input {font:inherit; color:inherit; letter-spacing:inherit; border:none; min-width:0}
+button {cursor:pointer; border-radius:12px; transition:background-color .15s; font-weight:700; min-height:44px; background:transparent}
+button:hover {background-color:#ebeed8}
+button:focus-visible,input:focus-visible {outline:3px solid var(--green); outline-offset:2px}
+.toolbar {gap:8px; flex:none; font-size:15px}
+.toolbar button {display:flex; gap:6px; align-items:center; justify-content:center; padding:0 12px}
+#save {background:var(--green); color:white; padding:0 17px}
+#save:hover {background-color:var(--ink)}
+#save:disabled {opacity:.4; cursor:default}
+.columns {display:grid; grid-template-columns:46% 54%}
+.controls {padding:40px clamp(24px,3.5vw,48px)}
+.stepper,.entry {background:white; border-radius:14px; border:1px solid #bbc7a9}
+.stepper {padding:10px; margin-top:16px; gap:8px}
+.stepper button {background:#f2f4df; font-size:27px; line-height:1; width:48px; flex:none; font-weight:500}
+.stepper button:enabled:hover {background:#dce7bc}
+.stepper button:disabled {opacity:.4; cursor:default}
+input {background:none; appearance:textfield; width:100%; font-weight:800; font-size:26px; text-align:right; padding:4px}
+input::-webkit-inner-spin-button,input::-webkit-outer-spin-button {-webkit-appearance:none}
+input[aria-invalid=true] {color:var(--error); border-bottom:2px solid var(--error)}
+.stepper label {display:flex; justify-content:center; align-items:baseline; gap:4px; font-weight:700; font-size:21px; flex:1}
+#cups {font-size:34px; width:3ch; box-sizing:content-box; text-align:center}
+.presets {display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin:12px 0 32px}
+.presets button {border:1px solid var(--line)}
+.presets button[aria-pressed=true] {background:var(--green); color:white; border-color:var(--green)}
+.bar {padding-top:28px; border-top:1px dashed #b4bc9e}
+#portion {font-weight:700; color:var(--green)}
+.recipe {margin-top:16px; gap:16px}
+.recipe label {flex:1; min-width:0; font-weight:700; font-size:16px}
+.recipe label::before {content:""; display:inline-block; width:12px; height:12px; margin-right:7px; border-radius:50%; background:var(--honey)}
+.recipe label+label::before {background:var(--water)}
+.entry {margin-top:8px; gap:4px; padding:8px 14px 8px 6px; font-weight:500; color:#47604d}
+.entry input {color:var(--ink)}
+.hint {font-size:14px; color:#586848; margin-top:16px; line-height:1.6}
+.preview {text-align:center; padding:20px 14px 24px; background:radial-gradient(ellipse at 50% 40%,#fffde4, var(--lemon))}
+#pitcher {display:block; width:100%; max-width:468px; margin:0 auto; font-family:system-ui,sans-serif; letter-spacing:0}
+#pitcher .level {transition:transform .36s cubic-bezier(.25,.75,.25,1)}
+#total {font-size:18px; font-weight:700; color:var(--green)}
+#result {display:block; font-size:clamp(22px,2.2vw,29px); line-height:1.4; margin-top:6px; font-weight:800; letter-spacing:-.06em; text-wrap:balance}
+.preview.invalid #pitcher {opacity:.35}
+.preview.invalid #result {color:var(--error); font-size:18px}
+@media(max-width:920px) {
+  header {padding:20px}
+  .logo {gap:8px}
+  .logo svg {width:42px}
+  .columns {grid-template-columns:48% 52%}
+  .controls {padding:28px 22px}
+  .preview {display:flex; flex-direction:column; justify-content:center}
+  .presets {margin-bottom:22px}
+}
+@media(max-width:740px) {
+  body {padding:12px 3vw}
+  main {max-width:480px; border-radius:18px}
+  header {align-items:flex-start; flex-direction:column; padding:16px}
+  .toolbar {width:100%; justify-content:space-between; font-size:14px}
+  .toolbar button,#save {padding:0 10px; min-height:40px}
+  h1 {font-size:clamp(18px,5.5vw,23px)}
+  h2 {font-size:18px}
+  .columns {display:block}
+  .controls {padding:18px 20px}
+  .stepper {padding:6px; margin-top:8px}
+  #cups {font-size:28px}
+  .presets {margin:8px 0 16px}
+  .bar {padding-top:16px}
+  .recipe {margin-top:12px; gap:10px}
+  .entry {padding:6px 10px 6px 2px}
+  .entry input {font-size:22px}
+  .hint {margin-top:10px; font-size:13px}
+  .preview {padding:8px 8px 20px}
+  #pitcher {max-width:326px}
+  #result {font-size:clamp(17px,5.3vw,23px)}
+  #total {font-size:16px}
+}
+@media(max-width:355px) {
+  .controls,header {padding:14px 12px}
+  .logo svg {width:34px}
+  .toolbar {gap:4px; font-size:13px}
+  .toolbar button,#save {padding:0 6px}
+  .presets {gap:4px}
+  .presets button {font-size:14px; padding:0}
+  .recipe label,#portion {font-size:14px}
+  .entry {gap:1px; padding-right:6px}
+  .entry input {font-size:19px}
+  .stepper button {width:42px}
+  .stepper {gap:2px}
+}
+@media(prefers-reduced-motion:reduce) {#pitcher .level,button {transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="logo">
+      <svg viewBox="0 0 60 60" aria-hidden="true">
+        <path fill="#23643a" d="M36 18Q28 0 10 5Q16 22 36 18M38 20Q58 24 57 2Q40 5 38 20"/>
+        <path fill="#ffd026" stroke="#214d2e" stroke-width="2.6" d="M8 39C6 28 19 15 33 15Q40 14 45 17Q53 17 51 24C55 43 33 57 17 53Q7 56 8 48Z"/>
+        <path fill="none" stroke="#fff8ca" stroke-width="4" stroke-linecap="round" d="M16 35Q19 29 26 25"/>
+      </svg>
+      <h1>레모네이드 여러 잔 한 번에 만들기</h1>
+    </div>
+    <div class="toolbar">
+      <button id="reset">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4v6h6M4 10a8.5 8.5 0 1 1 .5 6"/></svg>
+        처음으로
+      </button>
+      <button id="save">
+        <svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>
+        계량표 저장
+      </button>
+    </div>
+  </header>
+  <div class="columns">
+    <section class="controls" aria-label="레모네이드 분량">
+      <h2>몇 잔 만들까요?</h2>
+      <div class="stepper">
+        <button id="minus" aria-label="한 잔 줄이기">−</button>
+        <label><input id="cups" type="number" inputmode="numeric" value="8" min="1" max="999" aria-label="만들 잔 수">잔</label>
+        <button id="plus" aria-label="한 잔 늘리기">+</button>
+      </div>
+      <div class="presets">
+        <button data-n="4">4잔</button>
+        <button data-n="8">8잔</button>
+        <button data-n="12">12잔</button>
+        <button data-n="20" id="twenty">20잔</button>
+      </div>
+      <div class="bar">
+        <h2>한 잔에 넣을 양</h2>
+        <span id="portion"></span>
+      </div>
+      <div class="recipe">
+        <label>레몬 원액<span class="entry"><input id="juice" type="number" inputmode="numeric" value="50" min="1" max="999" aria-label="한 잔의 원액 밀리리터">mL</span></label>
+        <label>물<span class="entry"><input id="water" type="number" inputmode="numeric" value="200" min="1" max="999" aria-label="한 잔의 물 밀리리터">mL</span></label>
+      </div>
+      <p class="hint">얼음은 빼고 계산해요. 예시 분량을 바꿔 보세요.</p>
+    </section>
+    <section class="preview" aria-label="준비할 재료">
+      <svg id="pitcher" viewBox="0 0 480 336" aria-hidden="true">
+        <defs>
+          <linearGradient id="glass">
+            <stop stop-color="#ceece1"/><stop offset=".27" stop-color="#fffcdb"/><stop offset=".7" stop-color="#fffce2"/><stop offset="1" stop-color="#addcd7"/>
+          </linearGradient>
+          <linearGradient id="aqua">
+            <stop stop-color="#62c8cb"/><stop offset=".52" stop-color="#c3efdf"/><stop offset="1" stop-color="#71cfce"/>
+          </linearGradient>
+          <linearGradient id="gold">
+            <stop stop-color="#e79d12"/><stop offset=".6" stop-color="#ffda33"/><stop offset="1" stop-color="#eda20d"/>
+          </linearGradient>
+          <clipPath id="inside"><rect x="132" y="52" width="208" height="230" rx="18"/></clipPath>
+          <g id="leaf">
+            <path d="M0 0Q1-47 73-46Q51 11 0 0" fill="#307647"/>
+            <path d="M1 0Q26-23 73-46Q51 11 1 0" fill="#185835"/>
+            <path d="M0 0 52-34" fill="none" stroke="#a7ca67" stroke-width="2"/>
+          </g>
+          <path id="wedge" d="M0-5Q-2-5-5-15L-10-29Q0-34 10-29L5-15Q2-5 0-5" fill="#ffcc25" stroke="#fffce2" stroke-width="1.5"/>
+        </defs>
+        <ellipse cx="238" cy="296" rx="190" ry="18" fill="#908e32" opacity=".17"/>
+        <path d="M332 71H373Q405 71 405 105V167Q405 197 380 212L330 242" fill="none" stroke="#225344" stroke-width="21"/>
+        <path d="M332 71H373Q405 71 405 105V167Q405 197 380 212L330 242" fill="none" stroke="#c2e6db" stroke-width="14"/>
+        <path d="M332 71H373Q405 71 405 105" fill="none" stroke="#fffeee" stroke-width="4" stroke-linecap="round"/>
+        <path d="M87 25H337Q346 25 346 35V265Q346 291 318 291H153Q126 291 126 265V75L84 35Q79 25 87 25Z" fill="url(#glass)" stroke="#225344" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M98 36H338" stroke="#81ab9e" stroke-width="3" fill="none"/>
+        <g clip-path="url(#inside)">
+          <g class="level" id="waterLevel">
+            <rect width="208" height="240" x="132" fill="url(#aqua)"/>
+            <ellipse cx="236" rx="104" ry="5" fill="#a8e8dc" stroke="#65bdb7" stroke-width="2"/>
+          </g>
+          <g class="level" id="juiceLevel">
+            <rect width="208" height="240" x="132" fill="url(#gold)"/>
+            <ellipse cx="236" rx="104" ry="2" fill="#ffe468"/>
+          </g>
+        </g>
+        <g stroke="#fff" stroke-width="8" opacity=".78" stroke-linecap="round"><path d="M151 60V199M151 215V235M325 57V87"/></g>
+        <g fill="#204c3c" font-size="15" font-weight="700" id="ticks"></g>
+        <use href="#leaf" transform="translate(73 219) rotate(-82)"/>
+        <use href="#leaf" transform="translate(73 218) rotate(-27) scale(1.1)"/>
+        <path d="M60 224C76 200 115 205 134 233Q149 241 145 256C148 284 119 308 84 296Q74 301 67 290C36 278 37 244 60 224" fill="#ffd023" stroke="#dc9e11" stroke-width="3"/>
+        <path d="M52 251Q62 224 85 224" fill="none" stroke="#fff48b" stroke-width="8" stroke-linecap="round"/>
+        <use href="#leaf" transform="translate(356 272) rotate(10) scale(1.1)"/>
+        <use href="#leaf" transform="translate(363 286) rotate(48) scale(1.1)"/>
+        <g transform="translate(332 268) rotate(12) scale(1.16)">
+          <circle r="42" fill="#ffdd37" stroke="#e7ac1b" stroke-width="2"/>
+          <circle r="36" fill="#fffce2"/>
+          <use href="#wedge"/><use href="#wedge" transform="rotate(45)"/><use href="#wedge" transform="rotate(90)"/>
+          <use href="#wedge" transform="rotate(135)"/><use href="#wedge" transform="rotate(180)"/>
+          <use href="#wedge" transform="rotate(225)"/><use href="#wedge" transform="rotate(270)"/><use href="#wedge" transform="rotate(315)"/>
+        </g>
+      </svg>
+      <div aria-live="polite" aria-atomic="true">
+        <p id="total"></p>
+        <output id="result"></output>
+      </div>
+    </section>
+  </div>
+</main>
+<script>
+  const $ = id => document.getElementById(id);
+  const inputs = [$('cups'), $('juice'), $('water')];
+  const presets = document.querySelectorAll('[data-n]');
+  const fmt = n => n.toLocaleString('ko-KR');
+  const ml = n => fmt(n) + 'mL';
+
+  function draw(juice, total) {
+    // Six evenly spaced graduations, scaled up when a larger batch is selected.
+    const step = Math.ceil(total / 6000);
+    const level = amount => 'translateY(' + (282 - 216 * amount / (6000 * step)) + 'px)';
+    $('waterLevel').style.transform = level(total);
+    $('juiceLevel').style.transform = level(juice);
+    $('ticks').innerHTML = Array.from({length:6}, (_, i) =>
+      '<g transform="translate(0 ' + (246 - 36 * i) + ')"><path d="M275 0h38M298 18h15" stroke="#204c3c" stroke-width="2.5"/><text x="264" y="5" text-anchor="end">' + ((i + 1) * step) + 'L</text></g>'
+    ).join('');
+  }
+
+  function render() {
+    const [cups, juice, water] = inputs.map(el => el.valueAsNumber);
+    const invalid = inputs.map(el => !el.value || !el.validity.valid);
+    inputs.forEach((el, i) => el.setAttribute('aria-invalid', invalid[i]));
+    presets.forEach(btn => btn.setAttribute('aria-pressed', cups === +btn.dataset.n));
+    $('minus').disabled = invalid[0] || cups <= 1;
+    $('plus').disabled = invalid[0] || cups >= 999;
+    $('portion').textContent = invalid[1] || invalid[2] ? '—' : ml(juice + water);
+    const error = invalid.indexOf(true);
+    $('save').disabled = error !== -1;
+    document.querySelector('.preview').classList.toggle('invalid', error !== -1);
+    if (error !== -1) {
+      $('total').textContent = '분량을 확인해 주세요';
+      $('result').textContent = ['잔 수', '원액 양', '물의 양'][error] + '에 1부터 999까지 정수를 넣어 주세요.';
+      return;
+    }
+    const total = (juice + water) * cups;
+    draw(juice * cups, total);
+    $('total').textContent = cups + '잔 분량 · 총 ' + ml(total);
+    $('result').textContent = '원액 ' + ml(juice * cups) + ' · 물 ' + ml(water * cups);
+  }
+  function setCups(n) {
+    $('cups').value = n;
+    render();
+  }
+  inputs.forEach(el => el.addEventListener('input', render));
+  presets.forEach(btn => btn.onclick = () => setCups(btn.dataset.n));
+  $('minus').onclick = () => setCups($('cups').valueAsNumber - 1);
+  $('plus').onclick = () => setCups($('cups').valueAsNumber + 1);
+  $('reset').onclick = () => {
+    inputs.forEach(el => el.value = el.defaultValue);
+    render();
+  };
+  $('save').onclick = () => {
+    const [cups, juice, water] = inputs.map(el => el.valueAsNumber);
+    const sheet = ['레모네이드 계량표', $('total').textContent, $('result').textContent, '',
+      '한 잔 기준 · ' + $('portion').textContent, '원액 ' + ml(juice) + ' · 물 ' + ml(water), '얼음 제외'].join('\r\n');
+    const file = URL.createObjectURL(new Blob(['\uFEFF', sheet], {type:'text/plain;charset=utf-8'}));
+    const link = document.createElement('a');
+    link.href = file;
+    link.download = '레모네이드-' + cups + '잔.txt';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(file), 1000);
+  };
+  render();
+</script>
+</body>
+</html>

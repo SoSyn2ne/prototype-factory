@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>무대 소품 자리에 번호 붙이기</title>
+<style>
+:root{--paper:#f4f1fa;--white:#fff;--ink:#291942;--sub:#665a79;--line:#e6def0;--accent:#6b3797;--pale:#f1e6fe;--alert:#9b3522;--good:#176451;--floor:#332155;--red:#ff7e79;--blue:#79c7ff;--yellow:#ffe379;--ivory:#fff}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font-family:Pretendard,"Malgun Gothic",sans-serif;word-break:keep-all;letter-spacing:-.035em}
+main{width:min(1150px,94%);margin:clamp(18px,4vh,42px) auto}
+header,.actions,.mode,.controls,.tools,.ticket,.row,.place{display:flex;align-items:center}
+header,.controls,.tools,.row{justify-content:space-between}
+h1,h2,p{margin:0}
+h1{font-size:clamp(21px,2.65vw,33px);letter-spacing:-.058em}
+header p{font-size:15px;color:var(--sub);line-height:1.45;margin-top:6px}
+.actions{gap:6px}
+button,select{font:inherit;cursor:pointer;letter-spacing:inherit;color:inherit}
+button{background:transparent;border:none;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:10px;min-height:42px;padding:0 14px;font-size:14px}
+button svg{height:18px;width:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+button:hover,select:hover{background:var(--pale)}
+button:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#save{background:var(--ink);color:var(--white)}
+#save:hover{background:var(--accent)}
+.controls{margin:22px 0 12px;gap:12px;flex-wrap:wrap;width:min(732px,100%)}
+.mode{padding:4px;background:var(--white);border-radius:13px;gap:4px}
+.mode button{min-width:124px;font-size:16px}
+.mode [aria-pressed=true]{background:var(--accent);color:var(--white)}
+#result{font-size:clamp(16px,1.75vw,22px);color:var(--alert);font-weight:800;letter-spacing:-.05em}
+#result.clear{color:var(--good)}
+.workspace{display:grid;grid-template-columns:1.82fr 1fr;gap:16px}
+.stage{position:relative;isolation:isolate;min-width:0;background:var(--floor);border-radius:20px;overflow:hidden;container-type:inline-size}
+.scenery,.positions{position:absolute;inset:0;width:100%;height:100%}
+.positions{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,minmax(0,1fr));padding:8% 7% 6%;row-gap:3%}
+.place{flex-direction:column;justify-content:flex-end;position:relative;gap:3px;padding:0;min-width:0;min-height:0}
+.prop{width:100%;min-height:0;flex:1;position:relative;display:flex;justify-content:center;align-items:center}
+.prop svg{width:100%;height:100%;position:absolute;inset:0;overflow:visible}
+.tag,.label{background:var(--tape);color:var(--ink);font-weight:900}
+.tag{position:absolute;left:62%;top:53%;border-radius:4px;border:2px solid var(--ink);font:900 clamp(12px,3cqw,23px)/1 Arial;transform:rotate(-8deg);display:grid;place-items:center;width:clamp(20px,5cqw,40px);aspect-ratio:1}
+.tag:empty{aspect-ratio:1.6}
+.label{font-size:clamp(12px,2.1cqw,16px);padding:4px 10px;box-shadow:0 3px 0 #150a344d;border-radius:3px}
+.label b{font:900 1.08em Arial}
+.place:hover,.place:focus-visible,.place.selected{background:#fff1;outline:2px dashed #fff9;outline-offset:-2px}
+.audience{position:absolute;bottom:2.5%;color:#f3e8ff;left:0;right:0;text-align:center;font-weight:700;font-size:12px;letter-spacing:.2em;pointer-events:none}
+.roster{border-radius:20px;background:var(--white);padding:20px;min-width:0}
+.tools{margin-bottom:14px;gap:4px}
+h2{font-size:19px;letter-spacing:-.05em}
+.tools span{font-size:12px;font-weight:700;color:var(--accent)}
+.row{gap:6px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}
+.row.selected{background:var(--pale)}
+.slot{font-size:13px;width:55px;flex-shrink:0;font-weight:700;color:var(--sub)}
+select{min-width:0;min-height:40px;font-size:14px;border:none;background:transparent;border-radius:6px;font-weight:700;padding:0 2px}
+.item{flex:1}
+.tint{flex:0 1 64px}
+.ticket{justify-content:center;min-width:30px;height:26px;background:var(--tape);border:1px solid #29194236;border-radius:4px;font:900 16px Arial}
+.state{width:30px;text-align:right;color:var(--alert);font-size:12px;font-weight:700}
+.state.ok{color:var(--good)}
+.hint{border-top:1px solid var(--line);padding-top:12px;color:var(--sub);font-size:13px;line-height:1.6}
+footer{color:var(--sub);font-size:13px;line-height:1.5;padding:14px 2px 0}
+@media(max-width:1050px){.workspace{grid-template-columns:1.5fr 1fr}.roster{padding:14px}.row{gap:3px}.slot{width:47px}.tint{flex-basis:56px}.stage .positions{padding-top:11%;padding-bottom:10%}}
+@media(max-width:850px){main{max-width:650px}header{flex-wrap:wrap;gap:10px}.actions{margin-left:auto}.workspace{grid-template-columns:1fr;gap:12px}.stage{aspect-ratio:1.55;width:100%}.mode{flex:1}.mode button{flex:1;min-width:0;font-size:15px;padding:0 6px}.controls{margin-top:14px}#result{margin:auto}.tint{flex-basis:78px}.slot{width:62px}.row{gap:8px}.audience{font-size:11px}}
+@media(max-width:530px){main{width:93%}header p{font-size:13px}.actions{gap:4px;margin:0}button{min-height:38px;padding:0 9px;font-size:13px}.stage{aspect-ratio:1.12}.stage .positions{padding:12% 5% 10%;row-gap:6%}.label{padding:4px 6px}.tag{left:64%;top:57%}.roster,.stage{border-radius:14px}.row{gap:4px}.tint{flex-basis:58px}.slot{width:48px}.tools span{font-size:11px}.audience{font-size:10px}}
+@media(max-width:355px){.row{gap:2px}.roster{padding:10px}.slot{width:39px;line-height:1.2;font-size:12px}.tools{flex-wrap:wrap}select{font-size:12px;padding:0}.ticket{min-width:21px}.tint{flex-basis:49px}.state{width:24px}.label{font-size:11px;padding:3px 4px}.stage{aspect-ratio:1}.mode button{font-size:14px}#result{font-size:15px}}
+@media(max-width:535px){.mode{flex-basis:100%}.controls{gap:9px}}
+@media print{
+ @page{size:A4 portrait;margin:13mm}
+ *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ body{background:white}main{width:100%;max-width:none;margin:0}
+ .actions,.mode,.hint,.tools span,footer{display:none}
+ .workspace{display:block}.controls{margin:12px 0}
+ .stage{height:400px;width:100%}.stage .positions{padding:7% 8% 6%}
+ .roster{padding:16px 0}.row{padding:4px 0}.slot{width:15%}
+ select{appearance:none;min-height:24px}.place.selected{outline:0;background:none}.row.selected{background:none}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div><h1>무대 소품 자리에 번호 붙이기</h1><p>소품과 바닥에 같은 번호를 붙여 색만으로 헷갈리는 자리를 구분해요.</p></div>
+ <div class="actions">
+  <button id="reset"><svg viewBox="0 0 24 24"><path d="M3 5v6h6M3 11a9 9 0 1 1 2 7"/></svg>처음으로</button>
+  <button id="save"><svg viewBox="0 0 24 24"><path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM17 11h1"/></svg>자리표 인쇄</button>
+ </div>
+</header>
+<div class="controls">
+ <div class="mode" role="group" aria-label="테이프 표시 방식">
+  <button id="color" aria-pressed="true">색만 표시</button>
+  <button id="number" aria-pressed="false">번호 붙이기</button>
+ </div>
+ <output id="result" aria-live="polite"></output>
+</div>
+<div class="workspace">
+ <section class="stage" aria-label="객석에서 본 무대">
+  <svg class="scenery" viewBox="0 0 720 440" preserveAspectRatio="none" aria-hidden="true">
+   <defs>
+    <linearGradient id="floor" x2="0" y2="1"><stop stop-color="#19132f"/><stop offset=".36" stop-color="#483268"/><stop offset="1" stop-color="#78569b"/></linearGradient>
+    <linearGradient id="velvet"><stop stop-color="#480d35"/><stop offset=".22" stop-color="#a12552"/><stop offset=".4" stop-color="#661636"/><stop offset=".74" stop-color="#c0325b"/><stop offset="1" stop-color="#681739"/></linearGradient>
+    <linearGradient id="beam" x2="0" y2="1"><stop stop-color="#fff2b6" stop-opacity=".58"/><stop offset="1" stop-color="#ffe8bc" stop-opacity=".02"/></linearGradient>
+    <radialGradient id="pool"><stop stop-color="#ffefd6" stop-opacity=".32"/><stop offset="1" stop-color="#ffefd6" stop-opacity="0"/></radialGradient>
+    <g id="curtain">
+     <path d="M0 0H113Q79 162 25 243Q49 287 56 397L0 416Z" fill="url(#velvet)"/>
+     <path d="M53 0Q35 172 16 238Q25 317 21 407L0 414V0Z" fill="url(#velvet)"/>
+     <path d="M0 225L33 235L30 250L0 241Z" fill="#f9b966"/>
+     <path d="M33 239Q51 250 43 267" fill="none" stroke="#ffca85" stroke-width="4"/>
+     <path d="M42 262L34 284L50 283L46 263Z" fill="#f5b95b"/>
+    </g>
+    <g id="light">
+     <path d="M-15 34L15 34L142 350H-142Z" fill="url(#beam)"/>
+     <ellipse cy="335" rx="144" ry="44" fill="url(#pool)"/>
+     <rect x="-19" y="7" width="38" height="26" rx="6" fill="#19142d" stroke="#8f7cb5" stroke-width="2"/>
+     <ellipse cy="33" rx="17" ry="6" fill="#ffebb1"/>
+    </g>
+   </defs>
+   <path d="M0 0H720V440H0Z" fill="url(#floor)"/>
+   <path d="M0 120H720M0 159H720M0 207H720M0 262H720M0 324H720M0 399H720M0 405L100 85M108 405L180 85M234 405L270 85M360 405V85M486 405L450 85M612 405L540 85M720 405L620 85" stroke="#2c1841" opacity=".33"/>
+   <path d="M0 10H720" stroke="#140f22" stroke-width="20"/>
+   <use href="#light" transform="translate(160) skewX(-6)"/><use href="#light" x="360"/><use href="#light" transform="translate(560) skewX(6)"/>
+   <use href="#curtain"/><use href="#curtain" transform="translate(720) scale(-1 1)"/>
+   <path d="M0 387Q360 423 720 387V440H0Z" fill="#271b43" stroke="#9475b8" stroke-width="3"/>
+   <path d="M115 416Q360 434 605 416" stroke="#e5c396" stroke-dasharray="1 16" stroke-width="4" stroke-linecap="round" fill="none"/>
+   <rect x="295" y="411" width="130" height="28" rx="12" fill="#271b43"/>
+  </svg>
+  <div id="positions" class="positions"></div>
+  <div class="audience">객석 방향 ↓</div>
+ </section>
+ <section class="roster">
+  <div class="tools"><h2>소품 자리표</h2><span>객석에서 본 방향</span></div>
+  <div id="rows"></div>
+  <p class="hint">소품을 고르면 두 자리가 서로 바뀌어요. 같은 표시를 쓰는 소품은 모두 ‘겹침’으로 세요.</p>
+ </section>
+</div>
+<footer>공연 준비 예시 · 무대에서 소품을 누르면 자리표에서 위치와 테이프 색을 바꿀 수 있어요.</footer>
+</main>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <linearGradient id="metal"><stop stop-color="#867b9c"/><stop offset=".43" stop-color="#fffef0"/><stop offset="1" stop-color="#ac9fbd"/></linearGradient>
+ <linearGradient id="wood" x2=".7" y2="1"><stop stop-color="#ffdc83"/><stop offset="1" stop-color="#d67730"/></linearGradient>
+ <g id="mic">
+  <path d="M74 32v68l-27 12m27-12 29 12m-29-12v17" stroke="#201935" stroke-width="9" fill="none"/>
+  <path d="M73 32v67l-27 12m27-12 29 12m-29-12v17" stroke="#eee3fd" stroke-width="3" fill="none"/>
+  <rect x="67" y="55" width="14" height="11" rx="4" fill="#675e7f"/>
+  <path d="M95 19Q119 7 115 52T99 92Q96 119 127 111" stroke="#281c3d" stroke-width="3" fill="none"/>
+  <g transform="rotate(-17 74 28)">
+   <path d="M54 19L99 23V34L54 38Z" fill="#50486c"/>
+   <path d="M57 24L95 27" stroke="#b2a3c7" stroke-width="3"/>
+   <rect x="41" y="14" width="28" height="29" rx="13" fill="url(#metal)"/>
+   <path d="M59 16V41M45 21H55M43 28H55M45 35H55" stroke="#68607d" stroke-width="2"/>
+  </g>
+ </g>
+ <g id="guitar">
+  <path d="M76 95L53 115M76 95L97 115" stroke="#281b46" stroke-width="6"/>
+  <g transform="rotate(14 78 65)">
+   <path d="M74 18H83V78H74Z" fill="#7e4730"/>
+   <path d="M72 18L68 5H89L85 18Z" fill="url(#wood)"/>
+   <path d="M75 61Q59 46 55 60C50 70 65 72 54 79C31 99 52 116 79 116S125 96 103 78C95 71 109 68 102 57Q96 49 83 61" fill="url(#wood)"/>
+   <circle cx="79" cy="80" r="12" fill="#54362d" stroke="#ffe5ab"/>
+   <path d="M68 99H90" stroke="#522e33" stroke-width="6"/>
+   <path d="M77 10V98M81 10V98" stroke="#fff4c9" stroke-width="1"/>
+   <path d="M50 96Q50 104 64 108" fill="none" stroke="#ffe7b5" stroke-width="3"/>
+  </g>
+ </g>
+ <g id="drums">
+  <path d="M29 42V105L16 113M29 105L42 113M117 26V101L106 112M117 101L132 111" fill="none" stroke="#e0d5ee" stroke-width="4"/>
+  <ellipse cx="29" cy="41" rx="22" ry="5" fill="url(#wood)"/>
+  <ellipse cx="117" cy="28" rx="24" ry="6" fill="url(#wood)" transform="rotate(9 117 28)"/>
+  <path d="M51 30L91 65M95 29L59 65" stroke="#efc586" stroke-width="5"/>
+  <rect x="33" y="47" width="37" height="30" rx="4" transform="rotate(-8 50 62)" fill="#41bbb9"/>
+  <rect x="77" y="47" width="37" height="30" rx="4" transform="rotate(8 95 62)" fill="#41bbb9"/>
+  <path d="M37 54L65 50M83 50L110 54" stroke="#f4f1ff" stroke-width="4"/>
+  <circle cx="73" cy="86" r="32" fill="#56cebd"/>
+  <circle cx="73" cy="86" r="26" fill="#fff6db"/>
+  <path d="M71 72L75 83L86 86L75 90L71 101L67 90L56 86L67 83Z" fill="#443167" stroke="none"/>
+ </g>
+ <g id="keys">
+  <path d="M42 115L102 49M106 115L46 49" stroke="#231b39" stroke-width="11"/>
+  <path d="M42 115L102 49M106 115L46 49" stroke="#c3b6d3" stroke-width="4"/>
+  <rect x="14" y="27" width="122" height="38" rx="6" fill="#dc5573"/>
+  <path d="M22 42H128V59H22Z" fill="#fff5dd"/>
+  <path d="M31 43V52M40 43V52M58 43V52M67 43V52M76 43V52M94 43V52M103 43V52M121 43V52" stroke-width="5"/>
+  <path d="M25 35H37M43 35H47M55 35H69" stroke="#ffe8b7" stroke-width="4"/>
+ </g>
+ <g id="amp">
+  <path d="M56 33V24H89V33" stroke-width="6" stroke="#21192f" fill="none"/>
+  <rect x="27" y="32" width="95" height="82" rx="8" fill="#524361"/>
+  <rect x="35" y="39" width="79" height="14" rx="4" fill="#f3b777"/>
+  <path d="M44 46H96" stroke-dasharray="1 10" stroke-width="5"/>
+  <rect x="35" y="58" width="79" height="48" rx="3" fill="#272440"/>
+  <circle cx="75" cy="82" r="21" fill="#826688"/>
+  <circle cx="75" cy="82" r="14" fill="#4d445e"/>
+  <circle cx="75" cy="82" r="6" fill="#271c3b"/>
+ </g>
+</defs>
+</svg>
+<script>
+const names = ['마이크 A','마이크 B','기타','건반','드럼','앰프']
+const shapes = ['mic','mic','guitar','keys','drums','amp']
+const slots = ['뒤 왼쪽','뒤 중앙','뒤 오른쪽','앞 왼쪽','앞 중앙','앞 오른쪽']
+const tapes = ['빨강','파랑','노랑','흰색']
+const ink = ['var(--red)','var(--blue)','var(--yellow)','var(--ivory)']
+const byId = id => document.getElementById(id)
+const color = byId('color'), number = byId('number'), result = byId('result')
+let numbered, order, colors
+
+const rows = slots.map((slot,i) => {
+ const row = document.createElement('div')
+ row.className = 'row'
+ const options = values => values.map((v,index) => '<option value="'+index+'">'+v+'</option>').join('')
+ row.innerHTML = '<span class="slot">'+slot+'</span>'+
+  '<select class="item" aria-label="'+slot+' 소품">'+options(names)+'</select>'+
+  '<span class="ticket"></span>'+
+  '<select class="tint" aria-label="'+slot+' 테이프 색">'+options(tapes)+'</select>'+
+  '<span class="state"></span>'
+ const item = row.querySelector('.item'), tint = row.querySelector('.tint')
+ const place = document.createElement('button')
+ place.className = 'place'
+ byId('positions').append(place)
+ byId('rows').append(row)
+ item.onchange = () => {
+  const from = order.indexOf(Number(item.value))
+  const previous = order[i]
+  order[i] = order[from]
+  order[from] = previous
+  render()
+ }
+ tint.onchange = () => {
+  colors[order[i]] = Number(tint.value)
+  render()
+ }
+ place.onclick = () => item.focus()
+ row.onfocusin = () => {
+  row.classList.add('selected')
+  place.classList.add('selected')
+ }
+ row.onfocusout = () => {
+  row.classList.remove('selected')
+  place.classList.remove('selected')
+ }
+ return {row,item,tint,place,ticket:row.querySelector('.ticket'),state:row.querySelector('.state')}
+})
+
+function render(){
+ number.setAttribute('aria-pressed',numbered)
+ color.setAttribute('aria-pressed',!numbered)
+ let clashes = 0
+ rows.forEach(({row,item,tint,place,ticket,state},i) => {
+  const id = order[i], key = colors[id], tag = numbered ? id+1 : ''
+  const duplicate = !numbered && colors.indexOf(key) !== colors.lastIndexOf(key)
+  if(duplicate) clashes++
+  item.value = id
+  tint.value = key
+  ticket.textContent = tag
+  row.style.setProperty('--tape',ink[key])
+  place.style.setProperty('--tape',ink[key])
+  state.textContent = duplicate ? '겹침' : '구분'
+  state.classList.toggle('ok',!duplicate)
+  place.setAttribute('aria-label',slots[i]+' '+names[id]+' '+tapes[key]+(numbered?' '+tag+'번':'')+' 자리 수정')
+  place.innerHTML = '<span class="prop"><svg viewBox="0 0 150 126" aria-hidden="true" stroke="#241935" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round">'+
+   '<ellipse cx="75" cy="112" rx="52" ry="10" fill="#211532" opacity=".35" stroke="none"/>'+
+   '<use href="#'+shapes[id]+'"/></svg><span class="tag">'+tag+'</span></span>'+
+   '<span class="label">'+(numbered?'<b>'+tag+'</b> ':'')+names[id]+'</span>'
+ })
+ result.textContent = '구분되는 소품 '+(6-clashes)+'개 · 겹치는 소품 '+clashes+'개'
+ result.classList.toggle('clear',clashes===0)
+}
+function reset(){
+ numbered = false
+ order = [0,1,2,3,4,5]
+ colors = [0,0,1,1,2,3]
+ render()
+}
+number.onclick = () => { numbered = true; render() }
+color.onclick = () => { numbered = false; render() }
+byId('reset').onclick = reset
+byId('save').onclick = () => window.print()
+reset()
+</script>
+</body>
+</html>

@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>그림자 보고 새 맞히기</title>
+<style>
+:root{--paper:#faf9ef;--sea:#096555;--ink:#132e43;--muted:#52655f;--pale:#d8eee3;--hair:#cfdbcd;--rust:#a74b29}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 "Pretendard","Malgun Gothic",sans-serif;word-break:keep-all;letter-spacing:-.025em}
+button{font:inherit;letter-spacing:inherit;cursor:pointer;color:inherit;background:none;border:0;min-height:43px;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--rust);outline-offset:3px}
+button:disabled{cursor:default}
+main{width:min(1100px,92%);margin:clamp(14px,5vh,50px) auto 24px}
+header,footer,.status,button,.pips,.series{display:flex;align-items:center}
+header,footer,.status{justify-content:space-between;gap:10px}
+.series{gap:8px;color:var(--sea);font-weight:800;font-size:14px}
+.series svg{width:28px}
+h1{font-size:clamp(21px,3vw,34px);letter-spacing:-.06em;margin:3px 0 0;line-height:1.25}
+#reset{flex-shrink:0;gap:7px;font-weight:700;color:var(--muted);font-size:15px;padding:6px 3px}
+#reset:hover{color:var(--sea);text-decoration:underline}
+.spread{display:grid;grid-template-columns:1.36fr 1fr;gap:clamp(25px,4.3vw,64px);margin:24px 0 20px;padding:25px 0;border-block:1px solid var(--hair)}
+.scene{position:relative;align-self:stretch;min-height:395px;display:grid;place-items:center;background:linear-gradient(#97d3dc,#d1f0e8 60%,#f8e4bf);overflow:hidden;border-radius:5px}
+.scene svg{width:100%;height:100%;position:absolute;inset:0}
+.scene .bird{height:100%;width:100%}
+.silhouette{filter:brightness(0) saturate(100%) invert(14%) sepia(19%) saturate(1279%) hue-rotate(160deg);transition:filter .45s}
+.reveal .silhouette{filter:none}
+.callout{opacity:0;transition:opacity .35s .15s;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.reveal .callout{opacity:1}
+[hidden]{display:none!important}
+.quiz{align-self:center;padding:8px 0}
+.status{font-size:15px;font-weight:800;color:var(--sea)}
+.pips{gap:6px}
+.pips span{display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:var(--hair);font-size:14px;line-height:1}
+.pips .current{background:var(--pale);box-shadow:inset 0 0 0 2px var(--sea)}
+.pips .hit{color:white;background:var(--sea)}
+.pips .miss{color:white;background:var(--rust)}
+h2{font-size:clamp(22px,2.2vw,30px);line-height:1.28;letter-spacing:-.055em;margin:15px 0 8px}
+#note{color:var(--muted);margin:0;font-size:16px;min-height:3.1em}
+#choices{display:grid;gap:9px;margin:19px 0}
+#choices button{border-radius:9px;border:1px solid var(--hair);font-size:19px;font-weight:800;background:#fffef8;padding:10px 15px;gap:13px;min-height:54px}
+#choices button span{font-size:14px;color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums}
+#choices button::after{content:"";margin-left:auto;width:15px;height:15px;border-radius:50%;border:1.5px solid var(--hair)}
+#choices button:enabled:hover,#choices .correct{background:var(--pale);color:var(--sea);border-color:var(--sea)}
+#choices .correct::after,#choices .wrong::after{content:"✓";font-size:15px;background:var(--sea);color:white;display:grid;place-items:center;line-height:1;border-color:var(--sea)}
+#choices .wrong{background:#ffede2;color:var(--rust);border-color:var(--rust)}
+#choices .wrong::after{content:"×";background:var(--rust);border-color:var(--rust)}
+#choices button:disabled:not(.wrong,.correct){color:var(--muted)}
+#result{font-weight:800;color:var(--sea);font-size:clamp(16px,1.45vw,20px);letter-spacing:-.04em}
+#next{margin-top:13px;background:var(--sea);border-radius:9px;color:white;width:100%;font-weight:800;justify-content:center;gap:10px;padding:10px}
+#next:hover{background:var(--ink)}
+@media(min-width:761px){#next[hidden]{display:flex!important;visibility:hidden}}
+footer{color:var(--muted);font-size:14px}
+footer b{color:var(--sea);flex-shrink:0}
+@media(max-width:760px){
+main{max-width:540px}
+.spread{display:block;padding:14px 0;margin:15px 0}
+.scene{min-height:0;height:clamp(200px,62vw,345px)}
+.quiz{padding:14px 0 0}
+h2{margin:8px 0 4px}
+#note{min-height:0;font-size:15px}
+#choices{grid-template-columns:repeat(3,1fr);gap:5px;margin:14px 0}
+#choices button{font-size:16px;justify-content:center;gap:4px;padding:6px 1px;min-height:46px}
+#choices button::after{margin-left:0}
+#choices button span,#choices button:enabled::after,#choices button:disabled:not(.wrong,.correct)::after{display:none}
+#reset{font-size:14px}
+footer{font-size:12px;align-items:start}
+}
+@media(max-width:340px){#reset{flex-direction:column;gap:0;font-size:12px}#choices button{font-size:14px}footer{display:block}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div><div class="series"><svg viewBox="0 0 32 26" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M2 16L7 4Q8 1 12 3L13 15M19 15L20 3Q24 1 25 4L30 16M13 9H19M14 16H18"/><circle cx="8" cy="18" r="6"/><circle cx="24" cy="18" r="6"/><path d="M5 18Q5 15 8 15M21 18Q21 15 24 15"/></svg>오늘의 탐조 노트</div>
+<h1>그림자 보고 새 맞히기</h1></div>
+<button id="reset"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8A7.5 7.5 0 1 1 4 15M3 3V8H8"/></svg>처음부터</button>
+</header>
+<div class="spread">
+<div class="scene" role="img" aria-label="길고 뾰족한 날개와 두 갈래로 갈라진 꼬리를 가진 새 그림자">
+<svg viewBox="0 0 600 490" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs>
+<filter id="mist"><feTurbulence baseFrequency=".017" numOctaves="4" result="grain"/><feDisplacementMap in="SourceGraphic" in2="grain" scale="14"/></filter>
+<filter id="grain"><feTurbulence baseFrequency=".55" numOctaves="3" stitchTiles="stitch"/></filter>
+<linearGradient id="wash" x2=".05" y2="1"><stop stop-color="#fffdf6"/><stop offset="1" stop-color="#fffdf6" stop-opacity=".1"/></linearGradient>
+<path id="cloud" d="M-36 148Q-8 110 35 129Q56 91 94 112Q115 45 162 61Q192 67 204 108Q241 89 262 125Q293 121 330 156L-36 158Z"/>
+<path id="reed" d="M0 0Q-1-56-17-107Q1-62 5-12Q4-61 29-73Q8-42 7-3Q17-27 35-27L10 2Z"/>
+</defs>
+<circle cx="462" cy="86" r="52" fill="#fff4c8" opacity=".86"/>
+<g fill="url(#wash)" filter="url(#mist)"><use href="#cloud" transform="translate(325 12) scale(1.1 .8)"/><use href="#cloud" transform="translate(-114 48) scale(1.1 .89)"/><use href="#cloud" transform="translate(469 195) scale(.9 .8)"/></g>
+<g fill="none" stroke="#fff" stroke-linecap="round" opacity=".66" stroke-width="3"><path d="M280 88q44-15 91-13M310 96l20-3M0 262q45-3 85 3M491 260l100-12M520 269l23-3"/></g>
+<g filter="url(#mist)"><path fill="#89c4be" opacity=".62" d="M-5 365Q85 318 174 368T354 370Q495 317 605 337V495H-5Z"/>
+<path fill="#579d9c" opacity=".65" d="M-6 352Q124 346 267 406T617 371V495H-6Z"/>
+<path fill="#357b7d" opacity=".8" d="M-3 424Q122 443 221 425T403 398Q495 373 611 341V499H-3Z"/></g>
+<path fill="#9acbbb" d="M0 431Q214 428 600 424V494H0Z"/>
+<path d="M141 454l80-1M198 470h41M313 464l126-5M399 471l63-1M281 440l44-1M80 444h34" stroke="#fff7d1" stroke-linecap="round" stroke-width="3"/>
+<g fill="#28675c"><use href="#reed" transform="translate(30 500) scale(1.5)"/><use href="#reed" transform="translate(99 494) scale(-.86 .72)"/><use href="#reed" transform="translate(565 500) scale(-1.6 1.15)"/><use href="#reed" transform="translate(512 492) scale(.81 .55)"/></g>
+<path d="M15 499Q23 352 64 331M52 495Q70 413 64 370M563 500Q556 429 524 410" stroke="#476530" fill="none" stroke-width="3"/>
+<path d="M48 349l18-20M62 387l1-20M538 425l-14-17" stroke="#905d3b" stroke-width="10" stroke-linecap="round"/>
+<path fill="#fff" filter="url(#grain)" opacity=".22" d="M0 0H600V490H0Z"/>
+</svg>
+<svg class="bird" viewBox="0 0 540 432" aria-hidden="true">
+<defs>
+<linearGradient id="wing" x2=".9" y2=".2"><stop stop-color="#142339"/><stop offset=".5" stop-color="#204468"/><stop offset="1" stop-color="#287095"/></linearGradient>
+<linearGradient id="green"><stop stop-color="#183731"/><stop offset=".58" stop-color="#118073"/><stop offset="1" stop-color="#17363a"/></linearGradient>
+</defs>
+<g id="flight">
+<g class="silhouette">
+<path fill="url(#wing)" d="M368 210C361 166 310 90 269 75Q204 49 83 40L153 69L121 61L172 83L151 79L195 98L178 94Q204 109 230 117Q259 123 260 157L266 154L266 166L273 164Q273 180 286 201L298 219Z"/>
+<path fill="#739bb3" d="M100 44Q239 60 273 87Q280 94 303 123Q262 92 210 84Z"/>
+<path d="M132 57L245 92M159 75L243 100M185 93L231 110M255 109Q267 114 274 130" stroke="#0a223c" stroke-width="3" fill="none" stroke-linecap="round"/>
+<path fill="#152a45" d="M281 209Q222 212 55 173Q106 199 165 214L150 220L179 225L160 234L189 237L176 247L196 248L117 309Q215 268 284 235Z"/>
+<path d="M133 200L179 214L154 209M179 223l28 3-19 3M190 242l24-7-19 10" fill="#fcf1d6"/>
+<path fill="url(#wing)" d="M205 217Q264 198 317 192Q342 188 369 166Q406 136 439 166L473 168L443 184Q431 226 380 238Q322 251 277 238Q235 222 205 227Z"/>
+<path fill="#fbebc7" d="M245 220Q310 231 370 194L408 224Q370 253 289 235Z"/>
+<path fill="#b74924" d="M385 190Q410 185 422 166L440 168Q436 204 410 219Q395 210 385 190Z"/>
+<path fill="#eb7342" d="M424 160Q437 162 441 169L424 171Z"/>
+<path fill="#152133" d="M428 170L475 168L442 184Z"/>
+<path fill="url(#wing)" d="M365 202Q335 196 289 213L262 257L252 256L252 268L243 265L242 277L230 275L228 288L185 314L206 308L168 332L188 325L145 354L168 347L114 392Q222 351 291 303Q337 262 365 202Z"/>
+<path fill="#386783" d="M134 381Q251 318 279 286Q312 234 337 228Q322 268 282 302Q229 345 134 381Z"/>
+<path d="M173 353L257 302M204 326L259 293M218 307L250 288M290 270Q303 246 319 231" stroke="#162d4c" stroke-width="3" stroke-linecap="round" fill="none"/>
+<circle cx="411" cy="171" r="7" fill="#07101a" stroke="#99acb7" stroke-width="2"/><circle cx="413" cy="169" r="2.5" fill="#fff"/>
+</g>
+<g class="callout"><circle cx="148" cy="232" r="75"/><path d="M84 271L46 312H21"/></g>
+</g>
+<g id="pond" transform="translate(0 37)" hidden>
+<path fill="#9acbbb" d="M-270 295Q1 298 310 316T810 288V395H-270Z"/>
+<g class="silhouette">
+<path fill="#873822" d="M73 205Q128 249 230 213Q305 202 309 161Q304 88 370 84Q436 89 436 154L414 172Q389 201 415 240C451 343 332 348 211 330Q123 320 110 261Z"/>
+<path fill="url(#green)" d="M286 196Q313 185 309 156Q302 90 370 84Q436 89 436 154L414 172Q391 190 405 221Q335 213 286 196Z"/>
+<path fill="#fff9dc" d="M283 193Q332 209 403 213L407 226Q342 220 272 202Z"/>
+<path fill="#efb632" d="M420 139Q457 150 495 144Q509 148 490 167L421 173Q404 148 420 139"/>
+<path fill="#875805" d="M418 162L494 156L485 163Z"/><ellipse fill="#6e4517" cx="439" cy="151" rx="5" ry="2"/>
+<circle cx="388" cy="132" r="10" fill="#091f18" stroke="#a99966" stroke-width="2"/><circle cx="391" cy="128" r="3" fill="#fff"/>
+<path d="M74 205Q132 238 239 210Q342 185 354 295Q337 345 214 330Q126 317 110 261Z" fill="#dbd5bb"/>
+<path d="M68 204L114 264Q255 313 316 250Q321 173 174 221Q125 232 68 204" fill="#867259"/>
+<path d="M87 227Q162 255 256 229L219 271Q135 270 109 257Z" fill="#fff"/><path d="M94 232Q167 258 247 234L221 263Q132 264 109 251Z" fill="#3c5393"/>
+<path d="M185 239Q281 174 318 235Q278 263 242 251L267 237Q237 251 201 249L229 232Z" fill="#ab997a"/>
+</g>
+<path d="M43 333Q242 326 473 333M90 346L233 344M252 358L377 355M328 342L491 343" stroke="#f6f8d6" fill="none" stroke-width="3" stroke-linecap="round"/>
+<g class="callout"><circle cx="455" cy="150" r="54"/><path d="M456 204L488 248H513"/></g>
+</g>
+<g id="marsh" hidden>
+<g class="silhouette">
+<path d="M259 255L273 343L269 395L301 399M238 252L229 336L206 385L244 391" fill="none" stroke="#67482c" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+<path fill="#e5e7dc" d="M86 297Q180 212 214 212Q346 176 282 150C200 133 263 34 361 52L398 73L464 82L379 96Q280 92 310 117C396 147 369 256 305 289L266 302L257 287L227 291L199 275L162 287L176 270Z"/>
+<path fill="#aac4cf" d="M291 255Q356 169 288 136Q249 120 299 81Q265 97 266 123Q272 142 289 144C342 170 248 204 223 227Z"/>
+<path fill="#527890" d="M71 308Q142 234 205 215Q302 187 304 247L284 276L232 275L183 291L194 279L129 302L143 291Z"/>
+<path fill="#233c56" d="M71 308L166 246L145 265L194 241L168 269L218 251L190 281L125 303L140 292Z"/>
+<path fill="#85a8bb" d="M139 257Q211 191 262 224Q247 248 205 257L219 238L175 259L188 241Z"/>
+<path fill="#111e34" d="M370 63Q348 38 318 48L209 88L284 72L235 101Q303 65 370 63Z"/>
+<path fill="#ec9d2c" d="M373 71L394 70L487 87L379 97L364 85Z"/><path d="M372 83L479 87L378 89Z" fill="#814521"/>
+<circle cx="354" cy="73" r="9" fill="#d9982b"/><circle cx="354" cy="73" r="4"/>
+</g>
+<g class="callout"><circle cx="237" cy="345" r="65"/><path d="M174 360L105 380H74"/></g>
+</g>
+</svg>
+</div>
+<section class="quiz" aria-labelledby="question">
+<div class="status"><span id="count"></span><div class="pips" aria-hidden="true"><span></span><span></span><span></span></div></div>
+<h2 id="question" tabindex="-1"></h2>
+<p id="note"></p>
+<div id="choices"><button id="duck"><span>01</span>청둥오리</button><button id="swallow"><span>02</span>제비</button><button id="heron"><span>03</span>왜가리</button></div>
+<div id="result" role="status"></div>
+<button id="next" hidden>다음 문제</button>
+</section>
+</div>
+<footer><b id="score">3문제</b><span>실제 새 사진 대신 모양을 단순하게 그린 관찰 연습이에요.</span></footer>
+</main>
+<script>
+const rounds = [
+  {art:'flight', id:'swallow', name:'제비', shape:'길고 뾰족한 날개와 두 갈래로 갈라진 꼬리', hint:'길게 뻗은 날개와 꼬리 끝을 살펴보세요.', answer:'제비예요', why:'꼬리 끝이 가위처럼 두 갈래로 깊게 갈라져 있어요.'},
+  {art:'marsh', id:'heron', name:'왜가리', shape:'구부러진 긴 목과 가느다란 긴 다리', hint:'물가에서 어떻게 서 있는지 보세요.', answer:'왜가리예요', why:'기다란 다리로 얕은 물에 서 있어요. 목도 길고 부리는 뾰족해요.'},
+  {art:'pond', id:'duck', name:'청둥오리', shape:'끝이 넓적한 부리와 물에 뜬 둥근 몸', hint:'부리 끝과 몸의 윤곽을 따라가 보세요.', answer:'청둥오리예요', why:'넓적한 부리와 둥근 몸을 보세요. 그림은 머리가 초록색인 수컷이에요.'}
+]
+const el = id => document.getElementById(id)
+const scene = document.querySelector('.scene')
+const options = [...el('choices').children]
+let index = 0
+let results = []
+function render() {
+  const bird = rounds[index]
+  const choice = results[index]
+  const hit = choice === bird.id
+  const left = rounds.length - results.length
+  const points = results.filter((picked,i) => picked === rounds[i].id).length
+  for (const item of rounds) el(item.art).toggleAttribute('hidden',item !== bird)
+  scene.classList.toggle('reveal',!!choice)
+  scene.setAttribute('aria-label',bird.shape+'을 가진 '+(choice ? bird.name : '새 그림자'))
+  el('count').textContent = '문제 '+(index+1)+' / '+rounds.length
+  document.querySelectorAll('.pips span').forEach((mark,i) => {
+    const picked = results[i]
+    const correct = picked === rounds[i].id
+    mark.className = picked ? (correct?'hit':'miss') : i===index ? 'current' : ''
+    mark.textContent = picked ? (correct?'✓':'×') : i+1
+  })
+  el('question').textContent = choice ? (hit?'맞았어요!':'아쉬워요!') : '어떤 새의 그림자일까요?'
+  el('note').textContent = choice ? bird.why : bird.hint
+  for (const button of options) {
+    button.disabled = !!choice
+    button.classList.toggle('correct',!!choice && button.id===bird.id)
+    button.classList.toggle('wrong',choice===button.id && !hit)
+  }
+  const tally = '맞힌 문제 '+points+'개 · 남은 문제 '+left+'개'
+  el('result').textContent = choice ? '정답은 '+bird.answer+' · '+(left ? left+'문제 남았어요' : '3개 중 '+points+'개 맞혔어요') : tally
+  el('score').textContent = '지금까지 '+points+'개 정답'
+  el('next').hidden = !choice
+  el('next').textContent = left ? '다음 문제 →' : '다시 풀기 ↻'
+}
+function restart(){
+  index = 0
+  results = []
+  render()
+}
+for (const button of options) button.addEventListener('click',() => {
+  if (results.length !== index) return
+  results.push(button.id)
+  render()
+  el('next').focus({preventScroll:true})
+})
+el('next').addEventListener('click',() => {
+  if (results.length === rounds.length) restart()
+  else {
+    index++
+    render()
+  }
+  el('question').focus({preventScroll:true})
+})
+el('reset').addEventListener('click',restart)
+render()
+</script>
+</body>
+</html>

@@ -9,6 +9,85 @@ type Comparison = {
 
 export function ideaComparison(id: string, input?: number): Comparison | undefined {
   switch (id) {
+    case '2027-01-01-p001': {
+      const control = { label: '벽 너비', min: 120, max: 150, initial: 130, unit: 'cm' };
+      const width = input ?? control.initial;
+      const seam = (width / 2) % 30 || 30;
+      const tile = ((width - 30) / 2) % 30 || 30;
+      return {
+        control, rows: [['중앙에 줄눈', seam], ['중앙에 타일', tile]], unit: 'cm',
+        headline: tile === 30 ? '양쪽 끝에 타일 한 장씩 들어가요' : '양쪽 끝이 ' + tile + 'cm씩 남아요',
+        note: '벽 가운데에 30cm 타일 한 장을 놓을 때와 줄눈을 놓을 때의 끝 조각 너비예요. 줄눈 두께는 빼고, 자르지 않은 한 장은 30cm로 표시해요.',
+      };
+    }
+    case '2027-01-01-p002': {
+      const control = { label: '반대편에서 찍은 장면', min: 0, max: 2, initial: 0, unit: '개' };
+      const flips = input ?? control.initial;
+      return {
+        control, rows: [['좌우 바뀜', flips], ['좌우 유지', 2 - flips]], unit: '번',
+        headline: '좌우 바뀜 ' + flips + '번 · 유지 ' + (2 - flips) + '번',
+        note: '세 장면에서 두 사람은 그대로 있어요. 첫 장면이나 마지막 장면을 가운데 장면과 반대편에서 찍으면 화면 속 두 사람의 좌우가 바뀌어요.',
+      };
+    }
+    case '2027-01-01-p003': {
+      const control = { label: '레모네이드', min: 1, max: 40, initial: 20, unit: '잔' };
+      const cups = input ?? control.initial;
+      const syrup = cups * 50;
+      const water = cups * 200;
+      return {
+        control, rows: [['원액', syrup], ['물', water]], unit: 'mL',
+        headline: '원액 ' + syrup.toLocaleString('ko-KR') + 'mL · 물 ' + water.toLocaleString('ko-KR') + 'mL',
+        note: '얼음을 빼고 한 잔에 레몬 원액 50mL와 물 200mL를 담아요. 각각의 양에 만들 잔 수를 곱하면 한 번에 섞을 양이 나와요.',
+      };
+    }
+    case '2027-01-01-p004': {
+      const control = { label: '번호를 붙인 소품 쌍', min: 0, max: 2, initial: 2, unit: '쌍' };
+      const distinct = 2 + 2 * (input ?? control.initial);
+      return {
+        control, rows: [['구분 가능', distinct], ['표시 겹침', 6 - distinct]], unit: '개',
+        headline: '구분되는 소품 ' + distinct + '개 · 겹치는 소품 ' + (6 - distinct) + '개',
+        note: '여섯 개 중 두 개는 색만으로 구별돼요. 빨간색 두 개와 파란색 두 개에 한 쌍씩 서로 다른 번호를 붙이면 같은 색도 구분할 수 있어요.',
+      };
+    }
+    case '2027-01-01-p005': {
+      const control = { label: '챙길 초록 셔츠', min: 0, max: 1, initial: 0, unit: '벌' };
+      const shirt = input ?? control.initial;
+      return {
+        control, rows: [['옷(벌)', 5 + shirt], ['조합(가지)', 6 + shirt]], unit: '',
+        headline: '옷 ' + (5 + shirt) + '벌 · 조합 ' + (6 + shirt) + '가지',
+        note: '상의 두 벌은 하의 세 벌과 모두 어울려 여섯 가지로 입을 수 있어요. 초록 셔츠는 한 벌의 하의에만 어울려 짝이 하나 늘어요.',
+      };
+    }
+    case '2027-01-01-p006': {
+      const control = { label: '연달아 맞힌 문제', min: 0, max: 3, initial: 1, unit: '개' };
+      const solved = input ?? control.initial;
+      return {
+        control, rows: [['맞힌 문제', solved], ['남은 문제', 3 - solved]], unit: '개',
+        headline: solved === 1 ? '정답은 제비예요 · 2문제 남았어요' : '맞힌 문제 ' + solved + '개 · 남은 문제 ' + (3 - solved) + '개',
+        note: '그림 세 장을 처음부터 하나씩 맞힌 예시예요. 첫 그림은 꼬리 끝이 길게 두 갈래로 갈라진 제비예요.',
+      };
+    }
+    case '2027-01-01-p007': {
+      const control = { label: '오른손으로 치는 횟수', min: 2, max: 6, initial: 4, unit: '번' };
+      const right = input ?? control.initial;
+      const together = right % 3 === 0 ? 3 : 1;
+      const beats = 3 * right / together;
+      return {
+        control, rows: [['한 바퀴', beats], ['함께 치는 칸', together]], unit: '칸',
+        headline: '한 바퀴 ' + beats + '칸 · 함께 ' + together + '번',
+        note: '첫 칸에서 양손이 함께 시작해요. 왼손은 세 번, 오른손은 고른 횟수만큼 고르게 칠 수 있게 한 바퀴를 나눠요. 처음으로 돌아온 칸은 다시 세지 않아요.',
+      };
+    }
+    case '2027-01-01-p008': {
+      const control = { label: '씨앗 간격', min: 3, max: 10, initial: 5, unit: 'cm' };
+      const gap = input ?? control.initial;
+      const seeds = Math.floor(60 / gap);
+      return {
+        control, rows: [['처음 3cm', 20], ['선택한 간격', seeds]], unit: '개',
+        headline: '씨앗 ' + seeds + '개 · 간격 ' + gap + 'cm',
+        note: '60cm짜리 띠의 양끝에 간격의 절반 이상을 비워요. 3cm마다 찍으면 20곳이고, 간격을 늘리면 붙일 씨앗 수가 줄어요.',
+      };
+    }
     case '2026-10-14-p004': {
       const control = { label: '오늘 밤 참여할 컴퓨터', min: 0, max: 8, initial: 0, unit: '대' };
       const active = input ?? control.initial;
