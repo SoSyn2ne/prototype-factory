@@ -1,1 +1,443 @@
-<!doctype html><html lang="en"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>Supply Chain Shock Watch - PF Safe Demo</title><link rel="stylesheet" href="./assets/style.css" /></head><body><main class="shell"><header class="topbar"><div><p class="eyebrow">PF SAFE DEMO · 2026-03-06-p002</p><h1>Supply Chain Shock Watch</h1><p class="lede">Track supplier and logistics shocks so operators can see which disruptions matter most first.</p></div><a class="ghost" href="./original/code.html">original stitch html</a></header><section class="hero-card"><div><p class="label">ingest status</p><strong>Imported from Stitch export</strong><p>The approved Stitch screen is now hosted through a local PF-safe wrapper for reliable preview generation and publication.</p></div><ul><li>Source preserved as local artifact</li><li>Public demo path avoids remote CDN dependency</li><li>Preview uses the shipped Stitch screen</li></ul></section><section class="screen-card"><img src="./assets/stitch-screen.png" alt="Supply Chain Shock Watch Stitch screen" /></section></main></body></html>
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>부품이 끊기면 멈출 제품 찾기</title>
+<style>
+:root {
+  --ink:#152f54; --muted:#4d6582; --accent:#1856c9; --blue:#235fa9; --tint:#e5efff;
+  --paper:#fff; --bg:#f2f6fc; --line:#cddbf0; --safe:#007258; --fresh:#dff7ed;
+  --risk:#b3331d; --warning:#ffebe4; --warm:#ffbf59; --sky:#8bbafa;
+  font:16px/1.45 "Malgun Gothic",sans-serif; color:var(--ink); background:var(--bg);
+  word-break:keep-all; overflow-wrap:anywhere; letter-spacing:-.035em;
+}
+* { box-sizing:border-box }
+body,p,h1,h2 { margin:0 }
+main { width:min(1060px,94%); margin:0 auto; padding:24px 0 50px }
+header,.controls,.actions,.stats,.section-title,.filters,.line,.entry,.product,.outcome { display:flex; align-items:center; gap:12px }
+header,.section-title,.outcome { justify-content:space-between; flex-wrap:wrap }
+h1 { font-size:clamp(21px,3vw,30px); letter-spacing:-.065em }
+h2 { font-size:22px; letter-spacing:-.055em }
+button,select { font:inherit; color:inherit; background:var(--paper); font-weight:700; letter-spacing:-.04em; padding:8px 12px; border:1px solid var(--line); border-radius:10px; cursor:pointer; min-height:42px; max-width:100% }
+button:hover:enabled,select:hover { border-color:var(--accent); background:var(--bg) }
+:focus-visible { outline:3px solid var(--sky); outline-offset:2px }
+button:disabled { opacity:.52; cursor:default }
+.primary { color:var(--paper); background:var(--accent); border-color:transparent }
+.primary:hover:enabled { background:var(--ink) }
+header button { font-size:14px }
+.actions { gap:8px }
+.controls { margin:20px 0 12px; flex-wrap:wrap; font-weight:700 }
+.controls select { margin-left:4px; color:var(--accent) }
+.hint { color:var(--muted); font-size:14px; font-weight:500 }
+.map {
+  background-color:var(--paper); background-image:radial-gradient(var(--line) .85px,transparent 1px);
+  background-size:18px 18px; border-radius:18px; border:1px solid var(--line);
+}
+.diagram { display:grid; grid-template-columns:28% 11% 21% 11% 29%; padding:20px 3%; align-items:center }
+.factory,.part,.product { border:1px solid var(--line); border-radius:15px; background:var(--paper); padding:12px }
+.factory,.destinations { display:grid; gap:12px }
+.factory { gap:10px }
+.line { gap:10px }
+.line strong { display:block; font-size:19px }
+.line small { font-size:14px; font-weight:700 }
+.line:first-child { padding-bottom:12px; border-bottom:1px solid var(--line) }
+.factory svg,.product svg { flex:none; width:68px; height:64px }
+.factory .actions button { flex:1; padding:10px 4px }
+#backup { flex:3; font-size:17px }
+#remove { font-size:14px }
+.part { text-align:center; background:var(--tint); border:2px solid var(--accent); padding:20px 4px }
+.part strong { font-size:21px; display:block; margin:4px auto }
+.part svg { width:100px; max-width:92%; height:84px; margin:auto }
+.part span,.product span { display:inline-block; font-weight:800; font-size:15px; padding:5px 10px; border-radius:8px; color:var(--muted); background:var(--bg) }
+[data-state="wait"] span { background:var(--warning); color:var(--risk) }
+[data-state="ready"] span { background:var(--fresh); color:var(--safe) }
+[data-state="wait"] { border-color:color-mix(in srgb,var(--risk) 45%,white) }
+[data-state="ready"] { border-color:color-mix(in srgb,var(--safe) 45%,white) }
+.part[data-state="wait"] { background:var(--warning) }
+.part[data-state="ready"] { background:var(--fresh) }
+.product { gap:8px; font-size:18px; padding:9px 10px }
+.product span { margin-left:auto }
+.wires { width:100%; height:288px; overflow:visible }
+.wires path { vector-effect:non-scaling-stroke; stroke-width:3; fill:none; stroke-dasharray:6 6; stroke:var(--risk) }
+.wires .lit { stroke:var(--safe); stroke-dasharray:10 3; animation:signal .8s linear infinite }
+.wires .off { stroke:var(--line); stroke-dasharray:4 5 }
+.wires .absent { display:none }
+@keyframes signal { to { stroke-dashoffset:-26 } }
+@media (prefers-reduced-motion:reduce) { .wires .lit { animation:none } }
+.muted { opacity:.45 }
+.red { color:var(--risk) }
+.green { color:var(--safe) }
+.outcome { color:var(--paper); background:var(--ink); padding:20px 3%; border-radius:0 0 17px 17px }
+#result { font-size:clamp(19px,2.5vw,30px); line-height:1.25; letter-spacing:-.055em }
+#result.good { color:#92f8cf }
+.outcome p { font-size:14px; color:var(--tint) }
+section { margin-top:28px }
+.section-title p { margin:3px 0 10px }
+.stats { margin:12px 0; align-items:baseline; flex-wrap:wrap; font-weight:700; font-size:14px }
+#score { color:var(--accent); font-size:22px }
+.filters { gap:12px; flex-wrap:wrap; margin-top:14px }
+.filters label,.item label { display:flex; align-items:center; gap:6px; cursor:pointer; font-size:14px }
+input[type=checkbox] { width:20px; height:20px; accent-color:var(--accent); cursor:pointer; margin:0; flex:none }
+.list { border-radius:14px; background:var(--paper); margin:12px 0 }
+.entry { padding:9px 14px; gap:14px; border-bottom:1px solid var(--line); font-size:15px }
+.entry:last-child { border:0 }
+.entry[hidden] { display:none }
+.entry strong { min-width:108px }
+.entry select { min-height:38px; padding:6px }
+.entry label { display:flex; align-items:center; gap:6px; font-size:14px }
+.products { display:flex; gap:12px; flex-wrap:wrap; margin-left:auto }
+.products label { min-height:36px; cursor:pointer }
+summary { cursor:pointer; width:fit-content; font-weight:700; margin:8px 0 }
+ol { padding-left:24px; line-height:1.8; margin-top:8px }
+#empty { padding:18px }
+@media (max-width:970px) {
+  .entry { flex-wrap:wrap; gap:8px }
+  .products { margin-left:0; width:100% }
+  .diagram { padding:16px 2%; grid-template-columns:30% 8% 22% 8% 32% }
+  .factory svg,.product svg { width:48px; height:54px }
+  .product { font-size:16px; gap:4px; padding:8px 6px }
+  .product span { font-size:13px; padding:5px }
+  .factory { padding:10px }
+  .line { gap:6px }
+  .line strong { font-size:16px }
+  .factory .actions { gap:4px }
+  #backup { font-size:15px }
+  .wires { height:240px }
+}
+@media (max-width:680px) {
+  main { padding-top:14px }
+  header { gap:6px }
+  .controls { gap:6px; margin:12px 0; font-size:14px }
+  .diagram { grid-template-columns:54% 10% 36%; padding:12px 2% }
+  .factory { padding:6px; gap:6px; border-radius:10px }
+  .line:first-child { padding-bottom:6px }
+  .factory svg { width:36px; height:40px }
+  .line strong { font-size:14px }
+  .line small { font-size:12px }
+  .factory .actions { flex-wrap:wrap }
+  #backup,#remove { font-size:14px; line-height:1.2; padding:6px 2px }
+  #remove { min-width:36px }
+  .wires { height:154px }
+  .part { padding:12px 2px }
+  .part strong { font-size:16px }
+  .part span { padding:4px; font-size:13px }
+  .part svg { height:58px }
+  .branches { grid-column:1/-1; height:38px }
+  .destinations { grid-column:1/-1; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px }
+  .product { display:flex; flex-direction:column; border-radius:10px; padding:5px 0; font-size:14px; gap:3px }
+  .product span { margin:auto; font-size:12px; padding:4px }
+  .outcome { padding:14px 10px; gap:6px }
+  .outcome p { font-size:13px }
+  .entry { padding:10px; align-items:flex-start; flex-direction:column }
+  .entry label { width:100%; justify-content:space-between }
+  .filters,.stats { gap:8px }
+  .products { gap:4px 10px }
+  .products label { width:auto; justify-content:flex-start }
+  .stats { font-size:13px }
+  #score { font-size:18px }
+}
+@media (max-width:345px) {
+  .factory svg { width:24px }
+  .line { gap:3px }
+  .line strong { font-size:13px }
+  #backup { font-size:12px }
+  #remove { font-size:12px; min-width:30px }
+  #result { font-size:16px }
+  .part strong { font-size:14px }
+  header button { font-size:13px; padding:6px }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+  <symbol id="mill" viewBox="0 0 80 72">
+    <path d="M8 54V9h13v45" fill="var(--blue)"/><path d="M8 12h13v8H8z" fill="var(--sky)"/>
+    <path d="M4 39l22-15v13l22-13v13l22-13v39H4z" fill="var(--sky)"/>
+    <path d="M5 39h65v24H5z" fill="var(--accent)"/>
+    <path d="M14 47h11v9H14zm34 0h12v9H48z" fill="var(--warm)"/>
+    <path d="M31 46h12v17H31zM1 63h73v4H1z" fill="var(--ink)"/>
+    <path d="M35 13c0-6 7-3 7-7m9 9c0-6 7-3 7-7" stroke="var(--sky)" stroke-linecap="round" stroke-width="4" fill="none"/>
+  </symbol>
+  <symbol id="port" viewBox="0 0 112 86">
+    <path d="M16 42l36-20 48 19-33 32z" fill="var(--ink)" transform="translate(0 6)"/>
+    <path d="M16 42l36-20 48 19-33 32z" fill="var(--safe)"/>
+    <path d="M29 27L51 11q5-4 13 0l35 13q7 4 2 15L76 57z" fill="var(--blue)"/>
+    <path d="M29 27L51 11q5-4 13 0l35 13q5 2 5 6L75 48z" fill="var(--paper)"/>
+    <g transform="translate(16 19) skewY(20)">
+      <rect x="1" y="0" width="64" height="34" rx="16" fill="var(--sky)"/>
+      <rect x="6" y="5" width="54" height="24" rx="12" fill="var(--ink)"/>
+      <rect x="14" y="13" width="38" height="7" rx="3" fill="var(--warm)"/>
+      <path d="M21 13v7m6-7v7m6-7v7m6-7v7m6-7v7" stroke="var(--ink)" stroke-width="2"/>
+    </g>
+  </symbol>
+  <symbol id="chip" viewBox="0 0 96 86">
+    <path d="M8 30h80M8 45h80M8 60h80M32 5v76M48 5v76M64 5v76" stroke="var(--warm)" stroke-width="8"/>
+    <rect x="16" y="13" width="64" height="64" rx="10" fill="var(--ink)"/>
+    <rect x="24" y="21" width="48" height="48" rx="8" fill="var(--blue)"/>
+    <circle cx="34" cy="31" r="4" fill="var(--paper)"/>
+  </symbol>
+</defs>
+</svg>
+<main>
+<header>
+  <h1>부품이 끊기면 멈출 제품 찾기</h1>
+  <div class="actions"><button id="reset">처음으로</button><button id="save">대응 목록 저장 ↓</button></div>
+</header>
+<div class="controls">
+  <label>공급이 끊긴 부품 <select id="part"></select></label>
+  <p class="hint">가상 공장 예시 · 고른 부품만 납품이 멈췄다고 가정해요.</p>
+</div>
+<div class="map">
+  <div class="diagram">
+    <div class="factory">
+      <div class="line"><svg aria-hidden="true" class="muted"><use href="#mill"/></svg><div><strong id="supplier"></strong><small class="red">기존 공급 중단</small></div></div>
+      <div class="line"><svg aria-hidden="true" id="other"><use href="#mill"/></svg><div><strong id="count"></strong><small id="supply"></small></div></div>
+      <div class="actions"><button class="primary" id="backup">+ 공급처 추가</button><button id="remove">빼기</button></div>
+    </div>
+    <svg class="wires" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 22H24Q36 22 36 27V42Q36 47 50 47H100"/>
+      <path id="alternate" d="M0 54H100"/>
+    </svg>
+    <div class="part" id="component">
+      <svg aria-hidden="true"><use id="illustration" href="#port"/></svg>
+      <strong id="piece"></strong><span id="stock"></span>
+    </div>
+    <svg class="wires branches" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path/><path/><path/></svg>
+    <div class="destinations">
+      <div class="product">
+        <svg viewBox="0 0 76 76" aria-hidden="true">
+          <path d="M36 48v18M19 69h35" fill="none" stroke="var(--blue)" stroke-width="8" stroke-linecap="round"/>
+          <circle cx="36" cy="30" r="27" fill="var(--tint)" stroke="var(--accent)" stroke-width="3"/>
+          <g fill="var(--sky)" transform="translate(36 30)">
+            <path id="blade" d="M0 0Q-14-21 2-23Q19-22 0 0"/>
+            <use href="#blade" transform="rotate(120)"/><use href="#blade" transform="rotate(240)"/>
+            <circle r="6" fill="var(--ink)"/>
+          </g>
+        </svg>
+        <strong>선풍기</strong><span></span>
+      </div>
+      <div class="product">
+        <svg viewBox="0 0 76 76" aria-hidden="true">
+          <rect x="13" y="6" width="51" height="64" rx="12" fill="var(--accent)"/>
+          <rect x="13" y="6" width="44" height="64" rx="12" fill="var(--sky)"/>
+          <circle cx="35" cy="46" r="17" fill="var(--ink)"/><circle cx="35" cy="46" r="9" fill="var(--blue)"/>
+          <circle cx="35" cy="20" r="7" fill="var(--ink)"/><circle cx="35" cy="20" r="3" fill="var(--warm)"/>
+        </svg>
+        <strong>스피커</strong><span></span>
+      </div>
+      <div class="product">
+        <svg viewBox="0 0 76 76" aria-hidden="true">
+          <circle cx="40" cy="38" r="32" fill="var(--accent)"/>
+          <circle cx="35" cy="38" r="29" fill="var(--paper)" stroke="var(--sky)" stroke-width="6"/>
+          <path d="M35 17v5M35 54v5M14 38h5M51 38h5" stroke="var(--blue)" stroke-width="3"/>
+          <path d="M25 31l10 7 10-13" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="35" cy="38" r="4" fill="var(--warm)"/>
+        </svg>
+        <strong>벽시계</strong><span></span>
+      </div>
+    </div>
+  </div>
+  <div class="outcome"><strong id="result" role="status"></strong><p>다른 공급처가 필요한 양을 즉시 모두 준다고 가정해요.</p></div>
+</div>
+<section>
+  <div class="section-title">
+    <div><h2>부품과 제품 연결</h2><p class="hint">부품을 쓰는 제품을 고르세요. 아래 필터는 목록과 위험 점수, 대응에만 적용돼요.</p></div>
+    <div class="filters"><label>공급처 <select id="vendor"><option value="">전체</option></select></label><label><input type="checkbox" id="only">다른 공급처 없는 부품만</label></div>
+  </div>
+  <div class="stats" role="status"><strong id="score"></strong><span id="average"></span><span id="exposed"></span></div>
+  <details class="hint"><summary>점수 계산 방식</summary>중요도는 1~5로, 높을수록 멈췄을 때 영향이 커요. 평균 중요도 × 10에 다른 공급처가 없는 부품 비율 × 50을 더해 반올림해요. 연결한 제품이 있는 부품만 계산해요. 예시 기준이며 실제 중단 확률과 달라요.</details>
+  <div class="list" id="rows"><p id="empty" hidden>조건에 맞는 부품이 없어요. 공급처나 필터를 바꿔 보세요.</p></div>
+  <h2>먼저 할 일</h2>
+  <ol id="steps"></ol>
+  <p class="hint" id="message" role="status">바꾼 내용은 이 화면에서만 유지돼요. 대응 목록을 텍스트 파일로 저장할 수 있어요.</p>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const vendors = ['한빛전자', '바다부품', '나무공업'];
+const products = [...document.querySelectorAll('.product')];
+const names = products.map(item => item.querySelector('strong').textContent);
+const branches = document.querySelectorAll('.branches path');
+const small = matchMedia('(max-width:680px)');
+let parts;
+
+function addOptions(field, options, index) {
+  for (const option of options) field.add(new Option(option, option));
+  field.selectedIndex = index;
+}
+
+function choice(title, options, index, update) {
+  const label = document.createElement('label');
+  label.append(title);
+  const field = document.createElement('select');
+  addOptions(field, options, index);
+  field.onchange = () => {
+    update(field.selectedIndex);
+    refresh();
+    if (label.closest('.entry').hidden) $('only').focus();
+  };
+  label.append(field);
+  return label;
+}
+
+function selected() {
+  return parts[$('part').selectedIndex];
+}
+
+function init() {
+  parts = [
+    ['충전 단자',0,5,0,[true,true,false]],
+    ['전원 스위치',1,4,2,[true,true,false]],
+    ['회전 모터',2,5,0,[true,false,false]],
+    ['소리판',0,3,1,[false,true,false]],
+    ['시계 바늘',2,3,1,[false,false,true]],
+    ['건전지 홀더',1,4,2,[false,false,true]]
+  ].map(([name,vendor,importance,backups,links]) => ({ name,vendor,importance,backups,links }));
+  $('part').replaceChildren();
+  addOptions($('part'),parts.map(p => p.name),0);
+  $('vendor').selectedIndex = 0;
+  $('only').checked = false;
+  document.querySelectorAll('.entry').forEach(row => row.remove());
+  parts.forEach(p => {
+    const row = document.createElement('div');
+    row.className = 'entry';
+    row.setAttribute('role','group');
+    row.setAttribute('aria-label',p.name);
+    p.row = row;
+    const name = document.createElement('strong');
+    name.textContent = p.name;
+    const count = choice('다른 곳',['0곳','1곳','2곳','3곳'],p.backups,n => p.backups=n);
+    p.count = count.querySelector('select');
+    row.append(name, choice('공급처',vendors,p.vendor,n => p.vendor=n),
+      choice('중요도',[1,2,3,4,5],p.importance-1,n => p.importance=n+1), count);
+    const uses = document.createElement('div');
+    uses.className = 'products';
+    names.forEach((product,i) => {
+      const label = document.createElement('label');
+      const link = document.createElement('input');
+      link.type = 'checkbox';
+      link.checked = p.links[i];
+      link.onchange = () => { p.links[i]=link.checked; refresh(); };
+      label.append(link,product);
+      uses.append(label);
+    });
+    row.append(uses);
+    $('rows').append(row);
+  });
+  document.querySelector('details').open = false;
+  refresh();
+}
+
+function showMap(p) {
+  const hasBackup = p.backups > 0;
+  $('supplier').textContent = vendors[p.vendor];
+  $('other').classList.toggle('muted',!hasBackup);
+  $('count').textContent = '다른 공급처 '+p.backups+'곳';
+  $('supply').textContent = hasBackup ? '대신 납품 중' : '연결 대기';
+  $('supply').className = hasBackup ? 'green' : 'hint';
+  $('backup').disabled = p.backups === 3;
+  $('remove').disabled = !hasBackup;
+  $('alternate').setAttribute('class',hasBackup ? 'lit' : 'off');
+  $('illustration').setAttribute('href',p===parts[0] ? '#port' : '#chip');
+  $('component').dataset.state = hasBackup ? 'ready' : 'wait';
+  $('piece').textContent = p.name;
+  $('stock').textContent = hasBackup ? '공급 재개' : '공급 중단';
+  let stopped = 0;
+  products.forEach((product,i) => {
+    const uses = p.links[i];
+    const pause = uses && !hasBackup;
+    if (pause) stopped++;
+    product.dataset.state = pause ? 'wait' : uses ? 'ready' : 'independent';
+    product.querySelector('span').textContent = pause ? '생산 멈춤' : uses ? '생산 계속' : '안 씀 · 계속';
+    const x = [16,50,84][i];
+    const y = [16,50,84][i];
+    branches[i].setAttribute('d',small.matches
+      ? 'M82 0V'+(30+15*i)+'H'+x+'V100'
+      : 'M0 50H40V'+y+'H100');
+    branches[i].setAttribute('class',!uses ? 'absent' : hasBackup ? 'lit' : '');
+  });
+  $('result').textContent = '멈출 제품 '+stopped+'개 · 계속 만들 제품 '+(products.length-stopped)+'개';
+  $('result').classList.toggle('good',stopped===0);
+}
+
+function showRisk() {
+  const shown = parts.filter(p => {
+    p.row.hidden = ($('vendor').value && vendors[p.vendor]!==$('vendor').value) ||
+      ($('only').checked && p.backups>0);
+    p.row.querySelector('strong').classList.toggle('red',!p.backups && p.links.some(Boolean));
+    p.count.selectedIndex = p.backups;
+    return !p.row.hidden;
+  });
+  $('empty').hidden = shown.length > 0;
+  const used = shown.filter(p => p.links.some(Boolean));
+  const n = used.length;
+  const avg = used.reduce((total,p) => total+p.importance,0)/(n||1);
+  const single = used.filter(p => !p.backups).length;
+  const score = n ? Math.round(avg*10 + single/n*50) : 0;
+  $('score').textContent = '위험 점수 '+score+' / 100';
+  $('average').textContent = '평균 중요도 '+avg.toFixed(1);
+  $('exposed').textContent = '다른 곳 없음 '+single+' / '+n+'개';
+  const first = used.sort((a,b) => a.backups-b.backups || b.importance-a.importance)[0];
+  let todo;
+  if (first) {
+    const items = names.filter((_,i) => first.links[i]).join('·');
+    todo = [
+      vendors[first.vendor]+'에 '+first.name+' 재고와 다음 납품일을 문의하세요.',
+      first.backups ? first.name+' 대체 공급처 '+first.backups+'곳의 납기와 수량을 확인하세요.'
+        : first.name+' 공급처를 한 곳 더 찾아 견본을 요청하세요.',
+      items+' 생산에 필요한 '+first.name+' 수량을 재고와 대조하세요.'
+    ];
+  } else {
+    todo = ['전체 공급처를 선택하고 필터를 해제하세요.', '사용 중인 부품에 제품을 연결하세요.', '다른 공급처가 없는 부품부터 확인하세요.'];
+  }
+  $('steps').replaceChildren(...todo.map(t => {
+    const li = document.createElement('li');
+    li.textContent = t;
+    return li;
+  }));
+}
+
+function refresh() {
+  showMap(selected());
+  showRisk();
+  $('message').textContent = '이 화면에만 저장돼요. 대응 목록은 텍스트 파일로 내려받을 수 있어요.';
+}
+
+function save() {
+  const p = selected();
+  const list = [
+    '부품 공급 중단 대응 목록 · 가상 공장 예시',
+    vendors[p.vendor]+'의 '+p.name+' 공급 중단 · 다른 공급처 '+p.backups+'곳',
+    $('result').textContent,
+    '다른 곳이 필요한 양을 즉시 모두 공급한다고 가정함',
+    ...products.map(item => item.querySelector('strong').textContent+' — '+item.querySelector('span').textContent),
+    '', '목록 필터 — '+($('vendor').value||'전체')+($('only').checked?' · 다른 공급처 없는 부품만':''),
+    ...[...document.querySelectorAll('.stats > *')].map(el => el.textContent),
+    ...parts.filter(item => !item.row.hidden).map(item => [
+      vendors[item.vendor], item.name, '중요도 '+item.importance, '다른 곳 '+item.backups+'곳',
+      names.filter((_,i) => item.links[i]).join(', ')||'연결한 제품 없음'
+    ].join(' / ')),
+    '', ...[...$('steps').children].map((item,i) => (i+1)+'. '+item.textContent)
+  ];
+  const url = URL.createObjectURL(new Blob(['\ufeff',list.join('\r\n')], {type:'text/plain;charset=utf-8'}));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = '부품-대응-목록.txt';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url),10000);
+  $('message').textContent = '대응 목록 다운로드를 요청했어요.';
+}
+
+vendors.forEach(v => $('vendor').add(new Option(v,v)));
+$('backup').onclick = () => { selected().backups++; refresh(); };
+$('remove').onclick = () => { selected().backups--; refresh(); };
+$('part').onchange = $('vendor').onchange = $('only').onchange = refresh;
+$('reset').onclick = init;
+$('save').onclick = save;
+small.addEventListener('change',() => showMap(selected()));
+init();
+</script>
+</body>
+</html>

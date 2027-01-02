@@ -1,44 +1,293 @@
 <!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Weekend Screen-Time Pact Card + 1-Line Calm Reply - Launch Demo</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="./assets/style.css" />
-  </head>
-  <body>
-    <div class="aurora"></div>
-    <main class="layout">
-      <header class="topbar">
-        <p class="badge">2026-08-04-p007</p>
-        <p class="chip">Launch Template</p>
-      </header>
-      <section class="hero">
-        <p class="eyebrow">New prototype</p>
-        <h1>Weekend Screen-Time Pact Card + 1-Line Calm Reply</h1>
-        <p class="lead">Parent slides four pact slots, picks one of five calm 1-line replies, customizes a printable family card, and queues a 9/1 renegotiation.</p>
-        <div class="actions">
-          <button>Request Invite</button>
-          <a href="#details">See Features</a>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>주말 화면 사용 약속 카드 만들기</title>
+<style>
+:root { --ink:#232742; --muted:#646581; --violet:#4f4297; --pale:#efedff; --line:#deddec; --paper:#fffefa }
+* { box-sizing:border-box; min-width:0 }
+body { margin:0; color:var(--ink); background:#f3f2fb; font:16px/1.5 system-ui,"Malgun Gothic",sans-serif; letter-spacing:-.035em; word-break:keep-all; overflow-wrap:anywhere }
+main { width:min(1100px,93%); margin:auto; padding:28px 0 }
+header, h1, button, .row, .actions, .quick, .foot, .legend, .slot { display:flex; align-items:center; gap:10px }
+header, .row, .legend, .foot { justify-content:space-between }
+h1,h2,p,blockquote { margin:0 }
+h1 { font-size:clamp(20px,2.1vw,28px); line-height:1.28 }
+h1 svg { width:43px; flex:none }
+h2 { font-size:18px }
+button, input, select { font:inherit; letter-spacing:inherit; color:inherit }
+button, input:not([type=range]), select { padding:9px 11px; background:white; border:1px solid var(--line); border-radius:11px; min-height:42px; width:100%; font-size:14px }
+button { cursor:pointer; color:var(--violet); font-weight:700; width:auto; justify-content:center; padding-inline:17px }
+button:hover { background:var(--pale); border-color:var(--violet) }
+button:active { transform:translateY(1px) }
+:focus-visible { outline:3px solid #8166dd; outline-offset:2px }
+button svg, .foot svg { width:19px; height:19px; flex:none; stroke:currentColor; stroke-width:1.8; fill:none; stroke-linecap:round; stroke-linejoin:round }
+#save, button[aria-pressed=true] { background:var(--violet); color:white; border-color:var(--violet) }
+#save:hover { background:#392c78 }
+.workspace { display:grid; grid-template-columns: .93fr 1.07fr; gap:30px; margin-top:25px; align-items:start }
+form, article { background:white; border-radius:26px; padding:25px 28px; box-shadow:0 6px 22px #29245709 }
+.small { color:var(--muted); font-size:13px }
+#jump { display:none; color:var(--violet); font-weight:700; font-size:14px; text-underline-offset:4px }
+#times { margin-top:8px }
+.slot { min-height:47px; display:grid; grid-template-columns:84px 1fr 50px; font-size:15px; font-weight:650 }
+.slot span,.legend span { display:flex; align-items:center; gap:8px }
+i { width:12px; height:12px; border-radius:50%; display:inline-block; flex:none; background:var(--tone) }
+.slot output { text-align:right; font-size:17px; font-variant-numeric:tabular-nums }
+input[type=range] { cursor:pointer; width:100%; height:36px; margin:0; appearance:none; background:linear-gradient(to right,var(--tone) var(--at), #eeedf5 var(--at)) left center/100% 9px no-repeat; border-radius:10px }
+input[type=range]::-webkit-slider-thumb { appearance:none; border:3px solid white; width:22px; height:22px; border-radius:50%; background:var(--tone); box-shadow:0 1px 4px #24203f44 }
+input[type=range]::-moz-range-thumb { border:3px solid white; width:16px; height:16px; border-radius:50%; background:var(--tone) }
+.quick { margin:4px 0 20px; gap:8px }
+.quick button { flex:1; padding:7px; border-radius:22px; min-height:39px }
+.settings { display:grid; grid-template-columns:.9fr 1.1fr; gap:12px; border-top:1px solid var(--line); padding-top:17px }
+.settings label { font-weight:700; font-size:14px }
+.settings input, select { display:block; font-weight:450; margin-top:6px }
+.wide { grid-column:1/-1 }
+#calendar { width:100%; min-height:38px; border:0; background:var(--pale); padding:7px }
+#calendar:hover { background:#e3deff }
+#calendar:disabled { cursor:default; background:#eeeef3; color:var(--muted) }
+article { background:var(--paper); padding:0; overflow:hidden; border:3px solid var(--violet); box-shadow:0 7px 0 #d9d4f5 }
+.sky { background:#504296; position:relative; color:white }
+.sky svg { display:block; width:100% }
+.sky h2 { position:absolute; top:14%; left:6%; font-size:clamp(21px,2.5vw,32px); line-height:1.28; max-width:74% }
+#familyName { display:block; font-size:.62em; color:#ffe6a2; margin-bottom:5px }
+.sheet { padding:18px 30px 25px }
+#result { font-size:clamp(20px,2vw,26px); font-weight:800; color:var(--violet); letter-spacing:-.06em; line-height:1.38 }
+#bar { display:flex; background:#eeedf5; height:22px; border-radius:6px; overflow:hidden; margin:19px 0 12px }
+#bar div { background:var(--tone) }
+.legend { display:grid; grid-template-columns:repeat(4,1fr); gap:5px }
+.legend span { color:var(--muted); font-size:14px; font-weight:600 }
+.legend b { font-size:21px }
+blockquote { text-align:center; padding:19px 13px; margin:22px 0; background:var(--pale); color:var(--violet); font-size:18px; font-weight:700; border-radius:16px }
+.foot { flex-wrap:wrap; font-size:14px; padding:18px 0 0; border-top:2px dashed var(--line); font-weight:600 }
+.foot span { display:flex; align-items:center; gap:7px }
+.signature { display:flex; gap:22px; margin:26px 0 6px; color:var(--muted); font-size:14px }
+.signature span { flex:1; border-bottom:1px solid #aba9c4; padding-bottom:7px }
+.note { text-align:center; margin-top:19px }
+@media (max-width:960px) {
+  .workspace { gap:16px; grid-template-columns:1fr 1fr }
+  form,.sheet { padding:20px }
+  .settings { grid-template-columns:1fr 1fr }
+  .legend span { gap:4px }
+}
+@media (max-width:760px) {
+  main { width:min(94%,540px); padding:16px 0 }
+  header { flex-wrap:wrap; gap:15px }
+  .workspace { grid-template-columns:100%; margin-top:16px }
+  .actions { width:100% }
+  .actions button { flex:auto; padding:9px 5px }
+  .sky h2 { font-size:clamp(18px,5.5vw,29px) }
+  .slot { grid-template-columns:76px 1fr 46px }
+  .row .small { display:none }
+  #jump { display:block }
+  .settings { grid-template-columns:1fr 1.15fr }
+  button, input:not([type=range]), select { min-height:44px }
+  input[type=date] { appearance:none }
+  .quick button { min-height:44px }
+  .quick { margin-bottom:14px }
+}
+@media (max-width:380px) {
+  form,.sheet { padding:16px 12px }
+  .settings { grid-template-columns:1fr }
+  .legend { grid-template-columns:1fr 1fr; gap:12px }
+  .legend div { display:flex; justify-content:space-between; align-items:center }
+  .legend b { font-size:16px }
+  .legend span { font-size:13px }
+  .sky h2 { top:8%; font-size:5.8vw }
+  #familyName { margin-bottom:1px }
+  h2 { font-size:16px }
+  .slot { gap:4px }
+}
+@page { size:A4; margin:20mm }
+@media print {
+  * { print-color-adjust:exact; -webkit-print-color-adjust:exact }
+  header,form,.note { display:none }
+  body { background:white }
+  main,.workspace { display:block; width:100%; padding:0; margin:0 }
+  article { box-shadow:none; break-inside:avoid }
+  .sky h2 { font-size:34px }
+  .sheet { padding:25px }
+  #result { font-size:25px }
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>
+      <svg viewBox="0 0 44 44" aria-hidden="true">
+        <circle cx="22" cy="22" r="21" fill="#4f4297"/>
+        <path fill="#ffe598" d="M20 7a15 15 0 1 0 17 18Q18 29 20 7Z"/>
+        <path fill="#fff" d="m30 7 2 6 6 2-6 2-2 6-2-6-6-2 6-2Z"/>
+      </svg>
+      주말 화면 사용 약속 카드 만들기
+    </h1>
+    <div class="actions">
+      <button id="reset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M4 10a8.5 8.5 0 1 1 1 7"/></svg>처음으로</button>
+      <button id="save"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6m0 8h3V9H3v8h3m1-3h10v7H7z"/></svg>카드 인쇄</button>
+    </div>
+  </header>
+  <div class="workspace">
+    <form id="editor">
+      <div class="row"><h2>화면을 보는 시간</h2><span class="small">주말 하루 기준</span><a id="jump" href="#result"></a></div>
+      <div id="times"></div>
+      <div class="quick">
+        <button type="button" id="off">저녁 0분</button>
+        <button type="button" id="half">저녁 30분</button>
+      </div>
+      <div class="settings">
+        <label class="wide">시간이 다 되면 함께 할 말
+          <select id="phrases"></select>
+          <input id="phrase" aria-label="고른 말 다듬기" maxlength="100" placeholder="함께 할 말을 적어 주세요">
+        </label>
+        <label>가족 이름<input id="family" maxlength="12" value="우리 가족"></label>
+        <label>다시 이야기할 날<input id="date" type="date" max="9999-12-31"></label>
+        <button type="button" id="calendar" class="wide">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>
+          가족 회의 일정 받기 (.ics)
+        </button>
+      </div>
+    </form>
+    <div>
+      <article aria-label="인쇄할 약속 카드">
+        <div class="sky">
+          <svg viewBox="0 0 560 182" aria-hidden="true">
+            <defs>
+              <linearGradient id="dusk" x1="0" x2="0" y2="1"><stop stop-color="#48398d"/><stop offset="1" stop-color="#9783e1"/></linearGradient>
+              <path id="star" d="M0-8 2-2 8 0 2 2 0 8-2 2-8 0-2-2Z" fill="#ffefa5"/>
+              <g id="pine"><path d="M0 0v-47" stroke="#292852" stroke-width="4"/><path d="M-17-9 0-62 17-9Z" fill="#35306a"/></g>
+            </defs>
+            <path fill="url(#dusk)" d="M0 0h560v182H0z"/>
+            <circle cx="468" cy="48" r="42" fill="#fff7ce" opacity=".1"/>
+            <path fill="#ffecad" d="M474 16a32 32 0 1 0 25 49 35 35 0 0 1-25-49"/>
+            <use href="#star" x="393" y="32"/><use href="#star" x="520" y="49"/><use href="#star" x="315" y="93"/>
+            <use href="#star" x="280" y="28"/>
+            <path stroke="#f5e9ff" stroke-width="4" stroke-linecap="round" d="M13 61h0m222-48h0m90 30h0m97 17h0m74-26h0m45 40h0M158 118h0M91 105h0M270 110h0"/>
+            <path d="M0 114Q87 100 171 140Q275 96 394 126Q516 78 560 92V182H0Z" fill="#7464c3"/>
+            <path d="M0 162Q114 110 217 144Q342 114 441 155L560 128V182H0Z" fill="#514998"/>
+            <use href="#pine" x="340" y="164"/><use href="#pine" x="504" y="155"/><use href="#pine" x="529" y="144"/>
+            <use href="#pine" x="77" y="176"/><use href="#pine" x="48" y="161"/>
+            <path fill="#e9bc91" d="M371 113h105v50H371z"/>
+            <path fill="#fff1ce" d="M366 114l35-37 36 37v47h-71z"/>
+            <path fill="#ff9879" d="M401 76h52l31 40h-47z"/>
+            <path fill="#593969" d="M448 73h12v27h-12z"/>
+            <path d="M362 116l39-40 38 40h44" fill="none" stroke="#392e60" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+            <path d="M390 165v-27a11 11 0 0 1 22 0v27" fill="#714460"/>
+            <circle cx="405" cy="145" r="2" fill="#ffdd98"/>
+            <g fill="#ffda6d" stroke="#805575" stroke-width="2.5"><circle cx="401" cy="109" r="8"/><path d="M443 128h25v17h-25ZM455 128v17m-12-8h25"/></g>
+            <path d="M0 147Q160 140 253 173Q381 141 463 157Q507 137 560 139V183H0Z" fill="#fffefa"/>
+            <path d="M101 156q-16-21 2-27l1-12 10 8 10-8 2 14q10 13 0 26Z" fill="#302b5a"/>
+            <path d="M109 153q-20 9-22-5" fill="none" stroke="#302b5a" stroke-width="6" stroke-linecap="round"/>
+            <path d="M107 136h0m11 0h0" stroke="#ffeb99" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+          <h2><span id="familyName"></span>주말 화면 사용 약속</h2>
         </div>
-      </section>
-      <section id="details" class="grid" aria-label="Feature overview">
-        <article>
-          <h2>Conversion-first copy</h2>
-          <p>Spotlight the value proposition with focused typography and visual rhythm.</p>
-        </article>
-        <article>
-          <h2>Social proof</h2>
-          <p>Use metric cards, testimonials, and logos to build trust on first glance.</p>
-        </article>
-        <article>
-          <h2>Fast CTA loop</h2>
-          <p>Keep the primary action visible throughout the page flow.</p>
-        </article>
-      </section>
-    </main>
-  </body>
+        <div class="sheet">
+          <p id="result" role="status"></p>
+          <div id="bar" aria-hidden="true"></div>
+          <div class="legend" id="legend"></div>
+          <blockquote id="words"></blockquote>
+          <div class="foot">
+            <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v15H4zM8 3v5m8-5v5M4 11h16"/></svg>다시 이야기할 날</span>
+            <time id="when"></time>
+          </div>
+          <div class="signature"><span>어른 서명</span><span>아이 서명</span></div>
+        </div>
+      </article>
+      <p class="small note">가족이 함께 정한 약속이에요. 기기 사용을 자동으로 막지 않아요.</p>
+    </div>
+  </div>
+</main>
+<script>
+const byId = id => document.getElementById(id);
+const slots = [
+  ['오전', 15, '#f2b347'],
+  ['점심 후', 30, '#f48f7b'],
+  ['오후', 15, '#57b4a8'],
+  ['저녁', 30, '#735dd0']
+];
+const initial = slots.reduce((sum, slot) => sum + slot[1], 0);
+const sliders = slots.map(([name, minutes, tone]) => {
+  const label = document.createElement('label');
+  label.className = 'slot';
+  label.style.setProperty('--tone', tone);
+  label.innerHTML = '<span><i></i>' + name + '</span><input type="range" min="0" max="60" step="5" value="' + minutes + '"><output></output>';
+  byId('times').append(label);
+  const segment = document.createElement('div');
+  segment.style.setProperty('--tone', tone);
+  byId('bar').append(segment);
+  const item = document.createElement('div');
+  item.style.setProperty('--tone', tone);
+  item.innerHTML = '<span><i></i>' + name + '</span><b></b>';
+  byId('legend').append(item);
+  const slider = label.querySelector('input');
+  slider.setAttribute('aria-label', name + ' 화면 사용 시간');
+  return slider;
+});
+const phrases = [
+  ['아쉬운 마음 알아주기', '더 보고 싶지? 오늘은 여기까지 보고 내일 또 보자.'],
+  ['다음 순서 정하기', '다음에 뭘 볼지 같이 정해 두고 끌까?'],
+  ['함께 놀기', '이제 화면은 쉬고 우리 같이 산책하러 갈까?'],
+  ['서로 칭찬하기', '우리 둘 다 약속을 지켰네. 고마워!'],
+  ['다시 의논하기', '오늘 아쉬웠던 건 다음 가족 회의 때 같이 얘기하자.']
+];
+const select = byId('phrases');
+phrases.forEach(([label], index) => select.add(new Option(label, index, index === 0)));
+const phrase = byId('phrase');
+phrase.defaultValue = phrases[0][1];
+const date = byId('date');
+const today = new Intl.DateTimeFormat('sv-SE',{ timeZone:'Asia/Seoul' }).format(new Date());
+const year = Number(today.slice(0,4));
+date.defaultValue = (today.slice(5) > '09-01' ? year + 1 : year) + '-09-01';
+const editor = byId('editor');
+
+function update() {
+  const total = sliders.reduce((sum, slider) => sum + slider.valueAsNumber, 0);
+  sliders.forEach((slider, i) => {
+    const value = slider.valueAsNumber;
+    const text = value + '분';
+    slider.style.setProperty('--at', value / 60 * 100 + '%');
+    slider.setAttribute('aria-valuetext', text);
+    slider.nextElementSibling.value = text;
+    byId('legend').children[i].querySelector('b').textContent = text;
+    byId('bar').children[i].style.width = (total ? value / total * 100 : 0) + '%';
+  });
+  ['off','half'].forEach((id, i) => byId(id).setAttribute('aria-pressed', sliders[3].valueAsNumber === i * 30));
+  const delta = total - initial;
+  const change = delta ? '처음보다 ' + Math.abs(delta) + '분 ' + (delta < 0 ? '줄었어요' : '늘었어요') : '처음과 같아요';
+  byId('result').textContent = '하루 ' + total + '분 · ' + change;
+  byId('jump').textContent = '하루 ' + total + '분 ↓';
+  byId('familyName').textContent = byId('family').value.trim() || '우리 가족';
+  byId('words').textContent = '“' + (phrase.value.trim() || phrases[select.value][1]) + '”';
+  const hasDate = date.value && date.validity.valid;
+  byId('when').textContent = hasDate ? date.value.split('-').map((v, i) => Number(v) + ['년','월','일'][i]).join(' ') : '함께 정해요';
+  byId('calendar').disabled = !hasDate;
+}
+editor.addEventListener('input', event => {
+  if (event.target === select) phrase.value = phrases[select.value][1];
+  update();
+});
+editor.addEventListener('submit', event => event.preventDefault());
+byId('off').onclick = () => { sliders[3].value = 0; update(); };
+byId('half').onclick = () => { sliders[3].value = 30; update(); };
+byId('reset').onclick = () => { editor.reset(); update(); };
+byId('save').onclick = () => window.print();
+byId('calendar').onclick = () => {
+  const day = date.value.replaceAll('-', '');
+  const stamp = new Date().toISOString().replace(/[-:]/g,'').split('.')[0] + 'Z';
+  const event = [
+    'BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Prototype Factory//Weekend Pact//KO',
+    'BEGIN:VEVENT','UID:weekend-pact-' + day + '@prototype-factory-ten.vercel.app',
+    'DTSTAMP:' + stamp, 'DTSTART;VALUE=DATE:' + day,
+    'SUMMARY:주말 화면 사용 약속 다시 이야기하기',
+    'END:VEVENT','END:VCALENDAR',''
+  ].join('\r\n');
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([event],{ type:'text/calendar;charset=utf-8' }));
+  link.download = 'weekend-pact-' + day + '.ics';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 3000);
+};
+update();
+</script>
+</body>
 </html>

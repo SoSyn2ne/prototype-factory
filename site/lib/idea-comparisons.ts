@@ -9,6 +9,55 @@ type Comparison = {
 
 export function ideaComparison(id: string, input?: number): Comparison | undefined {
   switch (id) {
+    case '2026-05-28-p004': {
+      const control = { label: '첫 장소에서 쓸 돈', min: 0, max: 4000, initial: 2000, unit: '원' };
+      const cost = 6000 + (input ?? control.initial);
+      const left = 10000 - cost;
+      return {
+        control, rows: [['세 곳 합계', cost], ['남는 돈', left]], unit: '원',
+        headline: '한 사람 ' + cost.toLocaleString('ko-KR') + '원 · 남는 돈 ' + left.toLocaleString('ko-KR') + '원',
+        note: '한 사람당 만 원으로 동네 세 곳을 걸어 다녀요. 첫 장소는 맑으면 무료 공원, 비가 오면 2,000원짜리 실내 놀이터예요. 나머지 두 곳에서 6,000원을 써요.',
+      };
+    }
+    case '2026-08-04-p007': {
+      const control = { label: '저녁에 화면 볼 시간', min: 0, max: 60, initial: 0, unit: '분' };
+      const total = 15 + 30 + 15 + (input ?? control.initial);
+      const change = total === 90 ? '처음과 같아요' : '처음보다 ' + Math.abs(total - 90) + '분 ' + (total < 90 ? '줄었어요' : '늘었어요');
+      return {
+        control, rows: [['처음 약속', 90], ['지금 약속', total]], unit: '분',
+        headline: '하루 ' + total + '분 · ' + change,
+        note: '가족이 정한 주말 하루 예시예요. 오전 15분, 점심 후 30분, 오후 15분은 그대로 두고 처음에 30분이던 저녁 시간만 바꿔요.',
+      };
+    }
+    case '2026-06-09-p004': {
+      const control = { label: '하객이 예약한 방', min: 0, max: 20, initial: 15, unit: '개' };
+      const missing = Math.max(0, 16 - (input ?? control.initial));
+      const cost = missing * 10;
+      return {
+        control, rows: [['처음 비용', 40], ['예상 비용', cost]], unit: '만 원',
+        headline: '부족한 방 ' + missing + '개 · 예상 비용 ' + (cost ? cost + '만 원' : '0원'),
+        note: '하루 20개 중 80%인 16개를 채우기로 했다고 가정해요. 모자란 방마다 10만 원을 내면 처음 12개를 예약했을 때는 40만 원이 들어요.',
+      };
+    }
+    case '2026-04-10-p003': {
+      const control = { label: '방문 순서 바꾸기', min: 0, max: 1, initial: 1, unit: '회' };
+      const shorter = input ?? control.initial;
+      const minutes = (shorter ? 16 : 24) * 3;
+      return {
+        control, rows: [['처음 순서', 72], ['선택한 순서', minutes]], unit: '분',
+        headline: '이동 ' + minutes + '분 · ' + (shorter ? 72 - minutes + '분 단축' : '처음과 같아요'),
+        note: '가상 도로 한 칸에 3분씩 걸려요. 병원에서 출발해 A→B→C→D로 돌면 24칸, A→C→D→B로 바꾸면 16칸이에요. 돌아오는 길을 포함하고 진료 시간은 뺐어요.',
+      };
+    }
+    case '2026-03-06-p002': {
+      const control = { label: '충전 단자를 더 받을 곳', min: 0, max: 3, initial: 1, unit: '곳' };
+      const stopped = (input ?? control.initial) > 0 ? 0 : 2;
+      return {
+        control, rows: [['멈출 제품', stopped], ['계속 생산', 3 - stopped]], unit: '개',
+        headline: '멈출 제품 ' + stopped + '개 · 계속 만들 제품 ' + (3 - stopped) + '개',
+        note: '세 제품 중 두 가지가 같은 충전 단자를 써요. 납품이 끊겨도 다른 공급처가 한 곳만 있으면 필요한 양을 바로 받을 수 있다고 가정해요.',
+      };
+    }
     case '2026-08-14-p002': {
       const control = { label: '새 담당자를 정한 거래처', min: 0, max: 4, initial: 4, unit: '곳' };
       const assigned = input ?? control.initial;

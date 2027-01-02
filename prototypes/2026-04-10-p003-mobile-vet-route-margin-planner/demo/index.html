@@ -1,1 +1,475 @@
-<!doctype html><html lang="en"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>Mobile Vet Route Margin Planner - PF Safe Demo</title><link rel="stylesheet" href="./assets/style.css" /></head><body><main class="shell"><header class="topbar"><div><p class="eyebrow">PF SAFE DEMO · 2026-04-10-p003</p><h1>Mobile Vet Route Margin Planner</h1><p class="lede">A field scheduling cockpit that helps mobile veterinary teams rebalance route profitability, travel load, and appointment urgency before the day starts.</p></div><a class="ghost" href="./original/code.html">original stitch html</a></header><section class="hero-card"><div><p class="label">ingest status</p><strong>Imported from Stitch export</strong><p>The approved Stitch screen now ships through a local PF-safe wrapper for stable preview, build, and hosting.</p></div><ul><li>Source preserved as local artifact</li><li>Public demo path avoids remote CDN dependency</li><li>Preview uses the shipped Stitch screen</li></ul></section><section class="screen-card"><img src="./assets/stitch-screen.png" alt="Mobile Vet Route Margin Planner Stitch screen" /></section></main></body></html>
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>방문 동물병원 이동 순서 짜기</title>
+<style>
+:root {
+  --ink:#183937; --quiet:#466561; --paper:#fff; --canvas:#f2f8f6; --line:#d5e6e0;
+  --green:#00695e; --mint:#d9f5ee; --road:#c5e7d8; --warm:#ffe196; --alert:#a33716;
+  color:var(--ink); background:var(--canvas); font:16px/1.5 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  word-break:keep-all; overflow-wrap:anywhere; letter-spacing:-.035em; font-variant-numeric:tabular-nums;
+}
+* {box-sizing:border-box}
+body,h1,h2,p,ol,figure {margin:0}
+main {max-width:1184px; margin:auto; padding:28px 24px 48px}
+header,.row,.line,.entry,.bar,summary,.trip {display:flex; align-items:center; gap:12px}
+header,.row,.bar,.trip {justify-content:space-between}
+header {margin-bottom:20px}
+h1 {font-size:clamp(22px,3vw,32px); line-height:1.25; letter-spacing:-.055em}
+h2,summary {font-size:19px; font-weight:800}
+header p,.note,small {color:var(--quiet); font-size:14px}
+header p {margin-top:4px}
+.brand {width:88px; flex:none}
+button,input,select {font:inherit; letter-spacing:inherit; color:inherit; border-radius:9px; border:1px solid var(--line); background:var(--paper); min-width:0; padding:7px 12px}
+button,summary,select {cursor:pointer}
+button {font-weight:700; min-height:42px}
+button:hover:not(:disabled),summary:hover {color:var(--green); background:var(--mint)}
+button:disabled {cursor:default; opacity:.33}
+:focus-visible {outline:3px solid var(--green); outline-offset:3px}
+button.primary {border-color:var(--green); background:var(--green); color:var(--paper)}
+button.primary:hover:not(:disabled) {background:var(--ink); color:var(--paper)}
+#reset {white-space:nowrap; color:var(--quiet); font-size:14px}
+.work {display:grid; grid-template-columns:minmax(0,1.55fr) minmax(390px,1fr); gap:16px}
+figure,.panel,details {border-radius:18px; background:var(--paper); border:1px solid var(--line); overflow:hidden; min-width:0}
+figure {display:flex; flex-direction:column}
+.map {display:grid; place-items:center; flex:1; background:var(--road)}
+.map svg {display:block; width:100%; height:auto}
+#track {stroke:var(--green); stroke-width:12; stroke-linejoin:round; stroke-linecap:round; fill:none}
+#track.fast {animation:draw .65s ease-out both; stroke-dasharray:1}
+@keyframes draw {from {stroke-dashoffset:1} to {stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){#track.fast {animation:none}}
+figcaption {padding:14px 20px}
+.trip {font-weight:800; font-size:17px; flex-wrap:wrap; gap:4px 8px}
+#sequence {color:var(--green)}
+figcaption p {margin-top:4px}
+.panel {padding:22px; display:flex; flex-direction:column; gap:14px}
+#result {display:block; font-size:clamp(24px,2.3vw,30px); font-weight:900; letter-spacing:-.055em; color:var(--green); margin-bottom:2px}
+.actions {display:grid; grid-template-columns:auto 1fr; gap:8px}
+.actions button {min-height:50px; font-size:17px}
+.bar {padding-top:16px; border-top:1px solid var(--line)}
+.bar label {font-size:14px; color:var(--quiet)}
+.bar select {font-size:15px; color:var(--ink); margin-left:4px; padding:5px}
+ol {padding:0; list-style:none; display:grid; gap:8px}
+.entry {gap:6px; font-size:17px}
+.tag {display:grid; place-items:center; line-height:1; width:32px; height:32px; border-radius:50%; background:var(--mint); color:var(--green); flex:none; font-weight:800}
+.name {min-width:0; flex:1; font-weight:700}
+.entry small {margin-right:6px}
+.entry button {display:grid; place-items:center; width:40px; min-height:38px; padding:0; flex:none}
+.entry svg {display:block; width:19px; height:19px}
+.lock {font-size:14px; font-weight:700; padding:3px 8px; background:var(--warm); border-radius:6px}
+.return {font-size:14px; font-weight:700; color:var(--quiet); text-align:right; border-top:1px dashed var(--line); padding-top:8px; margin-top:10px}
+.footer {margin:16px 0; padding:16px 20px; border-radius:14px; background:var(--mint); flex-wrap:wrap}
+.footer strong {font-size:18px; display:block}
+.footer button {border-color:var(--green); color:var(--green)}
+summary {display:list-item; padding:16px 20px}
+form {padding:0 20px 20px}
+.fields {display:grid; grid-template-columns:1fr 1fr; gap:24px; padding:16px 0}
+.group {display:grid; gap:8px}
+.coords {display:grid; grid-template-columns:28px 1fr 72px 72px; gap:8px; align-items:center; font-size:15px}
+input,select {padding:7px 8px}
+.field {display:grid; grid-template-columns:1fr minmax(76px,120px); align-items:center; gap:8px}
+.field input {text-align:right}
+#error {color:var(--alert); font-weight:700}
+#status {font-size:14px; color:var(--green)}
+#status:empty {display:none}
+form .line {flex-wrap:wrap}
+@media(max-width:960px){
+  main {padding:20px 16px}
+  .work {grid-template-columns:minmax(0,1fr) 372px; gap:12px}
+  .panel {padding:16px; gap:12px}
+  h2,summary,.actions button {font-size:16px}
+  .trip {font-size:15px}
+}
+@media(max-width:800px){
+  main {max-width:640px}
+  .work,.fields {grid-template-columns:100%}
+  .brand {width:64px}
+  header {margin-bottom:12px}
+  header p {font-size:13px}
+  .panel {gap:12px}
+  .entry button {width:44px; min-height:44px}
+  .entry small {margin-right:0}
+  figcaption {padding:12px 16px}
+  .footer {padding:16px; margin:12px 0}
+  .footer button {width:100%}
+  #result {font-size:clamp(20px,6vw,28px)}
+  .coords {grid-template-columns:24px minmax(0,1fr) 58px 58px; gap:6px}
+}
+@media(max-width:480px){
+  main {padding:12px 10px 24px}
+  header {gap:8px}
+  h1 {font-size:20px}
+  .brand {display:none}
+  :is(header,.bar) .line {gap:6px}
+  #reset {font-size:13px; padding:6px}
+  .panel,figcaption,summary,.footer {padding:12px}
+  form {padding:0 12px 16px}
+  .note,small,.entry small,.return {font-size:13px}
+  .actions button {padding:6px 8px; font-size:15px}
+  .entry {gap:5px; font-size:15px}
+  .tag {width:26px; height:26px}
+  .lock {font-size:12px; padding:4px}
+  .bar {gap:4px; flex-wrap:wrap}
+  .footer strong {font-size:16px}
+}
+@media(max-width:345px){
+  .coords {grid-template-columns:16px minmax(0,1fr) 48px 48px; gap:4px}
+  .coords input,.coords select {padding:8px 3px}
+  .entry {display:grid; grid-template-columns:auto 1fr auto auto; gap:3px 6px}
+  .entry .tag {grid-row:1/3}
+  .entry small {grid-column:2}
+  .entry button,.lock {grid-row:1/3}
+  .entry button:first-of-type,.lock {grid-column:3}
+  .entry button:last-of-type {grid-column:4}
+  .actions button {font-size:14px; padding:4px}
+  .bar select {padding:4px}
+  .field {grid-template-columns:1fr 80px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="line">
+    <svg class="brand" viewBox="0 0 100 76" aria-hidden="true">
+      <g stroke="#183937" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <path fill="#7ad8be" d="M8 56V28Q8 19 18 19H65L77 27L86 45Q95 47 95 56V62H8Z"/>
+        <path fill="#fff" d="M58 24H68L80 44H58Z"/>
+        <path fill="#ffe196" d="M24 22L26 6L38 13Q43 11 49 13L60 6L62 24V34Q60 48 43 48Q26 48 24 34Z"/>
+        <path fill="#fff" stroke="none" d="M26 33Q32 35 38 27Q43 21 48 27Q54 35 60 33Q59 46 43 46Q27 46 26 33Z"/>
+        <path d="M34 24V26M52 24V26M41 31H45L43 33V35Q39 40 36 36M43 35Q47 40 50 36" fill="none"/>
+        <path d="M8 47H84M4 62H95"/>
+        <path fill="#fff" d="M25 43Q19 43 19 49Q19 55 25 55Q31 55 31 49Q31 43 25 43M55 43Q49 43 49 49Q49 55 55 55Q61 55 61 49Q61 43 55 43"/>
+        <circle cx="24" cy="64" r="8" fill="#fff"/><circle cx="78" cy="64" r="8" fill="#fff"/>
+        <path d="M72 54H82M77 49V59"/>
+      </g>
+    </svg>
+    <div><h1>방문 동물병원 이동 순서 짜기</h1><p>네 집을 모두 들른 뒤 병원으로 돌아와요.</p></div>
+  </div>
+  <button id="reset">예시 초기화</button>
+</header>
+<div class="work">
+  <figure>
+    <div class="map">
+      <svg viewBox="0 0 728 480" aria-label="가상 마을의 이동 경로" role="img" id="town">
+        <defs>
+          <g id="tree"><ellipse rx="14" ry="5" cy="11" fill="#a0d3b7"/><path stroke="#377563" stroke-width="4" d="M0 2v12"/>
+            <circle r="11" cy="-4" fill="#60b892"/><circle r="7" cx="-4" cy="-8" fill="#83cda5"/></g>
+          <g id="home">
+            <rect x="-22" y="-10" width="44" height="29" rx="3" fill="#95c3af"/>
+            <rect x="-22" y="-15" width="44" height="29" rx="3" fill="#fff8de"/>
+            <path fill="#ed9074" d="M-28 -9L-17 -22H17L28 -9Z"/><path fill="#be7057" d="M-28 -9H28V-5H-28Z"/>
+            <path fill="#658e87" d="M-5 14V2H5V14M-16 1H-9V7H-16M9 1H16V7H9"/>
+          </g>
+          <g id="grove"><use href="#tree" x="-20" y="-5"/><use href="#tree" x="19" y="3"/><use href="#tree" x="-2" y="10"/></g>
+          <g id="pond"><path fill="#89d7de" d="M-32 1Q-33 -21 -10 -18T19 -14Q39 -9 30 6T3 17Q-28 24 -32 1"/><path d="M-12 -8h14M6 1h10M-18 8h10" stroke="#eeffff" stroke-width="3" stroke-linecap="round"/></g>
+          <g id="court"><rect x="-30" y="-17" width="60" height="34" rx="4" fill="#6ac7a4" stroke="white" stroke-width="2"/><path d="M-30 -10h60M-30 10h60M0 -17v34M-14 -10v20M14 -10v20M-14 0h28" stroke="white" stroke-width="1.5"/></g>
+          <g id="pin" fill="#00695e" stroke="white" stroke-width="3">
+            <ellipse cx="-24" cy="-17" rx="8" ry="11" transform="rotate(-24 -24 -17)"/>
+            <ellipse cx="-9" cy="-26" rx="8" ry="11"/><ellipse cx="9" cy="-26" rx="8" ry="11"/>
+            <ellipse cx="24" cy="-17" rx="8" ry="11" transform="rotate(24 24 -17)"/>
+            <path d="M-26 14Q-30 4 -13 -10Q0 -22 13 -10Q30 4 26 14T0 23Q-21 28 -26 14Z"/>
+          </g>
+        </defs>
+        <g id="blocks"></g>
+        <path id="streets" fill="none" stroke="#fbfff9" stroke-width="22"/>
+        <path id="dashes" fill="none" stroke="#b9d2c6" stroke-width="2.5" stroke-dasharray="9 7"/>
+        <path id="track" pathLength="1"/>
+        <g id="arrows"></g>
+        <g id="labels" text-anchor="middle" font-weight="800"></g>
+        <g transform="translate(52 430)">
+          <rect x="-29" y="-32" width="58" height="60" rx="9" fill="#fff" stroke="#183937" stroke-width="4"/>
+          <path fill="#e56c52" d="M-5 -24H5V-17H12V-7H5V0H-5V-7H-12V-17H-5Z"/>
+          <text y="20" fill="#183937" text-anchor="middle" font-size="19" font-weight="900">병원</text>
+        </g>
+      </svg>
+    </div>
+    <figcaption>
+      <div class="trip"><span id="sequence"></span><span id="distance"></span></div>
+      <p class="note">가상 도로 위 한 칸은 3분이에요. 진료 시간은 따로 계산해요.</p>
+    </figcaption>
+  </figure>
+  <section class="panel" aria-label="경로 비교">
+    <div aria-live="polite">
+      <strong id="result"></strong>
+      <p class="note" id="compare"></p>
+    </div>
+    <div class="actions">
+      <button id="restore">처음 순서</button>
+      <button class="primary" id="shorten">짧은 순서 찾기</button>
+    </div>
+    <div class="bar">
+      <h2>방문 순서</h2>
+      <label>먼저 갈 집
+        <select id="first"><option>A</option><option>B</option><option>C</option><option>D</option><option value="">자유</option></select>
+      </label>
+    </div>
+    <div><ol id="stops"></ol><p class="return" id="back"></p></div>
+  </section>
+</div>
+<div class="row footer">
+  <div>
+    <strong id="total"></strong>
+    <p class="note" id="fee"></p>
+    <p id="status" role="status"></p>
+  </div>
+  <button id="save">일정표 저장 ↓</button>
+</div>
+<details id="edit">
+  <summary>이름 · 지도 위치 · 시간과 비용 바꾸기</summary>
+  <form id="settings" novalidate>
+    <p class="note">병원에서 오른쪽으로 0~6칸, 위로 0~4칸 이동한 곳에 집을 놓아요. 집마다 다른 위치를 골라 주세요.</p>
+    <div class="fields">
+      <div class="group" id="addresses">
+        <div class="coords"><b>집</b><b>동물 이름</b><b>오른쪽</b><b>위쪽</b></div>
+      </div>
+      <div class="group">
+        <label class="field">출발 시간 <input type="time" id="start" value="09:00" required></label>
+        <label class="field">집마다 머무는 시간 (분) <input type="number" min="0" max="120" id="stay" value="20" required></label>
+        <label class="field">이동 1분당 비용 (원) <input type="number" min="0" max="9999" id="price" value="200" required></label>
+        <p class="note">입력한 값은 이 화면에서만 사용해요. 실제 교통 상황은 반영하지 않아요.</p>
+      </div>
+    </div>
+    <div class="line"><button class="primary">변경 적용</button><p id="error" role="alert"></p></div>
+  </form>
+</details>
+</main>
+<script>
+const $ = id => document.getElementById(id)
+const initial = ['A','B','C','D']
+const example = {
+  A:{name:'보리', x:1, y:1}, B:{name:'두부', x:5, y:1},
+  C:{name:'콩이', x:1, y:3}, D:{name:'밤이', x:5, y:3}
+}
+const clinic = {x:0,y:0}
+const options = n => Array.from({length:n+1}, (_,i) => '<option>'+i+'</option>').join('')
+for (const id of initial) {
+  $('addresses').insertAdjacentHTML('beforeend', `<div class="coords">
+    <b>${id}</b><input id="name${id}" aria-label="${id} 동물 이름" maxlength="6" required>
+    <select id="x${id}" aria-label="${id} 오른쪽 칸">${options(6)}</select>
+    <select id="y${id}" aria-label="${id} 위쪽 칸">${options(4)}</select></div>`)
+}
+const X = x => 52 + 104*x
+const Y = y => 430 - 95*y
+let streets = ''
+for (let i=0;i<=6;i++) streets += 'M'+X(i)+' 0v480'
+for (let i=0;i<=4;i++) streets += 'M0 '+Y(i)+'h728'
+$('streets').setAttribute('d',streets)
+$('dashes').setAttribute('d',streets)
+const blocks = ['home','grove','pond','home','court','grove',
+  'grove','home','home','grove','home','home',
+  'home','court','grove','home','pond','grove',
+  'pond','home','home','grove','home','home']
+$('blocks').innerHTML = blocks.map((kind,i) => `<use href="#${kind}" x="${X(i%6+.5)}" y="${Y(Math.floor(i/6)+.5)}"/>`).join('')
+
+let places, order, start, stay, price
+const route = ids => [clinic,...ids.map(id => places[id]),clinic]
+const distance = (a,b) => Math.abs(a.x-b.x)+Math.abs(a.y-b.y)
+function minutes(ids) {
+  const path = route(ids)
+  return path.slice(1).map((point,i) => distance(path[i],point)*3)
+}
+const total = times => times.reduce((sum,n) => sum+n,0)
+function permutations(ids) {
+  if (ids.length===1) return [ids]
+  return ids.flatMap(id => permutations(ids.filter(other => other!==id)).map(rest => [id,...rest]))
+}
+const orders = permutations(initial)
+function shorten() {
+  const first = $('first').value
+  const allowed = orders.filter(ids => !first || ids[0]===first)
+  const best = allowed.reduce((a,b) => {
+    const left = minutes(a), right = minutes(b)
+    const diff = total(left)-total(right)
+    if (diff) return diff<0 ? a : b
+    const index = left.findIndex((t,i) => t!==right[i])
+    return index===-1 || left[index]<right[index] ? a : b
+  })
+  order = [...best]
+  show(true)
+  $('status').textContent = '가능한 순서 '+allowed.length+'가지를 비교했어요.'
+}
+
+// 같은 거리의 직각 길 중 다른 집과 이미 그린 길을 덜 가리는 쪽을 고른다.
+function road(a,b,used) {
+  let best, score = Infinity
+  const points = [clinic,...Object.values(places)]
+  function visit(path,rank,prev) {
+    const p = path.at(-1)
+    if (rank>=score) return
+    if (!distance(p,b)) {best=path; score=rank; return}
+    for (const axis of ['y','x']) {
+      if (p[axis]===b[axis]) continue
+      const q = {...p, [axis]:p[axis]+Math.sign(b[axis]-p[axis])}
+      const cost = distance(q,b) ? points.some(r => !distance(q,r)) ? 100 : used.has(X(q.x)+','+Y(q.y)) ? 5 : 0 : 0
+      visit([...path,q],rank+cost+Number(!!prev && axis!==prev),axis)
+    }
+  }
+  visit([a],0,'')
+  return best.slice(1)
+}
+function draw(fast) {
+  const visits = route(order)
+  const points = [clinic], used = new Set()
+  const arrows = new Map()
+  for (let i=1;i<visits.length;i++) {
+    for (const next of road(visits[i-1],visits[i],used)) {
+      const p = points.at(-1)
+      const angle = Math.atan2(p.y-next.y,next.x-p.x)*180/Math.PI
+      const x = (X(p.x)+X(next.x))/2, y = (Y(p.y)+Y(next.y))/2
+      const key = x+','+y
+      const prior = arrows.get(key)
+      if (prior && prior.angle!==angle) prior.both = true
+      else if (!prior) arrows.set(key,{angle,both:false})
+      used.add(X(next.x)+','+Y(next.y))
+      points.push(next)
+    }
+  }
+  $('arrows').innerHTML = Array.from(arrows, ([xy,{angle,both}]) => {
+    const d = both ? 'M-2 -4L-8 0L-2 4M2 -4L8 0L2 4' : 'M-4 -4L2 0L-4 4'
+    return `<path d="${d}" fill="none" stroke="white" stroke-width="3" transform="translate(${xy}) rotate(${angle})"/>`
+  }).join('')
+  $('track').setAttribute('d','M'+points.map(p => X(p.x)+','+Y(p.y)).join('L'))
+  $('track').classList.toggle('fast',fast)
+  $('labels').innerHTML = order.map((id,i) => {
+    const p = places[id]
+    return `<g transform="translate(${X(p.x)} ${Y(p.y)})">
+      <use href="#pin"/>
+      <text y="14" font-size="27" fill="white">${id}</text>
+      <circle cx="24" cy="19" r="14" fill="#ffe196" stroke="#183937" stroke-width="2"/>
+      <text x="24" y="26" font-size="20" fill="#183937">${i+1}</text></g>`
+  }).join('')
+  $('town').setAttribute('aria-label','가상 도로에서 병원을 출발해 '+order.join(', ')+' 순서로 돌아오는 길')
+}
+function clock(n) {
+  const pad = num => String(num).padStart(2,'0')
+  return (n>=1440?'다음 날 ':'')+pad(Math.floor(n/60)%24)+':'+pad(n%60)
+}
+function schedule() {
+  let time = start
+  return minutes(order).map((travel,i) => {
+    time += travel
+    const arrival = clock(time)
+    if (i<4) time += stay
+    return {arrival,travel}
+  })
+}
+function move(index,offset) {
+  const target = index+offset
+  if (target<Number(!!$('first').value) || target>=4) return
+  ;[order[index],order[target]]=[order[target],order[index]]
+  show()
+  const row = $('stops').children[target]
+  row.querySelector('button:enabled')?.focus({preventScroll:true})
+}
+function show(fast=false) {
+  const legs = schedule()
+  const before = total(minutes(initial)), current = total(minutes(order))
+  const diff = before-current
+  const compare = !diff ? '처음과 같아요' : Math.abs(diff)+(diff>0?'분 단축':'분 더 걸려요')
+  $('result').textContent = '이동 '+current+'분 · '+compare
+  $('compare').textContent = '처음 A → B → C → D 기준 '+before+'분 · 왕복'
+  $('sequence').textContent = ['병원',...order,'병원'].join(' → ')
+  $('distance').textContent = '총 '+current/3+'칸'
+  $('status').textContent = ''
+  $('stops').replaceChildren()
+  const locked = Number(!!$('first').value)
+  order.forEach((id,i) => {
+    const li = document.createElement('li')
+    li.className = 'entry'
+    li.innerHTML = `<span class="tag">${id}</span><span class="name"></span><small>${legs[i].arrival} · 이동 ${legs[i].travel}분</small>`
+    li.querySelector('.name').textContent = places[id].name
+    if (locked && !i) li.insertAdjacentHTML('beforeend','<span class="lock">첫 방문</span>')
+    else for (const offset of [-1,1]) {
+      const btn = document.createElement('button')
+      btn.setAttribute('aria-label',id+' '+places[id].name+(offset<0?' 한 칸 위로':' 한 칸 아래로'))
+      btn.disabled = i+offset<locked || i+offset>=4
+      btn.innerHTML = `<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 13L10 7L16 13" transform="rotate(${offset===1?180:0} 10 10)" stroke="currentColor" fill="none" stroke-linecap="round" stroke-width="2.5"/></svg>`
+      btn.onclick = () => move(i,offset)
+      li.append(btn)
+    }
+    $('stops').append(li)
+  })
+  $('back').textContent = '병원 도착 '+legs[4].arrival+' · 돌아오는 길 '+legs[4].travel+'분'
+  $('total').textContent = clock(start)+' 출발 → '+legs[4].arrival+' 복귀 · 총 '+(current+stay*4)+'분'
+  $('fee').textContent = '진료 '+stay+'분씩 4집 · 예상 이동비 '+(price*current).toLocaleString('ko-KR')+'원 (분당 '+price.toLocaleString('ko-KR')+'원 예시)'
+  draw(fast)
+}
+function restore() {
+  $('first').value = 'A'
+  order = [...initial]
+  show()
+}
+function reset() {
+  places = structuredClone(example)
+  start = 540; stay = 20; price = 200
+  $('settings').reset()
+  for (const id of initial) {
+    $('name'+id).value = places[id].name
+    $('x'+id).value = places[id].x
+    $('y'+id).value = places[id].y
+  }
+  $('error').textContent = ''
+  $('edit').open = false
+  restore()
+}
+$('settings').onsubmit = event => {
+  event.preventDefault()
+  const next = {}, used = new Set(['0,0'])
+  const invalid = (field,message) => {
+    $('error').textContent = message
+    $(field).focus()
+  }
+  for (const id of initial) {
+    const name = $('name'+id).value.trim()
+    const x = Number($('x'+id).value), y = Number($('y'+id).value)
+    if (!name) return invalid('name'+id,id+' 집의 동물 이름을 입력해 주세요.')
+    const pos = x+','+y
+    if (used.has(pos)) return invalid('x'+id,id+' 집이 다른 집이나 병원과 겹쳐요.')
+    used.add(pos)
+    next[id] = {name,x,y}
+  }
+  if (!$('start').validity.valid) return invalid('start','출발 시간을 선택해 주세요.')
+  if (!$('stay').validity.valid) return invalid('stay','머무는 시간은 0~120분의 정수로 입력해 주세요.')
+  if (!$('price').validity.valid) return invalid('price','비용은 0~9,999원의 정수로 입력해 주세요.')
+  places = next
+  start = $('start').valueAsNumber/60000
+  stay = $('stay').valueAsNumber
+  price = $('price').valueAsNumber
+  $('error').textContent = ''
+  $('edit').open = false
+  show()
+  $('shorten').focus()
+  $('status').textContent = '변경한 조건을 적용했어요. 짧은 순서를 다시 찾아보세요.'
+}
+$('first').onchange = () => {
+  const id = $('first').value
+  if (id) order = [id,...order.filter(other=>other!==id)]
+  show()
+}
+$('shorten').onclick = shorten
+$('restore').onclick = restore
+$('reset').onclick = reset
+$('save').onclick = () => {
+  const legs = schedule()
+  const lines = [
+    '방문 동물병원 일정표 · 가상 도로 예시', $('total').textContent, $('sequence').textContent,
+    $('result').textContent, $('fee').textContent, '',
+    ...order.map((id,i) => {
+      const p = places[id]
+      return `${i+1}. ${id} ${p.name} (${p.x},${p.y}) · ${legs[i].arrival} 도착 · 이동 ${legs[i].travel}분`
+    }),
+    $('back').textContent, '병원 (0,0) 기준 오른쪽과 위쪽 칸 수 · 한 칸 3분'
+  ]
+  const link = document.createElement('a')
+  link.href = URL.createObjectURL(new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/plain;charset=utf-8'}))
+  link.download = '방문-동물병원-일정표.txt'
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(link.href),5000)
+}
+reset()
+</script>
+</body>
+</html>

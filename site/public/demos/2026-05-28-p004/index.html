@@ -1,362 +1,330 @@
-<!DOCTYPE html>
-
-<html lang="en"><head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>Budget Quest - Quest Board</title>
-<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;700;800&amp;family=DM+Sans:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
-<script id="tailwind-config">
-        tailwind.config = {
-            darkMode: "class",
-            theme: {
-                extend: {
-                    colors: {
-                        "tertiary-fixed-dim": "#6bd8cb",
-                        "outline": "#7e775f",
-                        "surface-container-low": "#fbf3e0",
-                        "on-primary-fixed": "#221b00",
-                        "tertiary": "#006a61",
-                        "on-surface": "#1f1b10",
-                        "surface-tint": "#705d00",
-                        "on-secondary-container": "#fffbff",
-                        "on-error-container": "#93000a",
-                        "on-secondary-fixed-variant": "#5516be",
-                        "secondary-fixed-dim": "#d0bcff",
-                        "surface-variant": "#eae2cf",
-                        "on-surface-variant": "#4d4732",
-                        "surface": "#fff9ef",
-                        "primary-fixed-dim": "#e9c400",
-                        "on-secondary": "#ffffff",
-                        "primary-container": "#ffd700",
-                        "on-primary": "#ffffff",
-                        "background": "#fff9ef",
-                        "on-tertiary-fixed": "#00201d",
-                        "error": "#ba1a1a",
-                        "on-error": "#ffffff",
-                        "primary-fixed": "#ffe16d",
-                        "on-primary-container": "#705e00",
-                        "secondary-fixed": "#e9ddff",
-                        "surface-container-lowest": "#ffffff",
-                        "on-secondary-fixed": "#23005c",
-                        "outline-variant": "#d0c6ab",
-                        "inverse-primary": "#e9c400",
-                        "surface-container": "#f6edda",
-                        "tertiary-fixed": "#89f5e7",
-                        "on-tertiary": "#ffffff",
-                        "secondary-container": "#8455ef",
-                        "on-tertiary-container": "#006b62",
-                        "inverse-surface": "#343024",
-                        "tertiary-container": "#80ecde",
-                        "on-tertiary-fixed-variant": "#005049",
-                        "surface-dim": "#e1d9c7",
-                        "surface-container-high": "#f0e7d5",
-                        "on-primary-fixed-variant": "#544600",
-                        "error-container": "#ffdad6",
-                        "surface-bright": "#fff9ef",
-                        "secondary": "#6b38d4",
-                        "surface-container-highest": "#eae2cf",
-                        "on-background": "#1f1b10",
-                        "primary": "#705d00",
-                        "inverse-on-surface": "#f9f0dd"
-                    },
-                    borderRadius: {
-                        "DEFAULT": "0.25rem",
-                        "lg": "0.5rem",
-                        "xl": "0.75rem",
-                        "full": "9999px"
-                    },
-                    spacing: {
-                        "unit": "4px",
-                        "gutter": "16px",
-                        "stack-lg": "48px",
-                        "stack-sm": "8px",
-                        "stack-md": "24px",
-                        "margin-desktop": "40px",
-                        "margin-mobile": "20px"
-                    },
-                    fontFamily: {
-                        "body-lg": ["DM Sans"],
-                        "label-bold": ["DM Sans"],
-                        "headline-md": ["Bricolage Grotesque"],
-                        "display-lg": ["Bricolage Grotesque"],
-                        "headline-lg-mobile": ["Bricolage Grotesque"],
-                        "micro-copy": ["DM Sans"],
-                        "headline-lg": ["Bricolage Grotesque"],
-                        "body-md": ["DM Sans"]
-                    },
-                    fontSize: {
-                        "body-lg": ["18px", { lineHeight: "1.6", fontWeight: "400" }],
-                        "label-bold": ["14px", { lineHeight: "1.2", letterSpacing: "0.05em", fontWeight: "700" }],
-                        "headline-md": ["24px", { lineHeight: "1.3", fontWeight: "600" }],
-                        "display-lg": ["48px", { lineHeight: "1.1", letterSpacing: "-0.02em", fontWeight: "800" }],
-                        "headline-lg-mobile": ["28px", { lineHeight: "1.2", fontWeight: "700" }],
-                        "micro-copy": ["12px", { lineHeight: "1.4", fontWeight: "500" }],
-                        "headline-lg": ["32px", { lineHeight: "1.2", fontWeight: "700" }],
-                        "body-md": ["16px", { lineHeight: "1.5", fontWeight: "400" }]
-                    }
-                }
-            }
-        }
-    </script>
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>만원으로 친구들과 놀 코스 짜기</title>
 <style>
-        .noise-overlay {
-            position: absolute;
-            inset: 0;
-            pointer-events: none;
-            opacity: 0.03;
-            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
-        }
-        .scrapbook-edge {
-            clip-path: polygon(0% 2%, 100% 0%, 98% 98%, 2% 100%);
-        }
-    </style>
+:root{--ink:#293324;--gold:#f9bb41;--paper:#fffcf3;--line:#c7c5ac;--muted:#575f4c;--sky:#fcecb9;--grass:#c4db95;--road:#fffbe8;--blue:#abcfd9}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#f7f1db radial-gradient(#d5cfb7 .8px,transparent .9px) 0 0/12px 12px;color:var(--ink);font:15px/1.5 "Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.035em;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:1190px;padding:24px;margin:auto}
+header,.actions,.logo,.row,.num,.switch,.stop,.brand{display:flex;align-items:center;gap:12px}
+header,.row{justify-content:space-between}
+header{padding:0 0 20px;flex-wrap:wrap}
+.logo{width:54px;height:54px;background:var(--gold);border:2px solid;border-radius:14px;box-shadow:2px 3px;transform:rotate(-6deg);justify-content:center;flex-shrink:0}
+h1,h2,p{margin:0}
+h1{font-size:28px;letter-spacing:-.065em;line-height:1.35}
+h2{font-size:19px}
+.brand p,.hint,small{font-size:14px;color:var(--muted)}
+input,button,select{font:inherit;color:inherit;letter-spacing:inherit}
+button,input,select,.num{background:var(--paper);border:1.5px solid var(--line);border-radius:10px;font-weight:700;padding:9px 12px}
+button,select{cursor:pointer}
+button:hover,select:hover,input:hover,.num:hover{border-color:var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #187192;outline-offset:2px}
+.actions button{border:2px solid;padding:10px 17px;box-shadow:2px 2px}
+#save,button[aria-pressed=true]{background:var(--gold);border-color:var(--ink)}
+.actions button:active{transform:translate(2px,2px);box-shadow:none}
+.grid{display:grid;grid-template-columns:36% 1fr;gap:20px;align-items:start}
+.panel{background:var(--paper);border:2px solid;border-radius:20px;box-shadow:3px 4px var(--ink)}
+aside{padding:23px}
+.fields{display:grid;grid-template-columns:1.6fr 1fr;gap:12px}
+.fields label,.heading{display:block;font-size:16px;font-weight:700}
+.num{margin-top:6px;font-size:16px;gap:4px;padding:8px 12px;background:white}
+.num input{padding:0;border:0;background:transparent;flex:1;width:100%;font-size:22px}
+input:invalid,.num:has(:invalid){border-color:#b23316;background:#ffeddf}
+.heading{margin:20px 0 7px}
+.switch{gap:9px}
+.switch button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;border-width:2px;font-size:18px}
+.switch svg{width:30px;height:30px;flex:none}
+body.rain{--sky:#c3dce4;--grass:#b0cfaa;--road:#f2f2e8}
+#rain[aria-pressed=true]{background:var(--blue)}
+.receipt{margin:21px -8px 0;padding:18px 14px;background:var(--ink);color:var(--paper);border-radius:13px;text-align:center}
+#result{display:block;font-size:clamp(17px,1.73vw,22px);letter-spacing:-.055em;font-weight:800;color:#ffdb74}
+#result.error{color:#ffc1a0}
+#meter{display:block;overflow:hidden;background:#68755e;border-radius:5px;height:9px;margin:13px 3px}
+#used{display:block;height:100%;background:var(--gold)}
+#group{font-size:15px}
+select{width:100%;background:white}
+.tip{border-top:1px dashed var(--line);margin-top:19px;padding-top:16px}
+.tip p{margin-top:6px}
+.route{overflow:hidden}
+.map{position:relative;border-bottom:2px solid}
+.map>svg{width:100%;height:auto;display:block;background:var(--sky)}
+.rain .fair,body:not(.rain) .wet{display:none}
+.places{padding:16px 21px 18px}
+.stop{padding:11px 0;gap:13px}
+.stop+.stop{border-top:1px dashed var(--line)}
+.stop>span{flex:none;width:31px;height:31px;border-radius:50%;background:var(--gold);border:2px solid;text-align:center;line-height:27px;font-size:18px;font-weight:800}
+.stop>div{flex:1}
+.stop input{font-size:17px;width:100%;padding:5px 9px;background:white}
+.stop .num{flex:0 0 127px;margin:0;padding:6px 10px}
+.stop .num input{background:none;text-align:right;padding:0}
+.stop p{color:var(--muted);margin:4px 0 0;font-size:14px}
+#status{color:var(--muted);margin-top:8px;text-align:center;font-size:14px}
+@media(max-width:960px){
+ main{padding:16px}.grid{grid-template-columns:320px 1fr;gap:14px}aside,.places{padding:15px}
+ .stop{gap:7px}.stop .num{flex-basis:108px;padding:6px}.stop input{font-size:15px}
+}
+@media(max-width:785px){
+ main{max-width:650px}.grid{display:flex;flex-direction:column}.panel{width:100%}
+ h1{font-size:22px}.logo{width:44px;height:44px}.actions{margin-left:auto}
+ .actions button{font-size:14px;padding:7px 11px}header{padding-bottom:12px}
+ .heading,.receipt,.tip{margin-top:12px}.tip{padding-top:10px}.receipt{margin-inline:0;padding:12px}
+ #result{font-size:20px}.num input{font-size:19px}
+}
+@media(max-width:450px){
+ main{padding:10px}.grid{gap:12px}.logo{display:none}h1{font-size:21px}
+ .brand p,.hint,small,.stop p{font-size:13px}.panel{border-radius:14px;box-shadow:2px 2px}
+ aside,.places{padding:12px}.fields,.switch{gap:7px}.switch button{font-size:16px;padding:8px 3px;gap:4px}
+ .switch svg{width:24px;height:24px}.fields label,.heading{font-size:15px}
+ .num{padding:6px;gap:2px}.num input{font-size:17px}.receipt{padding:12px 5px}#result{font-size:16px}
+ .stop{display:grid;grid-template-columns:1fr 100px;align-items:start;position:relative;padding-left:29px}
+ .stop>div{display:contents}.stop>span{position:absolute;left:0;top:17px;width:24px;height:24px;font-size:14px;line-height:20px}
+ .stop p{grid-row:2;grid-column:1/-1;margin:0}.stop input{padding:6px 4px;font-size:14px}.stop .num{font-size:14px}
+ .places .row{display:block}.actions{gap:6px}.actions button{padding:6px 8px}
+}
+@media(max-width:330px){
+ .stop{grid-template-columns:1fr}.stop p{grid-row:3}.actions{flex-wrap:wrap}
+ .receipt{padding:10px 3px}#result{font-size:15px}.tip,.fields label{font-size:14px}
+}
+</style>
 </head>
-<body class="bg-background text-on-background font-body-md text-body-md min-h-screen relative overflow-x-hidden">
-<div class="noise-overlay z-50"></div>
-<!-- TopAppBar -->
-<header class="fixed top-0 w-full z-50 flex justify-between items-center px-gutter h-16 bg-surface-container-low border-b-4 border-on-surface shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
-<div class="font-headline-md text-headline-md text-primary truncate">Budget Quest</div>
-<div class="flex items-center gap-4">
-<button class="flex items-center justify-center text-on-surface-variant hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none active:translate-x-[4px] active:translate-y-[4px] active:shadow-none transition-all">
-<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">account_balance_wallet</span>
-</button>
-<button class="flex items-center justify-center text-on-surface-variant hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none active:translate-x-[4px] active:translate-y-[4px] active:shadow-none transition-all">
-<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">mood</span>
-</button>
-<div class="bg-secondary text-on-secondary font-label-bold text-label-bold px-4 py-2 rounded-lg border-2 border-on-surface shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[1px_1px_0px_0px_rgba(0,0,0,1)] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all cursor-pointer">
-                Party HUD
-            </div>
-</div>
+<body>
+<main>
+<header>
+  <div class="brand">
+    <div class="logo" aria-hidden="true">
+      <svg width="40" height="38" viewBox="0 0 40 38" fill="#fffadf" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 8 14 4l12 4 11-4v26l-11 4-12-4-11 4Z"/><path d="M14 4v26M26 8v26"/><path d="M7 21q4-9 11 0t15-4" fill="none" stroke-dasharray="3 2"/><circle cx="31" cy="15" r="4" fill="#ef7552"/></svg>
+    </div>
+    <div><h1>만원으로 친구들과 놀 코스 짜기</h1><p>한 사람 예산과 날씨를 고르면 들를 곳 세 군데와 쓰고 남는 돈을 보여 줘요.</p></div>
+  </div>
+  <div class="actions"><button id="reset">처음으로</button><button id="save">모임 쪽지 저장 ↓</button></div>
 </header>
-<!-- SideNavBar (Desktop) -->
-<nav class="hidden md:flex flex-col fixed left-0 top-0 h-full w-64 z-40 pt-20 bg-surface border-r-4 border-on-surface shadow-[4px_0px_0px_0px_rgba(0,0,0,1)]">
-<div class="px-4 mb-8">
-<h2 class="font-headline-md text-headline-md text-primary truncate">The Fellowship</h2>
-<p class="font-micro-copy text-micro-copy text-on-surface-variant mt-1">Budget Health: Stable</p>
-</div>
-<div class="flex flex-col gap-2 px-2 flex-grow">
-<a class="flex items-center gap-3 text-on-surface-variant p-2 hover:bg-surface-container-high rounded-lg transition-colors group" href="#">
-<span class="material-symbols-outlined group-active:scale-95 transition-transform">group</span>
-<span class="font-label-bold text-label-bold">Party Feed</span>
-</a>
-<a class="flex items-center gap-3 text-on-surface-variant p-2 hover:bg-surface-container-high rounded-lg transition-colors group" href="#">
-<span class="material-symbols-outlined group-active:scale-95 transition-transform">backpack</span>
-<span class="font-label-bold text-label-bold">Inventory</span>
-</a>
-<a class="flex items-center gap-3 bg-secondary-container text-on-secondary-container rounded-lg p-2 border-2 border-on-surface shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] group" href="#">
-<span class="material-symbols-outlined group-active:scale-95 transition-transform" style="font-variation-settings: 'FILL' 1;">map</span>
-<span class="font-label-bold text-label-bold">Map</span>
-</a>
-<a class="flex items-center gap-3 text-on-surface-variant p-2 hover:bg-surface-container-high rounded-lg transition-colors group" href="#">
-<span class="material-symbols-outlined group-active:scale-95 transition-transform">settings</span>
-<span class="font-label-bold text-label-bold">Settings</span>
-</a>
-</div>
-<div class="p-4 mt-auto">
-<button class="w-full bg-primary text-on-primary font-label-bold text-label-bold py-3 rounded-lg border-2 border-on-surface shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] active:translate-x-[4px] active:translate-y-[4px] active:shadow-none transition-all">
-                Invite Friends
-            </button>
-</div>
-</nav>
-<!-- BottomNavBar (Mobile) -->
-<nav class="md:hidden fixed bottom-0 w-full z-50 flex justify-around items-center px-2 py-3 bg-surface-container-highest border-t-4 border-on-surface shadow-[0px_-4px_0px_0px_rgba(0,0,0,1)] rounded-t-xl">
-<a class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-variant p-2 rounded-lg active:translate-y-1 transition-all" href="#">
-<span class="material-symbols-outlined">explore</span>
-<span class="font-micro-copy text-micro-copy mt-1">Quests</span>
-</a>
-<a class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-variant p-2 rounded-lg active:translate-y-1 transition-all" href="#">
-<span class="material-symbols-outlined">savings</span>
-<span class="font-micro-copy text-micro-copy mt-1">Vault</span>
-</a>
-<a class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-variant p-2 rounded-lg active:translate-y-1 transition-all" href="#">
-<span class="material-symbols-outlined">emergency_home</span>
-<span class="font-micro-copy text-micro-copy mt-1">Safety</span>
-</a>
-<a class="flex flex-col items-center justify-center text-on-surface-variant hover:bg-surface-variant p-2 rounded-lg active:translate-y-1 transition-all" href="#">
-<span class="material-symbols-outlined">group</span>
-<span class="font-micro-copy text-micro-copy mt-1">Party</span>
-</a>
-<a class="flex flex-col items-center justify-center bg-primary text-on-primary rounded-xl px-4 py-1 border-2 border-on-surface active:translate-y-1 transition-all" href="#">
-<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">map</span>
-<span class="font-micro-copy text-micro-copy font-bold mt-1">Map</span>
-</a>
-</nav>
-<!-- Main Content Canvas -->
-<main class="pt-20 pb-24 md:pl-64 md:pb-0 min-h-screen">
-<div class="p-margin-mobile md:p-margin-desktop max-w-7xl mx-auto">
-<header class="mb-stack-md flex justify-between items-end">
-<div>
-<h1 class="font-display-lg text-display-lg text-on-surface -rotate-1 origin-bottom-left">Current Route</h1>
-<p class="font-body-lg text-body-lg text-on-surface-variant mt-2 max-w-xl">3 potential spots mapped out. No cover charges found, but watch out for sneaky coffee minimums.</p>
-</div>
-</header>
-<div class="grid grid-cols-1 lg:grid-cols-12 gap-stack-md lg:gap-stack-lg items-start">
-<!-- Map Snippet Area (Left/Top) -->
-<div class="lg:col-span-7 relative">
-<div class="scrapbook-edge bg-surface-container-high border-4 border-on-surface p-2 shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] rounded-xl transform rotate-1 transition-transform hover:rotate-0 duration-300">
-<div class="relative w-full aspect-[4/3] rounded-lg overflow-hidden border-2 border-outline-variant bg-surface-dim" data-alt="A stylized, top-down map view of a vibrant, slightly messy urban city district. The map looks like a printed document laid on a table, with street lines drawn in thick, bold contrasting colors against a tactile, off-white paper texture background. It feels playful and game-like, rather than a sterile digital GPS. The lighting suggests natural daylight hitting a physical object, emphasizing the analog, scrapbook aesthetic of the interface." data-location="City Map Area" style="background-image: url('https://www.gstatic.com/labs-code/stitch/stitch-placeholder-300x300.svg'); background-size: cover; background-position: center;">
-<!-- Map Markers (Hand-drawn style pins) -->
-<!-- Marker 1 -->
-<div class="absolute top-1/4 left-1/4 transform -translate-x-1/2 -translate-y-1/2 flex flex-col items-center group cursor-pointer">
-<div class="bg-primary-container text-on-primary-container px-3 py-1 rounded-full border-2 border-on-surface font-label-bold text-label-bold shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] mb-1 opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-10">
-                                    Neon Flora Garden
-                                </div>
-<div class="w-8 h-8 bg-tertiary text-on-tertiary rounded-full border-2 border-on-surface flex items-center justify-center shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] relative z-0 group-hover:-translate-y-1 transition-transform">
-<span class="material-symbols-outlined text-sm">local_florist</span>
-</div>
-</div>
-<!-- Marker 2 -->
-<div class="absolute top-1/2 left-2/3 transform -translate-x-1/2 -translate-y-1/2 flex flex-col items-center group cursor-pointer">
-<div class="bg-primary-container text-on-primary-container px-3 py-1 rounded-full border-2 border-on-surface font-label-bold text-label-bold shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] mb-1 opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-10">
-                                    Midnight Obscura
-                                </div>
-<div class="w-8 h-8 bg-secondary text-on-secondary rounded-full border-2 border-on-surface flex items-center justify-center shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] relative z-0 group-hover:-translate-y-1 transition-transform">
-<span class="material-symbols-outlined text-sm">museum</span>
-</div>
-</div>
-<!-- Marker 3 -->
-<div class="absolute bottom-1/4 left-1/3 transform -translate-x-1/2 -translate-y-1/2 flex flex-col items-center group cursor-pointer">
-<div class="bg-primary-container text-on-primary-container px-3 py-1 rounded-full border-2 border-on-surface font-label-bold text-label-bold shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] mb-1 opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-10">
-                                    Greasy Spoon
-                                </div>
-<div class="w-8 h-8 bg-surface-tint text-on-primary rounded-full border-2 border-on-surface flex items-center justify-center shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] relative z-0 group-hover:-translate-y-1 transition-transform">
-<span class="material-symbols-outlined text-sm">restaurant</span>
-</div>
-</div>
-</div>
-<div class="absolute -bottom-4 -right-4 bg-tertiary-container text-on-tertiary-container font-label-bold text-label-bold px-4 py-2 border-2 border-on-surface shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] rounded-lg -rotate-3">
-<span class="material-symbols-outlined align-middle mr-1 text-sm">near_me</span>
-                            Map Snippet #42
-                        </div>
-</div>
-</div>
-<!-- Vertical Quest Path Sidebar (Right/Bottom) -->
-<div class="lg:col-span-5 relative">
-<!-- Dotted Path Visual Connector -->
-<div class="absolute left-6 top-8 bottom-8 w-1 border-l-4 border-dotted border-outline opacity-50 z-0"></div>
-<div class="flex flex-col gap-stack-md relative z-10">
-<!-- Card 1 -->
-<div class="bg-surface-container-lowest border-4 border-on-surface rounded-xl p-5 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] relative ml-4 hover:-translate-y-1 hover:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] transition-all cursor-pointer">
-<div class="absolute -left-6 top-6 w-5 h-5 rounded-full bg-tertiary border-2 border-on-surface shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]"></div>
-<div class="flex justify-between items-start mb-3">
-<div>
-<span class="inline-block bg-tertiary-container text-on-tertiary-container font-micro-copy text-micro-copy px-2 py-0.5 rounded border border-on-surface mb-1">Stop 1</span>
-<h3 class="font-headline-md text-headline-md text-on-surface">Neon Flora Garden</h3>
-</div>
-<div class="w-12 h-12 rounded-full bg-secondary-container border-2 border-on-surface flex flex-col items-center justify-center shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] -rotate-6">
-<span class="font-label-bold text-label-bold leading-none">95%</span>
-<span class="text-[8px] font-bold tracking-wider">VIBE</span>
-</div>
-</div>
-<div class="space-y-3">
-<div class="flex items-center gap-3 bg-surface-container p-2 rounded border border-outline-variant">
-<span class="material-symbols-outlined text-outline">hourglass_empty</span>
-<div class="flex-grow">
-<div class="font-micro-copy text-micro-copy text-on-surface-variant flex justify-between">
-<span>Linger Score</span>
-<span>High (3+ hrs)</span>
-</div>
-<div class="w-full bg-surface-variant h-2 mt-1 rounded-full overflow-hidden border border-outline-variant">
-<div class="bg-tertiary h-full w-full"></div>
-</div>
-</div>
-</div>
-<div class="flex items-start gap-2">
-<span class="bg-surface-variant text-on-surface px-2 py-1 rounded-md text-xs font-bold border border-on-surface shadow-[1px_1px_0px_0px_rgba(0,0,0,1)] whitespace-nowrap">
-                                        Cost: $0
-                                    </span>
-<p class="font-micro-copy text-micro-copy text-on-surface-variant mt-1">Completely free, open to public. Bring your own snacks.</p>
-</div>
-</div>
-</div>
-<!-- Card 2 -->
-<div class="bg-surface-container-lowest border-4 border-on-surface rounded-xl p-5 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] relative ml-4 hover:-translate-y-1 hover:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] transition-all cursor-pointer">
-<div class="absolute -left-6 top-6 w-5 h-5 rounded-full bg-surface-container border-2 border-on-surface shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] flex items-center justify-center">
-<div class="w-2 h-2 rounded-full bg-outline"></div>
-</div>
-<div class="flex justify-between items-start mb-3">
-<div>
-<span class="inline-block bg-surface-variant text-on-surface font-micro-copy text-micro-copy px-2 py-0.5 rounded border border-on-surface mb-1">Stop 2</span>
-<h3 class="font-headline-md text-headline-md text-on-surface">Midnight Obscura</h3>
-</div>
-<div class="w-12 h-12 rounded-full bg-secondary-container border-2 border-on-surface flex flex-col items-center justify-center shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] rotate-3 opacity-90">
-<span class="font-label-bold text-label-bold leading-none">88%</span>
-<span class="text-[8px] font-bold tracking-wider">VIBE</span>
-</div>
-</div>
-<div class="space-y-3">
-<div class="flex items-center gap-3 bg-surface-container p-2 rounded border border-outline-variant">
-<span class="material-symbols-outlined text-outline">hourglass_empty</span>
-<div class="flex-grow">
-<div class="font-micro-copy text-micro-copy text-on-surface-variant flex justify-between">
-<span>Linger Score</span>
-<span>Medium (1-2 hrs)</span>
-</div>
-<div class="w-full bg-surface-variant h-2 mt-1 rounded-full overflow-hidden border border-outline-variant">
-<div class="bg-primary-container h-full w-2/3"></div>
-</div>
-</div>
-</div>
-<div class="flex items-start gap-2 bg-error-container p-2 rounded-md border border-on-error-container">
-<span class="material-symbols-outlined text-on-error-container text-sm mt-0.5">warning</span>
-<div>
-<span class="font-label-bold text-label-bold text-on-error-container block">Hidden Cost Alert</span>
-<p class="font-micro-copy text-micro-copy text-on-error-container opacity-90">Mandatory coat check ($2 cash only).</p>
-</div>
-</div>
-</div>
-</div>
-<!-- Card 3 -->
-<div class="bg-surface-container-lowest border-4 border-on-surface rounded-xl p-5 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] relative ml-4 hover:-translate-y-1 hover:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] transition-all cursor-pointer">
-<div class="absolute -left-6 top-6 w-5 h-5 rounded-full bg-surface-container border-2 border-on-surface shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] flex items-center justify-center">
-<div class="w-2 h-2 rounded-full bg-outline"></div>
-</div>
-<div class="flex justify-between items-start mb-3">
-<div>
-<span class="inline-block bg-surface-variant text-on-surface font-micro-copy text-micro-copy px-2 py-0.5 rounded border border-on-surface mb-1">Stop 3</span>
-<h3 class="font-headline-md text-headline-md text-on-surface">The Greasy Spoon</h3>
-</div>
-<div class="w-12 h-12 rounded-full bg-surface-variant border-2 border-on-surface flex flex-col items-center justify-center shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] -rotate-3 opacity-75">
-<span class="font-label-bold text-label-bold leading-none">75%</span>
-<span class="text-[8px] font-bold tracking-wider">VIBE</span>
-</div>
-</div>
-<div class="space-y-3">
-<div class="flex items-center gap-3 bg-surface-container p-2 rounded border border-outline-variant">
-<span class="material-symbols-outlined text-outline">hourglass_empty</span>
-<div class="flex-grow">
-<div class="font-micro-copy text-micro-copy text-on-surface-variant flex justify-between">
-<span>Linger Score</span>
-<span>Low (&lt; 1 hr)</span>
-</div>
-<div class="w-full bg-surface-variant h-2 mt-1 rounded-full overflow-hidden border border-outline-variant">
-<div class="bg-surface-tint h-full w-1/3"></div>
-</div>
-</div>
-</div>
-<div class="flex items-start gap-2 bg-primary-container p-2 rounded-md border border-on-primary-container">
-<span class="material-symbols-outlined text-on-primary-container text-sm mt-0.5">info</span>
-<div>
-<span class="font-label-bold text-label-bold text-on-primary-container block">Vibe check required</span>
-<p class="font-micro-copy text-micro-copy text-on-primary-container opacity-90">Must buy coffee roughly every hour to keep the booth.</p>
-</div>
-</div>
-</div>
-</div>
-</div>
-</div>
-</div>
+<div class="grid">
+<aside class="panel">
+  <div class="fields">
+    <label>한 사람 예산<span class="num"><input id="budget" type="number" value="10000" min="0" max="9999999" required inputmode="numeric" aria-label="한 사람 예산">원</span></label>
+    <label>함께 갈 인원<span class="num"><input id="people" type="number" value="4" min="1" max="99" required inputmode="numeric" aria-label="함께 갈 인원">명</span></label>
+  </div>
+  <p class="heading">약속 날 날씨</p>
+  <div class="switch" role="group" aria-label="날씨">
+    <button id="sun" aria-pressed="true">
+      <svg viewBox="0 0 32 32" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="16" cy="16" r="7.5" fill="#fff2ae"/><path d="M16 2v3m0 22v3M2 16h3m22 0h3M6 6l2 2m16 16 2 2M6 26l2-2M24 8l2-2"/></svg>맑음
+    </button>
+    <button id="rain" aria-pressed="false">
+      <svg viewBox="0 0 32 32" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 20a5 5 0 0 1 0-10 9 9 0 0 1 17 1 4.5 4.5 0 0 1 0 9Z" fill="#f8fbff"/><path d="m10 24-2 4m9-4-2 4m9-4-2 4"/></svg>비
+    </button>
+  </div>
+  <div class="receipt" aria-live="polite">
+    <output id="result"></output>
+    <span id="meter" aria-hidden="true"><span id="used"></span></span>
+    <p id="group"></p>
+  </div>
+  <label class="heading" for="vibe">친구들과 하고 싶은 일</label>
+  <select id="vibe">
+    <option>도란도란 이야기하기</option><option>신나게 장난치기</option><option>조용히 쉬기</option>
+    <option>서로 더 알아가기</option><option>손으로 만들기</option><option>동네 구경하기</option>
+  </select>
+  <div class="tip"><b>걸어서 두 구간 · 총 12분</b>
+    <p class="hint" id="tip"></p>
+    <p class="hint">부담스러운 미션은 건너뛰세요. 일찍 헤어질 땐 두 번째 장소 앞 정류장을 이용해요.</p>
+  </div>
+  <p id="status" role="status"></p>
+</aside>
+<section class="panel route" aria-label="오늘의 코스">
+  <div class="map">
+    <svg viewBox="0 0 710 342" role="img" aria-labelledby="mapTitle">
+      <title id="mapTitle">가상 동네 도보 코스</title>
+      <defs>
+        <g id="tree" stroke="#394632" stroke-width="2.2" stroke-linecap="round">
+          <ellipse cy="15" rx="16" ry="5" fill="#6c8b5d" stroke="none" opacity=".35"/>
+          <path d="M-3 15V0h6v15Z" fill="#bb8248"/>
+          <path d="M-16 -4Q-15-26 0-28Q14-28 16-5Q16 7 0 6Q-16 7-16-4Z" fill="#76a65f"/>
+          <path d="M-9-10q1-8 7-10" stroke="#bcd985" stroke-width="4" fill="none"/>
+        </g>
+        <g id="cottage" stroke="#605439" stroke-width="2.4" stroke-linejoin="round">
+          <path d="M-28-28h56V0h-56Z" fill="#fff6ca"/><path d="M-35-26l14-22h42l14 22Z" fill="#cf7952"/>
+          <path d="M-21-19h10v10h-10ZM-5 0v-19H6V0m6-19h9v10h-9Z" fill="#8fb6b7"/>
+        </g>
+        <g id="cloud"><path d="M0 0q-4-22 20-24 14-36 47-15 9 4 11 16 30-4 26 23Z" stroke="#354638" fill="#fdf9e9" stroke-width="2.8" stroke-linejoin="round"/></g>
+        <g id="flag"><circle r="18" fill="#f9bb41" stroke="#293324" stroke-width="3"/></g>
+        <pattern id="showers" width="42" height="39" patternUnits="userSpaceOnUse"><path d="M11 4 6 14m28 10-4 8" stroke="#608ca0" stroke-width="2.4" opacity=".55" stroke-linecap="round"/></pattern>
+      </defs>
+      <path fill="var(--grass)" d="M0 47Q85-11 190 56Q324-14 452 61Q599 8 710 61V342H0Z"/>
+      <path fill="#acc98d" d="M0 100Q118 66 172 125T330 93T580 89Q655 45 710 97V342H0Z"/>
+      <g fill="none" stroke="var(--road)" stroke-width="31">
+        <path d="M-22 248 750 37M205-20 286 366M-25 50 730 339M476-30 388 372M-45 325 754 245"/>
+      </g>
+      <path d="M-10 317Q123 257 177 312T362 343Q525 313 571 335T740 322" fill="none" stroke="#8ac9cb" stroke-width="31"/>
+      <path d="M-10 317Q123 257 177 312T362 343Q525 313 571 335T740 322" fill="none" stroke="#fffbe8" stroke-width="3" stroke-dasharray="27 22"/>
+      <path d="M236 0v342l237-1V0Z" fill="#614310" opacity=".065"/>
+      <path d="M237 0v342M473 0v342" stroke="white" opacity=".6" stroke-width="3"/>
+      <use href="#cottage" transform="translate(148 71) scale(.76)"/><use href="#cottage" transform="translate(520 72) scale(.76)"/><use href="#cottage" transform="translate(52 279) scale(.86)"/>
+      <use href="#cottage" transform="translate(314 284) scale(.82)"/><use href="#cottage" transform="translate(367 276) scale(.7)"/>
+      <use href="#tree" x="105" y="55"/><use href="#tree" x="189" y="88"/><use href="#tree" x="47" y="118"/><use href="#tree" x="31" y="140"/>
+      <use href="#tree" x="210" y="276"/><use href="#tree" x="188" y="280"/><use href="#tree" x="284" y="84"/><use href="#tree" x="436" y="72"/>
+      <use href="#tree" x="456" y="88"/><use href="#tree" x="504" y="266"/><use href="#tree" x="682" y="196"/><use href="#tree" x="667" y="302"/>
+      <use href="#tree" x="636" y="312"/><use href="#tree" x="455" y="305"/><use href="#tree" x="344" y="310"/>
+      <g class="fair">
+        <circle cx="55" cy="44" r="25" stroke="#293324" stroke-width="2.6" fill="#f9bb41"/>
+        <path d="M55 6v6m0 64v6M17 44h6m64 0h6M28 17l4 4m46 46 4 4m-54 0 4-4m46-46 4-4" stroke="#293324" stroke-width="3.5" stroke-linecap="round"/>
+        <use href="#cloud" transform="translate(39 74) scale(.62)"/>
+      </g>
+      <g class="wet">
+        <use href="#cloud" transform="translate(11 56) scale(.95)"/>
+        <path d="M33 65l-7 13m31-13-7 13m31-13-7 13" stroke="#346c8b" stroke-width="5" stroke-linecap="round"/>
+        <rect width="710" height="342" fill="url(#showers)"/>
+      </g>
+      <g stroke-linejoin="round" stroke-linecap="round" stroke="#293324" stroke-width="3">
+        <g class="fair" transform="translate(118 179)">
+          <ellipse rx="73" ry="25" fill="#88b66f"/><use href="#tree" transform="translate(-36 -37) scale(1.75)"/>
+          <use href="#tree" transform="translate(-6 -45) scale(1.2)"/>
+          <path d="M-19-33h72v20h-72ZM-24-13h83v8h-83Z" fill="#e3944f"/>
+          <path d="M-16-5V5M51-5V5M-18-23h70" fill="none"/>
+        </g>
+        <g class="wet" transform="translate(119 184)">
+          <path d="M-58 0v-59H57V0Z" fill="#ffd78a"/><path d="M-70-58 0-101l70 43Z" fill="#d86852"/>
+          <path d="M-44 0v-40h89V0" fill="#fffaee"/>
+          <path d="M-33-3q19-2 20-25h18V-3m0-9h-19" fill="#80c3bf"/><circle cx="27" cy="-15" r="11" fill="#f9bb41"/>
+          <path d="M36-54v-20q-1-7-7-3" fill="none"/><path d="M8-52q27-45 55 0Z" fill="#9ecbe4"/>
+        </g>
+        <g transform="translate(355 124)">
+          <rect x="-58" y="-75" width="116" height="75" fill="#ffeaaf"/>
+          <path d="M-68-54l13-28H55l13 28Z" fill="#e77d59"/>
+          <path d="M-43-77l-8 20m32-20-4 20m23-20v20m20-20 4 20m19-20 8 20" stroke="#fff5dc" stroke-width="10" stroke-linecap="butt"/>
+          <path d="M-45 0v-41h26V0M-7-41h51v30H-7Z" fill="#9bc6cb"/>
+          <path d="M5-34h19v7q-2 9-10 9t-9-9ZM24-32q12 0 6 6l-6 1" fill="#fff9e8" stroke-width="2.2"/>
+        </g>
+        <g transform="translate(587 199)">
+          <rect x="-60" y="-73" width="120" height="73" fill="#84b3ac"/>
+          <path d="M-66-73H66l-8-21H-56Z" fill="#39665a"/>
+          <path d="M-47-58h54v42h-54Zm70 58v-58h24V0Z" fill="#fff5ca"/>
+          <path d="M-38-28v-18h9v18Zm10 0v-25h9v25Zm14-20 7-2 6 20-7 2Z" fill="#e88b59" stroke-width="2"/>
+        </g>
+        <path d="M121 210Q199 209 211 176T355 150Q462 133 464 198T586 225" fill="none" stroke-width="12" stroke="var(--road)"/>
+        <path d="M121 210Q199 209 211 176T355 150Q462 133 464 198T586 225" fill="none" stroke-width="5" stroke-dasharray="8 11"/>
+      </g>
+      <g font-family="sans-serif" font-weight="bold" text-anchor="middle" fill="#293324">
+        <g font-size="21"><use href="#flag" x="121" y="210"/><text x="121" y="217">1</text>
+          <use href="#flag" x="355" y="150"/><text x="355" y="157">2</text>
+          <use href="#flag" x="586" y="225"/><text x="586" y="232">3</text></g>
+        <g font-size="20">
+          <rect x="41" y="233" width="160" height="36" rx="11" fill="#fffcf3" stroke="#293324" stroke-width="2"/><text id="pin1" x="121" y="258"></text>
+          <rect x="275" y="173" width="160" height="36" rx="11" fill="#fffcf3" stroke="#293324" stroke-width="2"/><text id="pin2" x="355" y="198"></text>
+          <rect x="506" y="248" width="160" height="36" rx="11" fill="#fffcf3" stroke="#293324" stroke-width="2"/><text id="pin3" x="586" y="273"></text>
+        </g>
+        <rect x="548" y="17" width="144" height="37" rx="18" fill="#293324"/><text id="weather" x="620" y="42" fill="#fff9e9" font-size="18"></text>
+      </g>
+    </svg>
+  </div>
+  <div class="places">
+    <div class="row"><h2>오늘 들를 세 곳</h2><small>장소와 한 사람당 비용을 바꿔 보세요.</small></div>
+    <div id="stops"></div>
+  </div>
+</section>
 </div>
 </main>
 <script>
-        // Simple micro-interaction for markers bouncing slightly
-        document.querySelectorAll('.group').forEach(marker => {
-            marker.addEventListener('mouseenter', () => {
-                // Add slight vibration or sound logic here if it were a full app
-            });
-        });
-    </script>
-</body></html>
+const $ = id => document.getElementById(id);
+const won = n => n.toLocaleString('ko-KR') + '원';
+const missions = [
+  ['요즘 제일 웃겼던 일 하나씩 말하기', '친구가 좋아할 음료 맞혀 보기', '친구에게 권하고 싶은 책 한 권 고르기'],
+  ['다 같이 우스운 포즈로 사진 찍기', '서로의 말버릇 흉내 내기', '책 제목으로 삼행시 짓기'],
+  ['눈을 감고 주변 소리 세 가지 찾기', '휴대폰을 내려놓고 5분 쉬기', '각자 고른 책 한 쪽씩 읽기'],
+  ['친구의 첫인상 이야기하기', '함께 가 보고 싶은 곳 정하기', '친구를 닮은 책 표지 찾기'],
+  ['서로의 얼굴을 30초 안에 그리기', '종이 한 장으로 책갈피 접기', '오늘의 모임에 제목 붙이기'],
+  ['가장 눈에 띄는 색 찾기', '창밖의 간판 중 재미있는 이름 찾기', '우리 동네가 배경인 책 찾아보기']
+];
+const rows = [1,2,3].map(i => {
+  const el = document.createElement('div');
+  el.className = 'stop';
+  el.innerHTML = '<span>'+i+'</span><div><input aria-label="'+i+'번째 장소" id="place'+i+'" maxlength="24" required><p id="task'+i+'"></p></div>' +
+    '<label class="num"><input type="number" id="cost'+i+'" aria-label="'+i+'번째 비용" inputmode="numeric" min="0" max="9999999" required>원</label>';
+  $('stops').append(el);
+  return {name:$('place'+i), cost:$('cost'+i), task:$('task'+i), pin:$('pin'+i)};
+});
+let rainy, first, note;
+function update(){
+  $('status').textContent = '';
+  const tasks = missions[$('vibe').selectedIndex];
+  rows.forEach(({name,task,pin},i) => {
+    const place = name.value.trim();
+    name.setCustomValidity(place ? '' : '장소 이름을 적어 주세요.');
+    pin.textContent = place || '장소 입력';
+    pin.style.fontSize = '20px';
+    const width = pin.getComputedTextLength();
+    if(width > 143) pin.textContent = Array.from(place).slice(0,6).join('') + '…';
+    task.textContent = tasks[i];
+  });
+  const places = rows.map(r => r.name.value.trim());
+  $('mapTitle').textContent = '가상 동네 도보 코스 · ' + places.join(' → ');
+  const invalid = document.querySelector('input:invalid');
+  $('result').classList.toggle('error', !!invalid);
+  if(invalid){
+    note = '';
+    $('result').textContent = invalid.getAttribute('aria-label') + (invalid.type === 'text' ? '를' : '을') + ' 확인해 주세요';
+    $('group').textContent = invalid.type === 'text' ? '장소 이름을 입력해 주세요.' :
+      invalid === $('people') ? '인원은 1~99명으로 입력해 주세요.' : '금액은 0~9,999,999원 사이의 정수예요.';
+    $('used').style.width = '0';
+    return;
+  }
+  const budget = $('budget').valueAsNumber;
+  const count = $('people').valueAsNumber;
+  const total = rows.reduce((sum,r) => sum + r.cost.valueAsNumber,0);
+  const diff = budget - total;
+  $('result').textContent = '한 사람 ' + won(total) + (diff < 0 ? ' · 부족한 돈 ' : ' · 남는 돈 ') + won(Math.abs(diff));
+  $('result').classList.toggle('error',diff < 0);
+  $('group').textContent = count + '명 합계 ' + won(total*count) + ' / 총예산 ' + won(budget*count);
+  $('used').style.width = (total ? Math.min(100,100*total/budget) : 0) + '%';
+  $('used').style.background = diff < 0 ? '#ffc1a0' : '';
+  note = ['친구들과 놀 코스 · ' + $('weather').textContent,'걸어서 두 구간 · 총 12분', '한 사람 예산 ' + won(budget),
+    $('result').textContent, $('group').textContent, '', $('vibe').value,
+    ...rows.map((r,i) => (i+1)+'. '+places[i]+' · '+won(r.cost.valueAsNumber)+'\n'+tasks[i]),
+    '', $('tip').textContent, '부담스러운 미션은 건너뛰세요. 일찍 헤어질 땐 두 번째 장소 앞 정류장을 이용해요.'
+  ].join('\n');
+}
+function setWeather(next){
+  if(next !== rainy){
+    first[Number(rainy)] = [rows[0].name.value,rows[0].cost.value];
+    rainy = next;
+    [rows[0].name.value, rows[0].cost.value] = first[Number(rainy)];
+  }
+  document.body.classList.toggle('rain',rainy);
+  $('rain').setAttribute('aria-pressed',rainy);
+  $('sun').setAttribute('aria-pressed',!rainy);
+  $('weather').textContent = (rainy ? '비' : '맑음') + ' · 가상 동네';
+  $('tip').textContent = (rainy ? '첫 장소를 실내로 바꿨어요. 우산을 챙기세요.' : '첫 장소에서 여유롭게 쉬어 가세요.') +
+    ' 예시 금액에 추가 주문이나 귀가 교통비는 빠져 있어요.';
+  update();
+}
+function reset(){
+  $('budget').value = 10000;
+  $('people').value = 4;
+  $('vibe').selectedIndex = 0;
+  first = [['동네 공원',0],['실내 놀이터',2000]];
+  rainy = false;
+  [first[0],['골목 카페',3500],['만화책방',2500]].forEach(([name,cost],i) => {
+    rows[i].name.value = name;
+    rows[i].cost.value = cost;
+  });
+  setWeather(false);
+}
+$('rain').onclick = () => setWeather(true);
+$('sun').onclick = () => setWeather(false);
+$('reset').onclick = reset;
+document.addEventListener('input',update);
+$('save').onclick = () => {
+  if(!note){document.querySelector('input:invalid').reportValidity();return}
+  const url = URL.createObjectURL(new Blob(['\ufeff',note],{type:'text/plain;charset=utf-8'}));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = '친구들과-놀-코스.txt';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url),1000);
+  $('status').textContent = '모임 쪽지를 텍스트 파일로 저장했어요.';
+};
+reset();
+</script>
+</body>
+</html>

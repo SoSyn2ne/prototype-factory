@@ -5,6 +5,17 @@ import { ideaComparison } from '../lib/idea-comparisons.ts';
 const example = (slot, input) => ideaComparison('2026-12-24-p00' + slot, input);
 const values = (slot, input) => example(slot, input).rows.map(([, value]) => value);
 
+test('Jan 2 films account for budget limits, evening time, room minimums, round trips and backup suppliers', () => {
+  assert.equal(ideaComparison('2026-05-28-p004', 4000).headline, '한 사람 10,000원 · 남는 돈 0원');
+  assert.equal(ideaComparison('2026-08-04-p007', 30).headline, '하루 90분 · 처음과 같아요');
+  assert.equal(ideaComparison('2026-08-04-p007', 60).headline, '하루 120분 · 처음보다 30분 늘었어요');
+  for (const rooms of [16, 17, 20]) {
+    assert.equal(ideaComparison('2026-06-09-p004', rooms).headline, '부족한 방 0개 · 예상 비용 0원');
+  }
+  assert.equal(ideaComparison('2026-04-10-p003', 1).headline, '이동 48분 · 24분 단축');
+  assert.equal(ideaComparison('2026-03-06-p002', 3).headline, '멈출 제품 0개 · 계속 만들 제품 3개');
+});
+
 test('Jan 2 examples keep four choices, three scenes and the fixed costs per order', () => {
   for (const id of ['2026-08-14-p002', '2026-07-15-p004', '2026-07-07-p007']) {
     for (let count = 0; count <= 4; count++) {
@@ -74,6 +85,11 @@ test('the garage counts only jobs finished in order, and fan orders cover only m
 
 test('gallery and detail charts reproduce the films and respond to a second input', () => {
   for (const [id, before, oldRows, newRows] of [
+    ['2026-05-28-p004', 0, [6000, 4000], [8000, 2000]],
+    ['2026-08-04-p007', 30, [90, 90], [90, 60]],
+    ['2026-06-09-p004', 12, [40, 40], [40, 10]],
+    ['2026-04-10-p003', 0, [72, 72], [72, 48]],
+    ['2026-03-06-p002', 0, [2, 1], [0, 3]],
     ['2026-08-14-p002', 3, [3, 1], [4, 0]],
     ['2026-07-16-p007', 2, [2, 1], [3, 0]],
     ['2026-07-15-p004', 2, [2, 2], [3, 1]],
