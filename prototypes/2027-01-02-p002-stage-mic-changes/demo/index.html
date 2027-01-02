@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>장면마다 켜고 끌 마이크 찾기</title>
+<style>
+:root{--paper:#f7f1ed;--ink:#241e35;--soft:#716677;--edge:#e7dcd8;--coral:#b63854;--night:#171a36;--amber:#ffdf9a;--mint:#92f1d2;--rose:#ff97a3;--white:#fffcf9}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:15px/1.5 "Malgun Gothic",sans-serif;background:var(--paper);word-break:keep-all}
+button,input{font:inherit;color:inherit;min-width:0}
+button{display:flex;align-items:center;justify-content:center;gap:7px;background:transparent;border:0;border-radius:9px;font-weight:700;padding:9px 14px;cursor:pointer;transition:background-color .18s}
+button:disabled{cursor:default;opacity:.45}
+button:not(:disabled):hover{background-color:#1603230e}
+:focus-visible{outline:3px solid #df8b26;outline-offset:2px}
+svg{display:block}
+h1,h2,p{margin:0}
+main{width:min(1160px,94%);margin:0 auto;padding:28px 0}
+header,nav,.heading,.tools,h1{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{margin-bottom:22px;flex-wrap:wrap}
+h1{justify-content:flex-start;font-size:clamp(21px,2.4vw,30px);letter-spacing:-.055em;font-weight:900}
+h1 svg{width:43px;flex:none}
+.tools{gap:6px}
+.tools svg{width:18px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.9}
+#save{background:var(--ink);color:var(--white)}
+#save:hover{background:#41334d}
+.layout{display:grid;grid-template-columns:minmax(0,1.72fr) minmax(380px,1fr);gap:18px}
+section{min-width:0;border-radius:20px}
+.show{overflow:hidden;color:white;background:var(--night)}
+nav{padding:15px 20px;background:#222641}
+nav button{padding:11px 18px;background:#3a3d59;font-size:16px}
+nav button:hover:not(:disabled){background:#525675}
+nav svg{width:14px;height:18px;stroke:currentColor;fill:none;stroke-width:2.5;stroke-linecap:round}
+#next{color:#37202f;background:var(--rose)}
+#next:hover:not(:disabled){background:#ffd5d7}
+#scene{font-size:20px;font-weight:800}
+#scene small{font-size:15px;color:#b4b6ca}
+.stage{position:relative;isolation:isolate;background:radial-gradient(ellipse at 50% 40%,#3b395f,#0d0e22 85%)}
+.drape{z-index:-1;position:absolute;inset:0;width:100%;height:100%}
+#cast{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:40px 9% 18px}
+.actor{position:relative;display:flex;flex-direction:column;gap:4px;padding:0;border-radius:6px}
+.actor:hover:not(:disabled){background-color:#ffffff0f}
+.actor svg{width:100%;height:180px;overflow:visible}
+.lit{opacity:var(--light,0);transition:opacity .25s}
+.actor[aria-pressed=true]{--light:1}
+.actor svg .stand{color:#707791}
+.actor[aria-pressed=true] .stand{color:#fff1d2}
+.actor strong{display:flex;align-items:center;justify-content:center;gap:6px;border-radius:24px;padding:1px 10px;color:#c9cada;background:#363855;font-size:21px;font-variant-numeric:tabular-nums}
+.actor strong:before{content:"";width:8px;height:8px;border-radius:100%;background:currentColor}
+.actor[aria-pressed=true] strong{background:var(--amber);color:#35233a}
+.actor[aria-pressed=true] strong:before{background:#ad5822}
+.actor span{max-width:100%;display:block;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.actor em{color:#b4b7d0;font-style:normal;font-size:14px}
+.actor[data-change=on] em{color:var(--mint)}
+.actor[data-change=off] em{color:var(--rose)}
+.actor[data-change=off] strong{background:#592e46;color:var(--rose)}
+.actor[data-change=on] strong{background:var(--mint)}
+.result-zone{padding:16px 8px 21px;border-top:1px solid #ffffff20;text-align:center;background:#222641}
+#result{font-weight:900;letter-spacing:-.05em;font-size:clamp(20px,2.35vw,29px);line-height:1.45}
+#cues{display:flex;gap:6px 18px;justify-content:center;flex-wrap:wrap;margin-top:5px;color:#f4edfb;font-weight:700;font-size:16px}
+#cues .on{color:var(--mint)}
+#cues .off{color:var(--rose)}
+.sheet{background:var(--white);padding:22px 20px 14px;box-shadow:inset 0 0 0 1px var(--edge)}
+h2{font-size:21px;letter-spacing:-.04em}
+.heading p{color:var(--coral);font-size:13px;font-weight:700}
+table{width:100%;table-layout:fixed;border-collapse:collapse;font-variant-numeric:tabular-nums;margin:13px 0}
+col:first-child{width:17%}
+col:nth-child(2){width:32%}
+th,td{padding:6px 3px}
+td{height:59px;border-top:1px solid var(--edge)}
+th{color:var(--soft);font-size:13px;font-weight:700}
+th button{width:100%;padding:6px 0}
+.current{background:#fff0ef}
+th.current{border-radius:9px 9px 0 0;color:var(--coral)}
+tbody tr:last-child .current{border-radius:0 0 9px 9px}
+input{display:block;width:100%;padding:8px 2px;border:1px solid var(--edge);border-radius:7px;background:white;text-align:center;font-size:15px;font-weight:700}
+input[aria-invalid=true]{border-color:var(--coral);background:#fff2f2}
+.tick{width:100%;padding:4px 0}
+.tick:before{content:"";width:32px;height:32px;border:1px solid #d7cdd1;border-radius:8px;background:white;font-weight:800;color:white;line-height:32px;font-size:20px}
+.tick[aria-pressed=true]:before{content:"✓";background:#45486a;border-color:#45486a}
+.current .tick[aria-pressed=true]:before{background:var(--coral);border-color:var(--coral)}
+.hint,footer{font-size:14px;color:var(--soft)}
+#error{color:#a42340;font-weight:700}
+footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;margin:14px 2px}
+#status{font-weight:700;color:var(--coral)}
+@media(max-width:1000px){
+.layout{grid-template-columns:minmax(0,1.5fr) minmax(318px,1fr);gap:10px}
+.sheet{padding:18px 10px}
+.actor span{font-size:14px}
+}
+@media(max-width:830px){
+main{max-width:680px;padding-top:16px}
+.layout{grid-template-columns:1fr}
+header{margin-bottom:12px}
+.tools{margin-left:auto}
+#cast{padding:31px 8% 12px}
+.actor svg{height:clamp(106px,26vw,160px)}
+.actor strong{font-size:18px}
+#result{font-size:clamp(19px,5.6vw,26px)}
+}
+@media(max-width:520px){
+h1{gap:8px}h1 svg{width:34px}
+header{gap:6px}
+.tools button{font-size:13px;padding:8px}
+section{border-radius:13px}
+nav{gap:3px;padding:10px}
+nav button{padding:10px 9px;gap:3px;font-size:14px}
+nav svg{width:10px}
+#scene{font-size:16px}#scene small{font-size:12px}
+.actor strong{padding:2px 8px;font-size:16px}
+.actor strong:before{width:6px;height:6px}
+.actor span,.actor em{font-size:12px}
+#cues{font-size:14px;gap:5px 10px}
+.result-zone{padding:12px 5px 14px}
+}
+@media(max-width:355px){
+main{width:96%}
+nav{padding:9px 5px}
+nav button{padding:10px 6px;font-size:13px}
+nav svg{display:none}
+#cast{padding:26px 6% 10px}
+.actor strong{padding:2px 5px;font-size:15px;gap:3px}
+.actor span,.actor em{font-size:11px}
+#result{font-size:16px}
+h1{font-size:17px}h2{font-size:18px}
+th,td{padding:4px 1px}
+th{font-size:12px}
+input{font-size:13px}
+.sheet{padding:14px 7px}
+.hint,footer,.heading p{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="13" fill="#242641"/><g stroke="#ff9bac" stroke-width="3.5" fill="none" stroke-linecap="round"><rect x="18" y="8" width="12" height="21" rx="6"/><path d="M12 21a12 12 0 0 0 24 0M24 33v6m-7 0h14"/></g></svg>장면마다 켜고 끌 마이크 찾기</h1>
+  <div class="tools">
+    <button id="reset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5v6h6M3 11a9 9 0 1 1 2 7"/></svg>처음으로</button>
+    <button id="save"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>진행표 저장</button>
+  </div>
+</header>
+<div class="layout">
+<section class="show" aria-label="장면별 마이크">
+  <nav aria-label="장면 선택">
+    <button id="prev"><svg viewBox="0 0 16 20" aria-hidden="true"><path d="M12 3 5 10l7 7"/></svg>이전 장면</button>
+    <p id="scene"></p>
+    <button id="next">다음 장면<svg viewBox="0 0 16 20" aria-hidden="true"><path d="m4 3 7 7-7 7"/></svg></button>
+  </nav>
+  <div class="stage">
+    <svg class="drape" viewBox="0 0 740 300" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="fold"><stop stop-color="#ff888b"/><stop offset=".3" stop-color="#c3485d"/><stop offset=".78" stop-color="#78284a"/><stop offset="1" stop-color="#4f223d"/></linearGradient>
+        <linearGradient id="beam" x2="0" y2="1"><stop stop-color="#fff9c8" stop-opacity=".7"/><stop offset="1" stop-color="#ffcf8d" stop-opacity=".06"/></linearGradient>
+        <linearGradient id="deck" x2="0" y2="1"><stop stop-color="#464363"/><stop offset="1" stop-color="#17182f"/></linearGradient>
+        <g id="side">
+          <path d="M-4 0H120Q95 100 31 152Q53 180 60 300H0Z" fill="url(#fold)"/>
+          <path d="M-3 0H78Q76 92 22 154Q41 211 39 300H0Z" fill="url(#fold)"/>
+          <path d="M-1 0H37Q37 76 11 157Q19 211 16 300H0Z" fill="url(#fold)"/>
+          <path d="M0 151q19 6 38-4" fill="none" stroke="#f9ca80" stroke-width="8"/>
+          <path d="M29 151q7 16 5 29m-7 12 7-14 6 14z" fill="#ffc766" stroke="#ffc766" stroke-width="3"/>
+        </g>
+        <g id="mic">
+          <g class="lit">
+            <path d="M43 4h14l39 147H4z" fill="url(#beam)"/>
+            <ellipse cx="50" cy="151" rx="46" ry="10" fill="#ffeab3" opacity=".43"/>
+            <ellipse cx="50" cy="151" rx="35" ry="6" fill="#ffeab3" opacity=".45"/>
+          </g>
+          <path d="M50 83v67m-20 0h40" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+          <path d="M33 66v4a17 17 0 0 0 34 0v-4" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/>
+          <rect x="39" y="40" width="22" height="40" rx="11" fill="currentColor"/>
+          <path d="M39 52h7m8 0h7M39 60h7m8 0h7M39 68h7m8 0h7" fill="none" stroke="#403954" stroke-width="2.5"/>
+          <rect x="38" width="24" height="10" rx="4" fill="#12142a"/>
+          <rect x="41" y="7" width="18" height="4" rx="2" fill="currentColor"/>
+        </g>
+      </defs>
+      <path fill="url(#deck)" d="M0 176H740V300H0Z"/>
+      <path d="M0 176H740" stroke="#6c6689" stroke-width="2"/>
+      <use href="#side"/><use href="#side" transform="translate(740 0) scale(-1 1)"/>
+      <path d="M0 0H740V9Q650 75 536 12Q370 61 204 12Q90 75 0 9Z" fill="#be455e" stroke="#f5af77" stroke-width="3"/>
+      <path d="M0 0H740V0Q650 53 536 6Q370 43 204 6Q90 53 0 0Z" fill="#792a4a"/>
+    </svg>
+    <div id="cast"></div>
+  </div>
+  <div class="result-zone" aria-live="polite">
+    <p id="result"></p>
+    <p id="cues"></p>
+  </div>
+</section>
+<section class="sheet">
+  <div class="heading"><h2>장면별 출연표</h2><p>✓ 출연하는 장면</p></div>
+  <table>
+    <colgroup><col><col><col><col><col></colgroup>
+    <thead><tr><th>번호</th><th>배우 이름</th>
+      <th><button>1장면</button></th><th><button>2장면</button></th><th><button>3장면</button></th>
+    </tr></thead>
+    <tbody></tbody>
+  </table>
+  <p id="error" role="alert"></p>
+  <p class="hint">번호와 이름을 고치고 출연할 때만 체크하세요. 무대에서 마이크를 눌러도 출연 표시가 바뀌어요.</p>
+</section>
+</div>
+<footer>공연 연습용 예시예요. 실제 장비를 제어하지 않아요.<span id="status" role="status"></span></footer>
+</main>
+<script>
+const get = id => document.getElementById(id)
+const sceneButtons = [...document.querySelectorAll('th button')]
+const sheet = document.querySelector('tbody')
+const initial = [
+  ['1','하늘',true,true,false],
+  ['2','지수',false,false,false],
+  ['3','다온',true,true,true],
+  ['4','유진',false,true,false],
+  ['5','은호',true,true,true]
+]
+let scene = 1
+const actors = initial.map((_,i) => {
+  const row = sheet.insertRow()
+  function field(label, size) {
+    const el = document.createElement('input')
+    el.setAttribute('aria-label', (i+1)+'행 '+label)
+    el.maxLength = size
+    el.oninput = render
+    row.insertCell().append(el)
+    return el
+  }
+  const num = field('마이크 번호',2)
+  num.inputMode = 'numeric'
+  const person = field('배우 이름',10)
+  const mic = document.createElement('button')
+  mic.className = 'actor'
+  mic.innerHTML = '<svg viewBox="0 0 100 162" aria-hidden="true"><use class="stand" href="#mic"/></svg><strong></strong><span></span><em></em>'
+  get('cast').append(mic)
+  const checks = sceneButtons.map((_,j) => {
+    const check = document.createElement('button')
+    check.className = 'tick'
+    check.onclick = () => {
+      check.setAttribute('aria-pressed',String(!active(j)))
+      render()
+    }
+    row.insertCell().append(check)
+    return check
+  })
+  const active = j => j >= 0 && checks[j].getAttribute('aria-pressed') === 'true'
+  mic.onclick = () => checks[scene].click()
+  return {num, person, mic, checks, active}
+})
+function cues(j) {
+  const on = [], off = [], keep = []
+  for (const a of actors) {
+    const before = a.active(j-1)
+    if (a.active(j)) (before ? keep : on).push(a)
+    else if (before) off.push(a)
+  }
+  return { on,off,keep, result:'켤 마이크 '+on.length+'개 · 끌 마이크 '+off.length+'개' }
+}
+function render() {
+  get('status').textContent = ''
+  get('prev').disabled = scene === 0
+  get('next').disabled = scene === sceneButtons.length-1
+  get('scene').innerHTML = (scene+1)+'장면 <small>/ 3</small>'
+  for(const row of document.querySelectorAll('tr')) {
+    for(const cell of row.cells) cell.classList.toggle('current',cell.cellIndex === scene+2)
+  }
+  sceneButtons.forEach((btn,j) => btn.setAttribute('aria-pressed',String(j === scene)))
+  const ids = actors.map(a=>a.num.value.trim())
+  const cue = cues(scene)
+  const errors = new Set()
+  actors.forEach((a,i) => {
+    const valid = /^[1-9]\d?$/.test(ids[i])
+    const unique = ids.indexOf(ids[i]) === ids.lastIndexOf(ids[i])
+    const name = a.person.value.trim()
+    if(!valid) errors.add('번호는 1~99 사이로 적어 주세요.')
+    if(!unique && valid) errors.add('번호가 겹쳐요.')
+    if(!name) errors.add('배우 이름을 적어 주세요.')
+    a.num.setAttribute('aria-invalid',String(!valid || !unique))
+    a.person.setAttribute('aria-invalid',String(!name))
+    const label = (valid && unique ? ids[i] : '?') + '번 ' + (name || '이름 없음')
+    a.checks.forEach((b,j)=>b.setAttribute('aria-label',label+' '+(j+1)+'장면 출연'))
+    const status = cue.on.includes(a) ? 'on' : cue.off.includes(a) ? 'off' : a.active(scene) ? 'stay' : 'out'
+    const change = {on:'＋ 켜기',off:'− 끄기',stay:'켜 둠',out:'꺼 둠'}[status]
+    a.mic.dataset.change = status
+    a.mic.setAttribute('aria-pressed',String(a.active(scene)))
+    a.mic.setAttribute('aria-label',label+' '+change+', 출연 바꾸기')
+    a.mic.title = label
+    a.mic.querySelector('strong').textContent = valid && unique ? ids[i] : '?'
+    a.mic.querySelector('span').textContent = name || '…'
+    a.mic.querySelector('em').textContent = change
+  })
+  get('error').textContent = [...errors].join(' ')
+  get('save').disabled = errors.size > 0
+  get('result').textContent = errors.size ? '출연표를 확인해 주세요' : cue.result
+  const list = get('cues')
+  list.replaceChildren()
+  if(errors.size) return
+  if(!cue.on.length && !cue.off.length) list.textContent = '마이크를 바꿀 필요가 없어요'
+  for(const [key,cmd] of [['on','켜기'],['off','끄기']]){
+    if(!cue[key].length) continue
+    const el = document.createElement('span')
+    el.className = key
+    el.textContent = cue[key].map(a=>a.num.value.trim()+'번').join(' · ')+' '+cmd
+    list.append(el)
+  }
+}
+function go(j) {
+  scene = j
+  render()
+}
+function reset(){
+  actors.forEach(({num,person,checks},i)=>{
+    const [n,name,...values] = initial[i]
+    num.value = n
+    person.value = name
+    checks.forEach((b,j)=>b.setAttribute('aria-pressed',String(values[j])))
+  })
+  go(1)
+}
+sceneButtons.forEach((btn,j)=>btn.onclick=()=>go(j))
+get('next').onclick = ()=>go(scene+1)
+get('prev').onclick = ()=>go(scene-1)
+get('reset').onclick = reset
+get('save').onclick = () => {
+  const list = group => group.map(a=>a.num.value.trim()+'번 '+a.person.value.trim()).join(', ') || '없음'
+  const lines = ['마이크 진행표','처음에는 모두 꺼져 있어요. 실제 장비와 대조하세요.']
+  sceneButtons.forEach((_,j)=>{
+    const cue = cues(j)
+    lines.push('',(j+1)+'장면 · '+cue.result,'켜기  '+list(cue.on),'끄기  '+list(cue.off),'켜 둠  '+list(cue.keep))
+  })
+  const url = URL.createObjectURL(new Blob(['\ufeff',lines.join('\r\n')],{type:'text/plain;charset=utf-8'}))
+  const link = document.createElement('a')
+  link.href = url
+  link.download = '마이크-진행표.txt'
+  link.click()
+  setTimeout(()=>URL.revokeObjectURL(url),1500)
+  get('status').textContent = '세 장면의 진행표를 저장했어요.'
+}
+reset()
+</script>
+</body>
+</html>

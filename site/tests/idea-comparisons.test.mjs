@@ -5,6 +5,19 @@ import { ideaComparison } from '../lib/idea-comparisons.ts';
 const example = (slot, input) => ideaComparison('2026-12-24-p00' + slot, input);
 const values = (slot, input) => example(slot, input).rows.map(([, value]) => value);
 
+test('Jan 2 ideas count only changed mics, complete intervals and distinct positions', () => {
+  const chart = (slot, input) => ideaComparison('2027-01-02-p00' + slot, input);
+  assert.equal(chart(1).headline, '겹치는 이름표 0개 · 인쇄할 이름표 6개');
+  assert.equal(chart(2, 1).headline, '켤 마이크 3개 · 끌 마이크 0개');
+  assert.equal(chart(3, 1).headline, '떨어질 조각 1개 · 붙은 조각 1개');
+  assert.equal(chart(4, 1).headline, '가린 줄 1개 · 보이는 줄 2개');
+  assert.equal(chart(5, 7).headline, '사진 1,028장 · 영상 34.3초');
+  assert.equal(chart(5, 30).headline, '사진 240장 · 영상 8초');
+  assert.equal(chart(6, 0).headline, '연속 배정 3번 · 총 8경기');
+  assert.equal(chart(7, 4).headline, '놓은 조각 4개 · 빈자리 2개');
+  assert.equal(chart(8, 11).headline, '그림 11칸 · 한 칸 32.7도');
+});
+
 test('Jan 2 films account for budget limits, evening time, room minimums, round trips and backup suppliers', () => {
   assert.equal(ideaComparison('2026-05-28-p004', 4000).headline, '한 사람 10,000원 · 남는 돈 0원');
   assert.equal(ideaComparison('2026-08-04-p007', 30).headline, '하루 90분 · 처음과 같아요');
@@ -85,6 +98,14 @@ test('the garage counts only jobs finished in order, and fan orders cover only m
 
 test('gallery and detail charts reproduce the films and respond to a second input', () => {
   for (const [id, before, oldRows, newRows] of [
+    ['2027-01-02-p001', 0, [3, 3], [3, 0]],
+    ['2027-01-02-p002', 2, [1, 0], [0, 2]],
+    ['2027-01-02-p003', 0, [2, 0], [0, 2]],
+    ['2027-01-02-p004', 0, [2, 1], [0, 3]],
+    ['2027-01-02-p005', 10, [24, 24], [24, 60]],
+    ['2027-01-02-p006', 0, [3, 3], [3, 0]],
+    ['2027-01-02-p007', 1, [1, 5], [6, 0]],
+    ['2027-01-02-p008', 8, [45, 45], [45, 30]],
     ['2026-05-28-p004', 0, [6000, 4000], [8000, 2000]],
     ['2026-08-04-p007', 30, [90, 90], [90, 60]],
     ['2026-06-09-p004', 12, [40, 40], [40, 10]],

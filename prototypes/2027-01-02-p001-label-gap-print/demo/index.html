@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>남은 라벨지 빈칸에 이름표 인쇄하기</title>
+<style>
+:root {
+  --ink:#3c2b20; --muted:#745d4d; --paper:#fffdf7; --line:#dfc8ac;
+  --accent:#ab460c; --light:#ffdfae; --alert:#a23120; --good:#23664f;
+  font:16px/1.5 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  color:var(--ink); background:#ffe9c9;
+}
+*{box-sizing:border-box}
+body {margin:0; min-height:100vh; word-break:keep-all; overflow-wrap:anywhere;
+  background-image: radial-gradient(#bd753027 1.15px,transparent 1.3px);
+  background-size:18px 18px}
+button,textarea {font:inherit;color:inherit}
+button {cursor:pointer;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 15px;font-size:15px;font-weight:bold}
+button:hover:not(:disabled) {filter:brightness(.95)}
+button:focus-visible,textarea:focus-visible {outline:3px solid #2772ad;outline-offset:2px;z-index:1}
+button:disabled {cursor:not-allowed;color:#866d58;background:#f4eadb}
+main {width:min(1010px,94%);margin:auto;padding:25px 0}
+header,.row,.actions,.choice,.slot,.sheet-top {display:flex;align-items:center}
+header,.row,.sheet-top {justify-content:space-between}
+header{gap:12px;margin-bottom:20px}
+h1,h2,p {margin:0}
+h1 {font-size:clamp(22px,2.6vw,31px);letter-spacing:-.065em;line-height:1.28}
+h2,label {font-size:18px;letter-spacing:-.04em;font-weight:800}
+.brand {display:flex;align-items:center;gap:11px}
+.brand svg{width:58px;flex-shrink:0}
+.actions {gap:8px}
+#save {display:flex;align-items:center;gap:7px}
+#save:not(:disabled){background:var(--ink);color:white;border-color:var(--ink)}
+.layout{display:grid;grid-template-columns:40fr 57fr;gap:3%;align-items:start}
+.controls,.sheet{border:1px solid #d7b891;box-shadow:0 4px 0 #edd6b4,0 6px 10px #995a2c12;background:var(--paper)}
+.controls{border-radius:18px;padding:22px 23px 18px}
+#count {font-weight:700;color:var(--accent)}
+small,.hint,.foot{font-size:14px;color:var(--muted)}
+textarea{width:100%;display:block;resize:vertical;margin:10px 0 18px;line-height:27px;min-height:100px;height:184px;padding:9px 15px;
+  background:repeating-linear-gradient(transparent 0 26px,#e8dcca 26px 27px) local,white;
+  background-origin:content-box;border:1px solid var(--line);border-radius:9px;font-weight:600}
+.choice{margin:10px 0 16px;background:#f2e9dc;border-radius:11px;padding:4px;gap:4px}
+.choice button{padding:11px 3px;color:var(--muted);background:transparent;flex:1;border:0;border-radius:8px;letter-spacing:-.05em}
+.choice [aria-pressed=true]{background:var(--accent);color:white;box-shadow:0 1px 4px #62351a29}
+#skip[aria-pressed=false]{color:var(--accent)}
+.summary {padding:14px 11px;background:#ffebdf;border-radius:10px;text-align:center}
+#result {display:block;color:var(--alert);font-size:clamp(16px,1.6vw,20px);letter-spacing:-.065em}
+.summary.good {background:#e2f2e9}
+.good #result{color:var(--good)}
+#status{font-size:14px;letter-spacing:-.025em;margin-top:4px}
+.foot{font-size:13px;line-height:1.65;margin-top:15px}
+.foot b {color:var(--ink);display:block;margin-bottom:2px}
+.sheet{border-radius:6px;padding:22px 24px 18px;background:#fffefd;position:relative}
+.sheet-top{gap:10px;align-items:baseline}
+.sheet-top small{font-size:13px;font-weight:600}
+.sheet .hint {margin:3px 0 15px}
+#grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.slot{position:relative;height:106px;padding:18px 3px 6px;justify-content:center;flex-direction:column;
+  background:#fff;border:1px dashed #d8c8b5;border-radius:11px;gap:2px;line-height:1.25;overflow:hidden}
+.slot .number{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;position:absolute;left:9px;top:6px}
+.slot .name{font-size:clamp(17px,1.85vw,25px);font-weight:800;letter-spacing:-.055em}
+.slot .badge{font-size:13px;font-weight:600;color:var(--muted)}
+.slot.filled {background:#fff3cb;border:1.5px solid #e6bd61;box-shadow:inset 0 0 0 4px #fff9e9}
+.filled:after{content:'';height:4px;border-radius:6px;width:24px;background:#edae43;margin-top:5px}
+.slot.used {background:repeating-linear-gradient(-45deg,#f2ede6 0 6px,#e7ded4 6px 8px);border:1px solid #d4c6b7;border-top-right-radius:1px}
+.used .badge{background:#faf7f1eb;color:#716053;border-radius:4px;padding:2px 7px}
+.used.collision {background:repeating-linear-gradient(-45deg,#fbe2d6 0 6px,#ffccb8 6px 8px);border:2px solid #ca6146;color:#852514}
+.collision .badge{background:var(--alert);color:white}
+.used:before{content:"";position:absolute;right:0;top:0;width:23px;height:23px;
+  background:linear-gradient(45deg,#fff 0%,#f5e6d2 42%,#bb9674 49%,#fffefd 50%);border-bottom-left-radius:6px}
+.slot.long .name{font-size:16px}
+.sheet-footer{display:flex;justify-content:center;gap:8px 17px;flex-wrap:wrap;font-size:14px;margin-top:17px}
+.sheet-footer span{display:flex;gap:5px;align-items:center}
+.sheet-footer span:before{content:'';width:12px;height:12px;border-radius:3px;border:1px dashed #bdac97}
+.sheet-footer span:first-child:before{background:#ffe6a4;border:1px solid #dbac52}
+.sheet-footer span:nth-child(2):before{background:repeating-linear-gradient(-45deg,#ede5dd 0 3px,#cdb8a6 3px 5px);border:1px solid #d4c6b7}
+#print{display:none}
+@media (max-width:920px){
+  .layout{grid-template-columns:41fr 56fr}
+  .controls,.sheet{padding:16px}
+  .choice button {font-size:14px}
+  #grid{gap:7px}
+  .brand svg{width:44px}
+}
+@media (max-width:755px){
+  main{width:min(520px,93%);padding:15px 0}
+  header{align-items:stretch;flex-direction:column;gap:10px;margin-bottom:12px}
+  .actions{justify-content:flex-end}
+  .actions button{font-size:14px;padding:7px 11px}
+  .layout{display:flex;flex-direction:column;gap:14px}
+  .controls,.sheet {width:100%;padding:14px}
+  textarea{height:75px;min-height:64px;margin:7px 0 11px;padding:7px 10px}
+  .choice{margin:7px 0 11px}
+  .slot{height:85px}
+  .slot .name{font-size:18px}
+  .slot.long .name {font-size:13px}
+  .summary{padding:10px 6px}
+  #result{font-size:clamp(15px,4.7vw,19px)}
+  .foot {margin-top:10px}
+  .foot b {display:inline}
+}
+@media (max-width:365px){
+  h1{font-size:19px}
+  .brand svg{width:34px}
+  .controls,.sheet{padding:11px}
+  .sheet-top{flex-wrap:wrap;gap:2px}
+  .slot{height:81px;border-radius:7px}
+  .slot .number{left:5px;top:4px;font-size:11px}
+  .slot .name{font-size:15px}
+  .slot .badge,.slot.long .name{font-size:12px}
+  .choice button{font-size:13px}
+  .used:before{width:16px;height:16px}
+  .sheet-footer{gap:6px;font-size:12px}
+  small,.hint,#status{font-size:13px}
+  h2,label{font-size:16px}
+}
+@page {size:A4 portrait;margin:0}
+@media print{
+  :root,body {background:white;min-height:0}
+  main{display:none}
+  #print {display:grid;grid-template-columns:repeat(3,60mm);grid-template-rows:repeat(4,64mm);gap:4mm;padding:14.5mm 11mm 0;color:black}
+  #print div{display:grid;place-items:center;padding:2mm;font-size:24pt;line-height:1.3;font-weight:bold;text-align:center}
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 64 64" fill="none" stroke="#422b1e" stroke-width="2.5" stroke-linejoin="round" aria-hidden="true">
+        <g transform="rotate(-9 30 30)">
+          <path d="M7 13Q7 8 12 8H46Q51 8 51 13V52Q51 57 46 57H12Q7 57 7 52Z" fill="#fff9eb"/>
+          <rect x="13" y="15" width="14" height="14" rx="3" fill="#ffb530"/>
+          <rect x="31" y="15" width="14" height="14" rx="3" fill="#ffcfb2"/>
+          <path d="M14 36H38M14 43H32M14 50H26" stroke-linecap="round"/>
+        </g>
+        <g transform="rotate(36 45 38)">
+          <rect x="40" y="10" width="12" height="37" rx="2" fill="#ffb530"/>
+          <path d="M40 47L46 59L52 47Z" fill="#ffe6bd"/>
+          <path d="M43 54L46 59L49 54Z" fill="#442d1f"/>
+          <path d="M40 18H52M46 22V41"/>
+          <rect x="40" y="9" width="12" height="9" rx="2" fill="#f88860"/>
+        </g>
+      </svg>
+      <h1>남은 라벨지 빈칸에 이름표 인쇄하기</h1>
+    </div>
+    <div class="actions">
+      <button id="reset">처음으로</button>
+      <button id="save">
+        <svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" aria-hidden="true">
+          <path d="M6 9V3h12v6M6 18H3V9h18v9h-3M6 14h12v7H6zM16 12h2"/>
+        </svg>한 장 인쇄
+      </button>
+    </div>
+  </header>
+  <div class="layout">
+    <section class="controls" aria-label="명단과 배치">
+      <div class="row"><label for="names">이름 명단</label><span id="count"></span></div>
+      <small id="guide">한 줄에 한 명씩, 이름은 8자까지 적어 주세요.</small>
+      <textarea id="names" placeholder="예시&#10;박하늘&#10;강바다" aria-describedby="guide" spellcheck="false"></textarea>
+      <h2>이름표 놓는 순서</h2>
+      <div class="choice" role="group" aria-label="이름표 놓는 순서">
+        <button id="plain">처음부터 채우기</button>
+        <button id="skip">쓴 칸 건너뛰기</button>
+      </div>
+      <div class="summary" aria-live="polite">
+        <strong id="result"></strong>
+        <p id="status"></p>
+      </div>
+      <p class="foot">
+        <b>A4 예시 · 한 칸 60 × 64mm · 칸 사이 4mm</b>
+        여백은 좌우 11mm, 상하 14.5mm예요. 재급지가 가능한지 확인하고 일반 용지에 실제 크기로 시험 인쇄하세요.
+      </p>
+    </section>
+    <section class="sheet" aria-label="A4 이름표 배치">
+      <div class="sheet-top"><h2>인쇄 미리보기</h2><small>A4 · 가로 3칸 × 세로 4칸</small></div>
+      <p class="hint">용지에서 이미 쓴 칸을 눌러 표시하거나 해제하세요.</p>
+      <div id="grid"></div>
+      <div class="sheet-footer"><span id="filled"></span><span id="used"></span><span id="left"></span></div>
+    </section>
+  </div>
+</main>
+<div id="print" aria-hidden="true"></div>
+<script>
+const get = id => document.getElementById(id);
+const names = get('names');
+const used = new Set();
+let skipping;
+const cells = Array.from({length:12}, (_, index) => {
+  const number = index+1;
+  const cell = document.createElement('button');
+  cell.innerHTML = '<span class="number">'+number+'</span><span class="name"></span><span class="badge"></span>';
+  cell.addEventListener('click', () => {
+    if (used.has(number)) used.delete(number);
+    else used.add(number);
+    draw();
+  });
+  get('grid').append(cell);
+  const label = document.createElement('div');
+  get('print').append(label);
+  return {cell,number,label};
+});
+
+function draw() {
+  const list = names.value.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+  const invalid = list.findIndex(name => Array.from(name).length > 8);
+  const valid = invalid === -1;
+  get('count').textContent = list.length+'명';
+  names.setAttribute('aria-invalid',String(!valid));
+  get('plain').setAttribute('aria-pressed', String(!skipping));
+  get('skip').setAttribute('aria-pressed', String(skipping));
+  let placed = 0;
+  let overlap = 0;
+  for (const {cell,number,label} of cells) {
+    const taken = used.has(number);
+    const name = (valid && !(skipping && taken) && list[placed]) || '';
+    const hit = taken && !!name;
+    if (name) placed++;
+    if (hit) overlap++;
+    const badge = hit ? '겹침' : taken ? '쓴 칸' : name ? '' : '빈칸';
+    const text = cell.querySelector('.name');
+    if (text.textContent !== name && name && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      text.animate([{opacity:0,transform:'translateY(-9px)'},{opacity:1,transform:'translateY(0)'}],{duration:260});
+    }
+    cell.className = 'slot'+(taken?' used':name?' filled':'')+(hit?' collision':'')+(Array.from(name).length>4?' long':'');
+    cell.setAttribute('aria-pressed',String(taken));
+    cell.setAttribute('aria-label',number+'번 '+name+' '+(badge||'이름표'));
+    text.textContent = name;
+    cell.querySelector('.badge').textContent = badge;
+    label.textContent = taken ? '' : name;
+    label.style.fontSize = Array.from(name).length>5 ? '16pt' : '24pt';
+  }
+  const remaining = 12-used.size-(placed-overlap);
+  const extra = list.length-placed;
+  const enabled = placed>0 && !overlap;
+  get('filled').textContent = '배치 '+(placed-overlap)+'개';
+  get('used').textContent = '쓴 칸 '+used.size+'개';
+  get('left').textContent = '빈칸 '+remaining+'개';
+  get('save').disabled = !enabled;
+  get('result').textContent = !valid ? (invalid+1)+'번째 이름이 8자를 넘어요' :
+    !list.length ? '인쇄할 이름을 입력해 주세요' : used.size===12 ? '용지를 모두 썼어요' :
+    '겹치는 이름표 '+overlap+'개 · 인쇄할 이름표 '+placed+'개';
+  get('status').textContent = !valid ? '긴 이름을 줄이면 미리보기가 다시 보여요.' :
+    !list.length ? '빈 줄은 건너뛰어요.' : used.size===12 ? '쓸 수 있는 칸을 눌러 비워 주세요.' :
+    overlap ? '쓴 칸을 건너뛰면 겹치지 않아요.' :
+    extra ? '앞 '+placed+'명만 인쇄해요. 남은 '+extra+'명은 다음 장에 넣어 주세요.' :
+    '빈칸이 '+remaining+'개 남아요. 이름만 인쇄돼요.';
+  get('result').parentElement.classList.toggle('good',enabled);
+  if (!enabled) for (const {label} of cells) label.textContent = '';
+}
+function reset(){
+  used.clear();
+  for (const n of [2,4,6,10]) used.add(n);
+  names.value = '김하늘\n이서준\n오지우\n정유나\n한가온\n최다온';
+  names.scrollTop = 0;
+  skipping = false;
+  draw();
+}
+get('skip').onclick = () => { skipping = true; draw() };
+get('plain').onclick = () => { skipping = false; draw() };
+get('reset').onclick = reset;
+get('save').onclick = () => window.print();
+names.oninput = draw;
+reset();
+</script>
+</body>
+</html>

@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>두 시간 촬영하면 영상은 몇 초일까?</title>
+<style>
+:root{
+  --paper:#f3f8fc;--ink:#143657;--shade:#48657d;--main:#115ea4;--sky:#d9efff;
+  --line:#c4d6e3;--white:#fff;--red:#aa3916;--soft:#a6bfd1;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+main{max-width:1140px;padding:clamp(10px,3vw,34px);margin:auto}
+header,nav,.pair,.input,.line,.compare,.ticklabels,.notice{display:flex;align-items:center;gap:10px}
+header,.pair,.line,.ticklabels{justify-content:space-between}
+header{margin-bottom:24px;flex-wrap:wrap;gap:14px}
+h1{margin:0;font-size:clamp(20px,2.4vw,31px);letter-spacing:-.055em}
+p{margin:0}
+button,input{color:inherit;font:inherit;font-weight:700}
+button{border:1px solid var(--line);background:var(--white);border-radius:10px;cursor:pointer;padding:10px 15px;font-size:15px;min-height:43px}
+button:disabled{opacity:.45;cursor:default}
+button:hover:not(:disabled){background:var(--sky)}
+button[aria-pressed=true],#save{background:var(--main);color:var(--white);border-color:var(--main)}
+button[aria-pressed=true]:hover,#save:hover:not(:disabled){background:var(--ink)}
+:focus-visible{outline:3px solid var(--main);outline-offset:3px}
+.layout{display:grid;grid-template-columns:minmax(304px, .87fr) minmax(0,1.56fr);gap:22px}
+.settings,.output{border:1px solid var(--line);border-radius:20px;background:var(--white);min-width:0}
+.settings{padding:clamp(16px,2.2vw,30px);display:flex;flex-direction:column;justify-content:space-between;gap:22px}
+label{font-weight:bold;font-size:17px;letter-spacing:-.03em}
+.input{gap:6px;justify-content:flex-end}
+input[type=number]{width:90px;min-width:0;text-align:right;font-size:20px;padding:6px 8px;border:1px solid var(--line);background:var(--paper);border-radius:8px}
+input[aria-invalid=true]{border-color:var(--red)}
+input[type=range]{accent-color:var(--main);display:block;width:100%;height:30px;margin:10px 0 0;cursor:pointer}
+.presets{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.presets button{font-size:18px}
+small,.ticklabels,.notice,#detail{color:var(--shade);font-size:14px}
+small{display:block;margin-top:6px}
+section{min-width:0}
+.scene{display:block;border-radius:19px 19px 0 0;background:var(--sky);width:100%}
+#strip{background:var(--ink);display:grid;grid-template-columns:repeat(5,1fr);gap:5px;padding:13px 6px;position:relative}
+#strip:before,#strip:after{content:"";position:absolute;left:6px;right:6px;height:5px;background:repeating-linear-gradient(90deg,var(--soft) 0 8px,transparent 8px 18px)}
+#strip:before{top:4px}#strip:after{bottom:4px}
+#strip svg{width:100%;border-radius:3px;background:var(--sky)}
+#density{height:16px;background:repeating-linear-gradient(90deg,transparent 0 calc(var(--pitch) - 2px),var(--main) calc(var(--pitch) - 2px) var(--pitch));margin-bottom:4px}
+.stats{padding:18px clamp(16px,2.1vw,29px) 22px}
+#result{font-size:clamp(23px,2.4vw,32px);letter-spacing:-.05em;line-height:1.3;margin:0 0 14px;font-weight:800}
+.compare{margin-top:9px;font-size:14px}
+.compare>span{min-width:69px}
+.compare b{text-align:right;width:6.8em;flex:none}
+.track{flex:1;height:12px;border-radius:4px;background:var(--paper)}
+.track i{display:block;height:100%;background:var(--soft);border-radius:4px}
+#picked{background:var(--main)}
+#detail{margin-top:16px}
+.notice{margin:16px 2px;align-items:flex-start}
+[role=status]{font-size:14px;font-weight:700;color:var(--main)}
+.error{color:var(--red)}
+.clock{display:flex;align-items:center;gap:6px}
+.clock svg{width:26px;flex:none}
+@media(max-width:800px){
+ .layout{grid-template-columns:1fr;gap:16px}
+ .settings{gap:14px}
+ main{max-width:600px}
+ header{margin-bottom:15px}
+ .stats{padding:14px}
+}
+@media(max-width:365px){
+ .settings{padding:12px}
+ .pair{flex-wrap:wrap;gap:4px}
+ .input{margin-left:auto}
+ .presets button,button{font-size:14px;padding:8px}
+ input[type=number){width:76px;font-size:17px}
+ label{font-size:15px}
+ .compare{font-size:12px;gap:4px}
+ .compare>span{min-width:57px}
+ .compare b{width:auto;min-width:45px}
+ #result{font-size:clamp(16px,6vw,19px);text-wrap:balance}
+ #strip{gap:2px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>두 시간 촬영하면 영상은 몇 초일까?</h1>
+  <nav aria-label="촬영 설정">
+    <button id="reset">처음으로</button>
+    <button id="save">촬영 메모 저장 ↓</button>
+  </nav>
+</header>
+<div class="layout">
+  <section class="settings" aria-label="촬영 조건">
+    <div>
+      <div class="pair">
+        <label class="clock" for="minutes">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#ffda6c" stroke="#143657" stroke-width="2.5"/><path d="M16 7v9l6 4" stroke="#143657" stroke-width="3" stroke-linecap="round" fill="none"/></svg>
+          촬영 시간
+        </label>
+        <div class="input"><input id="minutes" type="number" value="120" min="1" max="10080" required inputmode="numeric">분</div>
+      </div>
+      <small id="duration"></small>
+    </div>
+    <div>
+      <div class="pair">
+        <label for="interval">사진 찍는 간격</label>
+        <div class="input"><input id="interval" type="number" value="10" min="1" max="30" required inputmode="numeric">초</div>
+      </div>
+      <input type="range" min="1" max="30" value="10" id="range" aria-label="사진 간격 조절, 초">
+      <div class="ticklabels"><span>1초</span><span>30초</span></div>
+      <div class="presets">
+        <button id="ten" aria-pressed="true">10초마다</button>
+        <button id="four" aria-pressed="false">4초마다</button>
+      </div>
+    </div>
+    <div>
+      <div class="pair">
+        <label for="fps">초당 재생할 사진</label>
+        <div class="input"><input id="fps" type="number" value="30" min="1" max="120" required inputmode="numeric">장</div>
+      </div>
+      <small>한 번에 찍는 사진은 한 장이에요.</small>
+    </div>
+    <div>
+      <div id="density"></div>
+      <p id="ticks"></p>
+    </div>
+  </section>
+  <section class="output" aria-label="집 조립 촬영 예시와 예상 길이">
+    <svg class="scene" viewBox="0 0 640 210" role="img" aria-label="삼각대 위 카메라로 언덕 위 작은 집을 찍는 예시">
+      <defs>
+        <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#90d6ff"/><stop offset="1" stop-color="#e2f8ff"/></linearGradient>
+        <g id="land">
+          <rect width="640" height="210" fill="url(#sky)"/>
+          <circle cx="504" cy="50" r="25" fill="#ffdc63"/>
+          <path fill="#fff" d="M225 65a17 17 0 0 1 18-17 24 24 0 0 1 46 3 14 14 0 0 1 16 14ZM45 52a12 12 0 0 1 14-10 17 17 0 0 1 32 1 12 12 0 0 1 14 9ZM538 86a15 15 0 0 1 19-14 20 20 0 0 1 39-2 16 16 0 0 1 16 16Z"/>
+          <path fill="#8dccb7" d="M0 150Q155 52 326 142Q492 128 640 103V210H0"/>
+          <path fill="#b7db76" d="M0 130Q262 185 433 133Q551 105 640 126V210H0"/>
+          <path fill="#76bc73" d="M0 189Q309 130 640 166V210H0"/>
+          <g stroke="#497e59" stroke-width="5"><path d="M546 115v51M297 124v34"/></g>
+          <path fill="#388d66" d="M546 62l-32 68h64ZM299 91l-23 51h46Z"/>
+          <path fill="#489c6b" d="M242 158q10-30 27-11 12-4 17 11ZM489 166q5-22 17-11 18-28 34 11Z"/>
+          <path fill="#f1d495" d="M383 160h37l44 50H335Z"/>
+          <path fill="#71985d" d="M317 147h160l26 18H317Z"/>
+        </g>
+        <g id="base"><rect x="319" y="149" width="160" height="14" fill="#786761" rx="2"/></g>
+        <g id="walls">
+          <path fill="#ffd987" d="M324 150V93L401 41l72 52v57Z"/>
+          <path fill="#e8a755" d="M324 99l78-52 71 51v16l-71-52-78 53Z"/>
+          <rect x="384" y="105" width="32" height="56" fill="#6c4b3f"/>
+        </g>
+        <g id="roof">
+          <path fill="#99452c" d="M441 73V36h20v53Z"/>
+          <path fill="#dc5735" stroke="#b6412e" stroke-width="3" stroke-linejoin="round" d="M308 97l92-68 91 68-9 11-82-60-83 60Z"/>
+          <circle cx="400" cy="78" r="11" fill="#5293ae" stroke="#fff5d9" stroke-width="5"/>
+        </g>
+        <g id="last">
+          <g fill="#4c8cae" stroke="#fff" stroke-width="4"><rect x="339" y="109" width="29" height="27"/><rect x="432" y="109" width="29" height="27"/><path d="M353 109v27m94 0v-27"/></g>
+          <rect x="387" y="108" width="26" height="52" fill="#1c717d"/>
+          <circle cx="406" cy="135" r="2.5" fill="#ffe67a"/>
+          <path stroke="#d8d5cd" stroke-width="6" d="M379 162h41m-46 6h52"/>
+          <path fill="#39875d" d="M298 171q8-24 21-14 14-31 37 0 15-4 21 14Zm128-2q8-20 19-14 9-20 20-8 17-4 24 22Z"/>
+          <path fill="#ffba52" d="M326 151h6v6h-6Zm17 9h6v6h-6Zm118-4h6v6h-6Z"/>
+        </g>
+      </defs>
+      <use href="#land"/><use href="#base"/><use href="#walls"/><use href="#roof"/><use href="#last"/>
+      <g transform="translate(140 108)">
+        <ellipse cy="84" rx="76" ry="7" fill="#457960" opacity=".36"/>
+        <path d="M0 0l-47 79M0 0l42 79M0 0v70" stroke="#19364c" stroke-width="8" stroke-linecap="round"/>
+        <path d="M-24 15h45l-5 11h-34Z" fill="#39617d"/>
+        <rect x="-36" y="-43" width="74" height="56" rx="10" fill="#19364c"/>
+        <rect x="-24" y="-54" width="25" height="14" rx="3" fill="#26435b"/>
+        <rect x="-2" y="-32" width="48" height="33" rx="5" fill="#385468"/>
+        <path fill="#19364c" d="M43-32l24-9V9L43 0Z"/>
+        <rect x="64" y="-40" width="6" height="49" rx="2" fill="#486f85"/>
+        <circle cx="-20" cy="-25" r="6" fill="#ff7357"/>
+        <rect x="-26" y="-9" width="15" height="8" fill="#97dbf0"/>
+      </g>
+    </svg>
+    <div id="strip" role="img" aria-label="바닥, 벽, 지붕과 창문을 차례로 조립하는 다섯 장면"></div>
+    <div class="stats">
+      <p id="result" role="status"></p>
+      <div class="compare"><span>10초 간격</span><div class="track"><i id="ref"></i></div><b id="baseLen"></b></div>
+      <div class="compare"><span>선택한 간격</span><div class="track"><i id="picked"></i></div><b id="newLen"></b></div>
+      <p id="detail"></p>
+    </div>
+  </section>
+</div>
+<p class="notice">집 조립 촬영 예시예요. 첫 간격이 지나면 첫 장을 찍고, 마지막 간격이 채워지지 않으면 그 시간은 빼요.</p>
+<p id="feedback" role="status"></p>
+</main>
+<script>
+const byId = id => document.getElementById(id);
+const inputs = ['minutes','interval','fps'].map(byId);
+const [minutes,interval,fps] = inputs;
+const fmt = value => value.toLocaleString('ko-KR', {maximumFractionDigits: 1});
+const frames = ['land','base','walls','roof','last'];
+for (let i = 0; i < frames.length; i++) {
+  const shot = document.createElementNS('http://www.w3.org/2000/svg','svg');
+  shot.setAttribute('viewBox','238 0 315 210');
+  for (const id of frames.slice(0,i+1)) {
+    const use = document.createElementNS(shot.namespaceURI, 'use');
+    use.setAttribute('href', '#' + id);
+    shot.append(use);
+  }
+  byId('strip').append(shot);
+}
+
+function choose(value) {
+  interval.value = value;
+  update();
+}
+
+function update() {
+  byId('feedback').textContent = '';
+  const [time,step,rate] = inputs.map(input => input.valueAsNumber);
+  const bad = inputs.find(input => !input.validity.valid);
+  for (const input of inputs) input.setAttribute('aria-invalid', String(!input.validity.valid));
+  byId('ten').setAttribute('aria-pressed', String(step === 10));
+  byId('four').setAttribute('aria-pressed', String(step === 4));
+  if (interval.validity.valid) byId('range').value = step;
+  byId('save').disabled = Boolean(bad);
+  byId('result').classList.toggle('error', Boolean(bad));
+  if (bad) {
+    byId('result').textContent = '숫자를 다시 확인해 주세요.';
+    const label = bad.labels[0].textContent.trim();
+    byId('duration').textContent = label + '에 ' + bad.min + '~' + fmt(+bad.max) + ' 사이의 정수를 넣어 주세요.';
+    for (const id of ['ticks','detail','baseLen','newLen']) byId(id).textContent = '';
+    for (const id of ['picked','ref']) byId(id).style.width = '0';
+    byId('density').hidden = true;
+    return;
+  }
+
+  const seconds = time * 60;
+  const photos = Math.floor(seconds / step);
+  const basePhotos = Math.floor(seconds / 10);
+  const length = n => n * 20 < rate ? '0.1초 미만' : fmt(Math.round(n * 10 / rate) / 10) + '초';
+  const max = Math.max(photos,basePhotos);
+  byId('duration').textContent = (time >= 60 ? Math.floor(time / 60) + '시간 ' : '') +
+    (time % 60 ? time % 60 + '분 ' : '') + '동안 ' + fmt(seconds) + '초를 찍어요.';
+  byId('density').hidden = false;
+  byId('density').style.setProperty('--pitch', 100 * step / 60 + '%');
+  byId('ticks').textContent = '1분 동안 사진 ' + Math.floor(60 / step) + '장';
+  byId('result').textContent = '사진 ' + fmt(photos) + '장 · 영상 ' + length(photos);
+  byId('baseLen').textContent = length(basePhotos);
+  byId('newLen').textContent = length(photos);
+  byId('ref').style.width = basePhotos / max * 100 + '%';
+  byId('picked').style.width = photos / max * 100 + '%';
+  byId('detail').textContent = '사진 ' + fmt(photos) + '장을 초당 ' + rate + '장씩 재생해요. 영상 길이는 소수 첫째 자리까지 반올림해요.';
+}
+
+for (const input of inputs) input.addEventListener('input',update);
+byId('four').onclick = () => choose(4);
+byId('ten').onclick = () => choose(10);
+byId('range').oninput = event => choose(event.target.value);
+byId('reset').onclick = () => {
+  for (const input of inputs) input.value = input.defaultValue;
+  update();
+};
+byId('save').onclick = () => {
+  if (inputs.some(input => !input.validity.valid)) return;
+  const body = ['촬영 메모', '촬영 시간 ' + minutes.value + '분', '사진 간격 ' + interval.value + '초',
+    '초당 재생 ' + fps.value + '장', byId('result').textContent,
+    '첫 간격이 끝나면 첫 사진을 찍고 마지막에 남은 시간은 제외합니다.'].join('\n');
+  const url = URL.createObjectURL(new Blob(['\ufeff',body], {type:'text/plain;charset=utf-8'}));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = '촬영-메모.txt';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  byId('feedback').textContent = '촬영 메모를 파일로 내보냈어요.';
+};
+update();
+</script>
+</body>
+</html>

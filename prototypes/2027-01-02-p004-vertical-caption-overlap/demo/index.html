@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>짧은 영상에서 가려질 자막 찾기</title>
+<style>
+:root { --ink:#28234a; --sub:#635e79; --line:#ded9ec; --purple:#613ab4; --light:#f1ebff; --bad:#a63123; --good:#14604c; }
+* { box-sizing:border-box; min-width:0 }
+body { margin:0; background:#f6f5fa; color:var(--ink); font:16px/1.5 "Malgun Gothic",sans-serif; word-break:keep-all }
+main { width:min(990px,94%); margin:auto; padding:22px 0 }
+header, h1, .tools, .pair, .line, .actions, .load { display:flex; gap:10px; align-items:center }
+header,.pair { justify-content:space-between }
+header { margin-bottom:18px }
+h1 { font-size:clamp(19px,2.3vw,26px); letter-spacing:-.045em; margin:0 }
+svg { width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; flex:none }
+h1 svg { width:35px; height:35px; color:var(--purple) }
+button, input { font:inherit; color:inherit }
+button,.load { cursor:pointer; border:1px solid var(--line); background:white; border-radius:10px; font-size:14px; font-weight:bold; padding:9px 15px; min-height:42px }
+button:hover,.load:hover { background:var(--light) }
+#save { display:flex; align-items:center; gap:6px; background:var(--ink); border-color:transparent; color:white }
+#save:hover { background:#423761 }
+.workspace { display:grid; grid-template-columns:47% 1fr; border-radius:22px; background:white; overflow:hidden; box-shadow:0 4px 24px #3024530b }
+.stage { display:flex; align-items:center; justify-content:center; flex-direction:column; gap:12px; padding:22px 0 16px; background:radial-gradient(#bba9ee88 1px,transparent 1.2px) 0 0/16px 16px,#e8e1fa }
+.stage small { font-size:13px; text-align:center; padding:0 6px; color:#51456e }
+canvas { display:block; width:min(87%,310px); height:auto; border-radius:26px; outline:6px solid #211935; margin:6px auto; box-shadow:0 9px 22px #39226635; touch-action:none; cursor:grab }
+canvas:active { cursor:grabbing }
+.settings { align-self:center; padding:26px clamp(18px,3vw,38px) }
+#result { margin:0 0 12px; font-size:clamp(19px,2.3vw,27px); font-weight:800; letter-spacing:-.055em }
+#result.clear { color:var(--good) }
+#lift { flex:1; color:white; border:none; background:var(--purple); padding:13px 8px; font-size:17px }
+#lift:hover { background:#502697 }
+#restore { background:var(--light); border:none; color:#55309c; padding:11px }
+.actions { align-items:stretch }
+h2 { font-size:16px; margin:0 }
+fieldset { border:0; margin:22px 0 0; border-top:1px solid var(--line); padding:17px 0 0 }
+.line { margin-top:9px; font-size:14px; font-weight:bold }
+.line b { width:20px; text-align:center }
+input[type=text] { flex:1; border:1px solid var(--line); border-radius:9px; height:42px; font-size:16px; font-weight:500; padding:0 10px }
+.line span { color:var(--good); background:#e6f6f0; padding:4px; width:61px; text-align:center; border-radius:7px; font-size:13px }
+.line span.hit { color:var(--bad); background:#ffe9e2 }
+.line span.blank { color:var(--sub); background:#f4f3f8 }
+.note { margin:7px 0 0; font-size:13px; color:var(--sub); line-height:1.55 }
+.range { margin-top:9px; display:grid; grid-template-columns:86px 1fr 46px; gap:6px; align-items:center; font-size:14px }
+input[type=range] { width:100%; cursor:pointer; accent-color:var(--purple); height:26px; margin:0 }
+output { text-align:right; font-variant-numeric:tabular-nums; font-weight:bold }
+.load { padding:7px 10px; min-height:36px; font-size:13px; position:relative; gap:6px }
+#photo { position:absolute; inset:0; opacity:0; width:100%; cursor:pointer }
+:focus-visible,.load:focus-within { outline:3px solid #8962eb; outline-offset:2px }
+#message { color:var(--bad); font-size:14px }
+@media(max-width:770px) {
+  header { align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:12px }
+  .workspace { grid-template-columns:100% }
+  main { max-width:520px; padding:12px 0 }
+  canvas { width:min(82%,229px); border-radius:17px; outline-width:5px }
+  .stage { padding:12px 0 8px; gap:5px }
+  .tools { gap:7px }
+  .tools button { padding:6px 10px; min-height:36px; font-size:13px }
+  .settings { padding:16px }
+  #result { font-size:clamp(18px,5.8vw,25px); margin-bottom:8px }
+  #lift { font-size:15px; padding:10px 4px }
+  #restore { padding:8px }
+  fieldset { margin-top:15px; padding-top:14px }
+}
+@media(max-width:350px) {
+  .settings { padding:12px }
+  h1 { font-size:17px; gap:6px }
+  h1 svg { width:23px }
+  button,#lift,#restore { font-size:13px }
+  .line { gap:4px }
+  .line span { width:48px; font-size:12px }
+  #result { font-size:17px }
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="6" y="2" width="20" height="28" rx="5"/><path d="M13 6h6M10 24h12"/><rect x="2" y="13" width="28" height="7" rx="2" fill="currentColor"/><path d="M6 16.5h12m3 0h5" stroke="white"/></svg>짧은 영상에서 가려질 자막 찾기</h1>
+  <div class="tools"><button id="reset">처음으로</button><button id="save"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>위치 안내 저장</button></div>
+</header>
+<div class="workspace">
+  <div class="stage">
+    <canvas id="screen" width="1080" height="1920" aria-label="세로 영상 위 자막 위치 미리보기"></canvas>
+    <small>화면에서 자막을 직접 끌어 옮겨 보세요.</small>
+  </div>
+  <div class="settings">
+    <p id="result" role="status"></p>
+    <div class="actions">
+      <button id="lift">가려진 줄 옮기기 ↑</button>
+      <button id="restore">원래 위치</button>
+    </div>
+    <fieldset>
+      <div class="pair"><h2>자막 편집</h2>
+        <label class="load"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m3 18 5-5 4 4 4-6 5 6"/></svg>사진 바꾸기<input type="file" accept="image/jpeg,image/png,image/webp" id="photo"></label>
+      </div>
+      <div id="message" role="alert"></div>
+      <label class="line"><b>1</b><input type="text" aria-label="자막 1" maxlength="18" value="우리만 아는 여름"><span></span></label>
+      <label class="line"><b>2</b><input type="text" aria-label="자막 2" maxlength="18" value="파라솔 하루 1만 원"><span></span></label>
+      <label class="line"><b>3</b><input type="text" aria-label="자막 3" maxlength="18" value="오전 9시에 열어요"><span></span></label>
+      <p class="note">글자를 고치거나 Alt와 방향키로 그 줄을 옮길 수 있어요.</p>
+    </fieldset>
+    <fieldset>
+      <h2>화면을 가리는 영역</h2>
+      <label class="range">오른쪽 버튼<input type="range" min="0" max="40" value="21" id="side"><output id="sideValue"></output></label>
+      <label class="range">아래 설명 칸<input type="range" min="0" max="48" value="20" id="bottom"><output id="bottomValue"></output></label>
+      <p class="note">화면 너비와 높이에 따른 예시예요. 앱마다 버튼 위치가 다르니 올리기 전에 확인해 주세요.</p>
+    </fieldset>
+    <p class="note" id="saved" role="status">사진은 이 화면에서만 사용하며 위치 안내는 PNG로 저장해요.</p>
+  </div>
+</div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const canvas = $('screen'), c = canvas.getContext('2d');
+const W = 360, H = 640, side = $('side'), bottom = $('bottom');
+const fields = [...document.querySelectorAll('.line input')];
+const labels = fields.map(f => f.nextElementSibling);
+const original = [[170,148],[216,399],[172,550]];
+let lines, picture, drag, ticket = 0;
+const limit = (x,min,max) => Math.max(min,Math.min(x,max));
+const rect = (x,y,w,h,color,r=0) => {
+  c.fillStyle=color; c.beginPath(); c.roundRect(x,y,w,h,r); c.fill();
+};
+const circle = (x,y,r,color) => {
+  c.fillStyle=color; c.beginPath(); c.arc(x,y,r,0,2*Math.PI); c.fill();
+};
+function paint(d,color,width=0) {
+  const p = new Path2D(d);
+  if (width) { c.strokeStyle=color; c.lineWidth=width; c.stroke(p); }
+  else { c.fillStyle=color; c.fill(p); }
+}
+function text(s,x,y,font,fill='#fff',align='center') {
+  c.font=font; c.fillStyle=fill; c.textAlign=align; c.textBaseline='middle'; c.fillText(s,x,y);
+}
+function beach() {
+  const sky = c.createLinearGradient(0,0,0,258);
+  sky.addColorStop(0,'#62b9ed'); sky.addColorStop(1,'#f7ecc9');
+  rect(0,0,W,270,sky);
+  circle(242,92,47,'#ffda7c'); circle(242,92,39,'#ff9d45');
+  paint('M-8 90 Q12 68 30 78 C43 48 86 51 95 78 Q118 75 136 90 Z M171 109 Q180 94 207 99 Q231 77 247 98 Q258 94 277 109 Z','#fff7df');
+  paint('M72 120q10 -4 15 4q2 -10 13 -10M122 54q8 -3 13 2q2 -7 9 -8M40 147q5 -3 11 1q3 -7 10 -6','#34526f',2.3);
+  paint('M0 233 Q46 190 78 216 T170 248H0 M204 249 Q266 200 293 215 Q351 177 360 189V249','#72a5b5');
+  paint('M0 209 Q50 217 96 254H0 M253 255 Q316 220 370 212V255','#43798a');
+  const water = c.createLinearGradient(0,248,0,432);
+  water.addColorStop(0,'#167db2'); water.addColorStop(1,'#5bdfcc');
+  rect(0,246,W,230,water);
+  for(let i=0;i<90;i++) {
+    const y=250+(i*43)%174, x=(i*73)%375-18;
+    rect(x,y,6+(i*11)%46,1+i%3,i%2?'#128ca044':'#fcffd872',2);
+  }
+  paint('M115 290 L149 290 L144 295 L121 295 Z','#875340');
+  paint('M133 257 L133 287 L113 287 Z','#fff8d4');
+  paint('M136 268 L136 287 L149 287 Z','#ff8259');
+  paint('M0 385Q79 370 180 430T360 463V640H0Z','#c2f2dc');
+  paint('M0 395Q85 374 176 435T360 476V640H0Z','#fff9dc');
+  paint('M0 407Q85 388 174 445T360 484V640H0Z','#ffe1a9');
+  for(let i=0;i<58;i++) circle(i*71%360,463+i*31%166,1+i%2,'#f0bb78');
+  c.save(); c.translate(105,353); c.rotate(-.27);
+  paint('M-76 144L45 144L81 197H-53Z','#fba749');
+  for(let x=-60;x<32;x+=24) paint('M'+x+' 144 l25 53','#fff4df',10);
+  paint('M0 -59V166','#9b5d40',6);
+  paint('M-98 8 Q-91 -53 0 -54 Q91 -53 98 8 Z','#fa6934');
+  paint('M-61 8 Q-57 -38 0 -54 Q-16 -33 -17 8 Z M18 8 Q15 -30 0 -54 Q55 -35 62 8 Z','#fff3d6');
+  for(let i=0;i<5;i++) paint('M'+[-98,-61,-17,18,62][i]+' 8 q'+[18.5,22,17.5,22,18][i]+' 24 '+[37,44,35,44,36][i]+' 0Z',i%2?'#ffdda4':'#d84122');
+  c.restore();
+}
+function covers() {
+  const w=W*side.valueAsNumber/100, h=H*bottom.valueAsNumber/100;
+  return [{x:W-w,y:218,w,h:306},{x:0,y:H-h,w:W,h}].filter(r=>r.w && r.h);
+}
+const overlaps = (p,q) => p.x<q.x+q.w && p.x+p.w>q.x && p.y<q.y+q.h && p.y+p.h>q.y;
+const covered = p => covers().some(q=>overlaps(p,q));
+function move(p,x,y) {
+  p.x=limit(x,6,W-p.w-6); p.y=limit(y,8,H-p.h-8);
+}
+function measure(i) {
+  const p=lines[i], cx=p.x+p.w/2;
+  p.s=fields[i].value.trim();
+  p.size=20;
+  do {
+    p.font='bold '+p.size+'px "Malgun Gothic",sans-serif'; c.font=p.font;
+    p.w=Math.ceil(c.measureText(p.s).width)+26;
+  } while(p.w>W-18 && --p.size>=7);
+  move(p,cx-p.w/2,p.y);
+}
+function restore() {
+  lines=original.map(([x,y])=>({x,y,w:0,h:38}));
+  fields.forEach((_,i)=>measure(i)); draw();
+}
+function draw() {
+  c.setTransform(3,0,0,3,0,0);
+  c.lineCap='round';
+  beach();
+  if(picture) {
+    const scale=Math.max(W/picture.width,H/picture.height);
+    const w=picture.width*scale,h=picture.height*scale;
+    c.drawImage(picture,(W-w)/2,(H-h)/2,w,h);
+  }
+  let hidden=0, seen=0;
+  lines.forEach((p,i)=>{
+    const hit=covered(p);
+    labels[i].className=!p.s?'blank':hit?'hit':'';
+    labels[i].textContent=!p.s?'빈 줄':hit?'가림':'보임';
+    if(!p.s)return;
+    hit?hidden++:seen++;
+    rect(p.x,p.y,p.w,p.h,hit?'#ffb099':'#fff',9);
+    rect(p.x+2.5,p.y+2.5,p.w-5,p.h-5,hit?'#9f3326':'#211935f5',7);
+    text(p.s,p.x+p.w/2,p.y+p.h/2,p.font);
+  });
+  for(const r of covers()) {
+    c.save(); c.beginPath(); c.rect(r.x,r.y,r.w,r.h); c.clip();
+    rect(r.x,r.y,r.w,r.h,'#2a1946a6');
+    c.setLineDash([5,4]); c.strokeStyle='#f8edff'; c.lineWidth=1.4; c.strokeRect(r.x+.8,r.y+.8,r.w-1.6,r.h-1.6); c.setLineDash([]);
+    if(r.x) {
+      c.translate(r.x+r.w/2,260);
+      circle(0,0,20,'#fff'); circle(0,-5,6,'#8d75cd'); circle(0,12,10,'#8d75cd');
+      paint('M0 86L-13 73C-23 61 -8 49 0 60C8 49 23 61 13 73Z','white');
+      paint('M-13 150Q-24 125 0 125Q21 125 15 143Q12 153 -5 152L-14 158Z','white');
+      paint('M-18 224Q-15 204 2 204V196L19 211L2 225V216Q-10 215 -18 224Z','white');
+    } else {
+      text('영상 설명',19,r.y+24,'bold 16px sans-serif','#fff','left');
+      for(let j=0;j<5;j++) rect(19,r.y+49+j*21, j%2?137:216,7,'#ffffffc2',4);
+    }
+    c.restore();
+  }
+  $('sideValue').textContent=side.value+'%'; $('bottomValue').textContent=bottom.value+'%';
+  $('result').className=hidden?'':'clear';
+  $('result').textContent=hidden+seen?'가린 줄 '+hidden+'개 · 보이는 줄 '+seen+'개':'자막을 한 줄 이상 입력하세요.';
+}
+$('lift').onclick=()=>{
+  const active=lines.filter(p=>p.s), placed=active.filter(p=>!covered(p));
+  for(const p of active.filter(p=>covered(p)).reverse()) {
+    const x=Math.max(6,(W-W*side.valueAsNumber/100-p.w)/2);
+    for(let y=H-H*bottom.valueAsNumber/100-p.h-18;y>=8;y-=2) {
+      const candidate={x,y,w:p.w,h:p.h};
+      if(!covered(candidate)&&!placed.some(q=>overlaps(candidate,{...q,y:q.y-8,h:q.h+16}))){
+        move(p,x,y); placed.push(p); break;
+      }
+    }
+  }
+  draw();
+};
+function point(e) {
+  const b=canvas.getBoundingClientRect();
+  return [(e.clientX-b.left)*W/b.width,(e.clientY-b.top)*H/b.height];
+}
+canvas.onpointerdown=e=>{
+  const [x,y]=point(e);
+  const p=lines.findLast(p=>p.s&&overlaps(p,{x,y,w:.1,h:.1}));
+  if(p) { drag={p,dx:x-p.x,dy:y-p.y}; canvas.setPointerCapture(e.pointerId); }
+};
+canvas.onpointermove=e=>{
+  if(!drag)return;
+  const [x,y]=point(e); move(drag.p,x-drag.dx,y-drag.dy); draw();
+};
+canvas.onlostpointercapture=()=>{drag=null};
+fields.forEach((f,i)=>{
+  f.oninput=()=>{measure(i); draw()};
+  f.onkeydown=e=>{
+    if(!e.altKey || !e.key.startsWith('Arrow'))return;
+    e.preventDefault();
+    const p=lines[i];
+    move(p,p.x+6*((e.key==='ArrowRight')-(e.key==='ArrowLeft')),p.y+6*((e.key==='ArrowDown')-(e.key==='ArrowUp'))); draw();
+  };
+});
+$('photo').onchange=async e=>{
+  const file=e.target.files[0];
+  if(!file)return;
+  const job=++ticket;
+  e.target.value='';
+  $('message').textContent='';
+  try {
+    if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>15*1024**2)throw Error();
+    const img=await createImageBitmap(file);
+    if(job!==ticket){img.close();return}
+    picture?.close(); picture=img; draw();
+  } catch {
+    if(job===ticket)$('message').textContent='사진을 읽지 못했어요. 15MB 이하의 JPG, PNG, WebP 파일을 선택하세요.';
+  }
+};
+side.oninput=bottom.oninput=draw;
+$('restore').onclick=restore;
+$('reset').onclick=()=>{
+  ticket++; picture?.close(); picture=null;
+  side.value=side.defaultValue; bottom.value=bottom.defaultValue;
+  fields.forEach(f=>f.value=f.defaultValue); $('message').textContent=''; restore();
+};
+$('save').onclick=()=>{
+  canvas.toBlob(blob=>{
+    if(!blob){$('message').textContent='저장하지 못했어요. 다시 시도해 주세요.';return}
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob); a.download='자막-위치-안내.png'; a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  },'image/png');
+};
+restore();
+</script>
+</body>
+</html>

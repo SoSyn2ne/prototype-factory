@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>종이를 오리면 떨어질 글자 속 찾기</title>
+<style>
+:root{--ink:#113e38;--muted:#4c6760;--paper:#fffae9;--mat:#145b50;--action:#006c56;--active:#ccf5e1;--line:#cbd9cd;--warm:#f7a36a;--cool:#65e2ba}
+*{box-sizing:border-box}
+body{margin:0;background:#f2f4ea;color:var(--ink);font:16px/1.55 "Pretendard","Malgun Gothic",sans-serif;letter-spacing:-.035em;word-break:keep-all;overflow-wrap:anywhere}
+main{width:min(1080px,94%);margin:3vh auto}
+h1,h2,p{margin:0}
+header,.row,.legend,nav,.line{display:flex;align-items:center;gap:10px}
+header{justify-content:space-between;margin-bottom:19px;flex-wrap:wrap}
+h1{font-size:clamp(20px,2.3vw,30px);line-height:1.35;letter-spacing:-.06em}
+h1 svg{vertical-align:-.23em;width:1.35em;margin-right:8px}
+h2{font-size:17px}
+button{background:#fffefa;border:1px solid var(--line);color:inherit;font:inherit;font-weight:700;cursor:pointer;padding:9px 16px;border-radius:9px;letter-spacing:inherit;min-height:42px}
+button:hover:not(:disabled){border-color:var(--action);box-shadow:inset 0 0 0 1px var(--action)}
+button:active:not(:disabled){transform:translateY(1px)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #ed8936;outline-offset:3px}
+button svg{width:18px;vertical-align:-4px;margin-right:6px}
+#reset{font-size:14px;background:none}
+.workspace{display:grid;grid-template-columns:1.08fr 1fr;overflow:hidden;border:1px solid var(--line);border-radius:18px;background:#fffefa}
+section{min-width:0}
+.worktop{position:relative;display:grid;place-items:center;align-content:center;gap:23px;overflow:hidden;background-color:var(--mat);background-image:linear-gradient(#c9ffe915 1px,transparent 1px),linear-gradient(90deg,#c9ffe915 1px,transparent 1px),linear-gradient(#c9ffe929 1px,transparent 1px),linear-gradient(90deg,#c9ffe929 1px,transparent 1px);background-size:18px 18px,18px 18px,90px 90px,90px 90px;padding:36px 0 22px}
+.sheet{position:relative;width:min(74%,396px);isolation:isolate}
+.sheet::before,.sheet::after{content:"";position:absolute;top:-2%;left:-7%;width:33%;height:7%;transform:rotate(-26deg);background:repeating-linear-gradient(90deg,#fcdb87e8 0 5px,#f6d57eda 5px 9px);pointer-events:none;clip-path:polygon(0 0,100% 0,99% 25%,100% 48%,99% 72%,100% 100%,0 100%,1% 68%,0 39%,1% 20%)}
+.sheet::after{top:auto;bottom:-1%;left:auto;right:-8%;transform:rotate(-34deg)}
+canvas{display:block;width:100%;aspect-ratio:1;box-shadow:3px 4px 0 #e5dbc6,8px 10px 22px #04232359;cursor:crosshair;touch-action:manipulation}
+.legend{color:white;justify-content:center;gap:17px;font-size:14px;flex-wrap:wrap;padding:0 6px}
+.legend i{display:inline-block;width:13px;height:13px;vertical-align:-1px;border-radius:3px;margin-right:5px}
+.cut{background:#184d45;border:1px solid #d4efdd}
+.loose{background:repeating-linear-gradient(135deg,var(--warm) 0 4px,#ffd0a4 4px 6px)}
+.fixed{background:var(--cool)}
+.controls{padding:clamp(18px,3vw,36px);display:grid;gap:20px;align-content:center}
+nav{margin-top:10px;gap:7px;flex-wrap:wrap}
+nav button{font-size:20px;flex:1;padding:6px;min-width:48px}
+nav #empty{font-size:15px;flex:1.35}
+nav [aria-pressed=true]{color:var(--action);background:var(--active);border-color:var(--action)}
+p{font-size:14px;color:var(--muted);margin-top:7px}
+.summary{background:#fff2e0;border-radius:12px;padding:17px;color:#78380e}
+.summary.ok{background:#ddf8ea;color:#00583f}
+#result{font-weight:800;display:block;font-size:clamp(19px,2.15vw,28px);line-height:1.42;letter-spacing:-.06em;font-variant-numeric:tabular-nums}
+.summary p{color:inherit;margin-top:4px}
+.row{gap:7px;flex-wrap:wrap}
+.row button{flex:1;min-width:88px;padding:10px 6px}
+#join{flex:1.55;background:var(--action);color:white;border-color:var(--action)}
+#join:not(:disabled):hover{background:#034e42}
+.guide{padding-top:15px;border-top:1px dashed var(--line)}
+.line{justify-content:space-between;flex-wrap:wrap}
+#save{font-size:16px;color:var(--action);border-color:var(--action)}
+#note{font-size:13px}
+footer{font-size:14px;color:var(--muted);padding:14px 0}
+@media(max-width:850px){
+main{margin:15px auto;max-width:565px}
+.workspace{grid-template-columns:1fr}
+.worktop{gap:17px;padding:23px 0 15px}
+.sheet{width:min(66%,300px)}
+header{margin-bottom:10px;gap:7px}
+.controls{gap:13px;padding:16px}
+#reset{padding:5px 10px;min-height:35px}
+.legend{font-size:13px;gap:10px}
+.summary{padding:13px}
+}
+@media(max-width:390px){
+h1{font-size:18px}
+header{gap:4px}
+nav{gap:4px}
+nav button{min-width:35px;padding:3px;font-size:17px}
+nav #empty{font-size:13px}
+.controls{padding:12px;gap:10px}
+.row button{min-width:63px;font-size:14px;padding:8px 3px}
+#result{font-size:clamp(15px,5.1vw,19px)}
+.legend{font-size:12px;gap:7px}
+p,footer{font-size:13px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1><svg aria-hidden="true" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"><rect x="6" y="3" width="28" height="34" rx="3" fill="#f9d47b" transform="rotate(-9 20 20)"/><path d="M11 6H34V33H11Z" fill="#fff9df"/><circle cx="18" cy="25" r="3"/><circle cx="27" cy="25" r="3"/><path d="M20 23L29 11M25 23L16 11"/></svg>종이를 오리면 떨어질 글자 속 찾기</h1>
+<button id="reset">처음으로</button>
+</header>
+<div class="workspace">
+<section class="worktop" aria-label="종이 도안 작업대">
+<div class="sheet"><canvas id="paper" width="900" height="900" tabindex="0" aria-label="종이 도안 편집. 방향키로 이동하고 스페이스 키로 칸을 바꿔요."></canvas></div>
+<div class="legend"><span><i class="cut"></i>오릴 칸</span><span><i class="loose"></i>떨어질 곳</span><span><i class="fixed"></i>이은 곳</span></div>
+</section>
+<section class="controls" aria-label="글자와 연결선 고르기">
+<div>
+<h2>어떤 모양을 오릴까요?</h2>
+<nav aria-label="글자 모양">
+<button id="bieup" aria-pressed="true">ㅂ</button><button id="mieum">ㅁ</button><button id="digeut">ㄷ</button><button id="pieup">ㅍ</button><button id="empty">빈 종이</button>
+</nav>
+<p id="shape"></p>
+</div>
+<div class="summary" aria-live="polite">
+<strong id="result"></strong>
+<p id="explain"></p>
+</div>
+<div class="row">
+<button id="join">한 번에 잇기</button>
+<button id="single">한 곳 잇기</button>
+<button id="undo">잇기 취소</button>
+</div>
+<div class="guide">
+<div class="line"><h2>직접 그리기</h2>
+<button id="save"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3V16M6 10L12 16L18 10M3 15V21H21V15"/></svg>도안 저장</button></div>
+<p>종이의 칸을 누르면 오릴 부분을 바꿀 수 있어요. 모양을 고치면 이은 선은 지워져요.</p>
+<p id="note" role="status">오릴 칸과 남길 선을 PNG로 저장해요.</p>
+</div>
+</section>
+</div>
+<footer>상하좌우로 이어진 종이만 붙어 있다고 봐요. 실제 종이의 두께나 찢어지는 정도는 반영하지 않아요.</footer>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const canvas = $('paper'), ctx = canvas.getContext('2d');
+const size = 15, area = size * size, step = canvas.width / size;
+const ids = ['bieup','mieum','digeut','pieup','empty'];
+const names = ['윗줄을 더한 장식 ㅂ이에요. 안쪽에 두 칸이 있어요.','네모난 ㅁ 안쪽을 살펴보세요.','오른쪽이 열린 ㄷ이에요.','위아래 선을 길게 뻗은 ㅍ이에요.','빈 종이에서 직접 모양을 그려 보세요.'];
+const cut = new Set(), bridges = new Set();
+let islands = [], detached = [], focusCell = null;
+function border(i) {
+  return i < size || i >= area-size || i%size === 0 || i%size === size-1;
+}
+function adjacent(i) {
+  return [i-size,i+size,i-1,i+1].filter(j => j>=0 && j<area && Math.abs(i%size-j%size)<2);
+}
+function pieces() {
+  const seen = new Set(), list = [];
+  for (let i=0;i<area;i++) {
+    if (seen.has(i) || cut.has(i) && !bridges.has(i)) continue;
+    const q = [i];
+    seen.add(i);
+    for (const k of q) {
+      for (const j of adjacent(k)) {
+        if (!seen.has(j) && (!cut.has(j) || bridges.has(j))) {
+          q.push(j);
+          seen.add(j);
+        }
+      }
+    }
+    // The first piece contains the uncut outer rim.
+    if (i !== 0) list.push(q);
+  }
+  return list;
+}
+function choose(index) {
+  cut.clear();
+  for (let y=2; y<=12; y++) for (let x=2;x<=12;x++) {
+    const end = y<=3 || y>=11;
+    const sides = x<=3 || x>=11;
+    const inLetter = [end || sides || y===7,end || sides,end || x<=3,
+      end || (x>=4 && x<=5) || (x>=9 && x<=10),false][index];
+    if (inLetter) cut.add(y*size+x);
+  }
+  changed(index);
+}
+function changed(index) {
+  ids.forEach((id,k)=>$(id).setAttribute('aria-pressed', k===index));
+  $('shape').textContent = names[index] || '직접 그린 모양이에요. 테두리 한 칸은 남겨 둬요.';
+  bridges.clear();
+  islands = pieces();
+  refresh();
+}
+// Find a short straight strip to the rim. Any other holes it crosses
+// will be connected too, so recompute connected components on each pass.
+function connect() {
+  const cells = detached[0];
+  const center = cells.reduce((s,i)=>s+Math.floor(i/size),0)/cells.length;
+  let best;
+  for (const i of cells) {
+    for (const dir of [-1,1,-size,size]) {
+      const line = [];
+      for (let j=i;!border(j);j+=dir) if (cut.has(j) && !bridges.has(j)) line.push(j);
+      const bias = dir===(center<=7?-1:1) ? 0 : 1;
+      const offset = Math.abs(Math.floor(i/size)-center);
+      const score = line.length*100 + bias*20 + offset;
+      if (!best || score<best.score) best = {score,line};
+    }
+  }
+  for (const j of best.line) bridges.add(j);
+  detached = pieces();
+}
+function render(out, draft) {
+  const loose = new Set(detached.flat()), internal = new Set(islands.flat());
+  out.fillStyle = draft?'#fffae9':'#fff';
+  out.fillRect(0,0,900,900);
+  for (let i=0;i<area;i++) {
+    const x=(i%size)*step, y=Math.floor(i/size)*step;
+    const bridge = bridges.has(i);
+    const hole = cut.has(i) && !bridge;
+    if (hole) {
+      out.fillStyle=draft?'#15574d':'#183b35';
+      out.fillRect(x,y,step,step);
+    } else if (draft && loose.has(i)) {
+      out.fillStyle='#ffad70';
+      out.fillRect(x,y,step,step);
+      out.strokeStyle='#e78747';
+      out.lineWidth=2;
+      out.beginPath();
+      for (let q=0;q<step;q+=20) {
+        out.moveTo(x+q,y);out.lineTo(x,y+q);
+        out.moveTo(x+step,y+q);out.lineTo(x+q,y+step);
+      }
+      out.stroke();
+    } else if (bridge || draft && internal.has(i)) {
+      out.fillStyle=bridge?'#38c89e':'#bbf7de';
+      out.fillRect(x,y,step,step);
+    }
+    if (draft && !border(i)) {
+      out.strokeStyle=hole?'#ffffff24':'#2c56451c';
+      out.lineWidth=1.6;
+      out.strokeRect(x,y,step,step);
+    }
+  }
+  if (!draft) return;
+  for (const part of islands) {
+    const mid = part.reduce((v,i)=>[v[0]+i%size,v[1]+Math.floor(i/size)],[0,0]).map(n=>n/part.length);
+    const distance = i => (i%size-mid[0])**2+(Math.floor(i/size)-mid[1])**2;
+    const point = part.reduce((a,b)=>distance(a)<distance(b)?a:b);
+    const x=(point%size+.5)*step,y=(Math.floor(point/size)+.5)*step;
+    const warning=loose.has(point);
+    out.fillStyle=warning?'#813711':'#056652';
+    out.beginPath();out.arc(x,y,part.length<5?20:33,0,2*Math.PI);out.fill();
+    out.lineWidth=6;out.strokeStyle='#fff';out.lineCap='round';out.lineJoin='round';
+    out.beginPath();
+    if (warning) {
+      out.moveTo(x,y-11);out.lineTo(x,y+2);out.moveTo(x,y+11);out.lineTo(x,y+11.5);
+    } else {
+      out.moveTo(x-10,y);out.lineTo(x-3,y+8);out.lineTo(x+11,y-9);
+    }
+    out.stroke();
+  }
+  if (focusCell !== null) {
+    out.strokeStyle='#6f2ed0';out.lineWidth=6;
+    out.strokeRect(focusCell%size*step+3,Math.floor(focusCell/size)*step+3,step-6,step-6);
+  }
+}
+function refresh() {
+  detached=pieces();
+  const left=detached.length, attached=islands.length-left;
+  $('result').textContent='떨어질 조각 '+left+'개 · 붙은 조각 '+attached+'개';
+  $('result').parentElement.classList.toggle('ok',!left);
+  $('explain').textContent=left?'주황색 조각과 바깥 종이 사이에 선을 남겨 보세요.':
+    attached?'초록색으로 이은 칸은 오리지 말고 남겨 주세요.':cut.size?'따로 떨어지는 안쪽 조각이 없어요.':'칸을 눌러 글자를 먼저 그려 보세요.';
+  $('note').textContent='오릴 칸과 남길 선을 PNG로 저장해요.';
+  $('single').disabled=$('join').disabled=!left;
+  $('undo').disabled=!bridges.size;
+  $('save').disabled=cut.size===bridges.size;
+  render(ctx,true);
+}
+function edit(i) {
+  if (border(i)) {
+    $('note').textContent='가장자리 한 칸은 종이를 잡을 수 있게 남겨 둬요.';
+    return;
+  }
+  if (cut.has(i)) cut.delete(i); else cut.add(i);
+  changed(-1);
+}
+ids.forEach((id,index)=>$(id).onclick=()=>choose(index));
+$('join').onclick=()=>{while (detached.length) connect();refresh()};
+$('single').onclick=()=>{if (detached.length) connect();refresh()};
+$('undo').onclick=()=>{bridges.clear();refresh()};
+$('reset').onclick=()=>choose(0);
+canvas.onclick=e=>{
+  const r=canvas.getBoundingClientRect();
+  const x=Math.floor((e.clientX-r.left)/r.width*size);
+  const y=Math.floor((e.clientY-r.top)/r.height*size);
+  focusCell=null;
+  if (x>=0 && x<size && y>=0 && y<size) edit(y*size+x);
+};
+canvas.onfocus=()=>{if (canvas.matches(':focus-visible')) {focusCell=112;render(ctx,true)}};
+canvas.onblur=()=>{focusCell=null;render(ctx,true)};
+canvas.onkeydown=e=>{
+  const move={ArrowLeft:-1,ArrowRight:1,ArrowUp:-size,ArrowDown:size};
+  if (!(e.key in move) && e.key!==' ' && e.key!=='Enter') return;
+  e.preventDefault();
+  focusCell??=112;
+  if (e.key in move) {
+    const j=focusCell+move[e.key];
+    if (!border(j)) focusCell=j;
+    render(ctx,true);
+  } else edit(focusCell);
+};
+$('save').onclick=()=>{
+  const image=document.createElement('canvas');
+  image.width=image.height=900;
+  render(image.getContext('2d'),false);
+  image.toBlob(blob=>{
+    if (!blob) { $('note').textContent='저장하지 못했어요. 다시 시도해 주세요.';return }
+    const link=document.createElement('a');
+    link.href=URL.createObjectURL(blob);
+    link.download='종이-글자-도안.png';
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+    $('note').textContent='진한 칸만 오리세요. 초록색과 흰색은 남겨 둬요.';
+  },'image/png');
+};
+choose(0);
+</script>
+</body>
+</html>

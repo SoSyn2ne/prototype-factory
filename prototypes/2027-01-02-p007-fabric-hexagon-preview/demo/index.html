@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>꽃무늬 천을 자르기 전 만화경 미리 보기</title>
+<style>
+:root{--berry:#9e284b;--ink:#482631;--sub:#705a53;--seam:#d8c3ae;--cloth:#fffaf0;--pink:#f8dee0}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 "Pretendard","Malgun Gothic",sans-serif;letter-spacing:-.035em;color:var(--ink);background-color:#f5ecdb;background-image:repeating-linear-gradient(90deg,#cfb49124 0 1px,transparent 1px 4px),repeating-linear-gradient(0deg,#cfb49124 0 1px,transparent 1px 4px);word-break:keep-all}
+main{width:min(1000px,96%);margin:clamp(12px,2.5vh,28px) auto}
+header,.row,.tools,h1,button,label{display:flex;align-items:center;gap:10px}
+header,.row{justify-content:space-between}
+header{margin:0 0 16px;flex-wrap:wrap}
+h1,h2,p{margin:0}
+h1{font-size:clamp(18px,2.1vw,26px);line-height:1.3;letter-spacing:-.065em}
+h2{font-size:18px}
+svg{width:18px;height:18px;flex:none;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.mark{width:39px;height:39px;stroke:none}
+button{background:var(--cloth);font:inherit;font-size:14px;font-weight:700;letter-spacing:inherit;border:1px solid var(--seam);border-radius:9px;min-height:42px;justify-content:center;cursor:pointer;color:var(--ink);padding:9px 15px;gap:6px}
+button:hover{background:var(--pink)}
+button:active{transform:translateY(1px)}
+:focus-visible{outline:3px solid #147161;outline-offset:2px}
+.work{display:grid;grid-template-columns:1fr 1fr;border-radius:16px;box-shadow:0 6px 18px #64401c10;background:var(--cloth);border:1px solid var(--seam)}
+section{min-width:0;padding:18px 24px 21px}
+section+section{border-left:2px dashed var(--seam)}
+.row{min-height:42px;margin-bottom:13px}
+.pane{position:relative;overflow:hidden;background:#f7ebd5;border-radius:8px}
+canvas{display:block;width:100%;height:auto}
+#fabric{cursor:crosshair;touch-action:none}
+#fabric:focus-visible{outline-offset:-4px}
+#quilt{background-image:radial-gradient(#9c7d523f 1px,transparent 1px);background-size:14px 14px}
+#source{position:absolute;bottom:7px;left:8px;pointer-events:none;background:#fffaf0ed;border-radius:5px;padding:2px 7px;font-size:12px;color:var(--ink);font-weight:700}
+label{font-size:14px;font-weight:700;height:57px}
+input[type=range]{min-width:35px;width:100%;flex:1;margin:0;height:32px;cursor:pointer;accent-color:var(--berry)}
+output{font-variant-numeric:tabular-nums;text-align:right;font-size:14px;color:var(--berry);min-width:37px}
+.bottom{display:flex;gap:9px}
+#six,#result{flex:1;min-height:49px;border-radius:9px}
+#six{border-color:var(--berry);background:var(--berry);color:white;font-size:17px}
+#six:hover{background:#7c1837}
+#save{color:var(--berry);border-color:var(--berry)}
+#result{text-align:center;background:var(--pink);color:#822441;font-weight:800;padding:8px;display:grid;align-items:center;font-size:clamp(17px,2vw,22px)}
+p{font-size:13px;color:var(--sub);margin-top:10px}
+#notice{color:var(--berry);font-weight:700}
+#notice:empty{display:none}
+@media(max-width:815px){
+section{padding:13px}
+.row{gap:4px;margin-bottom:7px}
+h2{font-size:16px}
+button{padding:7px 9px;font-size:13px}
+}
+@media(max-width:650px){
+main{width:min(96%,480px)}
+header{gap:12px;margin-bottom:9px}
+.tools{margin-left:auto}
+.work{grid-template-columns:1fr}
+section+section{border:none;border-top:2px dashed var(--seam)}
+label{height:47px}
+.row button{min-height:37px}
+#six{font-size:15px}
+#six,#result{min-height:43px}
+.mark{width:30px;height:30px}
+}
+@media(max-width:330px){
+section{padding:9px}
+.row{flex-wrap:wrap}
+h2{font-size:14px}
+#six{font-size:14px}
+button{padding:5px 7px}
+#result{font-size:16px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1><svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><defs><path id="petal" d="M20 19Q7 6 20 0Q33 6 20 19" fill="#c23d5e"/></defs>
+<use href="#petal"/><use href="#petal" transform="rotate(60 20 20)"/><use href="#petal" transform="rotate(120 20 20)"/><use href="#petal" transform="rotate(180 20 20)"/><use href="#petal" transform="rotate(240 20 20)"/><use href="#petal" transform="rotate(300 20 20)"/><circle cx="20" cy="20" r="5" fill="#ffba55"/></svg>꽃무늬 천을 자르기 전 만화경 미리 보기</h1>
+<div class="tools"><button id="reset">처음으로</button><button id="save"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>무늬 저장 PNG</button></div>
+</header>
+<div class="work">
+<section>
+<div class="row"><h2>원단에서 고르기</h2><button id="choose"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="9" r="1.5"/><path d="m4 18 5-5 3 3 5-6 4 5"/></svg>사진 열기</button><input type="file" id="photo" hidden accept="image/jpeg,image/png,image/webp"></div>
+<div class="pane"><canvas width="1920" height="1440" id="fabric" tabindex="0" aria-label="삼각창을 끌거나 방향키로 움직여 주세요"></canvas><span id="source">예시 원단</span></div>
+<label>삼각창 크기<input id="size" type="range" min="12" max="82" value="52"><output id="percent" for="size"></output></label>
+<div class="bottom"><button id="six"><svg viewBox="0 0 24 24"><path d="m2 12 5-9h10l5 9-5 9H7zM2 12h20M7 3l10 18M17 3 7 21"/></svg>6조각 돌려 놓기</button><button id="one">1조각만</button></div>
+<p>삼각창을 끌어 보세요. 아래 꼭짓점이 무늬의 중심이 돼요.</p>
+<p id="notice" role="status"></p>
+</section>
+<section>
+<div class="row"><h2>육각 무늬 미리 보기</h2><button id="sample">예시 원단 쓰기</button></div>
+<div class="pane"><canvas width="1920" height="1440" id="quilt" role="img" aria-label="같은 삼각형을 60도씩 돌려 놓은 모습"></canvas></div>
+<label>놓을 조각 수<input id="count" type="range" min="1" max="6" value="1"><output id="amount" for="count"></output></label>
+<div id="result" aria-live="polite"></div>
+<p>같은 무늬 여섯 장을 가정해요. 실제 무늬 반복 간격과 시접은 뺐어요.</p>
+</section>
+</div>
+<p>사진의 가운데를 4:3으로 잘라 이 기기에서만 사용해요.</p>
+</main>
+<script>
+const $ = id => document.getElementById(id)
+const cloth = document.createElement('canvas')
+cloth.width=1920
+cloth.height=1440
+const src=cloth.getContext('2d'), fabric=$('fabric'), quilt=$('quilt')
+const circle=Math.PI*2, rise=Math.sqrt(3)/2
+let x,y,fileVersion=0
+
+function flowers(){
+  const c=src
+  c.save()
+  c.scale(2,2)
+  c.fillStyle='#ffedc9'
+  c.fillRect(0,0,960,720)
+  function fill(path,color){
+    c.fillStyle=color
+    c.fill(new Path2D(path))
+  }
+  function dot(dx,dy,r,color){
+    c.fillStyle=color
+    c.beginPath()
+    c.arc(dx,dy,r,0,circle)
+    c.fill()
+  }
+  function leaf(dx,dy,angle,scale,color){
+    c.save()
+    c.translate(dx,dy)
+    c.rotate(angle)
+    c.scale(scale,scale)
+    fill('M0 0 Q-27 -22 -23 -51 Q-20 -87 6 -102 Q49 -44 0 0',color)
+    c.strokeStyle='#f7df9a'
+    c.lineWidth=2
+    c.stroke(new Path2D('M0 0 Q-6 -46 5 -90 M-2 -24 l-13 -25 M-2 -45 l17 -23'))
+    c.restore()
+  }
+  function rose(dx,dy,scale,angle,red,pink){
+    c.save()
+    c.translate(dx,dy)
+    c.scale(scale,scale)
+    c.rotate(angle)
+    for(let i=0;i<9;i++){
+      leaf(0,-40,i*.05,1.1+i%3*.23,['#27686b','#48886e','#184f59'][i%3])
+      c.rotate(circle/9)
+    }
+    for(let i=0;i<7;i++){
+      fill('M0 0 Q-65 -47 -44 -85 Q-37 -101 -9 -98 Q8 -113 35 -90 Q73 -57 0 0',red)
+      fill('M-38 -78 Q-25 -105 16 -92 Q-30 -83 -18 -48 Q-38 -55 -38 -78',pink)
+      c.rotate(circle/7)
+    }
+    for(let i=0;i<6;i++){
+      fill('M0 0 C-91 -40 -43 -85 21 -55 Q-31 -39 0 0',pink)
+      c.rotate(circle/6)
+    }
+    dot(0,0,35,'#942844')
+    for(let i=0;i<15;i++){
+      dot(24,0,4,'#ffc454')
+      c.rotate(circle/15)
+    }
+    dot(0,0,13,'#ffde79')
+    c.restore()
+  }
+  for(let i=0;i<19;i++)for(let j=0;j<11;j++){
+    c.save()
+    c.translate(i*56+Math.cos(i+j)*16,j*75+Math.sin(2*i-j)*15)
+    c.rotate(i*j)
+    if((i+j)%3)leaf(0,0,.5,.28,'#7d9f70')
+    else {
+      for(let t=0;t<5;t++){dot(0,11,7,'#e99735');c.rotate(circle/5)}
+      dot(0,0,6,'#a3363d')
+    }
+    c.restore()
+  }
+  const locations=[[70,48,1.15],[351,0,.82],[650,4,.89],[928,45,1.2],[196,294,.95],[486,322,1.26],[813,325,1.01],[15,536,.78],[298,616,1.21],[607,638,.92],[922,624,1.25]]
+  locations.forEach(([a,b,s],i)=>rose(a,b,s,i*.56,...(i%3===1?['#c2355d','#ff8b91']:['#e5514b','#ffac86'])))
+  c.fillStyle='#7b331812'
+  for(let i=0;i<960;i+=3)c.fillRect(i,0,1,720)
+  for(let i=0;i<720;i+=3)c.fillRect(0,i,960,1)
+  c.restore()
+}
+
+function wedge(w){
+  const path=new Path2D()
+  path.moveTo(0,0)
+  path.lineTo(-w/2,-w*rise)
+  path.lineTo(w/2,-w*rise)
+  path.closePath()
+  return path
+}
+function side(){return 960*$('size').valueAsNumber/100}
+
+function drawPattern(c,guide){
+  const w=side(), r=388
+  const count=$('count').valueAsNumber
+  c.setTransform(2,0,0,2,960,720)
+  c.clearRect(-480,-360,960,720)
+  for(let i=0;i<(guide?6:count);i++){
+    const path=wedge(r)
+    if(i<count){
+      c.save()
+      c.clip(path)
+      c.scale(r/w,r/w)
+      c.drawImage(cloth,-x,-y,960,720)
+      c.restore()
+    }else{
+      c.fillStyle='#fff9ed'
+      c.fill(path)
+    }
+    if(guide){
+      c.lineWidth=3
+      c.strokeStyle=i<count?'#fff8ea':'#b4977a'
+      c.setLineDash(i<count?[]:[10,9])
+      c.stroke(path)
+    }
+    c.rotate(circle/6)
+  }
+}
+
+function paint(){
+  const w=side(), h=w*rise, count=$('count').valueAsNumber
+  x=Math.max(w/2,Math.min(x,960-w/2))
+  y=Math.max(h,Math.min(y,720))
+  const c=fabric.getContext('2d')
+  c.setTransform(2,0,0,2,0,0)
+  c.drawImage(cloth,0,0,960,720)
+  c.translate(x,y)
+  const path=wedge(w)
+  const veil=new Path2D(path)
+  veil.rect(-x,-y,960,720)
+  c.fillStyle='#260d2885'
+  c.fill(veil,'evenodd')
+  c.lineJoin='round'
+  c.lineWidth=8
+  c.strokeStyle='#fff'
+  c.stroke(path)
+  c.lineWidth=3
+  c.setLineDash([10,9])
+  c.strokeStyle='#692035'
+  c.stroke(path)
+  c.setLineDash([])
+  c.beginPath()
+  c.arc(0,0,13,0,circle)
+  c.fillStyle='#9e284b'
+  c.fill()
+  c.strokeStyle='#fff'
+  c.lineWidth=5
+  c.stroke()
+  drawPattern(quilt.getContext('2d'),true)
+  $('percent').value=$('size').value+'%'
+  $('amount').value=count+'개'
+  $('result').textContent='놓은 조각 '+count+'개 · 빈자리 '+(6-count)+'개'
+}
+
+let dx=0,dy=0
+function move(e){
+  const b=fabric.getBoundingClientRect()
+  const px=(e.clientX-b.left)*960/b.width,py=(e.clientY-b.top)*720/b.height
+  if(e.type==='pointerdown'){
+    const inside=py<=y && py>=y-side()*rise && Math.abs(px-x)<=(y-py)/(2*rise)
+    dx=inside?x-px:0
+    dy=inside?y-py:side()*rise*2/3
+  }
+  x=px+dx
+  y=py+dy
+  paint()
+}
+fabric.onpointerdown=e=>{fabric.setPointerCapture(e.pointerId);move(e)}
+fabric.onpointermove=e=>{if(fabric.hasPointerCapture(e.pointerId))move(e)}
+fabric.onkeydown=e=>{
+  const vec={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key]
+  if(!vec)return
+  e.preventDefault()
+  x+=vec[0]*8
+  y+=vec[1]*8
+  paint()
+}
+$('count').oninput=paint
+$('size').oninput=paint
+function pieces(n){$('count').value=n;paint()}
+$('six').onclick=()=>pieces(6)
+$('one').onclick=()=>pieces(1)
+function sample(){
+  fileVersion++
+  $('photo').value=''
+  $('source').textContent='예시 원단'
+  $('notice').textContent=''
+  flowers()
+  x=480
+  y=590
+  $('size').value=52
+  paint()
+}
+$('reset').onclick=()=>{$('count').value=1;sample()}
+$('sample').onclick=sample
+$('choose').onclick=()=>$('photo').click()
+$('photo').onchange=async e=>{
+  const file=e.target.files[0]
+  if(!file)return
+  e.target.value=''
+  const version=++fileVersion
+  try{
+    if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>20*1024*1024)throw Error()
+    const image=await createImageBitmap(file)
+    if(version!==fileVersion){image.close();return}
+    const factor=Math.max(cloth.width/image.width,cloth.height/image.height)
+    const width=image.width*factor,height=image.height*factor
+    src.fillStyle='#fffaf0'
+    src.fillRect(0,0,cloth.width,cloth.height)
+    src.drawImage(image,(cloth.width-width)/2,(cloth.height-height)/2,width,height)
+    image.close()
+    $('source').textContent='내 사진'
+    $('notice').textContent=''
+    paint()
+  }catch{
+    if(version===fileVersion)$('notice').textContent='20MB 이하의 JPG, PNG, WebP 사진을 골라 주세요.'
+  }
+}
+$('save').onclick=()=>{
+  const canvas=document.createElement('canvas')
+  canvas.width=1920
+  canvas.height=1440
+  drawPattern(canvas.getContext('2d'),false)
+  canvas.toBlob(blob=>{
+    if(!blob){$('notice').textContent='무늬를 저장할 수 없어요. 다시 시도해 주세요.';return}
+    const link=document.createElement('a')
+    link.href=URL.createObjectURL(blob)
+    link.download='육각-꽃무늬.png'
+    link.click()
+    setTimeout(()=>URL.revokeObjectURL(link.href),2000)
+  })
+}
+$('reset').click()
+</script>
+</body>
+</html>

@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>컬링 경기에서 같은 구역 연속 배정 줄이기</title>
+<style>
+:root{--ink:#102e4c;--muted:#46657b;--blue:#086697;--red:#a3322a;--edge:#c3dbea;--pale:#e3f4fb;color:var(--ink);background:#edf7fb;font:16px/1.5 "Pretendard","Malgun Gothic",sans-serif}
+*{box-sizing:border-box}
+body,p,h1,h2{margin:0}
+body{word-break:keep-all;overflow-wrap:anywhere}
+main{width:min(1096px,95%);margin:auto;padding:28px 0}
+header,.line,.status,.actions,.label,button{display:flex;align-items:center;gap:10px}
+header,.line,.status{justify-content:space-between}
+header{margin-bottom:20px;flex-wrap:wrap}
+h1{font-size:clamp(19px,2.1vw,28px);letter-spacing:-.055em;line-height:1.3}
+h2{font-size:17px;letter-spacing:-.04em}
+p{color:var(--muted);font-size:14px}
+svg{display:block;flex:none}
+button,select{cursor:pointer;border:1px solid var(--edge);border-radius:10px;color:var(--ink);background:white;font:inherit;font-size:14px;font-weight:700;min-height:42px}
+button{justify-content:center;gap:6px;padding:8px 15px}
+button:hover,select:hover{border-color:var(--blue);background:#f7fcff}
+:focus-visible{outline:3px solid #0278c9;outline-offset:3px}
+#save{background:var(--ink);border-color:var(--ink);color:white}
+#save:hover{background:#214d70}
+section{background:white;border:1px solid var(--edge);border-radius:19px;box-shadow:0 4px 10px #15436a06;overflow:hidden}
+.status{padding:20px 24px}
+#result{display:block;font-size:clamp(20px,2.05vw,27px);letter-spacing:-.05em;line-height:1.25}
+#delta{margin-top:4px;color:var(--red);font-weight:700}
+#delta.good{color:#036453}
+#spread{background:var(--blue);border-color:var(--blue);color:white;font-size:17px;min-height:49px;padding-inline:22px}
+#spread:hover{background:#074c75}
+#restore{min-height:49px;font-size:15px}
+.ice{background:linear-gradient(160deg,#ddf4ff,#c2e8f7 50%,#dbf6fb);padding:18px 24px;border-block:1px solid #b6d9eb;position:relative}
+.ice .line{margin-bottom:12px}
+.ice p{color:#31566e}
+.grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px}
+.stone{position:relative;padding:9px 0 10px;flex-direction:column;gap:0;color:#204b66;background:linear-gradient(#f9ffffb8,#ffffff54);border:1px solid #acd6e8;border-radius:13px}
+.stone:hover{background:#fff}
+.stone svg{width:min(97%,114px);height:auto;transition:transform .2s ease}
+.stone:hover svg{transform:translateY(-3px)}
+.stone b{font-size:19px;letter-spacing:-.04em;color:var(--ink)}
+.stone.hot{background:#fff1e9;border-color:#f29c87;color:var(--red)}
+.stone.hot b{color:var(--red)}
+.stone.link::before{content:"";width:19px;background:#d83e36;position:absolute;top:49%;height:6px;border-radius:4px;left:-15px;z-index:1;box-shadow:0 0 0 2px white}
+.stone[aria-pressed=true]{outline:3px solid var(--blue);outline-offset:1px;background:#fff8d6}
+.stone small{font-size:13px}
+#guide{margin-top:13px;font-weight:600;display:flex;align-items:center;gap:7px}
+#guide::before{content:"";width:17px;height:4px;background:#d83e36;flex:none;border-radius:3px}
+#guide.clear::before{background:#087966}
+.counts{padding:13px 24px;display:flex;align-items:center;gap:20px}
+.counts h2{font-size:15px}
+#totals{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#totals span{font-size:14px;color:var(--muted);text-align:center;border-left:1px solid var(--edge)}
+#totals strong{color:var(--ink);padding-left:7px}
+.editor{margin-top:16px;padding:18px 24px}
+.editor p{font-size:13px}
+#inputs{margin-top:14px}
+label{display:block;font-size:13px;color:var(--muted);text-align:center;font-weight:700}
+select{display:block;width:100%;margin-top:4px;text-align:center;min-height:40px}
+footer{display:flex;justify-content:space-between;gap:10px;margin:14px 5px 0;color:var(--muted);font-size:13px}
+#message{font-weight:700;color:var(--blue)}
+@media(max-width:900px){
+ .status,.counts,.ice,.editor{padding:15px}
+ .grid{gap:7px}.stone.link::before{width:15px;left:-12px}
+ .line{align-items:flex-start;flex-direction:column;gap:3px}
+ .counts{gap:10px}.counts h2{font-size:14px}
+ #totals strong{padding-left:3px}
+ .stone b{font-size:16px}
+}
+@media(max-width:740px){
+ main{padding:16px 0}
+ header{margin-bottom:12px}
+ .label svg{width:36px;height:auto}
+ .status,.counts,footer{flex-direction:column;align-items:stretch}
+ .actions{gap:6px}
+ .actions button{padding-inline:12px}
+ #spread{flex:1;font-size:15px}
+ .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .stone{padding:6px 0}
+ .stone svg{width:min(95%,83px)}
+ .stone.link:nth-child(5)::before{display:none}
+ .stone.link:nth-child(5) small::after{content:" ↖"}
+ #totals{grid-template-columns:1fr 1fr}
+ #totals span{text-align:left;border:0}
+ .ice .line{margin-bottom:8px}
+ .editor{margin-top:12px}
+ p,#guide{font-size:13px}
+ h2{font-size:15px}
+}
+@media(max-width:370px){
+ main{width:96%}
+ .status,.counts,.ice,.editor{padding:11px}
+ .label{gap:5px}
+ .actions button{padding:6px 8px;font-size:13px}
+ #spread,#restore{padding:4px 6px;min-height:44px;font-size:13px}
+ #spread svg{display:none}
+ #result{font-size:17px}
+ .stone b{font-size:14px}
+ .stone small{font-size:11px}
+ select{font-size:12px;padding:0}
+ #totals span{font-size:13px}
+ .grid{gap:5px}
+ .stone.link::before{width:11px;left:-9px;height:4px}
+}
+@media(prefers-reduced-motion:reduce){.stone svg{transition:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+  <linearGradient id="granite" x2="0" y2="1">
+    <stop stop-color="#b9c9d2"/><stop offset=".48" stop-color="#7b93a8"/><stop offset=".52" stop-color="#3e566f"/><stop offset="1" stop-color="#243e56"/>
+  </linearGradient>
+  <pattern id="speck" width="9" height="8" patternUnits="userSpaceOnUse">
+    <circle cx="2" cy="2" r="1" fill="white" opacity=".47"/><circle cx="7" cy="5" r="1" fill="#0b2842" opacity=".37"/>
+  </pattern>
+  <symbol id="rock" viewBox="0 0 112 106">
+    <ellipse cx="56" cy="66" rx="53" ry="35" fill="#6fabc5" opacity=".18"/>
+    <ellipse cx="56" cy="62" rx="53" ry="35" fill="#248cc4"/>
+    <ellipse cx="56" cy="62" rx="43" ry="28" fill="#fff"/>
+    <ellipse cx="56" cy="62" rx="32" ry="21" fill="#f35a51"/>
+    <ellipse cx="56" cy="62" rx="15" ry="10" fill="#fff"/>
+    <ellipse cx="57" cy="65" rx="35" ry="14" fill="#193656" opacity=".3"/>
+    <rect x="21" y="33" width="70" height="38" rx="18" fill="url(#granite)" stroke="#233c53" stroke-width="2"/>
+    <rect x="22" y="34" width="68" height="35" rx="17" fill="url(#speck)"/>
+    <ellipse cx="56" cy="38" rx="30" ry="14" fill="#dce7eb" stroke="#304e67" stroke-width="2"/>
+    <ellipse cx="56" cy="37" rx="25" ry="11" fill="currentColor" stroke="#173650" stroke-width="2"/>
+    <path d="M53 34V19h-8q-6 0-6-5q0-5 6-5h30q6 0 6 5q0 5-6 5H64v15q-6 5-11 0Z" fill="currentColor" stroke="#18344e" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M45 13h24M37 36q5-4 10-4" stroke="white" stroke-width="3" stroke-linecap="round" fill="none" opacity=".8"/>
+    <path d="M29 55q24 12 54 0" fill="none" stroke="#c5e0ec" stroke-width="2" opacity=".73"/>
+  </symbol>
+</defs>
+</svg>
+<main>
+<header>
+  <div class="label"><svg width="55" height="53" aria-hidden="true" style="color:#ef4646"><use href="#rock"/></svg>
+    <h1>컬링 경기에서 같은 구역 연속 배정 줄이기</h1>
+  </div>
+  <div class="actions">
+    <button id="reset">예시로 초기화</button>
+    <button id="save"><svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 2v11m-4-4 4 4 4-4M3 14v3h14v-3"/></svg>제안 저장</button>
+  </div>
+</header>
+<section aria-label="경기 순서 바꾸기">
+  <div class="status">
+    <div aria-live="polite"><strong id="result"></strong><p id="delta"></p></div>
+    <div class="actions">
+      <button id="spread"><svg width="21" height="21" viewBox="0 0 22 22" aria-hidden="true" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M2 5h2c6 0 8 12 13 12h3m-3-3 3 3-3 3M2 17h2c2 0 3-1 5-3m4-6c2-3 3-3 7-3m-3-3 3 3-3 3"/></svg>연속 배정 줄이기</button>
+      <button id="restore">처음 순서</button>
+    </div>
+  </div>
+  <div class="ice">
+    <div class="line"><h2>우리 팀 경기 순서</h2><p>순서를 직접 바꾸려면 돌 두 개를 차례로 누르세요.</p></div>
+    <div id="rink" class="grid"></div>
+    <p id="guide" role="status"></p>
+  </div>
+  <div class="counts"><h2>구역별 경기 수</h2><div id="totals"></div></div>
+</section>
+<section class="editor" aria-label="처음 배정 입력">
+  <div class="line"><h2>처음 배정한 구역</h2><p>번호를 바꾸면 새로 입력한 순서로 시작해요.</p></div>
+  <div class="grid" id="inputs"></div>
+</section>
+<footer><span>한 팀의 제안용 순서예요. 상대 팀 일정과 빙판 예약은 따로 확인하세요.</span><span id="message" role="status"></span></footer>
+</main>
+<script>
+'use strict'
+const el = id => document.getElementById(id)
+const example = [2,3,3,2,1,1,4,4]
+const sheets = [1,2,3,4]
+const counts = order => sheets.map(n => order.filter(x => x === n).length)
+const repeats = order => order.filter((n,i) => n === order[i-1]).length
+let initial, order, picked
+const slots = []
+const fields = []
+
+// A sheet used m times has at most 8-m other games to separate its uses.
+function arrange(input) {
+  const left = counts(input)
+  const minimum = Math.max(0, 2 * Math.max(...left) - input.length - 1)
+  if (repeats(input) === minimum) return input.slice()
+  const proposal = []
+  function fill(cost) {
+    if (cost > minimum) return false
+    if (proposal.length === input.length) return true
+    for (const n of sheets.slice().sort((a,b) => left[b-1]-left[a-1])) {
+      if (!left[n-1]) continue
+      left[n-1]--
+      const extra = Number(proposal.at(-1) === n)
+      proposal.push(n)
+      if (fill(cost + extra)) return true
+      proposal.pop()
+      left[n-1]++
+    }
+    return false
+  }
+  fill(0)
+  return proposal
+}
+
+function show(sequence, optimized=false) {
+  order = sequence
+  picked = null
+  const before = repeats(initial)
+  const after = repeats(order)
+  const pairs = []
+  el('message').textContent = ''
+  el('result').textContent = '연속 배정 '+after+'번 · 총 8경기'
+  el('delta').textContent = optimized && before === after
+    ? '이 구역별 경기 수로는 '+after+'번이 가장 적어요.'
+    : before === after ? '앞 경기와 같은 구역이면 한 번으로 세요.'
+    : '처음 '+before+'번에서 '+Math.abs(before-after)+'번 '+(after<before?'줄었어요.':'늘었어요.')
+  el('delta').classList.toggle('good',after === 0 || after < before)
+  order.forEach((n,i) => {
+    const same = n === order[i-1]
+    const hot = same || n === order[i+1]
+    const button = slots[i]
+    button.classList.toggle('hot',hot)
+    button.classList.toggle('link',same)
+    button.setAttribute('aria-pressed','false')
+    button.setAttribute('aria-label',(i+1)+'경기 '+n+'구역'+(same?', 앞 경기와 연속':''))
+    button.querySelector('b').textContent = n+'구역'
+    button.querySelector('svg').style.color = hot?'#ef5449':'#36badb'
+    if (same) pairs.push(i+'·'+(i+1)+'경기')
+  })
+  el('guide').classList.toggle('clear',pairs.length === 0)
+  el('guide').textContent = pairs.length ? '같은 구역이 이어져요. '+pairs.join(', ') : '같은 구역에서 연달아 치르는 경기가 없어요.'
+  el('totals').replaceChildren(...counts(order).map((n,i) => {
+    const span = document.createElement('span')
+    span.innerHTML = (i+1)+'구역 <strong>'+n+'경기</strong>'
+    return span
+  }))
+}
+
+function pick(index) {
+  if (picked !== null) {
+    const next = order.slice()
+    next[index] = order[picked]
+    next[picked] = order[index]
+    show(next)
+  } else {
+    picked = index
+    slots[index].setAttribute('aria-pressed','true')
+    el('guide').textContent = (index+1)+'경기 선택 중 · 바꿀 경기를 고르세요. 같은 돌을 누르면 취소해요.'
+  }
+}
+example.forEach((_,i) => {
+  const button = document.createElement('button')
+  button.className = 'stone'
+  button.innerHTML = '<small>'+(i+1)+'경기</small><svg viewBox="0 0 112 106" aria-hidden="true"><use href="#rock"/></svg><b></b>'
+  button.onclick = () => pick(i)
+  el('rink').append(button)
+  slots.push(button)
+  const label = document.createElement('label')
+  label.textContent = (i+1)+'경기'
+  const select = document.createElement('select')
+  for (const n of sheets) select.add(new Option(n+'구역',String(n)))
+  select.onchange = () => {
+    initial = fields.map(s => Number(s.value))
+    show(initial.slice())
+  }
+  fields.push(select)
+  label.append(select)
+  el('inputs').append(label)
+})
+function reset() {
+  initial = example.slice()
+  fields.forEach((select,i) => select.value = initial[i])
+  show(initial.slice())
+}
+el('reset').onclick = reset
+el('restore').onclick = () => show(initial.slice())
+el('spread').onclick = () => show(arrange(initial),true)
+el('save').onclick = () => {
+  const content = ['컬링 경기 구역 제안서 · 한 팀 기준',el('result').textContent,
+    '처음 구역 순서  '+initial.join(' → ')+' (연속 '+repeats(initial)+'번)',
+    '제안 구역 순서  '+order.join(' → '),
+    ...order.map((n,i) => (i+1)+'경기  '+n+'구역'),
+    ...counts(order).map((n,i) => (i+1)+'구역  '+n+'경기'),
+    '상대 팀 일정과 빙판 예약은 따로 확인하세요.'].join('\n')
+  const a = document.createElement('a')
+  a.href = URL.createObjectURL(new Blob(['\ufeff',content],{type:'text/plain;charset=utf-8'}))
+  a.download = '컬링-구역-제안서.txt'
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(a.href),1000)
+  el('message').textContent = '제안서 파일을 만들었어요.'
+}
+reset()
+</script>
+</body>
+</html>

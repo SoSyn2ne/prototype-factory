@@ -9,6 +9,85 @@ type Comparison = {
 
 export function ideaComparison(id: string, input?: number): Comparison | undefined {
   switch (id) {
+    case '2027-01-02-p001': {
+      const control = { label: '쓴 칸 건너뛰기', min: 0, max: 1, initial: 1, unit: '회' };
+      const overlap = (input ?? control.initial) ? 0 : 3;
+      return {
+        control, rows: [['처음 겹침', 3], ['지금 겹침', overlap]], unit: '개',
+        headline: '겹치는 이름표 ' + overlap + '개 · 인쇄할 이름표 6개',
+        note: '12칸 중 2·4·6·10번은 썼어요. 여섯 명을 1번부터 놓으면 세 칸이 겹쳐요. 쓴 칸을 건너뛰면 1·3·5·7·8·9번에 들어가요.',
+      };
+    }
+    case '2027-01-02-p002': {
+      const control = { label: '확인할 장면', min: 1, max: 3, initial: 3, unit: '장' };
+      const scenes = [[], [1, 3, 5], [1, 3, 4, 5], [3, 5]];
+      const scene = input ?? control.initial;
+      const before = scenes[scene - 1];
+      const now = scenes[scene];
+      const on = now.filter(n => !before.includes(n)).length;
+      const off = before.filter(n => !now.includes(n)).length;
+      return {
+        control, rows: [['새로 켜기', on], ['끄기', off]], unit: '개',
+        headline: '켤 마이크 ' + on + '개 · 끌 마이크 ' + off + '개',
+        note: '모두 꺼진 상태에서 1장에 1·3·5번을 켜요. 2장에 4번이 들어오고 3장에 1번과 4번이 나가요. 바로 앞 장면에서 달라진 것만 세요.',
+      };
+    }
+    case '2027-01-02-p003': {
+      const control = { label: '이은 곳', min: 0, max: 2, initial: 2, unit: '곳' };
+      const joined = input ?? control.initial;
+      return {
+        control, rows: [['떨어질 조각', 2 - joined], ['붙은 조각', joined]], unit: '개',
+        headline: '떨어질 조각 ' + (2 - joined) + '개 · 붙은 조각 ' + joined + '개',
+        note: 'ㅂ 안쪽 두 조각을 한 곳씩 바깥 종이에 이어요. 위아래나 양옆으로 이어지면 붙어 있다고 세고, 모서리끼리만 닿으면 제외해요.',
+      };
+    }
+    case '2027-01-02-p004': {
+      const control = { label: '옮긴 자막', min: 0, max: 2, initial: 2, unit: '줄' };
+      const moved = input ?? control.initial;
+      return {
+        control, rows: [['가린 줄', 2 - moved], ['보이는 줄', 1 + moved]], unit: '줄',
+        headline: '가린 줄 ' + (2 - moved) + '개 · 보이는 줄 ' + (1 + moved) + '개',
+        note: '자막 세 줄 중 두 줄을 오른쪽 버튼과 아래 설명 칸이 하나씩 가려요. 빈 곳으로 옮긴 줄은 전부 보여요. 실제 앱마다 버튼 위치가 달라요.',
+      };
+    }
+    case '2027-01-02-p005': {
+      const control = { label: '사진 찍는 간격', min: 1, max: 30, initial: 4, unit: '초' };
+      const frames = Math.floor(7200 / (input ?? control.initial));
+      const seconds = Math.round(frames / 30 * 10) / 10;
+      return {
+        control, rows: [['10초 간격', 24], ['지금 간격', seconds]], unit: '초',
+        headline: '사진 ' + frames.toLocaleString('ko-KR') + '장 · 영상 ' + seconds + '초',
+        note: '두 시간은 7,200초예요. 첫 간격이 지나면 첫 장을 찍고 남는 시간은 버려요. 사진을 초당 30장씩 보여 줄 때 영상 길이를 비교해요.',
+      };
+    }
+    case '2027-01-02-p006': {
+      const control = { label: '경기 순서 다시 놓기', min: 0, max: 1, initial: 1, unit: '회' };
+      const repeats = (input ?? control.initial) ? 0 : 3;
+      return {
+        control, rows: [['처음 연속', 3], ['지금 연속', repeats]], unit: '번',
+        headline: '연속 배정 ' + repeats + '번 · 총 8경기',
+        note: '2·3·3·2·1·1·4·4번 순서라면 3·1·4번 구역을 두 번씩 연달아 써요. 구역마다 두 경기씩 유지하며 순서를 바꿔요. 다른 팀과 조율이 필요해요.',
+      };
+    }
+    case '2027-01-02-p007': {
+      const control = { label: '놓을 삼각형', min: 1, max: 6, initial: 6, unit: '개' };
+      const pieces = input ?? control.initial;
+      return {
+        control, rows: [['놓은 조각', pieces], ['빈자리', 6 - pieces]], unit: '개',
+        headline: '놓은 조각 ' + pieces + '개 · 빈자리 ' + (6 - pieces) + '개',
+        note: '같은 무늬의 정삼각형을 한 장씩 60도 돌려 놓으면 여섯 장이 한 바퀴를 채워요. 바느질할 때 남겨 둘 천은 뺐어요.',
+      };
+    }
+    case '2027-01-02-p008': {
+      const control = { label: '원판의 그림 수', min: 8, max: 12, initial: 12, unit: '칸' };
+      const slots = input ?? control.initial;
+      const angle = Math.round(360 / slots * 10) / 10;
+      return {
+        control, rows: [['여덟 칸일 때', 45], ['지금 한 칸', angle]], unit: '도',
+        headline: '그림 ' + slots + '칸 · 한 칸 ' + angle + '도',
+        note: '한 바퀴 360도를 그림 수로 똑같이 나눠요. 그림이 많을수록 한 칸의 각도가 작아져요. 소수점 첫째 자리까지 표시해요.',
+      };
+    }
     case '2026-05-28-p004': {
       const control = { label: '첫 장소에서 쓸 돈', min: 0, max: 4000, initial: 2000, unit: '원' };
       const cost = 6000 + (input ?? control.initial);
